@@ -1,6 +1,7 @@
 # AR-023: Fence's Hoard room set
 
-- **Status:** queued (after AR-019 pilot approved)
+- **Status:** approved by Claude 2026-12-15 (Louis to confirm). Style notes: brick reads more orange than #8A3B2E in renders; tune in-engine or in a later pass.
+- **Delivery note:** Concept sheet, Blender script, 12 GLBs and isometric preview delivered. Loot heaps have sparse, half and full variants. Peak 1,752 triangles.
 - **Intended use:** Furniture auto-placed in Fence's Hoard (holds loot; the vault burglars and raids aim for; tier 2 vault door, tier 3 appraisal cage). Reads as a cramped treasure vault.
 - **Dimensions:** Iron-bound chest (closed, open variant) 0.9 × 0.5 × 0.55 m; stacked crate and sack pile 0.9 × 0.9 × 1.0 m; coin and gem heap 0.8 × 0.8 × 0.3 m; weapon and goblet shelf 1.2 × 0.4 × 1.8 m; vault door 1.0 × 0.2 × 2.0 m (tier 2) and appraisal cage 1.2 × 1.2 × 2.0 m (tier 3); floor section 2 × 2 m; vaulted wall corner 3 m (reuse AR-019)
 - **Grid footprint:** Room 2 × 2 (minimum size; the sims doc lists none, taken from the storage entry in `assets/data/rooms.json`, confirm). Shelf 1 × 1 (wall); chest 1 × 1; heap 1 × 1
