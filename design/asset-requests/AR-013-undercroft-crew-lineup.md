@@ -1,6 +1,7 @@
 # AR-013: Undercroft crew lineup
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** All five crew members appear in one 1254 × 1254 opaque RGB PNG.
 - **Intended use:** Concept art for the Undercroft deep-dive document, to show Louis the theme. Not a game asset.
 - **Dimensions:** 1254 px square PNG
 - **Grid footprint:** n/a
