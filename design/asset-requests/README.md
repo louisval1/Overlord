@@ -40,6 +40,7 @@ don't need a request; requests are for art that replaces them.
 | AR-042 | Lookout and order/capture poses (Runner rig is AR-028) | M4.5 | requested |
 | AR-043 | Selection ring and in-world order markers (icons are AR-031) | M4.5 | requested |
 | AR-044 | Prisoner portrait frames, silhouettes, outcome icons | M4.5 | requested |
+| AR-045 | Wall and door tier variants (secure, vault, double, broken states, wall tiers, icons; extends AR-030 and AR-025) | M4.5 | requested |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 
