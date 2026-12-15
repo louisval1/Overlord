@@ -31,7 +31,7 @@ don't need a request; requests are for art that replaces them.
 | AR-029 | Rival burglar and the first two traps | M4.5 | approved (delivered) |
 | AR-030 | Doors, Merrow Door and hidden-door frame | M4.5 | approved (delivered) |
 | AR-031 | UI icons: resources, needs, orders, stances | M4 to M4.5 | approved (delivered) |
-| AR-032 | Alert icons, map markers and research marks | M4.5 and M5 | queued (see priority) |
+| AR-032 | Alert icons and research marks (markers moved to AR-043) | M4.5 and M5 | queued (see priority) |
 | AR-033 | Cartographer's Crypt set | M5 | queued (see priority) |
 | AR-034 | Watchers' Nook set | M5 | queued (see priority) |
 | AR-035 | The Long Table set | M7 | queued (see priority) |

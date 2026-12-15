@@ -1,4 +1,4 @@
-# AR-032: Alert icons, map markers and research marks
+# AR-032: Alert icons and research marks
 
 - **Status:** queued (see priority)
 - **Priority:** P1/P2 (after AR-031 approved). Needed by M4.5 and M5. Forecast art: made ahead of the code, so only stable designs; wiring into Godot is Claude's job.
@@ -9,10 +9,10 @@
 - **Color palette:** AR-019 Undercroft palette (design-bible §14): wet slate `#2A2F36`, soot black `#1A1A1F`, brick red `#8A3B2E` (keep close, not orange), verdigris `#4F8A7B`, candle gold `#E0A84A` emissive only, Watch light `#CFE3F0` only on the Watch
 - **Transparency:** alpha blend
 - **File format:** PNG (sRGB), built-in image generation
-- **Deliver to:** assets/ui/icons/alerts/, assets/ui/markers/, assets/ui/research/
+- **Deliver to:** assets/ui/icons/alerts/, assets/ui/research/
 - **Variants / states:** see Pieces
 - **References (original only):** AR-019 to AR-023 style; damp brick catacombs, tallow candles, rope and rough timber. No other games' assets.
 - **Notes:** No text or lettering. Original designs only. Branch `codex/ar-032-ui-markers-and-research`. Set Status to `delivered` when done and note the file list.
 
 ## Pieces
-2D, transparent PNG, same style as AR-031. Alerts: intruder sighted, trap fired, captive escaping, door breached, raid warning (Watch light blue-white allowed here only for the Watch). Markers: last-known-position (fading ring), selection ring (gold), rally flag, hold flag, guard post. Research: Arcane Lore, Alchemy, Craft.
+2D, transparent PNG, same style as AR-031. Alerts: intruder sighted, trap fired, captive escaping, door breached, raid warning (Watch light blue-white allowed here only for the Watch). Research: Arcane Lore, Alchemy, Craft.
