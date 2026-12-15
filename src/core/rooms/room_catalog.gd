@@ -249,6 +249,34 @@ func missing_required(room: PlacedRoom) -> FurniturePiece:
 	return null
 
 
+## Number of BUILT pieces in the room whose `adds` has a positive `key` (bunks for
+## "beds", oil tanks for "oil_cap"). 0 when no furniture is bound.
+func furniture_count(room: PlacedRoom, key: String) -> int:
+	if _furniture == null or _furniture_catalog == null:
+		return 0
+	var n: int = 0
+	for item: PlacedFurniture in _furniture.by_room(room.id):
+		var piece: FurniturePiece = _furniture_catalog.get_piece(item.piece_id)
+		if item.built and piece != null and int(piece.adds.get(key, 0)) > 0:
+			n += 1
+	return n
+
+
+## Tiles covered by furniture in the room, ghosts included (the "Space" line).
+func furniture_tiles(room: PlacedRoom) -> int:
+	if _furniture == null:
+		return 0
+	var n: int = 0
+	for item: PlacedFurniture in _furniture.by_room(room.id):
+		n += item.rect().get_area()
+	return n
+
+
+## Word for the slot pieces in the panel ("bunks"); "" = none.
+func slot_piece_word(id: StringName) -> String:
+	return String(_def(id).get("slot_piece_word", ""))
+
+
 ## True if the room is complete and has every required piece built.
 func is_working(room: PlacedRoom) -> bool:
 	return _furniture != null and _furniture_catalog != null and room.is_complete() \

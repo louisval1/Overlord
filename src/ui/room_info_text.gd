@@ -26,19 +26,30 @@ static func room_panel(room: PlacedRoom, catalog: RoomCatalog, economy: EconomyC
 	if purpose != "":
 		lines.append(purpose)
 	lines.append(_t(texts, "room_state_dark" if room.is_dark else "room_state_lit"))
-	lines.append(_t(texts, "room_cost") % [catalog.cost_per_tile(id), catalog.supplies_per_tile(id)])
+	if catalog.supplies_per_tile(id) <= 0 and texts.has("room_cost_coin"):
+		lines.append(_t(texts, "room_cost_coin") % catalog.cost_per_tile(id))
+	else:
+		lines.append(_t(texts, "room_cost") % [catalog.cost_per_tile(id), catalog.supplies_per_tile(id)])
 	var rule: String = size_rule(id, catalog, economy, ctx)
 	if rule != "" and texts.has("room_size_rule"):
 		lines.append(_t(texts, "room_size_rule") % rule)
 	var label: String = catalog.slot_label(id)
 	if label != "":
-		lines.append(_t(texts, "room_slots") % [label, int(ctx.get("occupied", 0)), int(ctx.get("slots", 0))])
+		lines.append(_slots_line(room, catalog, texts, ctx, label))
 	if id == economy.cistern_room:
-		lines.append(_t(texts, "room_oil_stock") % [roundi(float(ctx.get("oil_stock", 0.0))), roundi(float(ctx.get("oil_capacity", 0.0)))])
+		var stock: int = roundi(float(ctx.get("oil_stock", 0.0)))
+		var cap: int = roundi(float(ctx.get("oil_capacity", 0.0)))
+		if texts.has("room_oil_tanks"):
+			lines.append(_t(texts, "room_oil_tanks") % [stock, cap, catalog.furniture_count(room, "oil_cap")])
+		else:
+			lines.append(_t(texts, "room_oil_stock") % [stock, cap])
 		if economy.oil_inflow_per_tile_per_day > 0.0:
 			lines.append(_t(texts, "room_oil_inflow") % [String.num(economy.oil_inflow_per_tile_per_day), economy.oil_price])
 	elif id == economy.hoard_room:
 		lines.append(_t(texts, "room_supplies_stock") % [int(ctx.get("supplies", 0)), int(ctx.get("supplies_cap", 0))])
+		var cap_added: int = catalog.furniture_sum(room, "supplies_cap")
+		if cap_added > 0 and texts.has("room_supplies_cap"):
+			lines.append(_t(texts, "room_supplies_cap") % cap_added)
 	elif id == StringName(ctx.get("kitchen_room", &"")):
 		lines.append(_t(texts, "room_meal") % [economy.meal_supplies, int(ctx.get("eat_seconds", 0))])
 	var station: Dictionary = catalog.station_of(id)
@@ -47,6 +58,11 @@ static func room_panel(room: PlacedRoom, catalog: RoomCatalog, economy: EconomyC
 			lines.append(_t(texts, "room_station_oil") % [int(station["yield_per_shift"]), economy.oil_price])
 		else:
 			lines.append(_t(texts, "room_station_supplies") % int(station["yield_per_shift"]))
+	var stations: int = catalog.furniture_sum(room, "stations")
+	if stations > 0 and texts.has("room_stations"):
+		lines.append(_t(texts, "room_stations") % stations)
+	if texts.has("room_space"):
+		lines.append(_t(texts, "room_space") % [catalog.furniture_tiles(room), room.total_tiles()])
 	lines.append(_t(texts, "room_burn") % String.num(economy.oil_burn_per_lit_tile_per_day))
 	if id == catalog.command_center_id():
 		lines.append("")
@@ -55,7 +71,22 @@ static func room_panel(room: PlacedRoom, catalog: RoomCatalog, economy: EconomyC
 		lines.append(_t(texts, "income_hour") % economy.stub_coin_per_hour)
 		lines.append(_t(texts, "income_wages") % int(ctx.get("wage", 0)))
 		lines.append(_t(texts, "income_note"))
-	return {"title": catalog.display_name(id), "lines": lines, "warning": warning}
+	var title: String = catalog.display_name(id)
+	if texts.has("room_title_size"):
+		title = _t(texts, "room_title_size") % [title, room.rect.size.x, room.rect.size.y]
+	return {"title": title, "lines": lines, "warning": warning}
+
+
+## "Beds: 2 of 5 in use (5 bunks)" or the older "Beds 2/5 in use" when the new texts are absent.
+static func _slots_line(room: PlacedRoom, catalog: RoomCatalog, texts: Dictionary, ctx: Dictionary, label: String) -> String:
+	var used: int = int(ctx.get("occupied", 0))
+	var total: int = int(ctx.get("slots", 0))
+	var word: String = catalog.slot_piece_word(room.type_id)
+	if word != "" and texts.has("room_slots_pieces"):
+		return _t(texts, "room_slots_pieces") % [label, used, total, catalog.furniture_count(room, String(catalog.slot_key(room.type_id))), word]
+	if texts.has("room_slots_of"):
+		return _t(texts, "room_slots_of") % [label, used, total]
+	return _t(texts, "room_slots") % [label, used, total]
 
 
 ## Red panel text for the first missing required piece of a complete zone ("" if none).

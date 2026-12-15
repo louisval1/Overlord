@@ -136,6 +136,7 @@ func _ready() -> void:
 	_tools = ToolController.new(_map, _catalog, _construction, _service, _furniture_service, _furniture_registry)
 	_hud.bind_tools(_tools, _construction.status_seconds)
 	_hud.bind_construction(_service)
+	_hud.bind_furniture_palette(FurniturePalette.new(furniture_catalog, _furniture_registry, _wallet))
 	_staff_panel = StaffPanel.new()
 	_hud.add_overlay(_staff_panel)
 	var panel_values: Dictionary = DataFile.load_dict(StaffPanel.PATH)
@@ -394,6 +395,7 @@ func _add_environment() -> void:
 ## --evidence-preview=type,x1,y1,x2,y2 leaves a placement preview showing;
 ## --evidence-furniture=piece_id,x,y,rot places a BUILT piece without purchase (the zone must exist; use after
 ## --evidence-place and --evidence-complete); --evidence-furniture-preview=piece_id,x,y,rot shows the placement ghost;
+## --evidence-palette=zone_type opens the furniture palette for that zone type (the zone's room is used when one exists);
 ## --evidence-remove=x,y removes the room at that cell;
 ## --evidence-hire=N hires N workers; --evidence-designate=x1,y1,x2,y2 marks
 ## that rectangle for digging; --evidence-pocket=x,y makes an isolated floor
@@ -433,6 +435,10 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			_evidence_furniture(arg.get_slice("=", 1), true)
 		elif arg.begins_with("--evidence-furniture-preview="):
 			_evidence_furniture(arg.get_slice("=", 1), false)
+		elif arg.begins_with("--evidence-palette="):
+			var zone := StringName(arg.get_slice("=", 1))
+			var zone_rooms: Array[PlacedRoom] = _registry.rooms_of_type(zone)
+			_hud.open_palette_for(zone, zone_rooms[0].id if not zone_rooms.is_empty() else -1)
 		elif arg.begins_with("--evidence-preview="):
 			_evidence_room(arg.get_slice("=", 1), false)
 		elif arg.begins_with("--evidence-hire=") or arg.begins_with("--evidence-designate=") \

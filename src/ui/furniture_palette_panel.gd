@@ -1,0 +1,139 @@
+class_name FurniturePalettePanel
+extends PanelContainer
+## Furniture palette (design/zones-and-furniture.md section 3): lists the pieces of one
+## zone type; clicking an enabled row selects the piece and activates the FURNITURE tool.
+## Shows data only; the pieces and reasons come from FurniturePalette.
+
+signal piece_chosen(piece_id: StringName)
+
+var _palette: FurniturePalette
+var _texts: Dictionary = {}
+var _title: Label
+var _rows: VBoxContainer
+var _hint: Label
+var _zone: StringName = &""
+var _room_id: int = -1
+var _zone_name: String = ""
+var _active_piece: StringName = &""
+
+
+## Builds the panel. Call once; then open_for() / close().
+func setup(palette: FurniturePalette, texts: Dictionary, style: StyleBox) -> void:
+	_palette = palette
+	_texts = texts
+	name = "FurniturePalette"
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	offset_left = 12.0
+	offset_bottom = -12.0
+	custom_minimum_size = Vector2(280, 0)
+	add_theme_stylebox_override("panel", style)
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(column)
+	_title = Label.new()
+	_title.add_theme_color_override("font_color", UiPalette.AMBER)
+	_title.add_theme_font_size_override("font_size", 18)
+	column.add_child(_title)
+	_rows = VBoxContainer.new()
+	_rows.name = "Rows"
+	column.add_child(_rows)
+	_hint = Label.new()
+	_hint.add_theme_color_override("font_color", UiPalette.TEXT_DIM)
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_hint)
+	visible = false
+
+
+## Opens the palette for a zone type. room_id (-1 = none) lets "needs piece" be checked.
+func open_for(zone_type: StringName, room_id: int, zone_name: String) -> void:
+	_zone = zone_type
+	_room_id = room_id
+	_zone_name = zone_name
+	visible = true
+	refresh()
+
+
+## Opens the palette with no zone: only the "select a zone" line.
+func open_empty() -> void:
+	_zone = &""
+	_room_id = -1
+	visible = true
+	refresh()
+
+
+## Hides the palette.
+func close() -> void:
+	visible = false
+
+
+## True while shown.
+func is_open() -> bool:
+	return visible
+
+
+## Room id the "needs piece" check uses (-1 = none).
+func room_id() -> int:
+	return _room_id
+
+
+## Zone type listed (&"" = none).
+func zone_type() -> StringName:
+	return _zone
+
+
+## Marks the piece the tool holds (its row highlights).
+func set_active_piece(piece_id: StringName) -> void:
+	_active_piece = piece_id
+	if visible:
+		refresh()
+
+
+## Row button of a piece (null if not listed), for tests.
+func row_button(piece_id: StringName) -> Button:
+	return _rows.get_node_or_null("Piece_%s" % piece_id) as Button
+
+
+## Text of the hint line, for tests.
+func hint_text() -> String:
+	return _hint.text
+
+
+## Title text, for tests.
+func title_text() -> String:
+	return _title.text
+
+
+## Rebuilds the rows from the palette (call when Coin, Supplies or furniture change).
+func refresh() -> void:
+	for child: Node in _rows.get_children():
+		_rows.remove_child(child)
+		child.queue_free()
+	if _zone == &"":
+		_title.text = String(_texts.get("palette_empty", ""))
+		_hint.text = ""
+		return
+	_title.text = String(_texts.get("palette_title", "%s")) % _zone_name
+	_hint.text = String(_texts.get("palette_hint", ""))
+	for row: Dictionary in _palette.piece_palette_for(_zone, _room_id):
+		var button := Button.new()
+		button.name = "Piece_%s" % row["id"]
+		button.text = PaletteText.row_text(row, _texts)
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.focus_mode = Control.FOCUS_NONE
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
+		var active: bool = row["id"] == _active_piece
+		if bool(row["disabled"]):
+			button.disabled = true
+			button.tooltip_text = String(row["reason"])
+			button.add_theme_color_override("font_disabled_color", UiPalette.TEXT_DIM)
+		else:
+			button.pressed.connect(_on_row.bind(row["id"]))
+		if active:
+			button.add_theme_color_override("font_color", UiPalette.AMBER)
+		_rows.add_child(button)
+
+
+func _on_row(piece_id: StringName) -> void:
+	piece_chosen.emit(piece_id)

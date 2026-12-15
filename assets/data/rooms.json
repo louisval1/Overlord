@@ -1,5 +1,5 @@
 {
-  "_doc": "Zone types (rooms you paint as rectangles). min_size is an orientation-free [w, d] pair (2x3 also accepts 3x2); optional max_size (0 or absent = unlimited; none ship). cost_per_tile in coin (zones cost no Supplies: supplies_per_tile 0). A zone gives nothing by itself: beds, seats, oil and Supplies capacity and stations come from BUILT furniture (furniture.json adds). tier/unlocked: locked types exist as a data hook for later milestones. color = placeholder slab colour. command_center_id names the unique, non-removable first room. reason_texts are the player-facing placement failure messages (%d placeholders: too_small = min width, min depth; cannot_afford = cost, cannot_afford_supplies = Supplies needed). art = glTF models: floor (stretched to the room rect, rotated 90 degrees for portrait), footprint [w,d] of that floor model. Props come only from furniture (furniture.json). Types without art, or whose models fail to load, draw the colour slab. purpose = one plain-English line for the room info panel; size_rule = one 'adds by furniture' sentence. slot_label = what the room's slots are called (Beds, Seats). station = job type, resource, shift_seconds and yield for the tending/sorting stations that furniture adds.",
+  "_doc": "Zone types (rooms you paint as rectangles). min_size is an orientation-free [w, d] pair (2x3 also accepts 3x2); optional max_size (0 or absent = unlimited; none ship). cost_per_tile in coin (zones cost no Supplies: supplies_per_tile 0). A zone gives nothing by itself: beds, seats, oil and Supplies capacity and stations come from BUILT furniture (furniture.json adds). tier/unlocked: locked types exist as a data hook for later milestones. color = placeholder slab colour. command_center_id names the unique, non-removable first room. reason_texts are the player-facing placement failure messages (%d placeholders: too_small = min width, min depth; cannot_afford = cost, cannot_afford_supplies = Supplies needed). art = glTF models: floor (stretched to the room rect, rotated 90 degrees for portrait), footprint [w,d] of that floor model. Props come only from furniture (furniture.json). Types without art, or whose models fail to load, draw the colour slab. purpose = one plain-English line for the room info panel; size_rule = one 'adds by furniture' sentence. slot_label = what the room's slots are called (Beds, Seats); slot_piece_word = what the slot pieces are called in the panel, e.g. '(5 bunks)' (optional). station = job type, resource, shift_seconds and yield for the tending/sorting stations that furniture adds.",
   "command_center_id": "guildmasters_table",
   "types": {
     "guildmasters_table": {
@@ -51,7 +51,8 @@
       },
       "size_rule": "Place bunks: +1 bed each.",
       "purpose": "Tired Runners sleep here to refill Rest. Each bunk you place gives one bed.",
-      "slot_label": "Beds"
+      "slot_label": "Beds",
+      "slot_piece_word": "bunks"
     },
     "cellar_kitchen": {
       "tiles_per_slot": 2,

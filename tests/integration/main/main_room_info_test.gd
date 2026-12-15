@@ -13,7 +13,7 @@ func test_clicking_a_room_cell_shows_the_panel_and_rates_follow_config() -> void
 	assert_bool(main._service.try_place(&"guildmasters_table", rect).ok).is_true()
 	main._tools.set_tool(ToolController.Tool.SELECT)
 	main._tools.click(Vector2i(30, 6))
-	assert_str(hud.info_title_text()).is_equal("Guildmaster's Table")
+	assert_str(hud.info_title_text()).is_equal("Guildmaster's Table 3x3")
 	assert_str(hud.info_body_text()).contains("Income")
 	assert_str(hud.info_body_text()).contains("Coin +3 for each cell")
 	assert_str(hud.resource_tooltip("funds")).contains("+3 per cell dug")
