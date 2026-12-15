@@ -1,6 +1,7 @@
 # AR-020: Bone Bunks room set
 
-- **Status:** queued (after AR-019 pilot approved)
+- **Status:** delivered (stage 2)
+- **Delivery note:** Added the concept sheet, bone_bunks.py, nine GLBs (436–1,772 triangles each) and a 3 × 3 preview. The exported floor is 2 × 3 m and the candle shelf has a hideable Flames mesh.
 - **Intended use:** Furniture auto-placed in Bone Bunks (crew sleep; tier 1 six sleepers, tier 3 private nooks). Reads as a crowded ossuary dormitory.
 - **Dimensions:** Bunk (two tiers, rough timber, canvas bedding) 0.9 × 2.0 × 1.7 m; bone-niche wall (sleeper's nook with skulls) 1.0 × 0.3 × 2.0 m; hanging lantern-free candle stub shelf 0.5 × 0.2 m; footlocker 0.7 × 0.4 × 0.4 m; floor section 2 × 3 m; vaulted wall corner 3 m (reuse AR-019 corner, add a low-arch variant)
 - **Grid footprint:** Room 2 × 3 (minimum size; the sims doc lists none, taken from the barracks entry in `assets/data/rooms.json`, confirm). Bunk 1 × 2; footlocker 1 × 1 (0.7 m)
