@@ -1,6 +1,6 @@
 # AR-019: Guildmaster's Table room set (PILOT for all Undercroft room art)
 
-- **Status:** delivered (stage 2)
+- **Status:** stage 2 approved by Claude 2026-12-15 (Louis to confirm). Wiring notes: origins bottom-centre, metres, facing -Z; map_table 2x1x1.05 m (0.9 m top plus markers); wall_corner 3.12 m (0.12 m overhang); floor_3x3 0.1 m thick; flames, string pins and heist markers are separate hideable meshes. Style notes for AR-020 to AR-023: brick reads slightly more orange than #8A3B2E (desaturate a little), flames should be emissive candle gold, keep wall_corner under 1.8k tris.
 - **Stage 2 delivery:** Exported ten GLBs and `model-preview.png` to `assets/models/rooms/guildmasters_table/` with `guildmasters_table.py`. Hide the Flames, StringPins or HeistMarkers child meshes for alternate states.
 - **Delivery note:** Saved the 1254 × 1254 isometric room and orthographic piece views to `assets/concept/rooms/guildmasters_table/concept-sheet.png` for review.
 - **Intended use:** Furniture auto-placed inside the Guildmaster's Table room (the guild's heart, one only). Must read as "heist planning, candlelit crypt" from the game's isometric camera. Replaces the retired AR-003.
