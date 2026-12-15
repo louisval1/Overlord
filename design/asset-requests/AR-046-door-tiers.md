@@ -1,6 +1,6 @@
 # AR-046: Door tiers (built and foundation)
 
-- **Status:** requested
+- **Status:** on hold 2026-12-15 (Louis: game designer defines every wall and door variation first, including per-door control states; this list will be revised). Do not start.
 - **Priority:** P1, high. Louis's door tiers; the game thread is building them as data now with placeholders.
 - **Intended use:** Five door tiers, each with a built look and a foundation look (the unbuilt ghost a Runner is about to build). The tiers must be told apart at a glance at far zoom by material and weight: plain wood, reinforced, iron vault, double, hidden.
 - **Dimensions:** Single doors span one 1 m wall edge, 2.6 m tall (same as AR-025 `wall_straight`), frame 0.12 to 0.2 m thick. Double door spans 2 m (two edges), 2.6 m tall. Foundation: a low threshold slab 0.15 m tall plus two short posts or stubs 0.5 m tall, same width as the finished door
