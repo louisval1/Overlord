@@ -24,6 +24,7 @@ don't need a request; requests are for art that replaces them.
 | AR-022 | Lamp Cistern room set (2 × 2) | M2 | approved (models delivered) |
 | AR-023 | Fence's Hoard room set (2 × 2) | M2 | approved (models delivered) |
 | AR-024 | Runner status icons (8, 64 px) | gate tuning | requested |
+| AR-025 | Zone furniture footprints, tileable floors, variants | zones | requested (after Louis approves zones) |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 
