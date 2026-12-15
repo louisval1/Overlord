@@ -1,6 +1,6 @@
 # AR-034: Watchers' Nook set
 
-- **Status:** queued (see priority)
+- **Status:** delivered
 - **Priority:** P2 (queued). Needed by M5. Forecast art: made ahead of the code, so only stable designs; wiring into Godot is Claude's job.
 - **Intended use:** P2. Lookout post: see intruders, add warning time, rally flag.
 - **Dimensions:** Lookout stool 1 x 1; spyglass stand 1 x 1; signal bell post 1 x 1; rally flag pole 1 x 1
@@ -16,3 +16,17 @@
 
 ## Pieces
 Pieces: `lookout_stool`, `spyglass_stand`, `bell_post`, `rally_flag`, `floor_tile`, `wall_straight`, `wall_corner_outer`, `wall_corner_inner`.
+
+## Delivery
+Built with `tools/asset-pipeline/blender/watchers_nook.py` in Blender 5.3.
+`assets/models/rooms/watchers_nook/` contains `model-preview.png` and these GLBs
+(triangle counts verified from exported indices).
+
+- `lookout_stool.glb` — 724
+- `spyglass_stand.glb` — 896
+- `bell_post.glb` — 984
+- `rally_flag.glb` — 700
+- `floor_tile.glb` — 180
+- `wall_straight.glb` — 548
+- `wall_corner_outer.glb` — 1,108
+- `wall_corner_inner.glb` — 1,108

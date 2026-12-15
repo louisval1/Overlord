@@ -1,6 +1,7 @@
 # AR-045: Wall sconce (lamp furniture)
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery:** `assets/models/lamps/wall_sconce.glb` (784 triangles total, 744 for `wall_sconce` and 40 for the separate emissive `flame`), `assets/models/lamps/model-preview.png`, and `tools/asset-pipeline/blender/wall_sconce.py`.
 - **Priority:** P1. Light now comes from placed lamp furniture (oil and the Lamp Cistern are retired). Candle stand, candle cluster and lamp rack already exist; this is the only new lamp piece.
 - **Intended use:** Wall-mounted lamp the player places on a wall edge of a zone. Always lit (no unlit variant, no flicker needed); warm candle-gold glow. Must read at all 4 rotations and from far away as "a light source".
 - **Dimensions:** 0.3 m wide, 0.35 m tall, 0.25 m projection from the wall; mounting point at 1.6 m height (the model's origin sits at the wall-contact point, bottom-centre of a 1 x 0 wall edge at Y = 0, with the lamp body at 1.4 to 1.8 m)
