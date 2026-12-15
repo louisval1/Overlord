@@ -1,6 +1,30 @@
 # AR-041: City Watch units: Watchman and Watch sergeant
 
-- **Status:** requested
+- **Status:** delivered
+
+### Delivery · 2026-12-15
+
+Built with `tools/asset-pipeline/blender/watch_units.py` in Blender 5.3. Files in
+`assets/models/units/watch/` include `model-preview.png` and the GLBs below.
+Each uses the Runner hierarchy with adjusted joint positions and one clip.
+Triangle totals include the independently hideable, lit `Lantern` mesh.
+
+| Clip | Watchman | Tris | Sergeant | Tris |
+|---|---|---:|---|---:|
+| `idle` | `watchman_idle.glb` | 1278 | `sergeant_idle.glb` | 1282 |
+| `walk_a` | `watchman_walk_a.glb` | 1278 | `sergeant_walk_a.glb` | 1282 |
+| `walk_b` | `watchman_walk_b.glb` | 1278 | `sergeant_walk_b.glb` | 1282 |
+| `strike` | `watchman_strike.glb` | 1278 | `sergeant_strike.glb` | 1282 |
+| `search` | `watchman_search.glb` | 1218 | `sergeant_search.glb` | 1230 |
+| `downed` | `watchman_downed.glb` | 1218 | `sergeant_downed.glb` | 1230 |
+| `bound` | `watchman_bound.glb` | 1218 | `sergeant_bound.glb` | 1230 |
+| `carried` | `watchman_carried.glb` | 1218 | `sergeant_carried.glb` | 1230 |
+
+Standing heights are measured to the helmet before plumes. Reimported all
+16 files in Blender and verified ground contact, 0.45 m downed and 1.1 m bound.
+Rope and net overlays remain separate under AR-030.
+
+### Brief
 - **Intended use:** The Watch patrol (3 units) of M4.5 and later search parties and raids (M6). Must be the clearest "danger" silhouette in the game: tall, straight, plumed, cold lantern light. A patrol of 3 must read as a group from far away. Placeholders (pale blue capsules) until this lands.
 - **Dimensions:** Watchman 1.85 m tall, footprint 0.55 × 0.55 m, pike 2.2 m long (carried upright), lantern 0.2 × 0.2 × 0.3 m; sergeant 1.9 m with a taller plume (+0.25 m) and a short sword instead of a pike; downed pose 0.45 m tall; bound pose 1.1 m
 - **Grid footprint:** 1 × 1 tile

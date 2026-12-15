@@ -35,11 +35,11 @@ don't need a request; requests are for art that replaces them.
 | AR-033 | Cartographer's Crypt set | M5 | queued (see priority) |
 | AR-034 | Watchers' Nook set | M5 | queued (see priority) |
 | AR-035 | The Long Table set | M7 | queued (see priority) |
-| AR-040 | Gilt-Hands spy; downed, bound and carried states (burglar is AR-029) | M4.5 | requested |
-| AR-041 | Watchman and Watch sergeant | M4.5 | requested |
-| AR-042 | Lookout and order/capture poses (Runner rig is AR-028) | M4.5 | requested |
-| AR-043 | Selection ring and in-world order markers (icons are AR-031) | M4.5 | requested |
-| AR-044 | Prisoner portrait frames, silhouettes, outcome icons | M4.5 | requested |
+| AR-040 | Gilt-Hands spy; downed, bound and carried states (burglar is AR-029) | M4.5 | approved (delivered) |
+| AR-041 | Watchman and Watch sergeant | M4.5 | approved (delivered) |
+| AR-042 | Lookout and order/capture poses (Runner rig is AR-028) | M4.5 | approved (delivered) |
+| AR-043 | Selection ring and in-world order markers (icons are AR-031) | M4.5 | approved (delivered) |
+| AR-044 | Prisoner portrait frames, silhouettes, outcome icons | M4.5 | approved (delivered) |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 
@@ -77,3 +77,17 @@ Review note: the lamp-oil icon is a flask that can read as a potion; swap for a 
 
 Retired 2026-12-15 (lamp oil removed, light comes from placed lamp furniture): AR-022 Lamp Cistern, the `oil_tank`, `oil_tank_small`, `hand_pump`, `oil_drum_rack` pieces and the `lamp_oil` icon in AR-031. Files stay in the repo but are unused; make no more oil art.
 | AR-045 | Wall sconce (the only new lamp piece; candle_stand, candle_cluster and lamp_rack already exist) | M4 | requested |
+
+## Art batch 3 (approved 2026-12-15): where the files are
+
+Unit art here is **static pose files** (one .glb per pose, swap in code; walk_a/walk_b alternate). The animated Runner rig (AR-028) is a separate asset.
+
+| Request | Files |
+|---|---|
+| AR-042 | `assets/models/units/crew/` `lookout_*` and `runner_*` poses (idle, walk_a, walk_b, strike, carry, downed, bind), `runner_work` |
+| AR-041 | `assets/models/units/watch/` `watchman_*` and `sergeant_*` (idle, walk_a, walk_b, strike, search, downed, bound, carried). Watchman 2.2 m with pike, sergeant 2.15 m |
+| AR-040 | `assets/models/units/intruders/` `spy_*` (idle, walk_a, walk_b, strike, downed, bound, carried), `burglar_bound/carried/downed`, overlays `net_wrap`, `rope_bind`, `dazed_stars` |
+| AR-043 | `assets/ui/command/` `selection_ring.glb` and PNG, `box_select_frame`, `group_badge_1..5`, `order_*` markers, `queue_dot`, `command_atlas.png` |
+| AR-044 | `assets/ui/prisoners/` frames (healthy, hurt, downed, bound), `card_bg`, portraits (burglar, spy, watchman), outcome icons (execute, ransom, recruit, release), `atlas.png` |
+
+All poses rest on Y = 0, origin at the feet, facing -Z; every piece is under 1.5k triangles.
