@@ -72,6 +72,10 @@ func run_until_done(limit: int) -> int:
 # --- M4 needs seeking helpers ---
 var needs: Needs
 var economy: EconomyConfig
+var room_catalog: RoomCatalog
+var furniture := FurnitureRegistry.new()
+var furniture_catalog := FurnitureCatalog.load_file()
+var furniture_jobs: FurnitureBuildJobs
 
 
 ## Turns on need seeking with the real room, economy and staff data.
@@ -79,7 +83,11 @@ func enable_needs() -> void:
 	var staff_config: StaffConfig = StaffConfig.load_file()
 	economy = EconomyConfig.load_file()
 	needs = Needs.new(staff_config, sim_config.ticks_per_day)
-	controller.bind_needs(needs, registry, RoomCatalog.load_file(), staff_config, economy, sim_config)
+	room_catalog = RoomCatalog.load_file()
+	room_catalog.bind_furniture(furniture, furniture_catalog)
+	controller.bind_needs(needs, registry, room_catalog, staff_config, economy, sim_config)
+	controller.bind_furniture(furniture)
+	furniture_jobs = FurnitureBuildJobs.new(board, furniture, furniture_catalog)
 
 
 ## Places a room straight into the registry (no purchase).
@@ -95,3 +103,27 @@ func step(count: int) -> void:
 		for member: StaffMember in roster.members():
 			needs.tick(member, 1)
 		controller.tick(1)
+
+
+## Places a piece straight into the furniture registry (no purchase) and
+## returns it; built = true makes it count at once (test helper).
+func place_furniture(room: PlacedRoom, piece_id: StringName, origin: Vector2i, rotation: int = 0, built: bool = true) -> PlacedFurniture:
+	return furniture.add(furniture_catalog.get_piece(piece_id), room.id, origin, rotation, built)
+
+
+## Bunks zone with `beds` built bunks (1x2, side by side from the top-left).
+func add_bunks(rect: Rect2i, beds: int) -> PlacedRoom:
+	var room: PlacedRoom = add_room(&"bone_bunks", rect)
+	for i: int in beds:
+		place_furniture(room, &"bunk", rect.position + Vector2i(i, 0))
+	return room
+
+
+## Kitchen zone with a built hearth and `tables` built trestle tables (2 seats each),
+## stacked in rows below the hearth.
+func add_kitchen(rect: Rect2i, tables: int) -> PlacedRoom:
+	var room: PlacedRoom = add_room(&"cellar_kitchen", rect)
+	place_furniture(room, &"hearth", rect.position)
+	for i: int in tables:
+		place_furniture(room, &"trestle_table", rect.position + Vector2i(0, 1 + i))
+	return room

@@ -5,10 +5,14 @@ const BROKEN := '{"types":{"a":{"color":"#FF0000","art":{"floor":"res://nope.glb
 
 var _registry: RoomRegistry
 var _tiles: TileCatalog
+var _furniture: FurnitureRegistry
+var _furniture_catalog: FurnitureCatalog
 
 
 func before_test() -> void:
 	_registry = RoomRegistry.new()
+	_furniture = FurnitureRegistry.new()
+	_furniture_catalog = FurnitureCatalog.load_file()
 	_tiles = TileCatalog.load_file("res://assets/data/tiles.json")
 
 
@@ -97,8 +101,11 @@ func test_foundation_has_no_prop_and_label_updates() -> void:
 
 
 func test_completion_swaps_in_floor_and_prop() -> void:
-	var view := _view(RoomCatalog.load_file())
+	var catalog := RoomCatalog.load_file()
+	catalog.bind_furniture(_furniture, _furniture_catalog)
+	var view := _view(catalog)
 	var room := _registry.add_room(&"bone_bunks", Rect2i(0, 0, 2, 3), 0, false)
+	_furniture.add(_furniture_catalog.get_piece(&"bunk"), room.id, Vector2i(0, 0), 0, true)
 	room.build_all()
 	assert_bool(view.room_is_foundation(room.id)).is_false()
 	assert_str(view.room_build_label(room.id)).is_equal("")
@@ -132,20 +139,33 @@ func _prop_count(node: Node3D) -> int:
 	return n
 
 
-func test_bunks_show_one_prop_per_bed_for_2x3_and_3x4() -> void:
+## Bunks foundation with `beds` built bunks (1x2 each), completed afterwards.
+func _bunks(catalog: RoomCatalog, rect: Rect2i, beds: int) -> PlacedRoom:
+	var room := _registry.add_room(&"bone_bunks", rect, 0, false)
+	for i: int in beds:
+		_furniture.add(_furniture_catalog.get_piece(&"bunk"), room.id, rect.position + Vector2i(i % rect.size.x, 2 * (i / rect.size.x)), 0, true)
+	room.build_all()
+	return room
+
+
+func test_bunks_show_one_prop_per_built_bed() -> void:
 	var catalog := RoomCatalog.load_file()
+	catalog.bind_furniture(_furniture, _furniture_catalog)
 	var view := _view(catalog)
-	var small := _registry.add_room(&"bone_bunks", Rect2i(0, 0, 2, 3), 0)
-	var big := _registry.add_room(&"bone_bunks", Rect2i(3, 0, 3, 4), 0)
-	assert_int(_prop_count(view.room_node(small.id))).is_equal(3)
-	assert_int(_prop_count(view.room_node(big.id))).is_equal(6)
-	assert_int(catalog.slot_cells(big).size()).is_equal(6)
+	var small := _bunks(catalog, Rect2i(0, 0, 2, 3), 2)
+	var big := _bunks(catalog, Rect2i(3, 0, 3, 4), 3)
+	assert_int(_prop_count(view.room_node(small.id))).is_equal(2)
+	assert_int(_prop_count(view.room_node(big.id))).is_equal(3)
+	assert_int(catalog.slot_cells(big).size()).is_equal(3)
 
 
 func test_per_slot_props_sit_on_slot_cells_and_foundation_has_none() -> void:
 	var catalog := RoomCatalog.load_file()
+	catalog.bind_furniture(_furniture, _furniture_catalog)
 	var view := _view(catalog)
 	var room := _registry.add_room(&"bone_bunks", Rect2i(0, 0, 2, 3), 0, false)
+	for i: int in 2:
+		_furniture.add(_furniture_catalog.get_piece(&"bunk"), room.id, Vector2i(i, 0), 0, true)
 	assert_bool(view.room_node(room.id).has_node("Art")).is_false()
 	room.build_all()
 	var art := view.room_node(room.id).get_node("Art") as Node3D

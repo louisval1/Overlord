@@ -20,6 +20,9 @@ var _tools: ToolController
 var _construction: ConstructionConfig
 var _registry: RoomRegistry
 var _build_jobs: BuildJobs
+var _furniture_registry: FurnitureRegistry
+var _furniture_service: FurnitureService
+var _furniture_jobs: FurnitureBuildJobs
 var _service: ConstructionService
 var _clock: SimClock
 var _economy: EconomyController
@@ -90,6 +93,15 @@ func _ready() -> void:
 	var economy_config: EconomyConfig = EconomyConfig.load_file()
 	var needs := Needs.new(staff_config, sim_config.ticks_per_day)
 	_staff.bind_needs(needs, _registry, room_catalog, staff_config, economy_config, sim_config)
+	var furniture_catalog: FurnitureCatalog = FurnitureCatalog.load_file()
+	_furniture_registry = FurnitureRegistry.new()
+	_furniture_service = FurnitureService.new(furniture_catalog, _furniture_registry, _registry, _wallet,
+		economy_config.refund_rate, economy_config.unfinished_refund_rate)
+	_furniture_service.removal_blocker = Callable(_staff.seeker(), "is_in_use")
+	_furniture_jobs = FurnitureBuildJobs.new(_board, _furniture_registry, furniture_catalog)
+	_staff.bind_furniture(_furniture_registry)
+	room_catalog.bind_furniture(_furniture_registry, furniture_catalog)
+	_service.room_removal_hook = Callable(_furniture_service, "remove_room_furniture")
 	_stations = StationService.new(_board, _registry, room_catalog, economy_config, _oil_store, _wallet)
 	_staff.bind_stations(_stations)
 	var lamp_oil := LampOil.new(economy_config, _registry, room_catalog, _oil_store, _wallet)
@@ -225,6 +237,16 @@ func _refresh_nav(rect: Rect2i) -> void:
 
 
 ## TEMPORARY, tests only: the roster, so a test can hire without the staff panel (M3-S09).
+## Furniture registry (placed pieces).
+func furniture_registry() -> FurnitureRegistry:
+	return _furniture_registry
+
+
+## Furniture service (place and remove pieces; no UI yet).
+func furniture_service() -> FurnitureService:
+	return _furniture_service
+
+
 func debug_roster_service() -> RosterService:
 	return _roster_service
 

@@ -20,6 +20,9 @@ var _unfinished_refund_rate: float
 ## Optional provider of the cells workers stand on: func() -> Array[Vector2i].
 ## Placement over any of them is refused (blocked_by_worker). Invalid = none.
 var worker_cells_source: Callable = Callable()
+## Optional hook func(room_id: int) called just before a room is removed, to
+## remove its furniture with refunds (FurnitureService.remove_room_furniture).
+var room_removal_hook: Callable = Callable()
 
 
 ## Creates the service. refund_rate is the fraction of price paid returned
@@ -85,6 +88,8 @@ func try_remove(room_id: int) -> Dictionary:
 	var room: PlacedRoom = _registry.get_room(room_id)
 	var rate: float = _refund_rate if room.is_complete() else _unfinished_refund_rate
 	var refund: int = RoomCost.refund_of(room.price_paid, rate)
+	if room_removal_hook.is_valid():
+		room_removal_hook.call(room_id)
 	_registry.remove_room(room_id)
 	_wallet.credit(refund)
 	_wallet.credit_supplies(RoomCost.refund_of(room.supplies_paid, rate)) # clamped to the cap

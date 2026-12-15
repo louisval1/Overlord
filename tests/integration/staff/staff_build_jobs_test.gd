@@ -103,4 +103,6 @@ func test_foundation_gives_no_beds_until_complete() -> void:
 	assert_bool(seeker._nearest(Vector2i(6, 3), &"bone_bunks").is_empty()).is_true()
 	rig.world.nav.refresh_rect(room.rect)
 	RoomsFixtures.complete(room)
+	assert_bool(seeker._nearest(Vector2i(6, 3), &"bone_bunks").is_empty()).is_true() # complete but no bunk built yet
+	rig.world.place_furniture(room, &"bunk", Vector2i(8, 1))
 	assert_bool(seeker._nearest(Vector2i(6, 3), &"bone_bunks").is_empty()).is_false()

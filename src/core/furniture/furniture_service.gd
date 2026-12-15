@@ -68,5 +68,25 @@ func try_remove(id: int) -> Dictionary:
 	return {"ok": true, "reason": &"", "coin_refund": coin, "supplies_refund": sup, "text": ""}
 
 
+## Removes every piece of a room (zone removal): no in-use block, refunds as
+## try_remove. Returns {coin_refund, supplies_refund, count}.
+func remove_room_furniture(room_id: int) -> Dictionary:
+	var coin: int = 0
+	var sup: int = 0
+	var count: int = 0
+	for item: PlacedFurniture in _registry.by_room(room_id):
+		var rate: float = _refund_rate if item.built else _unfinished_refund_rate
+		var c: int = RoomCost.refund_of(item.coin_paid, rate)
+		var s: int = RoomCost.refund_of(item.supplies_paid, rate)
+		_registry.remove(item.id)
+		_wallet.credit(c)
+		_wallet.credit_supplies(s)
+		furniture_removed.emit(item, c, s)
+		coin += c
+		sup += s
+		count += 1
+	return {"coin_refund": coin, "supplies_refund": sup, "count": count}
+
+
 func _remove_fail(reason: StringName) -> Dictionary:
 	return {"ok": false, "reason": reason, "coin_refund": 0, "supplies_refund": 0, "text": _catalog.reason_text(reason)}

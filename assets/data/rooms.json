@@ -31,6 +31,7 @@
     },
     "bone_bunks": {
       "tiles_per_slot": 2,
+      "slot_key": "beds",
       "color": "#2EC4B6",
       "display_name": "Bone Bunks",
       "min_size": [
@@ -61,6 +62,7 @@
     },
     "cellar_kitchen": {
       "tiles_per_slot": 2,
+      "slot_key": "seats",
       "color": "#B8742A",
       "display_name": "Cellar Kitchen",
       "min_size": [

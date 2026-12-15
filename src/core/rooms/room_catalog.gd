@@ -8,6 +8,8 @@ const PATH := "res://assets/data/rooms.json"
 var _types: Dictionary = {}
 var _texts: Dictionary = {}
 var _command_center_id: StringName = &""
+var _furniture: FurnitureRegistry
+var _furniture_catalog: FurnitureCatalog
 
 
 ## Builds a catalog from JSON text. Returns null and pushes an error if invalid.
@@ -196,15 +198,42 @@ func art_of(id: StringName) -> Dictionary:
 	}
 
 
-## Bed/seat cells of a room: the first cell of each tiles_per_slot group, row
-## order. Shared by seat reservation and the per-slot props in the map view.
+## Binds the furniture that supplies beds and seats (Z4, design/zones-and-furniture.md
+## section 4). Without it slot_cells() is empty.
+func bind_furniture(registry: FurnitureRegistry, catalog: FurnitureCatalog) -> void:
+	_furniture = registry
+	_furniture_catalog = catalog
+
+
+## What the room type's slots count in furniture "adds" ("beds", "seats"); "" = no slots.
+func slot_key(id: StringName) -> StringName:
+	return StringName(String(_def(id).get("slot_key", "")))
+
+
+## Bed/seat cells of a room, from BUILT furniture only, in placement order. A piece
+## adding N of the slot key gives its first N cells (bunk: 1 bed on its first cell;
+## trestle table or bench: 2 seats on its 2 cells). Empty for incomplete rooms,
+## types without a slot_key, zones whose required pieces are not all built, and
+## when no furniture is bound.
 func slot_cells(room: PlacedRoom) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	var per: int = tiles_per_slot(room.type_id)
-	var width: int = room.rect.size.x
-	for i: int in room.rect.get_area() / per:
-		var idx: int = i * per
-		out.append(room.rect.position + Vector2i(idx % width, idx / width))
+	var key: StringName = slot_key(room.type_id)
+	if key == &"" or _furniture == null or _furniture_catalog == null or not room.is_complete():
+		return out
+	var items: Array[PlacedFurniture] = _furniture.by_room(room.id)
+	for req: FurniturePiece in _furniture_catalog.required_for_zone(room.type_id):
+		var have: bool = false
+		for item: PlacedFurniture in items:
+			have = have or (item.built and item.piece_id == req.id)
+		if not have:
+			return out # required piece missing or not built yet: the zone does nothing
+	for item: PlacedFurniture in items:
+		var piece: FurniturePiece = _furniture_catalog.get_piece(item.piece_id)
+		if not item.built or piece == null:
+			continue
+		var cells: Array[Vector2i] = item.cells()
+		for i: int in mini(int(piece.adds.get(String(key), 0)), cells.size()):
+			out.append(cells[i])
 	return out
 
 

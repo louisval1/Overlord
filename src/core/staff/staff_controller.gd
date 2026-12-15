@@ -48,6 +48,7 @@ var _map_dirty: bool = false
 var _seeker: NeedSeeking
 var _stations: StationService # shift yields (GT-07); null when not bound
 var _registry: RoomRegistry # build jobs raise built_tiles here (null until bind_needs)
+var _furniture: FurnitureRegistry # furniture build jobs mark pieces built here (null = none)
 var _needs: Needs # work speed multiplier source (null until bind_needs)
 var _coin_per_dug_cell: int = 0 # TEMPORARY stub income (see economy.json)
 var _economy: EconomyConfig # rock Supplies (supplies_per_soft_rock / hard_rock); null until bind_needs
@@ -89,6 +90,11 @@ func bind_needs(needs: Needs, registry: RoomRegistry, room_catalog: RoomCatalog,
 ## Binds the station service that applies a finished tend/sort shift (GT-07).
 func bind_stations(stations: StationService) -> void:
 	_stations = stations
+
+
+## Binds the furniture registry so finished build jobs on a piece mark it built (Z3).
+func bind_furniture(furniture: FurnitureRegistry) -> void:
+	_furniture = furniture
 
 
 ## The need seeker (null until bind_needs).
@@ -365,8 +371,11 @@ func _work(member: StaffMember) -> void:
 func _finish(member: StaffMember, job: Job) -> void:
 	_board.complete(job.id)
 	if job.type_id == BuildJobs.TYPE_ID:
-		# Build job: one more tile of the room; the last one fires room_completed.
-		if _registry != null:
+		# Build job: a furniture piece (Z3) or one more tile of the room (the last fires room_completed).
+		var piece: PlacedFurniture = _furniture.at_cell(job.cell) if _furniture != null else null
+		if piece != null and not piece.built:
+			_furniture.mark_built(piece.id)
+		elif _registry != null:
 			_registry.build_tile_at(job.cell)
 		_free_worker(member.id)
 		job_finished.emit(member.id, job)
