@@ -12,7 +12,7 @@ Fully live; intruders walk the real tunnels; no after-action report; any unit ca
 
 **In (M4.5):** 3 intruder types (rival burglar, Gilt-Hands spy, Watch patrol of 3); 2 traps (bell tripwire, net trap); 2 door types (hidden door, barred door with seal); selection (click, box, Ctrl+1 to 5 groups) and 5 orders; stances; combat rolls; Downed, bound, carried and captive states; Holding Cells zone; prisoner screen with 3 outcomes; alerts and event feed; the Lookout role goes live.
 
-**Intruder knowledge (Louis, 2026-12-15): fog.** Intruders know only cells they have seen. They start knowing the entrance cell and their goal's room (burglar: where loot is; spy: the Table; Watch: where a hidden door may be), see a radius of `intruders.json.sight_radius` cells with line of sight, remember what they saw, and explore toward the nearest unseen frontier when their route is unknown. Mazes, dead ends and false rooms now work as defence. Cost: +2 days (story M45-S05b: known-cell map, frontier exploration, tests). Total estimate 29.5 days.
+**Intruder knowledge (Louis, 2026-12-15): fog.** Intruders know only cells they have seen. They start knowing the entrance cell and their goal's room (burglar: where loot is; spy: the Table; Watch: where a hidden door may be), see a radius of `intruders.json.sight_radius` cells with line of sight, remember what they saw, and explore toward the nearest unseen frontier when their route is unknown. Mazes, dead ends and false rooms now work as defence. Cost: one medium story (M45-S05b: known-cell map, frontier exploration, tests).
 
 **Out:** after-action report; Suspicion (M6; M4.5 only logs the deltas, section 9); arrivals driven by Suspicion and the Door Book (M6; M4.5 uses a fixed schedule); interrogation, double agent, trade, execute, rescue parties; guardians; more than 2 traps; supply-run cards (M7); stacked levels.
 
@@ -42,7 +42,7 @@ Two hostile combatants within Manhattan distance 1 each roll once per second (`c
 
 `hit_chance = clamp(50 + (my_fight - their_fight) / 2, 10, 90)` percent; on a hit, `their_grit -= weapon_damage` (cudgel 2, knife 2, Watch sword 3).
 
-Worked example: Lookout (55) vs burglar (40): Lookout hits 57.5 percent for 2, so the burglar (Grit 8) lasts about 7 s alone, about 3.5 s against two Lookouts. The burglar hits the Lookout 42.5 percent for 2: a Lookout (Grit 10) lasts about 12 s. Two Runners (30) vs the burglar: Runners hit 45 percent; the burglar wins a 1v1 against a Runner, which is the intended "send Lookouts, not diggers".
+Worked example: Lookout (55) vs burglar (L): Lookout hits 57.5 percent for 2, so the burglar (Grit 8) lasts about 7 s alone, about 3.5 s against two Lookouts. The burglar hits the Lookout 42.5 percent for 2: a Lookout (Grit 10) lasts about 12 s. Two Runners (30) vs the burglar: Runners hit 45 percent; the burglar wins a 1v1 against a Runner, which is the intended "send Lookouts, not diggers".
 
 **What Downed does** (rolled once, at Grit 0, by the stance of the finishing blow):
 - Capture stance: 90 percent Downed alive, else Dead. Kill stance: 15 percent alive. Net trap: 100 percent alive (Netted). `combat.alive_chance` per source.
@@ -113,11 +113,11 @@ Everything else (doors, traps, units, orders, combat, feed, prisoner screen) is 
 
 ## 12. Estimate, risks, cut list
 
-About 29.5 days of work (stories sum in `production/milestones/m45-stories.md`), roughly 5 to 6 weeks with slack; the roadmap said "roughly one milestone".
+Size: 15 stories in `production/milestones/m45-stories.md`, sized XS to L (relative effort, not calendar time). Claude builds a story in hours, so the real limit is playtest and tuning rounds, not typing. The roadmap said "roughly one milestone".
 
 **Risks:** (1) orders mattering more than layout: tune defender combat numbers down first, not traps. (2) Input conflicts: `1` to `4` are tool keys today and right-click is bound to `cancel` and room removal; groups need `1` to `5`. (3) `StaffController` is single-class and grows: keep orders and fights in new classes called from `_step`, do not inline. (4) First-time overload: ship burglar first (S05 order), unlock spy and Watch behind the schedule. (5) Pathing cost with moving targets: budget mean tick under 2 ms with 20 crew and 10 intruders (logged, as in M4-S08). (6) Art lag: placeholders (capsules, coloured slabs) until AR-027, AR-029, AR-030 (doors), AR-031 and AR-040 to AR-044 land.
 
-**Cut list, in order (about 7 days):** (a) Gilt-Hands spy (1.5); (b) hidden door and search (1.5); (c) Shift-queue and Guard order (1); (d) last-known marker and Tab cycling (0.5); (e) Recruit outcome (1); (f) box-select kept, groups cut (1); (g) Watch patrol of 3 reduced to 1 Watchman (0.5). **Cut-in if time:** Execute (0.5).
+**Cut list, in order (cuts roughly a quarter of the work):** (a) Gilt-Hands spy (M); (b) hidden door and search (M); (c) Shift-queue and Guard order (S); (d) last-known marker and Tab cycling (XS); (e) Recruit outcome (S); (f) box-select kept, groups cut (S); (g) Watch patrol of 3 reduced to 1 Watchman (XS). **Cut-in if time:** Execute (XS).
 
 ## 13. Tests and evidence
 
