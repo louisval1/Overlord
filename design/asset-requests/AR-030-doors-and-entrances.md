@@ -1,6 +1,6 @@
 # AR-030: Doors, Merrow Door and hidden-door frame
 
-- **Status:** requested
+- **Status:** delivered
 - **Priority:** P1. Needed by M4.5. Forecast art: made ahead of the code, so only stable designs; wiring into Godot is Claude's job.
 - **Intended use:** P1. Doors block and open paths; the Merrow Door is the fixed starting entrance; hidden doors read as seamless rock until revealed.
 - **Dimensions:** Door 1 m wide, 2.2 m tall, 0.15 m thick; Merrow Door frame 2 m wide, 2.6 m tall
@@ -16,3 +16,15 @@
 
 ## Pieces
 Pieces: `door_closed`, `door_open`, `door_sealed` (heavy bar across), `merrow_door` (arched canal-water door, damp, verdigris stains), `hidden_door_frame_closed` (looks like rock/brick) and `hidden_door_frame_open`. Doors must match the AR-025 straight wall 1 m span and 2.6 m height.
+
+## Delivery
+`tools/asset-pipeline/blender/doors.py` generated `assets/models/doors/model-preview.png` and these GLBs in the same folder (triangles per piece).
+
+- `door_closed.glb` 744
+- `door_open.glb` 744
+- `door_sealed.glb` 1,120
+- `merrow_door.glb` 1,704
+- `hidden_door_frame_closed.glb` 864
+- `hidden_door_frame_open.glb` 612
+
+The paired leaves together span 1 m × 2.2 m × 0.15 m including studs. The lintel reaches 2.6 m. Open leaves swing in opposite directions around the same edge origin.
