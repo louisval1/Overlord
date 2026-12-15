@@ -24,6 +24,16 @@ don't need a request; requests are for art that replaces them.
 | AR-022 | Lamp Cistern room set (2 × 2) | M2 | approved (models delivered) |
 | AR-023 | Fence's Hoard room set (2 × 2) | M2 | approved (models delivered) |
 | AR-024 | Runner status icons (8, 64 px) | gate tuning | requested |
+| AR-030 | Burglar and Gilt-Hands spy (with capture and wound states) | M4.5 | requested |
+| AR-031 | Watchman and Watch sergeant | M4.5 | requested |
+| AR-032 | Lookout and Runner defender poses | M4.5 | requested |
+| AR-033 | Holding Cells zone floor and walls | M4.5 | requested |
+| AR-034 | Holding Cells furniture (cot, shackle post, cell door, chair) | M4.5 | requested |
+| AR-035 | Hidden and barred doors with states | M4.5 | requested |
+| AR-036 | Bell and net traps with states | M4.5 | requested |
+| AR-037 | Selection ring, order markers, stance icons | M4.5 | requested |
+| AR-038 | Alert pings and event-feed icons | M4.5 | requested |
+| AR-039 | Prisoner portrait frames, silhouettes, outcome icons | M4.5 | requested |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 
