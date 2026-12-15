@@ -52,7 +52,7 @@ Blender 5.3 exports and `model-preview.png` in `assets/models/doors/`.
 Run `tools/asset-pipeline/blender/doors.py` with factory startup for this set.
 The preview pairs each double leaf with its X mirror at ±0.5 m from the
 frame centre. The foundation stubs reach 0.5 m from floor level.
-AR-030 GLBs unchanged. Walls and icons remain pending.
+AR-030 GLBs unchanged. Icons remain pending.
 
 | File | Triangles |
 |---|---:|
@@ -71,3 +71,16 @@ AR-030 GLBs unchanged. Walls and icons remain pending.
 | door_vault_closed.glb | 1032 |
 | door_vault_open.glb | 1088 |
 | hidden_door_frame_found.glb | 1344 |
+
+### Walls delivered
+
+`tools/asset-pipeline/blender/walls.py` generates the following GLBs and
+`model-preview.png` in `assets/models/walls/`. The brick straight uses a new
+0.12 m running bond based on `#8A3B2E`. AR-025 remains unchanged.
+
+| File prefix | `_straight.glb` triangles | `_post.glb` triangles | `_rubble.glb` triangles |
+|---|---:|---:|---:|
+| wall_timber | 824 | 308 | 192 |
+| wall_brick | 740 | 320 | 160 |
+| wall_reinforced | 756 | 404 | 236 |
+| wall_vault | 1044 | 684 | 236 |
