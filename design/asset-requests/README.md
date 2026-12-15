@@ -24,16 +24,22 @@ don't need a request; requests are for art that replaces them.
 | AR-022 | Lamp Cistern room set (2 × 2) | M2 | approved (models delivered) |
 | AR-023 | Fence's Hoard room set (2 × 2) | M2 | approved (models delivered) |
 | AR-024 | Runner status icons (8, 64 px) | gate tuning | requested |
-| AR-030 | Burglar and Gilt-Hands spy (with capture and wound states) | M4.5 | requested |
-| AR-031 | Watchman and Watch sergeant | M4.5 | requested |
-| AR-032 | Lookout and Runner defender poses | M4.5 | requested |
-| AR-033 | Holding Cells zone floor and walls | M4.5 | requested |
-| AR-034 | Holding Cells furniture (cot, shackle post, cell door, chair) | M4.5 | requested |
-| AR-035 | Hidden and barred doors with states | M4.5 | requested |
-| AR-036 | Bell and net traps with states | M4.5 | requested |
-| AR-037 | Selection ring, order markers, stance icons | M4.5 | requested |
-| AR-038 | Alert pings and event-feed icons | M4.5 | requested |
-| AR-039 | Prisoner portrait frames, silhouettes, outcome icons | M4.5 | requested |
+| AR-025 | Zone furniture cleanup, zone floor tiles and modular walls | M2 | requested |
+| AR-026 | Rock, ore and bedrock blocks (replaces AR-001) | M1 map | requested |
+| AR-027 | Holding Cells room set | M4.5 | requested |
+| AR-028 | Crew rig pilot: the Runner (also the shared skeleton) | M3 (live now) | requested |
+| AR-029 | Rival burglar and the first two traps | M4.5 | queued (see priority) |
+| AR-030 | Doors, Merrow Door and hidden-door frame | M4.5 | requested |
+| AR-031 | UI icons: resources, needs, orders, stances | M4 to M4.5 | requested |
+| AR-032 | Alert icons, map markers and research marks | M4.5 and M5 | queued (see priority) |
+| AR-033 | Cartographer's Crypt set | M5 | queued (see priority) |
+| AR-034 | Watchers' Nook set | M5 | queued (see priority) |
+| AR-035 | The Long Table set | M7 | queued (see priority) |
+| AR-040 | Gilt-Hands spy; downed, bound and carried states (burglar is AR-029) | M4.5 | requested |
+| AR-041 | Watchman and Watch sergeant | M4.5 | requested |
+| AR-042 | Lookout and order/capture poses (Runner rig is AR-028) | M4.5 | requested |
+| AR-043 | Selection ring and in-world order markers (icons are AR-031) | M4.5 | requested |
+| AR-044 | Prisoner portrait frames, silhouettes, outcome icons | M4.5 | requested |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 

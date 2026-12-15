@@ -1,4 +1,4 @@
-# AR-030: Intruders: rival burglar and Gilt-Hands spy (with capture and wound states)
+# AR-040: Intruders: rival burglar and Gilt-Hands spy (with capture and wound states)
 
 - **Status:** requested
 - **Intended use:** The two lone intruder units of M4.5 (live defence), walking the real tunnels under the isometric camera. Must read at the widest zoom-out: the burglar as a hunched thief with a sack, the spy as a slim figure in a plain cloak with a faint gilt glove. Hostile units read colder and sharper than the warm crew. Placeholders (type-coloured capsules) are in use until this lands; the model path is data, so no code change.
@@ -12,3 +12,6 @@
 - **Variants / states:** per unit, 6 poses as separate static files: `idle`, `walk_a`, `walk_b` (alternate frames, swapped by code), `strike` (cudgel or knife swing), `downed` (lying, 0.4 m tall), `bound` (kneeling, wrists tied), plus `carried` (limp, slung over a shoulder). Shared hideable overlays: net wrap (a net over the unit, 1.0 × 1.0 × 1.0 m), rope binding (wrists and ankles), dazed stars (3 small gold stars on a ring, 0.5 m across). Burglar also has a `sack_full` / `sack_empty` toggle (hideable mesh)
 - **References (original only):** cat burglars of medieval guild tales, canal-city alley thieves, ragged cloaks, a cellar sack of silver. No other games' assets
 - **Notes:** No text or lettering. No blood or gore (Downed is a slumped pose with a dark shroud tint done in code). Under 1.5k triangles per pose, flat or simple gradient materials, origin bottom-centre, facing -Z, metres, one file per piece. The spy must be distinguishable from a visitor only by a close look at the glove (disguise comes in M6); burglar must silhouette differently from any crew unit. Same skeleton proportions across poses so code can swap files without a visible jump.
+
+
+> **Reconcile note (M4.5 planning):** Overlap: the rival burglar and the two traps are AR-029; this request adds the Gilt-Hands spy and the downed, bound and carried states for all intruders. Skip the burglar base model.

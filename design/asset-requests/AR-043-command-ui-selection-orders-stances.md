@@ -1,4 +1,4 @@
-# AR-037: Command UI: selection ring, order markers, stance icons
+# AR-043: Command UI: selection ring, order markers, stance icons
 
 - **Status:** requested
 - **Intended use:** Feedback for selecting and ordering units (box-select, right-click orders, stances). A ring on the ground under each selected unit, a marker on the floor where an order will happen, a dotted-line segment style for queued orders, and three stance icons on the selection card. Must read at the game's widest zoom-out. Placeholders (flat coloured circles and letters) are in use until this lands; keep the same meanings.
@@ -12,3 +12,6 @@
 - **Variants / states:** order markers (6): `move` (chevron), `attack` (crossed cudgels), `capture` (net knot), `guard` (shield), `seal_door` (cross bar), `unseal_door` (open bar); stance icons (3): `capture` (net), `kill` (crossed cudgels, red), `hold` (planted boot or square stone); ring states: selected, hovered (dashed), and group-numbered badge 1 to 5 (5 small digit plates, bone on slate)
 - **References (original only):** thieves'-guild chalk marks, tavern signs, cellar tally marks. No other games' assets
 - **Notes:** The digit plates are the only text in this set (numerals 1 to 5, no letters). No other text. Group badges must stay readable at 24 px. Priority when several apply (code, for info): kill over capture over hold on the card.
+
+
+> **Reconcile note (M4.5 planning):** Overlap: AR-031 (UI icons) already covers order and stance icons; this request adds only the selection ring and the in-world order markers. Drop duplicated icons.

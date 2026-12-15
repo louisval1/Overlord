@@ -1,4 +1,4 @@
-# AR-032: Defender crew units: Lookout and Runner
+# AR-042: Defender crew units: Lookout and Runner
 
 - **Status:** requested
 - **Intended use:** The two crew units you select and order in M4.5. The Lookout goes live as the dedicated defender (cudgel, net, lantern shutters); the Runner replaces the current capsule placeholder and must read as clearly unarmed-but-willing. Both need combat and order-feedback poses so a fight is readable in 2 seconds. The player will watch these two units more than any other.
@@ -12,3 +12,6 @@
 - **Variants / states:** both units: `idle`, `walk_a`, `walk_b`, `work` (hammer or pick swing, Runner only), `strike`, `bind` (kneeling, tying rope), `carry` (walking, load on the shoulder, slower stride), `downed`. Lookout lantern lit / hidden (separate mesh). A hideable selected-ring is not part of the model (see AR-037)
 - **References (original only):** guild lookouts, cellar sentries, night porters with lantern and cudgel; messenger boys with satchels. No other games' assets
 - **Notes:** No text. Same proportions across poses. Under 1.5k triangles per pose, origin bottom-centre, facing -Z, metres. The Lookout and the Runner must differ in greyscale silhouette (Lookout is taller with a hooded lantern; Runner is smaller with a satchel). Skin and clothing variants for 3 skin tones are welcome as a tint-only material slot (no extra geometry).
+
+
+> **Reconcile note (M4.5 planning):** Overlap: the Runner base rig is AR-028; this adds the Lookout and order/capture poses. Reuse the AR-028 skeleton.

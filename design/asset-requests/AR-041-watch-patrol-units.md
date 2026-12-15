@@ -1,4 +1,4 @@
-# AR-031: City Watch units: Watchman and Watch sergeant
+# AR-041: City Watch units: Watchman and Watch sergeant
 
 - **Status:** requested
 - **Intended use:** The Watch patrol (3 units) of M4.5 and later search parties and raids (M6). Must be the clearest "danger" silhouette in the game: tall, straight, plumed, cold lantern light. A patrol of 3 must read as a group from far away. Placeholders (pale blue capsules) until this lands.

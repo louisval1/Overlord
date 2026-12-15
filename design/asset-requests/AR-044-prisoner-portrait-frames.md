@@ -1,4 +1,4 @@
-# AR-039: Prisoner screen: portrait frames, silhouettes and outcome icons
+# AR-044: Prisoner screen: portrait frames, silhouettes and outcome icons
 
 - **Status:** requested
 - **Intended use:** The prisoner screen opened by clicking a Holding Cells zone: one card per captive with a portrait, a state, and three outcome buttons (Ransom, Recruit, Release). Portraits are faceless silhouettes, not individual art, so every captive of a type shares one portrait until narrative art exists (M9). The selection card in M4.5 reuses the same frame for units.

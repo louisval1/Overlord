@@ -69,4 +69,4 @@ After S01: S02, S03, S04 are parallel-safe (separate files). S07 and S09 touch `
 - **Number keys and right-click**: S09 changes tool hotkeys and right-click; update every test that presses them.
 - **Orders over layout**: if a playtest shows orders mattering more than layout, lower defender Fight and Grit before touching traps.
 - **Pathfinding cost** with moving targets: measure in S05.
-- **Art**: placeholders first; real glb and PNG from AR-030 to AR-039 plug in by data path.
+- **Art**: placeholders first; real glb and PNG plug in by data path: AR-027 holding cells, AR-029 burglar and traps, AR-030 doors, AR-031 and AR-032 icons, AR-040 to AR-044 units, command markers and portraits (the room-art work owns the others).
