@@ -208,3 +208,11 @@ no rewrite.
   hire of identical workers.
 - **D3, room building**: keep rooms instant in M3 (recommended, matches the roadmap) vs.
   make workers build rooms too (adds a second job family, roughly +3 stories).
+
+## Theme note (2026-12-15)
+
+The theme is now The Undercroft (see `design/design-bible.md`). Display names only;
+no M3 rule changes: Worker → **Runner**, Scientist → **Tinker**, Guard → **Lookout**,
+Operative → **Cutpurse**. **Loyalty = Morale** (M4), with one extra rule: very low
+Loyalty means the person may inform on the guild, not only quit
+(`design/theme-undercroft/systems-and-loops.md`).

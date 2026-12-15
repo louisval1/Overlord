@@ -1,7 +1,8 @@
-# Game Brief: Overlord (working title)
+# Game Brief: Overlord (working title) — The Undercroft
 
 <!-- The one-page brief: the studio's design record at `minimal` rigor.
-     The longer reasoning, tradeoffs and assumptions live in design/design-bible.md. -->
+     The longer reasoning, tradeoffs and assumptions live in design/design-bible.md.
+     Canonical depth (world, factions, names, numbers): design/theme-undercroft/. -->
 
 ## In your words
 
@@ -24,75 +25,87 @@
 >
 > Propose an original stylized retro-futuristic underground headquarters aesthetic. Initial palette: Charcoal, Dark navy, Teal lighting, Warm amber accents. Prioritize readable silhouettes and consistent isometric scale. Use simple placeholder graphics during early development.
 
-**Pitch:** Run a secret organisation from a hidden retro-futuristic complex dug beneath a dull municipal utility, and grow it from one cave into a humming underground HQ without the outside world finding out. *(provisional)*
+*Theme note (2026-12-15): the quote above is kept word for word. The theme is now
+**The Undercroft** (fantasy). Read "fictional technology" as **arcane lore, alchemy
+and craft**; "power" as **lamp oil**; "abstract world operations" as **supply runs**.
+The retro-futuristic look and palette in the quote are replaced by "Look and
+references" below.*
 
-**Genre:** Base-building management sim (strategy/management).
+**Pitch:** Rebuild a broken thieves' guild in the forgotten catacombs under the canal city of Varrow. Dig, shape and trap a hidden lair, feed it with supply runs, and defend it live when the Watch, spies and rivals come down. *(provisional)*
 
-**Controls:** Mouse to select, drag to designate and place; WASD or screen-edge to pan, mouse wheel to zoom, Q/E to rotate the view 90°; Space to pause, 1/2/3 for game speed; Esc to cancel.
+**Genre:** Dungeon builder (base-building management sim) with live, light-touch defence.
 
-**Question:** Is designing and running the base (digging, room layout, staff flowing through it) satisfying on its own before any threat arrives?
+**Controls:** Mouse to select, drag to designate and place, drag with the Select tool to box-select; right-click to order the selected units; WASD or screen-edge to pan, mouse wheel to zoom, Q/E to rotate the view 90°; Space to pause (orders still work while paused), F1/F2/F3 for game speed; Ctrl+1–5 to save a unit group, 1–5 to recall it; Esc to cancel.
 
-**Hooks:** The base sits under a boring public cover front; every visitor is a test of how well the secret is hidden. Heat (outside suspicion) is the pressure that ties world operations to base security. *(provisional)*
+**Question:** Is designing and running the lair (digging, room layout, crew flowing through it) satisfying on its own before any threat arrives, and does watching intruders walk it pay that off?
+
+**Hooks:** Building is the main verb: everything else feeds the lair or tests it. There is no public front. The lair is reached through hidden doors in cellars, sewers and crypts, and everyone who comes down has an in-world reason (fences, recruits, informants, rival spies, Watch search parties and raids). You build the trap; when something walks into it, you can send your people to close it. Two pressures: **Watch Suspicion** and crew **Loyalty**. *(provisional)*
 
 ## Look and references
-- Look: stylised retro-futurism, 1960s–70s "atomic-age" control-room tech: chunky consoles, round porthole screens, riveted bulkheads. Charcoal rock and dark-navy floors, teal light pools from fixtures, warm amber for interactive things and alerts. Bold, readable silhouettes. Placeholder flat shapes first. *(provisional)*
-- References: broad inspiration only from base-builder management games; nothing copied.
+- Look: fantasy catacombs. Damp vaulted brick, bone niches, dripping wax, rope, canvas and rough timber; small warm candle pools in the dark. Palette: wet slate `#2A2F36`, soot black `#1A1A1F`, brick red `#8A3B2E`, verdigris `#4F8A7B`, candle gold `#E0A84A` (interactive items), and Watch light blue-white `#CFE3F0` reserved for the Watch, so a raid reads at a glance. Crew are low, hooded, rounded shapes; the Watch are tall and straight with plumed helmets and pikes. Placeholder flat shapes first. *(provisional)*
+- References: Codex concept art in `/mnt/project-files/undercroft/art/` and the theme plates (`design/asset-requests/AR-009`, `AR-013` to `AR-018`), reference only. Broad inspiration from base-builder management games; nothing copied.
 - View: 2.5D (low-poly 3D) · Camera: orthographic at an isometric angle, pan, zoom and 90° rotation steps.
 
 ## First minute
-The player starts with a small entry cavern under the cover building, a Command Center and three workers. A directive asks them to dig out space and build a Barracks; they drag a dig area, watch workers carve it, drag a room rectangle, and see staff move in.
+You come in by the Merrow Door into a single sealed crypt under the drowned chapel, with the Guildmaster's Table and three Runners. A Directive asks you to dig through the silt; you drag a dig area, watch Runners carve it and break into an old guild cache (coin and a hidden-door blueprint), then drag out the Bone Bunks and see the crew move in.
 
 ## Challenge
-Early trouble is economic: funds run low and power demand outgrows the generator (about minute 10). Visitors arrive once Heat rises (about minute 20); a visitor who sees secret rooms raises Heat further. Late game: raids and failed operations.
+Early trouble is the rock and the route: brick digs fast, Delver stone slow, and bone niches ask small choices. About minute 11–15 the first supply run teaches that crew who are out are not digging. About minute 20–26 the first test, a two-man Watch probe that cannot win, walks your real layout into a net. Wages, hunger and lamp oil follow from minute 30; Loyalty after the first hour. Later: Watch Suspicion brings search parties and raids, rival burglars go for your Hoard, disguised spies map your tunnels, and low Loyalty creates turncoats.
 
 ## Core loop
-- Dig and build rooms → staff work them → resources and research come in
-- Spend on more rooms, staff and world operations → operations earn funds and intel but raise Heat
-- Heat brings visitors and threats → build security → unlock bigger facilities
+- Dig and build (rooms, corridors, doors, traps) → crew work the lair on their own
+- Digging finds, supply runs and research bring coin, materials and blueprints → build more
+- Size, traffic and runs raise Watch Suspicion → visitors, spies, search parties and raids walk the real map, live
+- Defend live (the layout does most of the work; you can order any unit) → captives, salvage, lessons → rebuild
 
 ## Goal & fail state
-- Win: complete the organisation's Grand Project (final tier facility). *(provisional)*
-- Lose: the base is exposed (Heat hits 100 and a raid reaches the Command Center) or funds stay negative for too long. *(provisional)*
+- Win: steal the Crown Ledger. The finale is a dig to the Counting House Vault while surviving the Watch's great raid (first version: a 3-stage finale). *(provisional)*
+- Lose: a raid reaches the Guildmaster's Table, or coin stays below zero for too long and the crew walk out. *(provisional)*
 
 ## Features
 - [x] Isometric map with camera and grid selection (M1)
-- [ ] Dig, place, validate and remove rooms with costs (M2)
-- [ ] Employees with navigation and jobs (M3)
-- [ ] Funds, power, supplies and staff needs (M4)
-- [ ] Research tree and unlocks (M5)
-- [ ] Visitors, Heat and security (M6)
-- [ ] Abstract world operations (M7)
+- [x] Dig, place, validate and remove rooms with costs (M2, theme-neutral)
+- [x] Crew with navigation and jobs (M3, theme-neutral; real-window playtest pending)
+- [ ] Coin, lamp oil, supplies, wages, needs and Loyalty (M4)
+- [ ] Live intruders and unit orders: select, order, stances, capture to a Holding cell, doors, bell and net traps (M4.5)
+- [ ] Research: Arcane Lore, Alchemy, Craft (M5)
+- [ ] Visitors, spies, Watch Suspicion, search parties and raids, captive choices, more traps and guardians (M6)
+- [ ] Supply runs (cards: target, crew, risk) and fences (M7)
 
 ## Your systems
-- Excavation · in the slice
-- Rooms · in the slice
-- Employees and jobs · in the slice
-- Resources and power · thin stand-in
+- Excavation (rock types, finds, hazards) · in the slice
+- Rooms, doors and traps · in the slice (rooms now; doors and traps from M4.5)
+- Crew and jobs · in the slice
+- Coin, lamp oil and Loyalty · thin stand-in
+- Intruders and command · M4.5
 - Research · later
-- Visitors and security · later
-- World operations · later
-- Progression and unlocks · later
+- Visitors, Suspicion and raids · later
+- Supply runs · later
+- Progression, depth bands and the Ledger finale · later
 
 ## Keep
--
+- One plane with depth bands now; a `level` field on every cell so stacked floors can come later.
 
 ## Avoid
 - Copying characters, artwork, dialogue, maps, branding or distinctive assets from existing games
 - Paid APIs, services or commercial assets without approval
+- A public front or cover business; any visitor without an in-world reason to come down
+- Modern or futuristic words and things (Heat, HQ, power grid, cameras, intel, tech); see `design/theme-undercroft/lore-bible.md` §11
+- Combat that matters more than the layout; gore (a kill is a fall and a dark shroud)
 
 ## Out of scope
-- Multiplayer, free camera rotation or first-person view, direct possession or control of a single unit, tactical combat micro, story cutscenes, mod support, consoles, mobile, procedural world map
+- Multiplayer, free camera rotation or first-person view, possessing or steering a single unit directly (first-person or WASD control), tactical combat micro beyond select-and-order (no abilities, formations, cover or facing), a full heist planner (supply-run cards only), real stacked levels (later), story cutscenes, mod support, consoles, mobile, procedural world map. Work stays automatic; any unit can be given a one-off order and then goes back to its job.
 
 ## Build order
 1. Map, camera, grid selection (prove it reads well)
 2. Dig and rooms (prove building is fun)
-3. Staff, navigation, jobs
-4. Resources, power, needs
-5. Research → 6. Visitors and security → 7. World operations → 8. Save/load and export → 9. Polish
+3. Crew, navigation, jobs
+4. Coin, lamp oil, needs, Loyalty → 4.5 Intruders and command
+5. Research → 6. Visitors, Suspicion, raids, captives → 7. Supply runs and fences → 8. Save/load and export → 9. Polish and the Ledger finale
 
 ---
-**Kill condition:** If digging and placing rooms with staff moving in isn't fun by the end of Milestone 3, rethink construction before adding more systems.
+**Kill condition:** If digging and placing rooms with crew moving in isn't fun by the end of Milestone 3, rethink construction before adding more systems. Combat (M4.5) must not be used to rescue a building loop that isn't fun.
 
-**Who it's for / what they feel:** Players who enjoy planning a base and watching it run; the feeling of a clever, secret empire humming under everyone's feet.
+**Who it's for / what they feel:** Players who enjoy planning a lair and watching it run; the feeling of a clever, secret empire humming under everyone's feet.
 
 **Games you love / don't:** Dungeon Keeper and Evil Genius (the broad base-building management idea; nothing copied).

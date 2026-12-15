@@ -1,221 +1,287 @@
-# Overlord — Design Bible (draft v0.1, for director review)
+# Overlord — Design Bible: The Undercroft (draft v0.2, for director review)
 
-Status: **DRAFT — awaiting Louis's review.** The one-page summary is
-[game-brief.md](game-brief.md); this file holds the reasoning. Every numbered
-assumption (A1, A2…) is a guess for you to confirm or change. Numbers are
-starting values for tuning, not promises; they move into data files
-(`assets/data/`) when their milestone is built.
+Status: **DRAFT — theme and direction approved by Louis on 2026-12-15; numbers
+and A-items still open.** The one-page summary is [game-brief.md](game-brief.md);
+this file holds the reasoning. Every numbered assumption (A1, A2…) is a guess for
+you to confirm or change. Numbers are starting values for tuning, not promises;
+they move into data files (`assets/data/`) when their milestone is built.
+
+**Canonical depth** lives in [design/theme-undercroft/](theme-undercroft/):
+[lore-bible.md](theme-undercroft/lore-bible.md) (world, factions, names, tone) and
+[systems-and-loops.md](theme-undercroft/systems-and-loops.md) (formulas, catalogues).
+Two later passes refine them: the **dungeon-builder pass** (building first; traps,
+guardians, layers) and the **live-defence pass** (orders, capture, captives). Where
+the depth docs still describe heists as the main loop, a raid "strip" or an
+after-action report, **this bible and the two passes win**.
 
 ---
 
 ## 1. Vision and player experience
 
-You are the Director of a secret organisation. Under a dull public front (the
-Lower Meridian Water & Power Authority) you dig a hidden complex, staff it, and
-use it to run covert operations around the world. *(A1: names and cover front are
-placeholders.)*
+You are the new Guildmaster of a broken thieves' guild, rebuilding it in the
+forgotten catacombs under Varrow, a canal city run by the debt-lending Counting
+House. The old guild was crushed by the City Watch twenty years ago; you were its
+last child runner. There is **no public front**: the secret is the tunnels
+themselves, entered through hidden doors in cellars, sewers and crypts. *(A1)*
 
-The feeling we want: **"my clever machine is humming and nobody knows."** The
-pleasure is in planning a layout, watching staff flow through it, and fixing the
-bottlenecks you spot. Tension comes from secrecy (Heat), not from twitch skill.
+**The primary game is a dungeon builder.** The lair is the toy; everything else
+either feeds it (digging finds, supply runs, research) or tests it (visitors,
+spies, search parties, rival burglars, raids).
 
-Tone *(A2)*: playful retro-spy villainy, not grim. No gore. Staff are
-employees with jobs, not monsters or slaves.
+The feeling we want: **"my clever lair is humming, nobody upstairs knows, and when
+they come looking, it catches them."** The pleasure is in planning a layout,
+watching crew flow through it, and watching intruders walk into what you built.
+
+Tone *(A2)*: sly, warm, wry. No gore: a kill is a fall and a dark shroud. Crew are
+people with names and jobs, not monsters or slaves.
 
 Pillars (used to settle arguments):
-1. **Readable base** — you can see what every room and person is doing at a glance.
-2. **Plan, then watch** — the player designs; staff carry it out on their own.
-3. **Secrecy is the pressure** — growth makes noise; noise brings trouble.
+1. **Readable lair** — you can see what every room, trap and person is doing at a glance.
+2. **Plan, then defend** — the player designs and crew run the lair on their own;
+   when intruders come, the player can step in and command any unit, but a good
+   layout should win without them.
+3. **Suspicion is the pressure** — growth makes noise; noise brings the Watch.
 
 ## 2. Core gameplay loop
 
-Minute to minute: designate digs and rooms → staff build and work them → watch
-resource bars and fix shortages.
-Session: earn funds and intel → research and unlock → expand → handle the
-visitors and threats your Heat attracts.
-Campaign: climb three facility tiers and finish the Grand Project.
+- Moment (seconds): dig, place a room, set a door or trap, see the result.
+- Minute: read the overlays (sight, path forecast, flood), fix weak spots, keep
+  crew busy, send a supply run.
+- Session (about an hour): build, then a test arrives and walks your layout
+  **live**; you defend, take captives, clear up, rebuild. Push to a deeper band.
+- Campaign: go down four depth bands under the city and finish with the Crown
+  Ledger: a dig to the Counting House Vault while surviving the great raid.
 
-**Tradeoff:** a sandbox with goals (chosen) vs. a level-by-level campaign. A
-sandbox needs one map and no scripted levels, so it is far cheaper to build; the
-cost is weaker story pacing, which "Directives" (short goal chains) partly fix.
-*(A3: one hand-made starting map, sandbox with Directives.)*
+```mermaid
+flowchart TD
+    D[Dig: rock, finds, hazards] --> B[BUILD AND SHAPE THE LAIR]
+    R[Supply runs: coin, materials, blueprints, recruits] --> B
+    X[Research] --> B
+    B --> S[Watch Suspicion rises from size, traffic and runs]
+    S --> T[Tests walk the real map, live]
+    T --> W[Layout works; you may order units]
+    W --> C[Clean-up: captives, bodies, salvage]
+    C --> B
+```
+
+**Tradeoff:** a sandbox with goals (chosen) vs. a level-by-level campaign. One
+hand-made map is far cheaper; Directives (short goal chains) give pacing. *(A3)*
 
 ## 3. Construction
 
-- The world is a square tile grid shown in 2.5D: low-poly 3D blocks seen by an
-  orthographic camera at an isometric angle (A4: 1 tile = 1 metre cube, map 64×64).
-  Game rules work on a 2D grid of cells; the 3D scene only draws it (Godot `GridMap`
-  for rock and floor). This keeps rules simple and testable.
-- Tile kinds: **Soft rock** (diggable), **Hard rock** (diggable, 3× slower),
-  **Bedrock** (never), **Floor** (dug), **Ore vein** (dig for Supplies).
-- The player **designates** dig areas by dragging. Workers dig them. Digging
-  costs time, not money.
-- Walls are implied: any floor tile next to rock shows that rock's face. No manual
-  wall building (saves art and code). Rock near the camera is cut away to a low
-  stub so rooms are never hidden (a standard trick in 3D base builders).
+- Square tile grid shown in 2.5D: low-poly 3D blocks, orthographic camera at an
+  isometric angle (A4: 1 tile = 1 m cube, map 64×64). Rules work on a 2D grid of
+  cells; the 3D scene only draws it.
+- **One plane with depth bands** *(A15)*: the four historical layers (Drains,
+  Merchants' Vaults, Ossuary, Delver Galleries) are bands farther from the
+  entrance. Every cell carries a **`level` field** (0 for now) so stacked floors
+  can be added after M9 without a rewrite.
+- Rock types set dig speed and risk (brick and silt fast; cut stone; bone fill;
+  Delver granite slow, needs research). **Finds** in the rock (caches, blueprints,
+  map fragments, bones) and readable **hazards** (damp = water, hiss = gas,
+  cracks = collapse) make digging a choice, not a chore.
+- Cells also reserve data for `wet`, `support`, `hidden` and a **fittings layer**
+  (doors, traps). Door states: open, closed, locked, hidden.
+- The player **designates** dig areas by dragging; Runners dig them. Walls are
+  implied; rock near the camera is cut away so rooms are never hidden.
+- Layout tools: one-tile corridors (chokepoints), hidden doors, false rooms,
+  trap corridors, mazes, flooding, pull-pin collapse, vaults, secret passages.
+  Named patterns (the Gauntlet, the Onion, the Back Door…) earn small bonuses.
 
-**Tradeoff:** workers dig (chosen) vs. instant digging. Worker digging is the
-fantasy, but it needs staff and jobs (Milestone 3). So in **Milestone 2 digging is
-instant** and becomes a worker job in Milestone 3. Nothing is thrown away: the
-same dig order is just executed by a worker instead of immediately.
+**Tradeoff:** worker digging (chosen) vs. instant. M2 shipped instant digging; M3
+made it a worker job with the same dig order.
 
 ## 4. Rooms
 
-A room is a **rectangle you drag on dug floor** and give a type. Each type has a
-minimum size, a cost per tile, and a capacity that grows with its area. Furniture
-appears automatically inside (A5); hand-placing furniture is out of scope until
-Milestone 9.
-
-Validation rules (M2): all tiles must be dug floor, not already in a room, room
-at least its minimum size, connected to the rest of the base by floor, and the
-player can afford it. Removing a room refunds 50% (A6).
-
-Starting room list (A7, kept small on purpose):
+A room is a **rectangle you drag on dug floor** and give a type. Minimum size,
+cost per tile, capacity grows with area. Furniture is auto-placed (A5).
+Validation: all tiles dug floor, not already a room, at least minimum size,
+connected by floor to the Guildmaster's Table, affordable. Removal refunds 50% (A6).
 
 | Room | Does | Unlocked |
 |---|---|---|
-| Command Center | Heart of the base, one only; losing it = loss | Start |
-| Barracks | Staff sleep (Rest need) | Start |
-| Mess Hall | Staff eat (Food need), uses Supplies | Start |
-| Generator Room | Produces Power | Start |
-| Storage | Raises Supplies cap | Start |
-| Laboratory | Scientists make Research | Tier 1 |
-| Security Office | Guards base here; enables cameras | Tier 1 |
-| Operations Room | Launches world operations | Tier 1 |
-| Training Room | Turns Workers into specialists | Tier 2 |
-| Cover Front lobby | The public surface; where visitors arrive | Start (fixed) |
+| Guildmaster's Table | Heart of the guild, one only; a raid reaching it = loss | Start |
+| Bone Bunks | Crew sleep (Rest) | Start |
+| Cellar Kitchen | Crew eat (Food), uses Supplies | Start |
+| Lamp Cistern | Lamp oil: lights rooms, runs hidden-door mechanisms | Start |
+| Fence's Hoard | Holds loot and materials; the vault burglars and raids aim for | Start |
+| Holding Cells | One captive per cell; capture needs a free cell | M4.5 |
+| Cartographer's Crypt | Tinkers make research | Tier 1 |
+| Watchers' Nook | Lookouts see intruders, add warning time, hold a rally flag | Tier 1 |
+| The Long Table | Sends supply runs | Tier 1 |
+| Entrances (hidden doors) | Where everyone comes in; the Merrow Door is fixed at start | Start |
+
+Plus **fittings** on cells: doors, 12 traps (Harm, Delay, Alarm, Reroute,
+Capture) and 6 guardians (mastiffs, rats, eels, bats, the Restless, a Delver
+doorwarden). Catalogues: dungeon-builder pass §2.4–2.5. Room upgrade tiers 1–3
+pay out in lair power, not heist odds. *(A7)*
 
 **Tradeoff:** rectangle zones with auto-furniture (chosen) vs. freely furnished
-rooms. Zones are quick to build and read clearly; they give less creative
-decoration. Furniture placement can be added later without breaking zones.
+rooms. Zones are quick to build and read clearly.
 
-## 5. Employees
+## 5. Crew
 
-Four roles (A8): **Worker** (dig, build, haul, clean), **Scientist** (research),
-**Guard** (security), **Operative** (world operations). Hired from a recruitment
-panel for a signing fee; each has a daily salary.
+Four roles (A8): **Runner** (dig, build, haul, clean, reset traps), **Tinker**
+(research, craft), **Lookout** (watch, guard doors, defend), **Cutpurse** (leads
+supply runs). A fifth, the **Fixer** (visitors, vetting, interrogation), is
+declared in data and switched on later. Hired from candidates or recruit
+visitors; each has a daily wage.
 
-- Staff are **automated**: they pick the nearest, highest-priority job for their
-  role. The player sets priorities per job type, not per person (A9).
-- Three needs: **Rest**, **Food**, **Morale**. Low needs slow work; very low
-  Morale makes them quit.
-- Navigation: grid pathfinding (Godot `AStarGrid2D`).
+- **Work is automated:** crew pick the nearest, highest-priority job for their
+  role. Priorities are set per job type, not per person (A9). Crew on a supply
+  run are off the map.
+- Needs: **Rest**, **Food**, **Loyalty**. Loyalty is the Morale need renamed,
+  with one extra rule: very low Loyalty means a person may **inform on you**
+  (become a turncoat), not only quit. Shown only when low.
+- Navigation: grid pathfinding (`AStarGrid2D`), shared with intruders later
+  (door states, known-cell sets, per-agent costs).
 
-**Tradeoff:** per-job priorities (chosen) vs. micromanaging individuals. Global
-priorities scale to 50+ staff and match "plan, then watch"; you lose fine
-control of one specific person, which few players miss in this genre.
+**Tradeoff:** per-job priorities (chosen) for **work**; defence uses one-off
+orders (see §8). Global priorities scale to 30+ crew and keep the builder central.
 
 ## 6. Resources
 
 | Resource | Source | Spent on | Stored? |
 |---|---|---|---|
-| Funds | Cover front income, operations | Rooms, hiring, salaries | Yes |
-| Power | Generator Rooms | Every powered room | No: capacity vs. demand |
-| Supplies | Ore veins, operations | Mess Hall food, some rooms | Yes, capped by Storage |
-| Intel | Operations | Research boosts, better operations | Yes |
-| Heat | Operations, visitor discoveries | (a threat meter, not spent) | 0–100, decays slowly |
+| Coin | Fences, supply runs, finds | Rooms, hiring, wages | Yes |
+| Lamp oil | Lamp Cistern (supplied by runs) | Lit rooms, door mechanisms | Capacity vs. demand |
+| Supplies | Ore and finds, runs | Cellar Kitchen food, some rooms | Yes, capped by the Hoard |
+| Materials | Supply runs, digging | Doors, traps, shoring, upgrades | Yes |
+| Blueprints | Runs, finds, research | Unlock traps, doors, guardians, rooms | Yes (unlocks) |
+| Suspicion | Lair size, traffic, runs, killings | (a threat meter, not spent) | 0–100, decays slowly |
 
-Power rule: if demand > capacity, the lowest-priority rooms switch off (player
-sets the order; default: Command Center last). This is simpler to read than a
-battery and wires network.
+Oil rule: if demand > supply, the lowest-priority rooms go dark first (player sets
+the order; the Table last). Suspicion is global in the first version;
+per-district Suspicion is later. *(A16)*
 
 ## 7. Research
 
-A small tree of ~18 projects in three branches (A10): **Engineering** (better
-digging, bigger generators, tier unlocks), **Science** (lab speed, staff
-upgrades), **Covert** (cameras, disguises, new operations). Scientists in
-Laboratories produce Research Points; one project at a time, queued.
-Data-driven: every project is one entry in a data file.
+About 18 projects in three branches (A10): **Arcane Lore** (omens, sealed doors,
+the Saint's secrets, the Restless), **Alchemy** (reagents, sleeping smoke, fire,
+water), **Craft** (tools, locks, doors, traps, the survey tool, granite cutting).
+Tinkers in the Cartographer's Crypt make research points; one project at a time.
+One data-file entry per project.
 
-## 8. Visitors and security
+## 8. Visitors, intruders and defence
 
-Visitors come in through the Cover Front lobby. Types (A11): **Inspector**
-(harmless if they only see the front), **Journalist** (wanders, raises Heat if
-they see secret rooms), **Infiltrator** (sneaks to steal or sabotage), and late
-**Raid Team** (fights toward the Command Center).
+Everyone comes in through an entrance and walks the **real map in real time**,
+with the same pathfinder as the crew. They only know cells they have seen or been
+told about. *(A11)*
 
-- Visitor arrival rate rises with Heat.
-- A visitor who **sees** a secret room raises Heat. Doors and cameras control
-  what can be seen.
-- Guards spot, escort out or detain visitors. Combat is simple and automatic:
-  no unit control.
+- **Visitors:** fences, recruits, informants. They should only see your public
+  route; a visitor who learns too much raises Suspicion.
+- **Intruders:** disguised spies (map your lair), rival burglars (go for the
+  Hoard), Watch search parties (hunt hidden doors), raids (go for the Table),
+  rescue parties (free captives).
+- **Seeing:** an intruder is seen in the sight of a Lookout, the Nook, a lit cell
+  or bats, or when it trips a trap. Unseen ones show a fading last-known marker.
+  A path-forecast overlay shows likely routes while you build.
+- **Command:** you can select **any unit** (click, box-select, groups 1–5) and
+  give it an order: move, attack, capture, guard, hold, seal door, retreat. When
+  the order is done, the unit **returns to its previous job and autopilot**.
+  Guardians act on their own (room buttons only). Orders work while paused.
+- **Stances** on defenders decide unordered fights: **Capture** (default),
+  **Kill**, **Hold** (never chase; blocks a one-tile corridor).
+- **Combat is simple and live:** adjacent hostiles roll once per second
+  (`hit_chance = clamp(50 + (my_fight - their_fight) / 2, 10, 90)`), Grit 6–14,
+  so fights last seconds. States: Healthy → Hurt → Downed → Captured, Dead or
+  Recovered. Intruders have Nerve and flee or surrender when it breaks.
+- **Capture** needs a subdue (Capture stance or capture trap), hands to bind and
+  carry, and a free Holding cell. Captives lead to **interrogation, ransom,
+  double agents, recruitment, trade, execution or release**; each day held raises
+  the chance of a rescue party.
+- **No after-action report.** Learning happens live: event feed, alert pings, Tab
+  to jump to alerts, optional intruder trails and fight marks, trap tooltips.
 
-**Tradeoff:** automatic security (chosen) vs. tactical combat. Tactics would be a
-second game to design and balance; automatic security keeps the focus on layout
-("where do I put the Security Office?").
+Micro stays light: no abilities, formations, cover or facing; tuned so a good
+layout with zero orders beats a typical raid.
 
-## 9. World operations
+**Tradeoff:** commandable security with simple live rolls (chosen) vs. tactical
+combat or auto-resolve. Tactics would be a second game; auto-resolve would hide
+the payoff of watching the layout work.
 
-An abstract world screen: **six regions** on a stylised map (A12). Pick an
-operation, assign Operatives, wait a few in-game hours, get a result.
-Each operation shows cost, duration, success chance, reward and Heat gain.
-Examples: Acquire Funds, Gather Intel, Recruit Talent, Steal Technology.
-Success chance improves with Operative skill and Intel spent.
+## 9. Supply runs
 
-**Tradeoff:** abstract menu operations (chosen) vs. moving agents on a live
-map. The abstract version is a menu plus math, cheap to build and to test; it
-is less visual, which a nicer world-map screen can fix in Milestone 9.
+Heists are **supply runs**: a card, not a minigame. Pick a target, pick crew (by
+name is fine), read one risk number. The crew leave the map for a few minutes and
+come back with coin, materials, **blueprints**, recruits or a forecast of the next
+test, or with bad news. Crew who are out are not digging. Targets sit in
+**six districts** of Varrow (A12). Runs raise Suspicion.
+
+**Tradeoff:** cards (chosen) vs. the full heist planner (5 slots, 3 approaches),
+which moves to "later, only if playtests ask for it".
 
 ## 10. Progression
 
-- **Three facility tiers.** Each tier unlocks rooms, research and operations.
-- Tier-ups come from completing a Directive chain plus a research project.
-- **Win:** build and power the Grand Project facility (Tier 3). *(A13)*
-- **Lose:** Command Center reached by a raid, or funds below zero for 3 days.
-- Expected first-win length: 4–6 hours *(A14)*.
+- Room upgrade tiers 1–3 and four depth bands; blueprints and research unlock
+  traps, doors, guardians and rooms.
+- **Win:** steal the Crown Ledger: dig to the Counting House Vault and survive the
+  great raid (first version: 3 stages). *(A13)*
+- **Lose:** a raid reaches the Guildmaster's Table, or coin below zero for 3 days
+  and the crew walk out.
+- Expected first-win length: 6–10 hours *(A14, rechecked: the Undercroft is bigger)*.
 
 ## 11. User interface
 
-- Top bar: Funds, Power (used/capacity), Supplies, Intel, Heat, clock and speed.
-- Bottom bar: Dig, Build (room list), Staff, Research, Operations, Overlays.
-- Right panel: details of whatever is selected (tile, room, person, visitor).
-- Overlays: rooms, power, Heat visibility.
-- Time: pause, 1×, 2×, 3×. Every alert can pause the game (option).
-- Theme: charcoal panels, navy backgrounds, teal text and lines, amber buttons
-  and warnings. Godot's built-in Control nodes and a single Theme resource.
+- Top bar: Coin, Lamp oil (used/capacity), Supplies, Materials, Suspicion
+  (thermometer with rung ticks), clock and speed.
+- Bottom bar (max 6 buttons, grouped tabs): Dig, Build (rooms, doors, traps),
+  Crew, Research, Runs, Overlays.
+- Right panel: whatever is selected; a portrait strip for multi-selection with
+  name, health and stance.
+- Corner event feed with alert pings; Tab cycles alerts.
+- Overlays: rooms, oil, sight (what visitors can see), path forecast, flood,
+  intruder trails.
+- Time: pause, 1×, 2×, 3× on F1–F3; auto-pause options (first sight of a raid,
+  trap fired, captive escaping).
+- Theme: slate panels, soot backgrounds, candle gold buttons, verdigris for
+  information, Watch blue-white only for the Watch. One Godot Theme resource.
 
 ## 12. Save and load
 
 - Save to `user://saves/` as **JSON** with a `save_version` number.
 - One manual slot per name plus an autosave every 5 in-game minutes.
-- Saved: tiles, rooms, staff (role, position, needs, job), resources, research,
-  visitors, operations, clock.
+- Saved: cells (including `level` and fittings), rooms, crew (role, position,
+  needs, job, order queue, stance), resources, research, intruders and captives,
+  runs in flight, clock.
 
-**Tradeoff:** JSON (chosen) vs. Godot's own Resource files. Resource files are
-easier to write but can run code when loaded, so a downloaded save could be
-unsafe; they also break when classes are renamed. JSON is safe, readable and
-version-able, at the cost of writing the conversion code ourselves.
+**Tradeoff:** JSON (chosen) vs. Godot Resource files, which can run code when
+loaded and break on renamed classes. JSON is safe, readable and version-able.
 
-Built at Milestone 8, but every system from M2 keeps its state in plain data so
-saving is not a rewrite.
+Built at Milestone 8, but every system keeps its state in plain data from M2 on.
 
 ## 13. Scope and exclusions
 
 In: everything in sections 3–12, one map, Windows build, English only.
-Out (for this project): multiplayer; free camera rotation or first-person view; possessing or
-directly controlling a unit; tactical combat; story cutscenes and voice acting;
-mod support; consoles and mobile; procedural maps; localisation; online
-services of any kind.
+Out (for this project): multiplayer; free camera rotation or first-person view;
+possessing or steering a unit; tactical combat beyond select-and-order;
+a full heist planner; real stacked levels (later, after M9); story cutscenes and
+voice acting; mod support; consoles and mobile; procedural maps; localisation;
+online services of any kind.
 
-## 14. Art direction (proposal)
+## 14. Art direction
 
-Stylised retro-futurism: 1960s–70s "atomic-age" control rooms. Chunky
-consoles, round screens, riveted bulkheads, cable runs.
+Fantasy catacombs: damp vaulted brick, bone niches, dripping wax, rope, canvas,
+rough timber. Small warm candle pools in the dark; when the Watch comes, cold
+blue-white light sweeps the tunnels.
 
 | Role | Colour | Hex (starting point) |
 |---|---|---|
-| Rock, walls, UI panels | Charcoal | `#2B2D31` |
-| Floors, backgrounds | Dark navy | `#16213A` |
-| Light pools, info text, selection | Teal | `#2EC4B6` |
-| Interactive, alerts, warmth | Amber | `#F2A541` |
-| Danger (sparingly) | Signal red | `#D7263D` |
+| Rock, walls, UI panels | Wet slate | `#2A2F36` |
+| Floors, backgrounds, shadow | Soot black | `#1A1A1F` |
+| Brickwork, danger (sparingly) | Brick red | `#8A3B2E` |
+| Information, selection, a touch of teal | Verdigris | `#4F8A7B` |
+| Interactive items, light pools | Candle gold | `#E0A84A` |
+| The Watch only (lanterns, raids) | Watch light | `#CFE3F0` |
 
-Rules: readable silhouettes first; one scale (1 tile = 1 m; a staff member is
-about 1.8 m); teal = information, amber = act on this. Low-poly, flat or simple
-gradient materials, emissive teal and amber lights. Early development uses
-Godot primitive meshes (boxes, capsules) in these colours. Final models are
-glTF (`.glb`) from Blender. Codex prepares final art from
-requests in `design/asset-requests/`.
+Rules: readable silhouettes first; one scale (1 tile = 1 m; a person is about
+1.8 m); verdigris = information, candle gold = act on this, blue-white = the
+Watch is here. Crew are low, hooded, rounded; the Watch tall and straight with
+plumed helmets and pikes. Low-poly, flat or simple gradient materials. Early
+development uses Godot primitives in these colours; final models are glTF
+(`.glb`). Codex concept art (`/mnt/project-files/undercroft/art/`) and the theme
+plates are reference only; final art comes from requests in
+`design/asset-requests/`.
 
 ---
 
@@ -223,25 +289,42 @@ requests in `design/asset-requests/`.
 
 | # | Assumption | Why | Easy to change later? |
 |---|---|---|---|
-| A1 | Names: "Overlord", cover front "Lower Meridian Water & Power Authority" | Original placeholders | Yes |
-| A2 | Playful tone, no gore | Wide audience, original identity | Yes |
+| A1 | Names: "Overlord" (working title), The Undercroft, Varrow; no public front | Original; lore-bible is canon for names | Yes |
+| A2 | Sly, warm tone, no gore | Wide audience, original identity | Yes |
 | A3 | Sandbox + Directives, one hand-made map | Cheapest path to a full game | Hard after M7 |
-| A4 | 1 m tiles, 64×64 map, 2.5D with orthographic camera and 90° rotation | Your pick; rules stay 2D-grid | Hard after M2 |
+| A4 | 1 m tiles, 64×64 map, 2.5D with orthographic camera and 90° rotation | Rules stay 2D-grid | Hard after M2 |
 | A5 | Furniture auto-placed in rooms | Less art and UI work | Yes |
 | A6 | 50% refund on removal | Mistakes cost something, not everything | Yes (data) |
-| A7 | 10 room types | Enough variety, small art list | Yes (data) |
-| A8 | Four staff roles | One per system | Medium |
-| A9 | Job priorities per type, not per person | Scales, fits "plan then watch" | Medium |
+| A7 | 9 room types + entrances, 12 traps, 6 guardians | A builder's toolbox, small art list | Yes (data) |
+| A8 | Four crew roles (Fixer later) | One per system | Medium |
+| A9 | Work priorities per job type, not per person; defence by one-off orders | Scales; keeps the builder central | Medium |
 | A10 | ~18 research projects, 3 branches | Fits 3 tiers | Yes (data) |
-| A11 | Four visitor types | Covers harmless → hostile | Yes |
-| A12 | Six abstract world regions | Small, menu-driven | Yes |
-| A13 | Win = Grand Project, lose = Command Center raided or broke | Clear ending | Medium |
-| A14 | 4–6 hour first win | Achievable content size | Yes |
+| A11 | Visitors and five intruder types walk the real map | The payoff of a dungeon builder | Medium |
+| A12 | Six districts as supply-run sources | Small, menu-driven | Yes |
+| A13 | Win = Crown Ledger, lose = Table raided or broke | Clear ending | Medium |
+| A14 | 6–10 hour first win | Bigger than the old design | Yes |
+| A15 | One plane with depth bands; `level` field on every cell | Protects M2–M3; stacked floors later | Medium |
+| A16 | Global Suspicion first, per-district later | Biggest data addition deferred | Yes |
 
 ## Decisions already made
 
 - Godot 4.8 stable, GDScript, Windows first, free tools only.
 - Minimal studio rigor; this bible + the brief replace per-system design docs.
-- 2.5D presentation: low-poly 3D, orthographic isometric-angle camera (your pick).
-  Tradeoff you accepted: free lighting, rotation and direct Blender assets, in
-  exchange for more setup and 3D art work than flat sprites.
+- 2.5D presentation: low-poly 3D, orthographic isometric-angle camera.
+- 2026-12-15 (Louis): theme is The Undercroft; no public front; every entrant has
+  an in-world reason.
+- 2026-12-15 (Louis): the primary game is a dungeon builder; heists are
+  supply-run cards that feed building; tests walk the layout.
+- 2026-12-15 (Louis): fully live defence; any unit can be ordered and returns to
+  its job after; stances; simple real-time rolls; capture needs a Holding cell;
+  no after-action report.
+- 2026-12-15 (Louis): Watch Suspicion replaces Heat; Loyalty replaces Morale.
+- 2026-12-15 (Louis): one plane with depth bands now; stacked floors later.
+
+**Superseded text (for the record):** v0.1 had a retro-futuristic HQ under a
+public "cover front" (the Lower Meridian Water & Power Authority), Heat, power
+generators, cameras, world operations in six regions, a Grand Project win, and
+"no unit control" with automatic combat. The dungeon-builder pass said "the
+player never steers a unit"; the live-defence pass recommended ordering only
+defenders and mustered crew. Louis chose any unit, any time, with auto-return to
+the job. All of that old text is replaced above.
