@@ -1,6 +1,7 @@
 # AR-018: The Drowned Court
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** Verified the isometric cutaway as a 1254 × 1254 RGB PNG.
 - **Intended use:** Concept art for the Undercroft deep-dive document, to show Louis the theme. Not a game asset.
 - **Dimensions:** 1254 px square PNG
 - **Grid footprint:** n/a
