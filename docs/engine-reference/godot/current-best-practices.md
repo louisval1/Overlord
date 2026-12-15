@@ -41,6 +41,17 @@ This supplements (not replaces) the agent's built-in knowledge.
 
 - **Script backtracing**: Detailed call stacks available even in Release builds
 
+## GDScript (4.8)
+
+- A script may not `extends` one of its own inner classes; split it into a file and `extends "res://path.gd"`.
+
+## UI and Input (4.8)
+
+- `Alt+Enter` fullscreen is built in (`ui_toggle_fullscreen`); rebind it in the Input Map instead of writing a toggle.
+- New projects default to the **Balloon** focus strategy (`gui/common/auto_focus_strategy`); check keyboard focus order in menus.
+
+Source: https://github.com/godotengine/godot-docs/blob/4.8/tutorials/migrating/upgrading_to_godot_4.8.rst (checked 2026-12-15).
+
 ## GDScript (4.7)
 
 - **An override of a typed method inherits its return type**, so it needs an

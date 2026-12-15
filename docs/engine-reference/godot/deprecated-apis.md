@@ -40,6 +40,16 @@ with the "Use Instead" column.
 | `AudioEffectSpectrumAnalyzer.tap_back_pos` | — | 4.7 | Removed |
 | `EditorSceneFormatImporter.IMPORT_*` constants | `EditorSceneFormatImporter.ImportFlags` enum | 4.7 | Same names, now in an enum |
 
+## Added in 4.8
+
+| Deprecated | Use instead | Since |
+|------------|-------------|-------|
+| `EditorInterface.get_editor_main_screen()` | Editor docks (`EditorDock`); main screens are docks now | 4.8 |
+| Custom fullscreen-toggle input code | Built-in `ui_toggle_fullscreen` action | 4.8 |
+| `Node3D._enter_world` / `_exit_world` (removed) | `NOTIFICATION_ENTER_WORLD` / `NOTIFICATION_EXIT_WORLD` | 4.8 |
+
+Source: https://github.com/godotengine/godot-docs/blob/4.8/tutorials/migrating/upgrading_to_godot_4.8.rst (checked 2026-12-15).
+
 ## Patterns (Not Just APIs)
 
 | Deprecated Pattern | Use Instead | Why |

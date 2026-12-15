@@ -1,8 +1,36 @@
 # Godot — Breaking Changes
 
-Last verified: 2026-10-17 (4.6 → 4.7 and the section dates); 2026-02-12 (older sections)
+Last verified: 2026-12-15 (4.7 → 4.8); 2026-10-17 (4.6 → 4.7 and the section dates); 2026-02-12 (older sections)
 
 Changes between Godot versions, focused on post-LLM-cutoff changes (4.4+).
+
+## 4.7 → 4.8 (Dec 2026 — POST-CUTOFF, HIGH RISK)
+
+From the official migration guide (https://github.com/godotengine/godot-docs/blob/4.8/tutorials/migrating/upgrading_to_godot_4.8.rst, checked 2026-12-15; it says most 4.7
+projects "should be relatively safe to migrate"). Only rows that can touch a 2D
+GDScript project are marked; XR, Android, audio-effect and C# rows are summarised.
+
+| Subsystem | Change | Details |
+|-----------|--------|---------|
+| GDScript | Inheriting from your own inner class | Now an explicit error. Use `extends "res://path.gd"` instead. **GDScript breaks** |
+| GDScript | `GDScriptTextDocument.codeLens` / `colorPresentation` / `foldingRange` | Removed (were unimplemented stubs). Editor-tooling only |
+| Rendering | `Image.compress()` / `compress_from_channels()` | Parameter `astc_format` replaced by `profile`. **GDScript breaks** if passed by name/position for ASTC |
+| Rendering | `DisplayServer.get_display_cutouts()` / `get_display_safe_area()` | New optional `screen` parameter |
+| Rendering | Depth buffer resolve | Only resolved after the transparent pass when `access_resolved_depth` is true |
+| Animation | `AnimationNodeBlendSpace2D.triangles` | Property removed (C# breaks; GDScript compatible) |
+| Core | `ClassDB.can_instantiate()` | No longer considers global class script names; use `ProjectSettings.get_global_class_list()` |
+| 3D | `Node3D._enter_world` / `_exit_world` | Removed; use `NOTIFICATION_ENTER_WORLD` / `NOTIFICATION_EXIT_WORLD` |
+| Input | Built-in fullscreen toggle | `Alt+Enter` toggles fullscreen by default (`ui_toggle_fullscreen` action; disable with `display/window/size/enable_toggle_fullscreen_shortcut`). Don't hand-roll one |
+| Input | Gamepad gyro | Auto-calibration on by default |
+| Editor | Main screens are now docks | `ScriptEditor` now inherits `EditorDock`; `EditorInterface.get_editor_main_screen()` deprecated |
+| .NET | Minimum .NET 10 | Not relevant to GDScript projects |
+| Defaults (new projects) | GUI focus strategy | `gui/common/auto_focus_strategy` = **Balloon** |
+| Defaults (new projects) | Joypads on unfocused window | Ignored (`input_devices/joypads/ignore_joypad_on_unfocused_application`) |
+| Defaults (new projects) | Multi-bounce AO | Enabled (3D Forward+ only) |
+
+NOT SOURCEABLE — 2D, TileMapLayer, Navigation and Physics: the guide lists no
+4.8 changes under these headings. That is not proof they are unchanged; check
+the 4.8 class reference before relying on a 4.7-era claim there.
 
 ## 4.6 → 4.7 (Jun 2026 — POST-CUTOFF, HIGH RISK)
 
@@ -108,6 +136,8 @@ change behaviour or defaults. The guide lists no deprecations.
 | Animation | AnimationMixer base class | AnimationPlayer and AnimationTree now extend AnimationMixer |
 
 ## Sources
+
+- 4.7 → 4.8 migration guide: https://github.com/godotengine/godot-docs/blob/4.8/tutorials/migrating/upgrading_to_godot_4.8.rst (checked 2026-12-15)
 
 - Official docs: https://docs.godotengine.org/en/stable/
 - 4.6→4.7 migration: https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.7.html
