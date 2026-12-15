@@ -132,7 +132,7 @@ func _ready() -> void:
 	_service.worker_cells_source = Callable(_staff, "worker_cells")
 	_service.room_placed.connect(_on_room_changed_placed)
 	_service.room_removed.connect(_on_room_changed_removed)
-	_tools = ToolController.new(_map, _catalog, _construction, _service)
+	_tools = ToolController.new(_map, _catalog, _construction, _service, _furniture_service, _furniture_registry)
 	_hud.bind_tools(_tools, _construction.status_seconds)
 	_hud.bind_construction(_service)
 	_staff_panel = StaffPanel.new()
@@ -213,6 +213,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tools.set_tool(ToolController.Tool.PLACE_ROOM)
 	elif event.is_action_pressed(&"tool_remove"):
 		_tools.set_tool(ToolController.Tool.REMOVE)
+	elif event.is_action_pressed(&"tool_furniture"):
+		_tools.set_tool(ToolController.Tool.FURNITURE)
+	elif event.is_action_pressed(&"rotate_piece"):
+		_tools.rotate_piece()
 
 
 ## Dig drag in designate mode: one job per diggable cell (M3 spec 4.3).

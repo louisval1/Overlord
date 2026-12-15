@@ -39,8 +39,18 @@ signal place_preview(rect: Rect2i, result: PlacementResult)
 signal room_type_selected(type_id: StringName)
 ## Emitted when a placement or removal was refused, with the player-facing text.
 signal action_failed(text: String)
+## FURNITURE tool: what placing the chosen piece at the hovered cell would do.
+signal furniture_preview(piece_id: StringName, origin: Vector2i, rotation: int, result: FurnitureResult)
+## The furniture preview should disappear (cancel, tool change, pointer off map).
+signal furniture_preview_cleared
+## A piece was chosen (&"" = none) or its rotation changed.
+signal furniture_piece_selected(piece_id: StringName, rotation: int)
+## A piece was placed (unbuilt, paid).
+signal furniture_placed(placed: PlacedFurniture)
+## A furniture placement was refused, with the player-facing text.
+signal placement_refused(text: String)
 
-enum Tool { SELECT, DIG, PLACE_ROOM, REMOVE }
+enum Tool { SELECT, DIG, PLACE_ROOM, REMOVE, FURNITURE }
 
 ## Currently selected cell (INVALID_CELL = none).
 var selected_cell := GridMath.INVALID_CELL
@@ -54,12 +64,20 @@ var _drag_anchor := GridMath.INVALID_CELL
 var _drag_cell := GridMath.INVALID_CELL
 var _service: ConstructionService
 var _room_type: StringName = &""
+var _furniture_service: FurnitureService
+var _furniture_registry: FurnitureRegistry
+var _piece_id: StringName = &""
+var _rotation: int = 0
+var _hover_cell := GridMath.INVALID_CELL
 
 
 ## Creates a controller over a map and catalog (injected for testability).
 ## The construction config says what a dug cell becomes; without one, digging
 ## does nothing.
-func _init(map: MapData, catalog: TileCatalog, config: ConstructionConfig = null, service: ConstructionService = null) -> void:
+func _init(map: MapData, catalog: TileCatalog, config: ConstructionConfig = null, service: ConstructionService = null,
+		furniture_service: FurnitureService = null, furniture_registry: FurnitureRegistry = null) -> void:
+	_furniture_service = furniture_service
+	_furniture_registry = furniture_registry
 	_map = map
 	_catalog = catalog
 	_service = service
@@ -77,6 +95,8 @@ func set_tool(tool: Tool) -> void:
 	if tool == _tool:
 		return
 	_end_drag()
+	if _tool == Tool.FURNITURE:
+		furniture_preview_cleared.emit()
 	_tool = tool
 	tool_changed.emit(tool)
 	if tool == Tool.PLACE_ROOM and _room_type == &"" and _service != null:
@@ -102,7 +122,67 @@ func room_type() -> StringName:
 
 ## Pointer moved over a cell (INVALID_CELL when over nothing).
 func hover(cell: Vector2i) -> void:
+	_hover_cell = cell
 	hover_changed.emit(cell)
+	if _tool == Tool.FURNITURE:
+		_emit_furniture_preview()
+
+
+## Chooses the furniture piece to place and switches to the FURNITURE tool
+## (inert and ignored when furniture is not wired). Keeps the rotation.
+func select_piece(piece_id: StringName) -> void:
+	if not _furniture_ready():
+		return
+	_piece_id = piece_id
+	set_tool(Tool.FURNITURE)
+	furniture_piece_selected.emit(_piece_id, _rotation)
+	_emit_furniture_preview()
+
+
+## Piece the FURNITURE tool places (&"" = none).
+func piece() -> StringName:
+	return _piece_id
+
+
+## Turns the piece one 90 degree step (rotation 0-3). Only in the FURNITURE tool.
+func rotate_piece() -> void:
+	if _tool != Tool.FURNITURE or not _furniture_ready():
+		return
+	_rotation = (_rotation + 1) % 4
+	furniture_piece_selected.emit(_piece_id, _rotation)
+	_emit_furniture_preview()
+
+
+## Current piece rotation, 0-3.
+func rotation() -> int:
+	return _rotation
+
+
+func _furniture_ready() -> bool:
+	return _furniture_service != null and _furniture_registry != null and _service != null
+
+
+func _emit_furniture_preview() -> void:
+	if not _furniture_ready() or _piece_id == &"" or not _map.in_bounds(_hover_cell):
+		furniture_preview_cleared.emit()
+		return
+	var room: PlacedRoom = _service.room_at(_hover_cell)
+	var room_id: int = room.id if room != null else -1
+	furniture_preview.emit(_piece_id, _hover_cell, _rotation,
+		_furniture_service.validate(_piece_id, room_id, _hover_cell, _rotation))
+
+
+func _place_furniture(cell: Vector2i) -> void:
+	if not _furniture_ready() or _piece_id == &"" or not _map.in_bounds(cell):
+		return
+	var room: PlacedRoom = _service.room_at(cell)
+	var room_id: int = room.id if room != null else -1
+	var res: FurnitureResult = _furniture_service.try_place(_piece_id, room_id, cell, _rotation)
+	if res.ok:
+		furniture_placed.emit(res.item)
+	else:
+		placement_refused.emit(res.text)
+	_emit_furniture_preview()
 
 
 ## True while a dig drag is in progress.
@@ -126,6 +206,8 @@ func press(cell: Vector2i) -> void:
 				_emit_drag()
 		Tool.REMOVE:
 			_remove_at(cell)
+		Tool.FURNITURE:
+			_place_furniture(cell)
 
 
 ## Pointer moved while the primary button is held: resizes the dig rectangle.
@@ -175,6 +257,11 @@ func cancel() -> void:
 	if _dragging:
 		_end_drag()
 		return
+	if _tool == Tool.FURNITURE and _piece_id != &"":
+		_piece_id = &""
+		furniture_preview_cleared.emit()
+		furniture_piece_selected.emit(_piece_id, _rotation)
+		return
 	_select(GridMath.INVALID_CELL)
 
 
@@ -220,6 +307,13 @@ func _can_place() -> bool:
 func _remove_at(cell: Vector2i) -> void:
 	if _service == null:
 		return
+	if _furniture_ready():
+		var item: PlacedFurniture = _furniture_registry.at_cell(cell)
+		if item != null:
+			var res: Dictionary = _furniture_service.try_remove(item.id)
+			if not bool(res["ok"]):
+				action_failed.emit(String(res["text"]))
+			return
 	var room: PlacedRoom = _service.room_at(cell)
 	if room == null:
 		return

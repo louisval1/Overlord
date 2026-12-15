@@ -1,7 +1,7 @@
 {
   "_doc": "HUD strings. texts = player-facing strings (%s / %d are filled in by the HUD); the controls hint must fit left of the info panel. Resource bar: label_coin, label_oil, label_dark, label_supplies. dark_tint = how far dark rooms fade to soot (0-1).",
   "texts": {
-    "controls_hint": "WASD/edge: pan  Wheel: zoom  Q/E: rotate  1-4: tools  Space: pause  F1-F3: speed  Dig tool: left-drag marks, right-drag clears  Esc: cancel",
+    "controls_hint": "WASD/edge: pan  Wheel: zoom  Q/E: rotate  1-4: tools  F: furniture  R: rotate piece  Space: pause  F1-F3: speed  Dig tool: left-drag marks, right-drag clears  Esc: cancel",
     "worker_skill": "Skill: %.2f",
     "worker_state": "State: %s",
     "worker_job": "Job: %s",
