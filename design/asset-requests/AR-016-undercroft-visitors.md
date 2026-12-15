@@ -1,6 +1,7 @@
 # AR-016: Visitors at the door
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** Verified the six-visitor lineup as a 1254 × 1254 opaque RGB PNG.
 - **Intended use:** Concept art for the Undercroft deep-dive document, to show Louis the theme. Not a game asset.
 - **Dimensions:** 1254 px square PNG
 - **Grid footprint:** n/a
