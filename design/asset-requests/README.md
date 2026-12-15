@@ -24,6 +24,17 @@ don't need a request; requests are for art that replaces them.
 | AR-022 | Lamp Cistern room set (2 × 2) | M2 | approved (models delivered) |
 | AR-023 | Fence's Hoard room set (2 × 2) | M2 | approved (models delivered) |
 | AR-024 | Runner status icons (8, 64 px) | gate tuning | requested |
+| AR-025 | Zone furniture cleanup, zone floor tiles and modular walls | M2 | requested |
+| AR-026 | Rock, ore and bedrock blocks (replaces AR-001) | M1 map | requested |
+| AR-027 | Holding Cells room set | M4.5 | requested |
+| AR-028 | Crew rig pilot: the Runner (also the shared skeleton) | M3 (live now) | requested |
+| AR-029 | Rival burglar and the first two traps | M4.5 | queued (see priority) |
+| AR-030 | Doors, Merrow Door and hidden-door frame | M4.5 | requested |
+| AR-031 | UI icons: resources, needs, orders, stances | M4 to M4.5 | requested |
+| AR-032 | Alert icons, map markers and research marks | M4.5 and M5 | queued (see priority) |
+| AR-033 | Cartographer's Crypt set | M5 | queued (see priority) |
+| AR-034 | Watchers' Nook set | M5 | queued (see priority) |
+| AR-035 | The Long Table set | M7 | queued (see priority) |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 
