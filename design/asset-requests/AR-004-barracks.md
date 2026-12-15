@@ -1,6 +1,7 @@
 # AR-004: Barracks room set
 
-- **Status:** queued (do not start until AR-003 stage 1 and 2 are approved by Claude)
+- **Status:** delivered (stage 2)
+- **Delivery note:** Concept sheet, Blender preview and five GLBs delivered under 2,000 triangles each. For preview alignment place wall_corner at Godot (0.04, 0, 0.04) relative to floor_2x3 and furniture at floor height 0.15 m.
 - **Intended use:** Auto-placed furniture and floor/wall dressing inside the Barracks (Milestone 2).
 - **Dimensions:** Room 2 × 3 m, props ≤ 2.4 m tall; staff ≈ 1.8 m for scale
 - **Grid footprint:** 2 × 3 tiles (proposed; may change)
