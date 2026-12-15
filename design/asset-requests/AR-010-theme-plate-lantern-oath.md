@@ -1,6 +1,7 @@
 # AR-010: Theme concept plate, The Lantern Oath
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** Created with the built-in image generator and verified as an opaque 1254 × 1254 PNG at the requested path.
 - **Intended use:** One hero illustration for the theme-options document (design/theme-options.md). Louis uses it to choose the game's theme. Not a game asset.
 - **Dimensions:** 1254 px square PNG
 - **Grid footprint:** n/a
