@@ -1,6 +1,9 @@
 # AR-035: The Long Table set
 
-- **Status:** queued (see priority)
+- **Status:** delivered
+- **Delivery:** Built with `tools/asset-pipeline/blender/long_table.py` in Blender 5.3. Files in `assets/models/rooms/long_table/` include `model-preview.png` and the following models (exported triangles).
+  - `long_table.glb` (1,312), `chair_plain.glb` (336), `run_board.glb` (856), `lantern_stand.glb` (576)
+  - `floor_tile.glb` (140), `wall_straight.glb` (492), `wall_corner_outer.glb` (996), `wall_corner_inner.glb` (996)
 - **Priority:** P2 (queued). Needed by M7. Forecast art: made ahead of the code, so only stable designs; wiring into Godot is Claude's job.
 - **Intended use:** P2. Sends supply runs: planning table with run cards.
 - **Dimensions:** Long table 3 x 1; chair 1 x 1; run-board 2 x 0 (wall); lantern stand 1 x 1
