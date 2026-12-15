@@ -13,6 +13,8 @@ var _map_view: MapView
 var _camera_rig: CameraRig
 var _hud: Hud
 var _wallet: Wallet
+var _supplies_cap: SuppliesCap
+var _oil_store: OilStore
 var _tools: ToolController
 var _construction: ConstructionConfig
 var _registry: RoomRegistry
@@ -62,6 +64,8 @@ func _ready() -> void:
 	_registry = RoomRegistry.new()
 	var room_catalog: RoomCatalog = RoomCatalog.load_file()
 	_service = ConstructionService.new(_map, _catalog, room_catalog, _registry, _wallet, EconomyConfig.load_file().refund_rate)
+	_supplies_cap = SuppliesCap.new(EconomyConfig.load_file(), _registry, _wallet)
+	_oil_store = OilStore.new(EconomyConfig.load_file(), _registry)
 	_map_view.bind_rooms(_registry, room_catalog)
 	var sim_config: SimConfig = SimConfig.load_file()
 	_clock = SimClock.new(sim_config)
