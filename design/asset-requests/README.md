@@ -21,7 +21,7 @@ don't need a request; requests are for art that replaces them.
 | AR-019 | Guildmaster's Table room set (Undercroft art PILOT, 3 × 3) | M2 | approved (models delivered) |
 | AR-020 | Bone Bunks room set (2 × 3) | M2 | approved (models delivered) |
 | AR-021 | Cellar Kitchen room set (3 × 3) | M2 | approved (models delivered) |
-| AR-022 | Lamp Cistern room set (2 × 2) | M2 | approved (models delivered) |
+| AR-022 | Lamp Cistern room set (2 × 2) | M2 | retired (lamp oil and Cistern removed; files unused) |
 | AR-023 | Fence's Hoard room set (2 × 2) | M2 | approved (models delivered) |
 | AR-024 | Runner status icons (8, 64 px) | gate tuning | approved (delivered) |
 | AR-025 | Zone furniture cleanup, zone floor tiles and modular walls | M2 | approved (delivered) |
@@ -74,3 +74,5 @@ Notes: each room has a `floor_*` piece and a vaulted `wall_corner` (about 0.12 m
 | AR-031 | `assets/ui/icons/{resources,needs,orders,stances}/` one PNG per meaning plus `atlas_<group>.png` |
 
 Review note: the lamp-oil icon is a flask that can read as a potion; swap for a lamp or oil-drop glyph in a later polish pass.
+
+Retired 2026-12-15 (lamp oil removed, light comes from placed lamp furniture): AR-022 Lamp Cistern, the `oil_tank`, `oil_tank_small`, `hand_pump`, `oil_drum_rack` pieces and the `lamp_oil` icon in AR-031. Files stay in the repo but are unused; make no more oil art.

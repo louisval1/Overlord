@@ -1,6 +1,6 @@
 # AR-022: Lamp Cistern room set
 
-- **Status:** approved by Claude 2026-12-15 (Louis to confirm). Style notes: brick reads more orange than #8A3B2E in renders; tune in-engine or in a later pass.
+- **Status:** retired 2026-12-15 (Louis: lamps are furniture, no oil upkeep; Lamp Cistern removed). Files in assets/models/rooms/lamp_cistern/ are unused.
 - **Delivery note:** Concept sheet, seven GLBs and preview built with imagegen and lamp_cistern.py. Hide Flames for unlit lamps or OilFull for low oil, and place hand_pump at tier 2.
 - **Intended use:** Furniture auto-placed in Lamp Cistern (stores lamp oil, lights rooms, runs hidden-door mechanisms, pump at tier 2). Reads as a damp oil cistern with brass fittings.
 - **Dimensions:** Oil tank (riveted copper and timber vat) 1.2 × 1.2 × 1.6 m; hand pump with pipe 0.5 × 0.5 × 1.2 m; oil-drum rack 1.0 × 0.5 × 0.9 m; lamp rack (rows of unlit oil lamps) 1.0 × 0.3 × 1.2 m; chain-and-counterweight hidden-door mechanism 0.6 × 0.4 × 2.0 m; floor section 2 × 2 m with a shallow drain channel; vaulted wall corner 3 m (reuse AR-019)
