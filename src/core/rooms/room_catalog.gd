@@ -81,6 +81,11 @@ func min_size(id: StringName) -> Vector2i:
 	return Vector2i(int(pair[0]), int(pair[1]))
 
 
+## Placeholder colour of the type (charcoal for unknown types or bad values).
+func color_of(id: StringName) -> Color:
+	return Color.from_string(String(_def(id).get("color", "")), Color("#2B2D31"))
+
+
 ## True if only one room of this type may exist.
 func is_unique(id: StringName) -> bool:
 	return bool(_def(id).get("unique", false))

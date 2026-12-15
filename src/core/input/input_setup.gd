@@ -17,6 +17,8 @@ const DEFAULT_BINDINGS: Dictionary = {
 	&"select": [{"mouse": MOUSE_BUTTON_LEFT}],
 	&"tool_select": [KEY_1],
 	&"tool_dig": [KEY_2],
+	&"tool_place": [KEY_3],
+	&"tool_remove": [KEY_4],
 	&"cancel": [KEY_ESCAPE, {"mouse": MOUSE_BUTTON_RIGHT}],
 }
 

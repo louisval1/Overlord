@@ -15,6 +15,8 @@ var _hud: Hud
 var _wallet: Wallet
 var _tools: ToolController
 var _construction: ConstructionConfig
+var _registry: RoomRegistry
+var _service: ConstructionService
 
 
 func _ready() -> void:
@@ -46,8 +48,15 @@ func _ready() -> void:
 	_wallet = Wallet.new(EconomyConfig.load_file().start_funds)
 	_hud.bind_wallet(_wallet)
 	_construction = ConstructionConfig.load_file()
-	_tools = ToolController.new(_map, _catalog, _construction)
+	_registry = RoomRegistry.new()
+	var room_catalog: RoomCatalog = RoomCatalog.load_file()
+	_service = ConstructionService.new(_map, _catalog, room_catalog, _registry, _wallet, EconomyConfig.load_file().refund_rate)
+	_map_view.bind_rooms(_registry, room_catalog)
+	_tools = ToolController.new(_map, _catalog, _construction, _service)
 	_hud.bind_tools(_tools, _construction.status_seconds)
+	_hud.bind_construction(_service)
+	_tools.place_preview.connect(_map_view.show_place_preview)
+	_tools.drag_ended.connect(_map_view.hide_place_preview)
 	_tools.drag_changed.connect(_on_drag_changed)
 	_tools.drag_ended.connect(_map_view.hide_drag_preview)
 	_tools.hover_changed.connect(_map_view.show_hover)
@@ -79,6 +88,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tools.set_tool(ToolController.Tool.SELECT)
 	elif event.is_action_pressed(&"tool_dig"):
 		_tools.set_tool(ToolController.Tool.DIG)
+	elif event.is_action_pressed(&"tool_place"):
+		_tools.set_tool(ToolController.Tool.PLACE_ROOM)
+	elif event.is_action_pressed(&"tool_remove"):
+		_tools.set_tool(ToolController.Tool.REMOVE)
 
 
 func _on_drag_changed(rect: Rect2i, diggable_count: int) -> void:
@@ -145,7 +158,10 @@ func _add_environment() -> void:
 ## --evidence-rotate=N turns the view N steps; --evidence-select=X,Y selects
 ## and hovers that cell; --evidence-tool=select|dig picks the tool;
 ## --evidence-drag=x1,y1,x2,y2 leaves a dig drag in progress (preview shown);
-## --evidence-dig=x1,y1,x2,y2 digs that rectangle. Ignored in normal play.
+## --evidence-dig=x1,y1,x2,y2 digs that rectangle;
+## --evidence-place=type,x1,y1,x2,y2 places a room through the service;
+## --evidence-preview=type,x1,y1,x2,y2 leaves a placement preview showing;
+## --evidence-remove=x,y removes the room at that cell. Ignored in normal play.
 func _apply_evidence_args(args: PackedStringArray) -> void:
 	for arg: String in args:
 		if arg.begins_with("--evidence-rotate="):
@@ -163,6 +179,15 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			_evidence_drag(arg.get_slice("=", 1), false)
 		elif arg.begins_with("--evidence-dig="):
 			_evidence_drag(arg.get_slice("=", 1), true)
+		elif arg.begins_with("--evidence-place="):
+			_evidence_room(arg.get_slice("=", 1), true)
+		elif arg.begins_with("--evidence-preview="):
+			_evidence_room(arg.get_slice("=", 1), false)
+		elif arg.begins_with("--evidence-remove="):
+			var cell_parts: PackedStringArray = arg.get_slice("=", 1).split(",")
+			if cell_parts.size() == 2:
+				_tools.set_tool(ToolController.Tool.REMOVE)
+				_tools.click(Vector2i(int(cell_parts[0]), int(cell_parts[1])))
 
 
 func _evidence_drag(spec: String, apply: bool) -> void:
@@ -175,3 +200,18 @@ func _evidence_drag(spec: String, apply: bool) -> void:
 	_tools.drag_to(end)
 	if apply:
 		_tools.release(end)
+
+
+func _evidence_room(spec: String, apply: bool) -> void:
+	var p: PackedStringArray = spec.split(",")
+	if p.size() != 5:
+		return
+	var type_id := StringName(p[0])
+	var start := Vector2i(int(p[1]), int(p[2]))
+	var end := Vector2i(int(p[3]), int(p[4]))
+	if apply:
+		_service.try_place(type_id, CellRect.from_cells(start, end, _map.size()))
+		return
+	_tools.select_room_type(type_id)
+	_tools.press(start)
+	_tools.drag_to(end)

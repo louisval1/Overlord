@@ -92,7 +92,7 @@ func test_click_on_toolbar_does_not_dig() -> void:
 	assert_int(main._map.count_kind(&"floor")).is_equal(floors_before)
 
 
-func test_toolbar_buttons_switch_tool_and_future_tools_are_disabled() -> void:
+func test_toolbar_buttons_switch_tool_and_place_and_remove_buttons_are_enabled() -> void:
 	var runner := scene_runner(MAIN_SCENE)
 	await runner.simulate_frames(5)
 	var main: Node = runner.scene()
@@ -100,10 +100,12 @@ func test_toolbar_buttons_switch_tool_and_future_tools_are_disabled() -> void:
 	var dig: Button = toolbar.find_child("Tool_Dig", true, false)
 	var room: Button = toolbar.find_child("Tool_Place room", true, false)
 	var remove: Button = toolbar.find_child("Tool_Remove", true, false)
-	assert_bool(room.disabled).is_true()
-	assert_str(room.tooltip_text).is_equal("Coming soon")
-	assert_bool(remove.disabled).is_true()
-	assert_str(remove.tooltip_text).is_equal("Coming soon")
+	assert_bool(room.disabled).is_false()
+	assert_bool(remove.disabled).is_false()
+	room.pressed.emit()
+	assert_int(main._tools.current_tool()).is_equal(ToolController.Tool.PLACE_ROOM)
+	remove.pressed.emit()
+	assert_int(main._tools.current_tool()).is_equal(ToolController.Tool.REMOVE)
 	dig.pressed.emit()
 	assert_int(main._tools.current_tool()).is_equal(ToolController.Tool.DIG)
 	runner.simulate_key_pressed(KEY_1)

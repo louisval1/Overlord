@@ -1,9 +1,11 @@
 class_name ToolController
 extends RefCounted
 ## Routes click / hover / cancel to the active tool. Pure logic: it reports
-## results through signals and never touches nodes. SELECT and DIG act so far;
-## PLACE_ROOM and REMOVE arrive in Milestone 2 batches 3-4.
+## results through signals and never touches nodes.
 ## DIG: press starts a rectangle drag, motion resizes it, release digs it once.
+## PLACE_ROOM: same drag, but the preview carries a PlacementResult and release
+## calls ConstructionService.try_place once. REMOVE: a click removes the room
+## under the cell. Cancel abandons a drag with no change.
 
 ## Emitted after the hovered cell changed (INVALID_CELL = none).
 signal hover_changed(cell: Vector2i)
@@ -21,6 +23,14 @@ signal drag_ended
 ## Emitted after a dig applied, with how many cells were dug (never 0).
 signal dug(count: int)
 
+## Emitted while a room drag starts or changes: the normalised rectangle and
+## what placing it would do (ok, reason text, bad cells, cost).
+signal place_preview(rect: Rect2i, result: PlacementResult)
+## Emitted after the room type to place changed.
+signal room_type_selected(type_id: StringName)
+## Emitted when a placement or removal was refused, with the player-facing text.
+signal action_failed(text: String)
+
 enum Tool { SELECT, DIG, PLACE_ROOM, REMOVE }
 
 ## Currently selected cell (INVALID_CELL = none).
@@ -32,14 +42,17 @@ var _config: ConstructionConfig
 var _dragging: bool = false
 var _drag_anchor := GridMath.INVALID_CELL
 var _drag_cell := GridMath.INVALID_CELL
+var _service: ConstructionService
+var _room_type: StringName = &""
 
 
 ## Creates a controller over a map and catalog (injected for testability).
 ## The construction config says what a dug cell becomes; without one, digging
 ## does nothing.
-func _init(map: MapData, catalog: TileCatalog, config: ConstructionConfig = null) -> void:
+func _init(map: MapData, catalog: TileCatalog, config: ConstructionConfig = null, service: ConstructionService = null) -> void:
 	_map = map
 	_catalog = catalog
+	_service = service
 	_config = config if config != null else ConstructionConfig.new()
 
 
@@ -48,13 +61,33 @@ func current_tool() -> Tool:
 	return _tool
 
 
-## Switches tool.
+## Switches tool. Entering PLACE_ROOM with no room type chosen picks the
+## first unlocked type (the Command Center in the shipped data).
 func set_tool(tool: Tool) -> void:
 	if tool == _tool:
 		return
 	_end_drag()
 	_tool = tool
 	tool_changed.emit(tool)
+	if tool == Tool.PLACE_ROOM and _room_type == &"" and _service != null:
+		var ids: Array[StringName] = _service.room_catalog().unlocked_ids()
+		if not ids.is_empty():
+			select_room_type(ids[0])
+
+
+## Chooses the room type to place and switches to the PLACE_ROOM tool.
+func select_room_type(type_id: StringName) -> void:
+	_end_drag()
+	var changed: bool = type_id != _room_type
+	_room_type = type_id
+	if changed:
+		room_type_selected.emit(type_id)
+	set_tool(Tool.PLACE_ROOM)
+
+
+## Room type that PLACE_ROOM places (&"" = none yet).
+func room_type() -> StringName:
+	return _room_type
 
 
 ## Pointer moved over a cell (INVALID_CELL when over nothing).
@@ -73,14 +106,14 @@ func press(cell: Vector2i) -> void:
 	match _tool:
 		Tool.SELECT:
 			_select(cell)
-		Tool.DIG:
-			if _map.in_bounds(cell):
+		Tool.DIG, Tool.PLACE_ROOM:
+			if _map.in_bounds(cell) and (_tool == Tool.DIG or _can_place()):
 				_dragging = true
 				_drag_anchor = cell
 				_drag_cell = cell
 				_emit_drag()
-		_:
-			pass # Other tools are added in later batches.
+		Tool.REMOVE:
+			_remove_at(cell)
 
 
 ## Pointer moved while the primary button is held: resizes the dig rectangle.
@@ -100,7 +133,14 @@ func release(cell: Vector2i) -> void:
 	if cell != GridMath.INVALID_CELL:
 		_drag_cell = cell
 	var rect: Rect2i = _drag_rect()
+	var placing: bool = _tool == Tool.PLACE_ROOM
 	_end_drag()
+	if placing:
+		if _service != null:
+			var result: PlacementResult = _service.try_place(_room_type, rect)
+			if not result.ok:
+				action_failed.emit(result.text)
+		return
 	var cells: Array[Vector2i] = DigRules.dig_rect(_map, _catalog, rect, _config.dug_kind)
 	if not cells.is_empty():
 		dug.emit(cells.size())
@@ -125,8 +165,26 @@ func _drag_rect() -> Rect2i:
 	return CellRect.from_cells(_drag_anchor, _drag_cell, _map.size())
 
 
+func _can_place() -> bool:
+	return _service != null and _room_type != &""
+
+
+func _remove_at(cell: Vector2i) -> void:
+	if _service == null:
+		return
+	var room: PlacedRoom = _service.room_at(cell)
+	if room == null:
+		return
+	var outcome: Dictionary = _service.try_remove(room.id)
+	if not bool(outcome["ok"]):
+		action_failed.emit(String(outcome["text"]))
+
+
 func _emit_drag() -> void:
 	var rect: Rect2i = _drag_rect()
+	if _tool == Tool.PLACE_ROOM:
+		place_preview.emit(rect, _service.validate(_room_type, rect))
+		return
 	drag_changed.emit(rect, DigRules.count_diggable(_map, _catalog, rect))
 
 

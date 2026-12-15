@@ -12,6 +12,12 @@ const ROCK_INSET: float = 0.03
 const MARKER_LIFT: float = 0.02
 ## Opacity of the drag rectangle preview.
 const DRAG_ALPHA: float = 0.4
+## Room placeholder slab: thickness and edge gap (metres).
+const ROOM_SLAB_HEIGHT: float = 0.06
+const ROOM_INSET: float = 0.06
+## Opacity of the room placement preview and of its bad-cell overlay.
+const PLACE_ALPHA: float = 0.45
+const BAD_CELL_ALPHA: float = 0.7
 
 ## Kind id -> its MultiMeshInstance3D layer (absent when no cell has the kind).
 var _layers: Dictionary = {}
@@ -20,6 +26,12 @@ var _catalog: TileCatalog
 var _hover_marker: MeshInstance3D
 var _select_marker: MeshInstance3D
 var _drag_preview: MeshInstance3D
+var _place_preview: MeshInstance3D
+var _bad_cells: MultiMeshInstance3D
+var _room_catalog: RoomCatalog
+var _registry: RoomRegistry
+## Room id -> its Node3D (slab + name label).
+var _room_nodes: Dictionary = {}
 var _hover_cell := GridMath.INVALID_CELL
 var _selected_cell := GridMath.INVALID_CELL
 
@@ -40,7 +52,89 @@ func build(map: MapData, catalog: TileCatalog, hover_color: Color, select_color:
 	_hover_marker = _make_marker(hover_color, 0.35)
 	_select_marker = _make_marker(select_color, 0.55)
 	_drag_preview = _make_marker(UiPalette.AMBER, DRAG_ALPHA)
+	_place_preview = _make_marker(UiPalette.TEAL, PLACE_ALPHA)
+	_place_preview.name = "PlacePreview"
+	_bad_cells = _make_bad_cells()
+	_room_nodes.clear()
 	_map.cell_changed.connect(_on_cell_changed)
+	if _registry != null:
+		_draw_existing_rooms()
+
+
+## Draws every room in the registry as a coloured slab with its name, and
+## follows the registry so later placements and removals update the view.
+## Call after build(); rebuilding the map re-draws the rooms.
+func bind_rooms(registry: RoomRegistry, room_catalog: RoomCatalog) -> void:
+	if _registry != null:
+		_registry.room_added.disconnect(_on_room_added)
+		_registry.room_removed.disconnect(_on_room_removed)
+	_registry = registry
+	_room_catalog = room_catalog
+	_registry.room_added.connect(_on_room_added)
+	_registry.room_removed.connect(_on_room_removed)
+	_draw_existing_rooms()
+
+
+## Number of room placeholders currently drawn (for tests).
+func room_node_count() -> int:
+	return _room_nodes.size()
+
+
+## The Node3D drawing a room, or null (for tests).
+func room_node(room_id: int) -> Node3D:
+	return _room_nodes.get(room_id)
+
+
+## Shows the translucent placement rectangle: teal when the result is ok,
+## red when not, with the offending cells (undug / occupied) in stronger red.
+## Never takes mouse input.
+func show_place_preview(rect: Rect2i, result: PlacementResult) -> void:
+	if _place_preview == null or rect.size.x <= 0 or rect.size.y <= 0:
+		hide_place_preview()
+		return
+	var top: float = 0.0
+	for y: int in range(rect.position.y, rect.end.y):
+		for x: int in range(rect.position.x, rect.end.x):
+			if _map.in_bounds(Vector2i(x, y)):
+				top = maxf(top, _catalog.height_of(_map.get_kind(Vector2i(x, y))))
+	var mesh := _place_preview.mesh as BoxMesh
+	mesh.size = Vector3(rect.size.x, 0.04, rect.size.y)
+	(mesh.material as StandardMaterial3D).albedo_color = Color(UiPalette.TEAL if result.ok else UiPalette.SIGNAL_RED, PLACE_ALPHA)
+	_place_preview.position = Vector3(rect.position.x + rect.size.x * 0.5, top + MARKER_LIFT * 3.0, rect.position.y + rect.size.y * 0.5)
+	_place_preview.visible = true
+	var cells: Array[Vector2i] = []
+	for cell: Vector2i in result.bad_cells:
+		if _map.in_bounds(cell):
+			cells.append(cell)
+	var multimesh: MultiMesh = _bad_cells.multimesh
+	multimesh.instance_count = cells.size()
+	for i: int in cells.size():
+		var cell_top: float = _catalog.height_of(_map.get_kind(cells[i]))
+		multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, GridMath.cell_to_world(cells[i], cell_top + MARKER_LIFT * 4.0)))
+	_bad_cells.visible = not cells.is_empty()
+
+
+## Hides the placement preview and its bad-cell overlay.
+func hide_place_preview() -> void:
+	if _place_preview != null:
+		_place_preview.visible = false
+	if _bad_cells != null:
+		_bad_cells.visible = false
+
+
+## Whether the placement preview is showing (for tests).
+func is_place_preview_visible() -> bool:
+	return _place_preview != null and _place_preview.visible
+
+
+## The placement preview node (for tests).
+func place_preview_node() -> MeshInstance3D:
+	return _place_preview
+
+
+## Number of bad cells currently highlighted (for tests).
+func bad_cell_count() -> int:
+	return _bad_cells.multimesh.instance_count if _bad_cells != null and _bad_cells.visible else 0
 
 
 ## Number of block instances currently drawn for a kind (0 if none).
@@ -179,3 +273,81 @@ func _place_marker(marker: MeshInstance3D, cell: Vector2i) -> void:
 	var top: float = _catalog.height_of(_map.get_kind(cell))
 	marker.position = GridMath.cell_to_world(cell, top + MARKER_LIFT)
 	marker.visible = true
+
+
+func _make_bad_cells() -> MultiMeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.9, 0.04, 0.9)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(UiPalette.SIGNAL_RED, BAD_CELL_ALPHA)
+	mesh.material = material
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = mesh
+	multimesh.instance_count = 0
+	var instance := MultiMeshInstance3D.new()
+	instance.name = "PlaceBadCells"
+	instance.multimesh = multimesh
+	instance.visible = false
+	add_child(instance)
+	return instance
+
+
+func _draw_existing_rooms() -> void:
+	for room: PlacedRoom in _registry.rooms():
+		_on_room_added(room)
+
+
+func _on_room_added(room: PlacedRoom) -> void:
+	if _room_nodes.has(room.id):
+		return
+	var node := Node3D.new()
+	node.name = "Room_%d" % room.id
+	var area: Rect2i = room.rect
+	var centre := Vector3(area.position.x + area.size.x * 0.5, 0.0, area.position.y + area.size.y * 0.5)
+	var floor_top: float = _floor_top()
+	var slab := MeshInstance3D.new()
+	slab.name = "Slab"
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(area.size.x - ROOM_INSET, ROOM_SLAB_HEIGHT, area.size.y - ROOM_INSET)
+	var material := StandardMaterial3D.new()
+	# Unshaded so the colours read as authored in rooms.json; the teal work
+	# light otherwise washes the slabs out.
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = _room_catalog.color_of(room.type_id)
+	mesh.material = material
+	slab.mesh = mesh
+	slab.position = centre + Vector3(0.0, floor_top + ROOM_SLAB_HEIGHT * 0.5, 0.0)
+	node.add_child(slab)
+	var label := Label3D.new()
+	label.name = "Name"
+	label.text = _room_catalog.display_name(room.type_id)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.pixel_size = 0.008
+	label.font_size = 48
+	label.outline_size = 12
+	label.outline_modulate = UiPalette.CHARCOAL
+	label.modulate = UiPalette.TEXT
+	label.position = centre + Vector3(0.0, floor_top + 0.45, 0.0)
+	node.add_child(label)
+	add_child(node)
+	_room_nodes[room.id] = node
+
+
+func _on_room_removed(room: PlacedRoom) -> void:
+	var node: Node3D = _room_nodes.get(room.id)
+	if node == null:
+		return
+	_room_nodes.erase(room.id)
+	remove_child(node)
+	node.queue_free()
+
+
+## Top height of the floor kind (the first non-solid kind in the catalog).
+func _floor_top() -> float:
+	for kind: StringName in _catalog.kind_ids():
+		if not _catalog.is_solid(kind):
+			return _catalog.height_of(kind)
+	return 0.0

@@ -12,13 +12,21 @@ var _tool_buttons: Dictionary = {}
 var _status_label: Label
 var _status_timer: Timer
 var _status_seconds: float = 0.0
+var _root: Control
+var _place_line: Label
+var _service: ConstructionService
+var _room_buttons: Dictionary = {}
+
+## Cost / reason line colours while previewing a placement.
+const PLACE_OK_COLOR := UiPalette.TEAL
+const PLACE_BAD_COLOR := UiPalette.SIGNAL_RED
 
 ## Toolbar layout: tool, button text, shortcut hint, enabled yet.
 const TOOLBAR: Array = [
 	[ToolController.Tool.SELECT, "Select", "1", true],
 	[ToolController.Tool.DIG, "Dig", "2", true],
-	[ToolController.Tool.PLACE_ROOM, "Place room", "", false],
-	[ToolController.Tool.REMOVE, "Remove", "", false],
+	[ToolController.Tool.PLACE_ROOM, "Place room", "3", true],
+	[ToolController.Tool.REMOVE, "Remove", "4", true],
 ]
 
 
@@ -28,6 +36,7 @@ func setup(values: Dictionary) -> void:
 	root.name = "Root"
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root = root
 	add_child(root)
 	root.add_child(_build_top_bar(values))
 	root.add_child(_build_info_panel())
@@ -59,6 +68,23 @@ func bind_tools(tools: ToolController, status_seconds: float) -> void:
 	_tools.tool_changed.connect(_on_tool_changed)
 	_tools.dug.connect(_on_dug)
 	_on_tool_changed(_tools.current_tool())
+
+
+## Builds the room picker and shows placement feedback: the cost / reason line
+## while previewing, and "Placed ..." / "Removed ..." status lines. Call after
+## setup() and bind_tools().
+func bind_construction(service: ConstructionService) -> void:
+	_service = service
+	var catalog: RoomCatalog = service.room_catalog()
+	_root.add_child(_build_room_picker(catalog))
+	_tools.place_preview.connect(_on_place_preview)
+	_tools.drag_ended.connect(_on_drag_ended)
+	_tools.action_failed.connect(show_status)
+	_tools.room_type_selected.connect(_on_room_type_selected)
+	service.room_placed.connect(_on_room_placed)
+	service.room_removed.connect(_on_room_removed)
+	if _tools.room_type() != &"":
+		_on_room_type_selected(_tools.room_type())
 
 
 ## Shows a short status line that clears itself after the configured time.
@@ -102,6 +128,75 @@ func _on_dug(count: int) -> void:
 	show_status("Dug %d tiles" % count)
 
 
+func _on_place_preview(rect: Rect2i, result: PlacementResult) -> void:
+	var catalog: RoomCatalog = _service.room_catalog()
+	if result.ok:
+		_place_line.text = "%s: %d tiles, %d" % [catalog.display_name(_tools.room_type()), rect.size.x * rect.size.y, result.cost]
+	else:
+		_place_line.text = result.text
+	_place_line.add_theme_color_override("font_color", PLACE_OK_COLOR if result.ok else PLACE_BAD_COLOR)
+	_place_line.visible = true
+
+
+func _on_drag_ended() -> void:
+	_place_line.visible = false
+
+
+func _on_room_placed(room: PlacedRoom) -> void:
+	show_status("Placed %s for %d" % [_service.room_catalog().display_name(room.type_id), room.price_paid])
+
+
+func _on_room_removed(room: PlacedRoom, refund: int) -> void:
+	show_status("Removed %s, refunded %d" % [_service.room_catalog().display_name(room.type_id), refund])
+
+
+func _on_room_type_selected(type_id: StringName) -> void:
+	for id: StringName in _room_buttons:
+		var button := _room_buttons[id] as Button
+		var active: bool = id == type_id
+		button.add_theme_stylebox_override("normal", _button_style(active))
+		button.add_theme_color_override("font_color", UiPalette.CHARCOAL if active else UiPalette.TEXT)
+
+
+func _on_room_button(type_id: StringName) -> void:
+	_tools.select_room_type(type_id)
+
+
+func _build_room_picker(catalog: RoomCatalog) -> Control:
+	var panel := PanelContainer.new()
+	panel.name = "RoomPicker"
+	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.offset_left = 12.0
+	panel.offset_top = 84.0
+	panel.add_theme_stylebox_override("panel", _panel_style(UiPalette.NAVY, UiPalette.TEAL))
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(column)
+	var title := _label("Rooms", UiPalette.AMBER)
+	title.add_theme_font_size_override("font_size", 18)
+	column.add_child(title)
+	for id: StringName in catalog.type_ids():
+		var min_size: Vector2i = catalog.min_size(id)
+		var text := "%s  %dx%d+  %d/tile" % [catalog.display_name(id), min_size.x, min_size.y, catalog.cost_per_tile(id)]
+		var button := Button.new()
+		button.name = "Room_%s" % id
+		button.focus_mode = Control.FOCUS_NONE
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if catalog.is_unlocked(id):
+			button.text = text
+			button.pressed.connect(_on_room_button.bind(id))
+		else:
+			button.text = "%s  (tier %d)" % [text, catalog.tier_of(id)]
+			button.disabled = true
+			button.tooltip_text = "Unlocks at tier %d" % catalog.tier_of(id)
+			button.add_theme_color_override("font_disabled_color", UiPalette.TEXT_DIM)
+		_room_buttons[id] = button
+		column.add_child(button)
+	return panel
+
+
 func _on_status_timeout() -> void:
 	_status_label.visible = false
 
@@ -120,6 +215,11 @@ func _build_toolbar() -> Control:
 	_status_label.visible = false
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_status_label)
+	_place_line = _label("", PLACE_OK_COLOR)
+	_place_line.name = "PlaceInfoLine"
+	_place_line.visible = false
+	_place_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_place_line)
 	var panel := PanelContainer.new()
 	panel.name = "Toolbar"
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -137,10 +237,7 @@ func _build_toolbar() -> Control:
 		button.focus_mode = Control.FOCUS_NONE
 		button.mouse_filter = Control.MOUSE_FILTER_STOP
 		button.disabled = not bool(entry[3])
-		if button.disabled:
-			button.tooltip_text = "Coming soon"
-		else:
-			button.pressed.connect(_on_tool_button.bind(id))
+		button.pressed.connect(_on_tool_button.bind(id))
 		_tool_buttons[id] = button
 		row.add_child(button)
 	return column
@@ -214,7 +311,7 @@ func _build_info_panel() -> Control:
 
 
 func _build_hint() -> Control:
-	var hint := _label("WASD / edge / middle-drag: pan    Wheel: zoom    Q / E: rotate    1/2: tools    Click / drag: use tool    Esc / right-click: cancel", UiPalette.TEXT_DIM)
+	var hint := _label("WASD / edge / middle-drag: pan   Wheel: zoom   Q/E: rotate   1-4: select, dig, place, remove   Esc / right-click: cancel", UiPalette.TEXT_DIM)
 	hint.name = "ControlsHint"
 	hint.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	hint.offset_left = 12.0

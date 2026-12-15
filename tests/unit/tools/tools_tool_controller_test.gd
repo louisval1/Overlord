@@ -31,7 +31,7 @@ func test_hover_emits_cell() -> void:
 	assert_array(seen).is_equal([Vector2i(2, 2)])
 
 
-func test_non_select_tool_click_does_nothing_yet() -> void:
+func test_dig_tool_click_does_not_select() -> void:
 	var tools := ToolController.new(GridFixtures.small_map(), GridFixtures.catalog())
 	tools.set_tool(ToolController.Tool.DIG)
 	tools.click(Vector2i(0, 1))
@@ -137,3 +137,110 @@ func test_select_press_still_selects_and_cancel_clears() -> void:
 	assert_that(tools.selected_cell).is_equal(Vector2i(0, 1))
 	tools.cancel()
 	assert_that(tools.selected_cell).is_equal(GridMath.INVALID_CELL)
+
+
+# --- Room placement and removal (Milestone 2 batch 4) ---
+
+const PLACE_MAP := "bbbbbbbb\nb......b\nb......b\nb......b\nb.ssss.b\nbbbbbbbb\n"
+
+
+func _room_tools(funds: int = 5000) -> ToolController:
+	var tiles: TileCatalog = GridFixtures.catalog()
+	var map: MapData = MapLoader.parse(PLACE_MAP, tiles)["map"]
+	var wallet := Wallet.new(funds)
+	var service := ConstructionService.new(map, tiles, RoomsFixtures.rooms(), RoomRegistry.new(), wallet, 0.5)
+	return ToolController.new(map, tiles, null, service)
+
+
+func test_place_drag_applies_once_on_release() -> void:
+	var tools := _room_tools()
+	var placed: Array[PlacedRoom] = []
+	tools._service.room_placed.connect(func(r: PlacedRoom) -> void: placed.append(r))
+	tools.select_room_type(&"command_center")
+	assert_int(tools.current_tool()).is_equal(ToolController.Tool.PLACE_ROOM)
+	tools.press(Vector2i(1, 1))
+	tools.drag_to(Vector2i(2, 2))
+	tools.drag_to(Vector2i(3, 3))
+	assert_int(placed.size()).is_equal(0) # nothing until release
+	tools.release(Vector2i(3, 3))
+	tools.release(Vector2i(3, 3))
+	assert_int(placed.size()).is_equal(1)
+	assert_that(placed[0].rect).is_equal(Rect2i(1, 1, 3, 3))
+	assert_bool(tools.is_dragging()).is_false()
+
+
+func test_place_cancel_does_nothing() -> void:
+	var tools := _room_tools()
+	var wallet: Wallet = tools._service._wallet
+	tools.select_room_type(&"command_center")
+	tools.press(Vector2i(1, 1))
+	tools.drag_to(Vector2i(3, 3))
+	tools.cancel()
+	tools.release(Vector2i(3, 3))
+	assert_int(tools._service._registry.rooms().size()).is_equal(0)
+	assert_int(wallet.funds).is_equal(5000)
+
+
+func test_place_preview_carries_ok_and_reason() -> void:
+	var tools := _room_tools()
+	var previews: Array = []
+	tools.place_preview.connect(func(r: Rect2i, res: PlacementResult) -> void: previews.append([r, res]))
+	tools.select_room_type(&"command_center")
+	tools.press(Vector2i(1, 1))
+	tools.drag_to(Vector2i(3, 3))
+	assert_bool(previews[previews.size() - 1][1].ok).is_true()
+	assert_int(previews[previews.size() - 1][1].cost).is_equal(270)
+	tools.drag_to(Vector2i(3, 4)) # row 4 has rock at x=2,3
+	var bad: PlacementResult = previews[previews.size() - 1][1]
+	assert_bool(bad.ok).is_false()
+	assert_str(String(bad.reason)).is_equal("not_dug")
+	assert_str(bad.text).is_equal("All tiles must be dug floor.")
+	assert_int(bad.bad_cells.size()).is_equal(2)
+
+
+func test_failed_release_reports_reason_and_keeps_no_state() -> void:
+	var tools := _room_tools(100)
+	var failures: Array[String] = []
+	tools.action_failed.connect(func(t: String) -> void: failures.append(t))
+	tools.select_room_type(&"command_center")
+	tools.press(Vector2i(1, 1))
+	tools.release(Vector2i(3, 3))
+	assert_array(failures).is_equal(["Not enough funds: costs 270."])
+	assert_bool(tools.is_dragging()).is_false()
+	assert_int(tools._service._wallet.funds).is_equal(100)
+	assert_int(tools._service._registry.rooms().size()).is_equal(0)
+
+
+func test_place_tool_defaults_to_first_unlocked_type() -> void:
+	var tools := _room_tools()
+	tools.set_tool(ToolController.Tool.PLACE_ROOM)
+	assert_str(String(tools.room_type())).is_equal("command_center")
+
+
+func test_remove_tool_on_empty_cell_is_noop() -> void:
+	var tools := _room_tools()
+	var failures: Array[String] = []
+	tools.action_failed.connect(func(t: String) -> void: failures.append(t))
+	var removed: Array[int] = []
+	tools._service.room_removed.connect(func(_r: PlacedRoom, refund: int) -> void: removed.append(refund))
+	tools.set_tool(ToolController.Tool.REMOVE)
+	tools.click(Vector2i(1, 1))
+	assert_int(removed.size()).is_equal(0)
+	assert_int(failures.size()).is_equal(0)
+	assert_int(tools._service._wallet.funds).is_equal(5000)
+
+
+func test_remove_tool_removes_room_and_command_center_reports_reason() -> void:
+	var tools := _room_tools()
+	var service: ConstructionService = tools._service
+	service.try_place(&"command_center", Rect2i(1, 1, 3, 3))
+	service.try_place(&"storage", Rect2i(4, 1, 2, 2)) # 4 tiles, 40
+	var failures: Array[String] = []
+	tools.action_failed.connect(func(t: String) -> void: failures.append(t))
+	tools.set_tool(ToolController.Tool.REMOVE)
+	tools.click(Vector2i(1, 1))
+	assert_array(failures).is_equal(["This room cannot be removed."])
+	assert_int(service._registry.rooms().size()).is_equal(2)
+	tools.click(Vector2i(4, 1))
+	assert_int(service._registry.rooms().size()).is_equal(1)
+	assert_int(service._wallet.funds).is_equal(5000 - 270 - 40 + 20)

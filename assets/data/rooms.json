@@ -1,16 +1,16 @@
 {
-  "_doc": "Room types. min_size is an orientation-free [w, d] pair (2x3 also accepts 3x2). cost_per_tile in funds. tier/unlocked: locked types exist as a data hook for later milestones. command_center_id names the unique, non-removable first room. reason_texts are the player-facing placement failure messages (%d placeholders: too_small = min width, min depth; cannot_afford = cost).",
+  "_doc": "Room types. min_size is an orientation-free [w, d] pair (2x3 also accepts 3x2). cost_per_tile in funds. tier/unlocked: locked types exist as a data hook for later milestones. color = placeholder slab colour (art palette tints). command_center_id names the unique, non-removable first room. reason_texts are the player-facing placement failure messages (%d placeholders: too_small = min width, min depth; cannot_afford = cost).",
   "command_center_id": "command_center",
   "types": {
-    "command_center": {"display_name": "Command Center", "min_size": [3, 3], "cost_per_tile": 30, "unique": true, "tier": 0, "unlocked": true, "removable": false},
-    "barracks": {"display_name": "Barracks", "min_size": [2, 3], "cost_per_tile": 15, "unique": false, "tier": 0, "unlocked": true, "removable": true},
-    "mess_hall": {"display_name": "Mess Hall", "min_size": [3, 3], "cost_per_tile": 20, "unique": false, "tier": 0, "unlocked": true, "removable": true},
-    "generator_room": {"display_name": "Generator Room", "min_size": [2, 2], "cost_per_tile": 40, "unique": false, "tier": 0, "unlocked": true, "removable": true},
-    "storage": {"display_name": "Storage", "min_size": [2, 2], "cost_per_tile": 10, "unique": false, "tier": 0, "unlocked": true, "removable": true},
-    "laboratory": {"display_name": "Laboratory", "min_size": [3, 3], "cost_per_tile": 25, "unique": false, "tier": 1, "unlocked": false, "removable": true},
-    "security_office": {"display_name": "Security Office", "min_size": [2, 3], "cost_per_tile": 25, "unique": false, "tier": 1, "unlocked": false, "removable": true},
-    "operations_room": {"display_name": "Operations Room", "min_size": [3, 3], "cost_per_tile": 35, "unique": false, "tier": 1, "unlocked": false, "removable": true},
-    "training_room": {"display_name": "Training Room", "min_size": [3, 3], "cost_per_tile": 30, "unique": false, "tier": 2, "unlocked": false, "removable": true}
+    "command_center": {"color": "#F2A541", "display_name": "Command Center", "min_size": [3, 3], "cost_per_tile": 30, "unique": true, "tier": 0, "unlocked": true, "removable": false},
+    "barracks": {"color": "#2EC4B6", "display_name": "Barracks", "min_size": [2, 3], "cost_per_tile": 15, "unique": false, "tier": 0, "unlocked": true, "removable": true},
+    "mess_hall": {"color": "#B8742A", "display_name": "Mess Hall", "min_size": [3, 3], "cost_per_tile": 20, "unique": false, "tier": 0, "unlocked": true, "removable": true},
+    "generator_room": {"color": "#F7CF8A", "display_name": "Generator Room", "min_size": [2, 2], "cost_per_tile": 40, "unique": false, "tier": 0, "unlocked": true, "removable": true},
+    "storage": {"color": "#5C6068", "display_name": "Storage", "min_size": [2, 2], "cost_per_tile": 10, "unique": false, "tier": 0, "unlocked": true, "removable": true},
+    "laboratory": {"color": "#8FE3DA", "display_name": "Laboratory", "min_size": [3, 3], "cost_per_tile": 25, "unique": false, "tier": 1, "unlocked": false, "removable": true},
+    "security_office": {"color": "#1E8C82", "display_name": "Security Office", "min_size": [2, 3], "cost_per_tile": 25, "unique": false, "tier": 1, "unlocked": false, "removable": true},
+    "operations_room": {"color": "#3F5F9E", "display_name": "Operations Room", "min_size": [3, 3], "cost_per_tile": 35, "unique": false, "tier": 1, "unlocked": false, "removable": true},
+    "training_room": {"color": "#8A4B2A", "display_name": "Training Room", "min_size": [3, 3], "cost_per_tile": 30, "unique": false, "tier": 2, "unlocked": false, "removable": true}
   },
   "reason_texts": {
     "unknown_type": "Unknown room type.",
