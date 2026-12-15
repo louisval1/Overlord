@@ -1,0 +1,39 @@
+class_name InputSetup
+extends RefCounted
+## Registers the game's input actions at startup (kept in code so bindings
+## are readable in one place; settings-screen rebinding arrives in Milestone 8).
+
+## Action name -> list of default bindings. Keys are Key constants; mouse
+## buttons are given as {"mouse": MouseButton}.
+const DEFAULT_BINDINGS: Dictionary = {
+	&"cam_pan_up": [KEY_W, KEY_UP],
+	&"cam_pan_down": [KEY_S, KEY_DOWN],
+	&"cam_pan_left": [KEY_A, KEY_LEFT],
+	&"cam_pan_right": [KEY_D, KEY_RIGHT],
+	&"cam_rotate_left": [KEY_Q],
+	&"cam_rotate_right": [KEY_E],
+	&"cam_zoom_in": [{"mouse": MOUSE_BUTTON_WHEEL_UP}, KEY_EQUAL, KEY_KP_ADD],
+	&"cam_zoom_out": [{"mouse": MOUSE_BUTTON_WHEEL_DOWN}, KEY_MINUS, KEY_KP_SUBTRACT],
+	&"select": [{"mouse": MOUSE_BUTTON_LEFT}],
+	&"cancel": [KEY_ESCAPE, {"mouse": MOUSE_BUTTON_RIGHT}],
+}
+
+
+## Adds every action in DEFAULT_BINDINGS that the InputMap does not have yet.
+static func ensure_actions() -> void:
+	for action: StringName in DEFAULT_BINDINGS:
+		if InputMap.has_action(action):
+			continue
+		InputMap.add_action(action)
+		for binding: Variant in DEFAULT_BINDINGS[action]:
+			InputMap.action_add_event(action, _event_for(binding))
+
+
+static func _event_for(binding: Variant) -> InputEvent:
+	if binding is Dictionary:
+		var mouse := InputEventMouseButton.new()
+		mouse.button_index = (binding as Dictionary)["mouse"]
+		return mouse
+	var key := InputEventKey.new()
+	key.physical_keycode = binding as Key
+	return key
