@@ -1,6 +1,7 @@
 # AR-017: Varrow city and catacomb map
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** Verified the 1254 × 1254 RGB PNG. Gold diamonds mark the three hidden entrances.
 - **Intended use:** Concept art for the Undercroft deep-dive document, to show Louis the theme. Not a game asset.
 - **Dimensions:** 1254 px square PNG
 - **Grid footprint:** n/a
