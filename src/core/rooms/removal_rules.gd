@@ -9,6 +9,7 @@ static func can_remove(room_id: int, registry: RoomRegistry, catalog: RoomCatalo
 	var room: PlacedRoom = registry.get_room(room_id)
 	if room == null:
 		return {"ok": false, "reason": &"unknown_room"}
-	if not catalog.is_removable(room.type_id):
+	# An unfinished Table is removable; a finished one is not.
+	if room.is_complete() and not catalog.is_removable(room.type_id):
 		return {"ok": false, "reason": &"not_removable"}
 	return {"ok": true, "reason": &""}

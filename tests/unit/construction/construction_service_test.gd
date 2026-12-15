@@ -55,7 +55,7 @@ func test_remove_refunds_half_rounded_down_and_frees_cells() -> void:
 	service.try_place(&"bone_bunks", BARRACKS_RECT)
 	var funds_after_place: int = _wallet(service).funds
 	assert_int(funds_after_place).is_equal(1000 - 90)
-	var room: PlacedRoom = registry.room_at(Vector2i(3, 0))
+	var room: PlacedRoom = RoomsFixtures.complete(registry.room_at(Vector2i(3, 0)))
 	var refunds: Array[int] = []
 	service.room_removed.connect(func(_r: PlacedRoom, refund: int) -> void: refunds.append(refund))
 	var outcome: Dictionary = service.try_remove(room.id)
@@ -103,7 +103,7 @@ func test_place_remove_cycle_over_ten_rooms_funds_arithmetic() -> void:
 		assert_bool(result.ok).is_true()
 		expected -= 90
 		assert_int(wallet.funds).is_equal(expected)
-		var room: PlacedRoom = registry.room_at(Vector2i(3, 0))
+		var room: PlacedRoom = RoomsFixtures.complete(registry.room_at(Vector2i(3, 0)))
 		assert_bool(service.try_remove(room.id)["ok"]).is_true()
 		expected += 45
 		assert_int(wallet.funds).is_equal(expected)

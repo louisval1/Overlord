@@ -10,6 +10,40 @@ var type_id: StringName = &""
 var rect := Rect2i()
 ## Funds actually paid; the refund is based on this.
 var price_paid: int = 0
+## Tiles built so far (GT-03, design/gate-tuning.md D). A room that is not
+## complete is a foundation: it does nothing until every tile is built.
+var built_tiles: int = 0
+## Emitted once, when the last tile is built.
+signal completed(room: PlacedRoom)
+
+
+## Number of tiles the room covers.
+func total_tiles() -> int:
+	return rect.get_area()
+
+
+## True once every tile is built.
+func is_complete() -> bool:
+	return built_tiles >= total_tiles()
+
+
+## Builds one tile; emits `completed` once, on the last one. Returns true if
+## this call completed the room.
+func build_tile() -> bool:
+	if is_complete():
+		return false
+	built_tiles += 1
+	if is_complete():
+		completed.emit(self)
+		return true
+	return false
+
+
+## Builds every remaining tile (test helper and instant rooms).
+func build_all() -> void:
+	built_tiles = maxi(built_tiles, 0)
+	while not is_complete():
+		build_tile()
 
 
 ## Every cell of the room, row by row.

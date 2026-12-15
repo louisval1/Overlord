@@ -68,7 +68,7 @@ func test_job_type_by_kind_comes_from_data() -> void:
 
 func test_shipped_jobs_json_loads_cleanly() -> void:
 	var config := JobsConfig.load_file()
-	assert_array(config.type_ids()).is_equal([&"dig", &"mine"])
+	assert_array(config.type_ids()).is_equal([&"dig", &"build", &"mine"])
 	assert_str(String(config.default_level())).is_equal("Normal")
 	for kind: StringName in [&"soft_rock", &"hard_rock", &"ore_vein"]:
 		assert_bool(config.type_for_kind(kind) != &"").is_true()

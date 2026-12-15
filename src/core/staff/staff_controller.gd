@@ -46,6 +46,7 @@ var _announced: Dictionary = {} # job id -> true, those already sent as unreacha
 var _changed_cells: Array[Vector2i] = []
 var _map_dirty: bool = false
 var _seeker: NeedSeeking
+var _registry: RoomRegistry # build jobs raise built_tiles here (null until bind_needs)
 var _needs: Needs # work speed multiplier source (null until bind_needs)
 var _coin_per_dug_cell: int = 0 # TEMPORARY stub income (see economy.json)
 var _tick_count: int = 0
@@ -76,6 +77,7 @@ func _init(
 func bind_needs(needs: Needs, registry: RoomRegistry, room_catalog: RoomCatalog, staff_config: StaffConfig,
 		economy: EconomyConfig, sim_config: SimConfig) -> void:
 	_needs = needs
+	_registry = registry
 	_coin_per_dug_cell = economy.stub_coin_per_dug_cell
 	_seeker = NeedSeeking.new(needs, registry, room_catalog, _nav, _wallet, staff_config, economy,
 		sim_config.ticks_per_second, sim_config.ticks_per_day, _ticks_per_cell)
@@ -233,7 +235,7 @@ func _handle_map_changes() -> void:
 	_changed_cells = []
 	for cell: Vector2i in cells:
 		var job: Job = _board.active_job_at(cell)
-		if job == null or DigRules.can_dig(_map, _catalog, cell):
+		if job == null or job.type_id == BuildJobs.TYPE_ID or DigRules.can_dig(_map, _catalog, cell):
 			continue
 		if job.status == Job.CLAIMED:
 			_free_worker(job.claimed_by)
@@ -282,7 +284,7 @@ func _select_and_claim(member: StaffMember) -> void:
 	if job_id == -1 or not _board.claim(job_id, member.id):
 		return
 	var job: Job = _board.get_job(job_id)
-	var route: Array[Vector2i] = _nav.route_to(job.cell, member.cell)
+	var route: Array[Vector2i] = JobSelector.route_for(job, _nav, member.cell)
 	if route.size() < 2:
 		_unreachable[job_id] = true
 		_board.release(job_id)
@@ -343,6 +345,13 @@ func _work(member: StaffMember) -> void:
 ## job, then digs via the shared rule and pays the mine yield.
 func _finish(member: StaffMember, job: Job) -> void:
 	_board.complete(job.id)
+	if job.type_id == BuildJobs.TYPE_ID:
+		# Build job: one more tile of the room; the last one fires room_completed.
+		if _registry != null:
+			_registry.build_tile_at(job.cell)
+		_free_worker(member.id)
+		job_finished.emit(member.id, job)
+		return
 	var kind: StringName = DigRules.result_kind(_map, _catalog, job.cell, _dug_kind)
 	if kind != &"":
 		_map.set_kind(job.cell, kind)

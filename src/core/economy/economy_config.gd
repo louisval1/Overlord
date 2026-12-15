@@ -10,6 +10,8 @@ const PATH := "res://assets/data/economy.json"
 var start_funds: int = 0
 ## Fraction of a room's cost refunded on removal (0..1).
 var refund_rate: float = 0.0
+## Fraction of the price refunded when an unfinished room (foundation) is removed.
+var unfinished_refund_rate: float = 1.0
 ## Supplies the player starts with.
 var start_supplies: int = 30
 ## Supplies cap with no Hoard.
@@ -51,6 +53,9 @@ static func from_dict(data: Dictionary, source: String = PATH) -> EconomyConfig:
 	var c := EconomyConfig.new()
 	c.start_funds = _int(data, "start_funds", 0, 0, source)
 	c.refund_rate = clampf(_num(data, "refund_rate", 0.0, 0.0, source), 0.0, 1.0)
+	var unfinished: Variant = data.get("unfinished_refund_rate", null)
+	if typeof(unfinished) == TYPE_INT or typeof(unfinished) == TYPE_FLOAT:
+		c.unfinished_refund_rate = clampf(float(unfinished), 0.0, 1.0)
 	c.start_supplies = _int(data, "start_supplies", c.start_supplies, 0, source)
 	c.supplies_cap_base = _int(data, "supplies_cap_base", c.supplies_cap_base, 0, source)
 	c.supplies_cap_per_hoard_tile = _int(data, "supplies_cap_per_hoard_tile", c.supplies_cap_per_hoard_tile, 0, source)

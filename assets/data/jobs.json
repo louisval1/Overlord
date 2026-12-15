@@ -8,6 +8,11 @@
       "kinds": { "soft_rock": 4.0, "hard_rock": 12.0 },
       "supplies_yield": 0
     },
+    "build": {
+      "display_name": "Build",
+      "kinds": {},
+      "supplies_yield": 0
+    },
     "mine": {
       "display_name": "Mine",
       "kinds": { "ore_vein": 6.0 },

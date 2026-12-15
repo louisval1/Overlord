@@ -55,7 +55,10 @@ func demand(room: PlacedRoom) -> float:
 ## Runs one hour: inflow, darkening, burn.
 func hourly_tick() -> void:
 	_inflow()
-	var rooms: Array[PlacedRoom] = _registry.rooms()
+	var rooms: Array[PlacedRoom] = []
+	for room: PlacedRoom in _registry.rooms():
+		if room.is_complete(): # foundations burn no oil and are never dark
+			rooms.append(room)
 	rooms.sort_custom(func(a: PlacedRoom, b: PlacedRoom) -> bool:
 		var oa: int = order_of(a)
 		var ob: int = order_of(b)
@@ -94,7 +97,7 @@ func hourly_tick() -> void:
 
 func _inflow() -> void:
 	var tiles: int = 0
-	for room: PlacedRoom in _registry.rooms_of_type(_config.cistern_room):
+	for room: PlacedRoom in _registry.complete_rooms_of_type(_config.cistern_room):
 		tiles += room.rect.get_area()
 	var oil: float = minf(_config.oil_inflow_per_tile_per_day / HOURS_PER_DAY * tiles, _store.capacity() - _store.stock)
 	if oil <= 0.0:

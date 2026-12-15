@@ -253,7 +253,7 @@ func _abort(member: StaffMember, tick: int, s: _Session) -> bool:
 func _nearest(from: Vector2i, type_id: StringName) -> Dictionary:
 	var best: Dictionary = {}
 	var best_len: int = 1 << 30
-	for room: PlacedRoom in _registry.rooms_of_type(type_id):
+	for room: PlacedRoom in _registry.complete_rooms_of_type(type_id):
 		var taken: Dictionary = _reserved.get(room.id, {})
 		for cell: Vector2i in slot_cells(room):
 			if taken.has(cell):

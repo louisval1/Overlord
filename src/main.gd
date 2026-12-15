@@ -19,6 +19,7 @@ var _lamp_oil: LampOil
 var _tools: ToolController
 var _construction: ConstructionConfig
 var _registry: RoomRegistry
+var _build_jobs: BuildJobs
 var _service: ConstructionService
 var _clock: SimClock
 var _economy: EconomyController
@@ -66,7 +67,7 @@ func _ready() -> void:
 	_construction = ConstructionConfig.load_file()
 	_registry = RoomRegistry.new()
 	var room_catalog: RoomCatalog = RoomCatalog.load_file()
-	_service = ConstructionService.new(_map, _catalog, room_catalog, _registry, _wallet, EconomyConfig.load_file().refund_rate)
+	_service = ConstructionService.new(_map, _catalog, room_catalog, _registry, _wallet, EconomyConfig.load_file().refund_rate, EconomyConfig.load_file().unfinished_refund_rate)
 	_supplies_cap = SuppliesCap.new(EconomyConfig.load_file(), _registry, _wallet)
 	_oil_store = OilStore.new(EconomyConfig.load_file(), _registry)
 	_map_view.bind_rooms(_registry, room_catalog)
@@ -80,6 +81,7 @@ func _ready() -> void:
 	_jobs_config = JobsConfig.load_file()
 	_board = JobBoard.new()
 	_priorities = JobPriorities.new(_jobs_config)
+	_build_jobs = BuildJobs.new(_board, _registry, _construction.build_seconds_per_tile)
 	_staff = StaffController.new(_roster_service.roster, _board, _priorities, _nav, _map, _catalog,
 		_jobs_config, _wallet, staff_config, sim_config, _construction.dug_kind)
 	_staff.bind_clock(_clock)

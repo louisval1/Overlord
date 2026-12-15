@@ -54,6 +54,8 @@ static func validate(type_id: StringName, rect: Rect2i, map: MapData, tile_catal
 	if room_catalog.is_unique(type_id) and registry.count_of_type(type_id) > 0:
 		return _fail(result, room_catalog, &"table_exists")
 	if type_id != cc_id:
+		# GT-03 choice: a foundation Table counts as existing for no_table and
+		# the connectivity seeds, so rooms can be planned before it is built.
 		var centers: Array[PlacedRoom] = registry.rooms_of_type(cc_id)
 		if centers.is_empty():
 			return _fail(result, room_catalog, &"no_table")
