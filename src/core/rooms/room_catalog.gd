@@ -178,8 +178,8 @@ func slot_label(id: StringName) -> String:
 	return String(_def(id).get("slot_label", ""))
 
 
-## Art block of the type: {floor: String, footprint: Vector2, prop: String,
-## prop_scale: float, prop_per_slot: bool, prop_slot_yaw: float (degrees)}. Empty when the type has no valid art block.
+## Art block of the type: {floor: String, footprint: Vector2}. Props come only
+## from furniture. Empty when the type has no valid art block.
 func art_of(id: StringName) -> Dictionary:
 	var art: Variant = _def(id).get("art")
 	if typeof(art) != TYPE_DICTIONARY:
@@ -192,10 +192,6 @@ func art_of(id: StringName) -> Dictionary:
 	return {
 		"floor": floor_path,
 		"footprint": Vector2(float(fp[0]), float(fp[1])),
-		"prop": String((art as Dictionary).get("prop", "")),
-		"prop_scale": float((art as Dictionary).get("prop_scale", 1.0)),
-		"prop_per_slot": bool((art as Dictionary).get("prop_per_slot", false)),
-		"prop_slot_yaw": float((art as Dictionary).get("prop_slot_yaw", 0.0)),
 	}
 
 

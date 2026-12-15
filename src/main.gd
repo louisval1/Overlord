@@ -101,6 +101,7 @@ func _ready() -> void:
 	_furniture_jobs = FurnitureBuildJobs.new(_board, _furniture_registry, furniture_catalog)
 	_staff.bind_furniture(_furniture_registry)
 	room_catalog.bind_furniture(_furniture_registry, furniture_catalog)
+	_map_view.bind_furniture(_furniture_registry, furniture_catalog)
 	_service.room_removal_hook = Callable(_furniture_service, "remove_room_furniture")
 	_stations = StationService.new(_board, _registry, room_catalog, economy_config, _oil_store, _wallet)
 	_staff.bind_stations(_stations)
@@ -146,6 +147,8 @@ func _ready() -> void:
 	_tools.clear_drag_changed.connect(_map_view.show_clear_preview)
 	_tools.place_preview.connect(_map_view.show_place_preview)
 	_tools.drag_ended.connect(_map_view.hide_place_preview)
+	_tools.furniture_preview.connect(_map_view.show_furniture_preview)
+	_tools.furniture_preview_cleared.connect(_map_view.hide_furniture_preview)
 	_tools.drag_changed.connect(_on_drag_changed)
 	_tools.drag_ended.connect(_map_view.hide_drag_preview)
 	_tools.hover_changed.connect(_map_view.show_hover)
@@ -389,6 +392,8 @@ func _add_environment() -> void:
 ## --evidence-dig=x1,y1,x2,y2 digs that rectangle;
 ## --evidence-place=type,x1,y1,x2,y2 places a room through the service;
 ## --evidence-preview=type,x1,y1,x2,y2 leaves a placement preview showing;
+## --evidence-furniture=piece_id,x,y,rot places a BUILT piece without purchase (the zone must exist; use after
+## --evidence-place and --evidence-complete); --evidence-furniture-preview=piece_id,x,y,rot shows the placement ghost;
 ## --evidence-remove=x,y removes the room at that cell;
 ## --evidence-hire=N hires N workers; --evidence-designate=x1,y1,x2,y2 marks
 ## that rectangle for digging; --evidence-pocket=x,y makes an isolated floor
@@ -424,6 +429,10 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			_evidence_drag(arg.get_slice("=", 1), true)
 		elif arg.begins_with("--evidence-place="):
 			_evidence_room(arg.get_slice("=", 1), true)
+		elif arg.begins_with("--evidence-furniture="):
+			_evidence_furniture(arg.get_slice("=", 1), true)
+		elif arg.begins_with("--evidence-furniture-preview="):
+			_evidence_furniture(arg.get_slice("=", 1), false)
 		elif arg.begins_with("--evidence-preview="):
 			_evidence_room(arg.get_slice("=", 1), false)
 		elif arg.begins_with("--evidence-hire=") or arg.begins_with("--evidence-designate=") \
@@ -480,6 +489,25 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			if cell_parts.size() == 2:
 				_tools.set_tool(ToolController.Tool.REMOVE)
 				_tools.click(Vector2i(int(cell_parts[0]), int(cell_parts[1])))
+
+
+func _evidence_furniture(spec: String, apply: bool) -> void:
+	print("DBG ", spec, " rooms=", _registry.rooms().size())
+	var p: PackedStringArray = spec.split(",")
+	if p.size() != 4:
+		return
+	var piece: FurniturePiece = FurnitureCatalog.load_file().get_piece(StringName(p[0]))
+	var origin := Vector2i(int(p[1]), int(p[2]))
+	var rot: int = int(p[3])
+	if piece == null:
+		return
+	var room: PlacedRoom = _registry.room_at(origin)
+	if room == null:
+		return
+	if apply:
+		_furniture_registry.add(piece, room.id, origin, rot, true)
+	else:
+		_map_view.show_furniture_preview(piece.id, origin, rot, _furniture_service.validate(piece.id, room.id, origin, rot))
 
 
 func _evidence_staff(arg: String) -> void:

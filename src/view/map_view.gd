@@ -38,6 +38,8 @@ var _hover_cell := GridMath.INVALID_CELL
 ## Foundation look (assets/data/construction_look.json).
 var _look: Dictionary = {}
 var _selected_cell := GridMath.INVALID_CELL
+## Draws placed furniture and the placement ghost (null until bind_furniture).
+var _furniture_view: FurnitureView
 
 
 ## Builds the meshes for a map and follows its cell_changed signal so later
@@ -83,6 +85,39 @@ func bind_rooms(registry: RoomRegistry, room_catalog: RoomCatalog) -> void:
 	_draw_existing_rooms()
 
 
+## Draws every placed piece from its glb and follows the registry; the
+## placement ghost is driven by show_furniture_preview(). Call after
+## bind_rooms() (it needs the room registry for dark zones).
+func bind_furniture(furniture: FurnitureRegistry, furniture_catalog: FurnitureCatalog) -> void:
+	if _furniture_view != null:
+		remove_child(_furniture_view)
+		_furniture_view.queue_free()
+	if _look.is_empty():
+		load_look()
+	_furniture_view = FurnitureView.new()
+	_furniture_view.name = "Furniture"
+	add_child(_furniture_view)
+	_furniture_view.bind(furniture, furniture_catalog, _floor_top(), _overlay_for_room)
+	_furniture_view.set_look(_look)
+
+
+## The furniture view (for tests), or null.
+func furniture_view() -> FurnitureView:
+	return _furniture_view
+
+
+## Shows the piece ghost at an origin cell: green when result.ok, red when not.
+func show_furniture_preview(piece_id: StringName, origin: Vector2i, rotation: int, result: FurnitureResult) -> void:
+	if _furniture_view != null:
+		_furniture_view.show_preview(piece_id, origin, rotation, result.ok)
+
+
+## Hides the piece ghost.
+func hide_furniture_preview() -> void:
+	if _furniture_view != null:
+		_furniture_view.hide_preview()
+
+
 ## Loads the foundation look from a JSON file (alpha, tint, label). Missing or
 ## malformed files fall back to built-in defaults so a foundation still reads.
 func load_look(path: String = "res://assets/data/construction_look.json") -> void:
@@ -96,7 +131,14 @@ func load_look(path: String = "res://assets/data/construction_look.json") -> voi
 		"format": String(d.get("label_format", "Building %d/%d")),
 		"height": float(d.get("label_height", 0.9)),
 		"color": Color.from_string(String(d.get("label_color", "#F2E3B8")), Color.WHITE),
+		"ghost_tint": Color.from_string(String(d.get("ghost_tint", "#C9A66B")), Color(0.79, 0.65, 0.42)),
+		"ghost_alpha": clampf(float(d.get("ghost_alpha", 0.45)), 0.0, 1.0),
+		"preview_ok_tint": Color.from_string(String(d.get("preview_ok_tint", "#4FBF6A")), Color(0.31, 0.75, 0.42)),
+		"preview_bad_tint": Color.from_string(String(d.get("preview_bad_tint", "#D9453B")), Color(0.85, 0.27, 0.23)),
+		"preview_alpha": clampf(float(d.get("preview_alpha", 0.55)), 0.0, 1.0),
 	}
+	if _furniture_view != null:
+		_furniture_view.set_look(_look)
 
 
 ## Whether a room is currently drawn as a foundation (for tests).
@@ -434,7 +476,7 @@ func _update_build_label(node: Node3D, room: PlacedRoom) -> void:
 		label.text = text
 
 
-## Swaps a finished room's foundation for its real floor and props.
+## Swaps a finished room's foundation for its real floor.
 func _on_room_completed(room: PlacedRoom) -> void:
 	var node: Node3D = _room_nodes.get(room.id)
 	if node == null or not node.has_node("Foundation"):
@@ -452,8 +494,8 @@ func _on_room_completed(room: PlacedRoom) -> void:
 		node.set_meta("tint_color", _room_catalog.color_of(room.type_id))
 
 
-## Builds the room's glTF floor + prop under `node`. Returns false (adding
-## nothing) when the type has no art block or a model fails to load.
+## Builds the room's glTF floor under `node` (stretched to the rect). Returns
+## false (adding nothing) when the type has no art block or the model fails to load.
 func _add_art(node: Node3D, room: PlacedRoom, centre: Vector3, floor_top: float) -> bool:
 	var art: Dictionary = _room_catalog.art_of(room.type_id)
 	if art.is_empty():
@@ -461,11 +503,6 @@ func _add_art(node: Node3D, room: PlacedRoom, centre: Vector3, floor_top: float)
 	var floor_scene := _load_scene(art["floor"])
 	if floor_scene == null:
 		return false
-	var prop_scene: PackedScene = null
-	if not String(art["prop"]).is_empty():
-		prop_scene = _load_scene(art["prop"])
-		if prop_scene == null:
-			return false
 	var area: Rect2i = room.rect
 	var fp: Vector2 = art["footprint"]
 	var rotated: bool = (area.size.y > area.size.x) != (fp.y > fp.x)
@@ -480,26 +517,6 @@ func _add_art(node: Node3D, room: PlacedRoom, centre: Vector3, floor_top: float)
 	else:
 		floor_node.basis = Basis.from_scale(Vector3(area.size.x / fp.x, 1.0, area.size.y / fp.y))
 	art_root.add_child(floor_node)
-	if prop_scene != null:
-		if bool(art["prop_per_slot"]):
-			# One prop per bed/seat, on the cell a Runner reserves; the bed runs
-			# along +X (or +Z in a portrait room) across its tiles_per_slot cells.
-			var per: int = _room_catalog.tiles_per_slot(room.type_id)
-			var n: int = 0
-			for cell: Vector2i in _room_catalog.slot_cells(room):
-				var slot_prop: Node3D = prop_scene.instantiate()
-				slot_prop.name = "Prop" if n == 0 else "Prop_%d" % n
-				slot_prop.scale = Vector3.ONE * float(art["prop_scale"])
-				slot_prop.rotation.y = deg_to_rad(float(art["prop_slot_yaw"]))
-				var span: float = float(mini(per, area.size.x - (cell.x - area.position.x)))
-				slot_prop.position = Vector3(cell.x + span * 0.5, 0.0, cell.y + 0.5) - centre
-				art_root.add_child(slot_prop)
-				n += 1
-		else:
-			var prop: Node3D = prop_scene.instantiate()
-			prop.name = "Prop"
-			prop.scale = Vector3.ONE * float(art["prop_scale"])
-			art_root.add_child(prop)
 	return true
 
 
@@ -573,11 +590,29 @@ func _meshes_under(root: Node) -> Array[MeshInstance3D]:
 	return out
 
 
+## The soot overlay for a room's furniture: a material when the room is dark, else null.
+func _overlay_for_room(room_id: int) -> Material:
+	var room: PlacedRoom = _registry.get_room(room_id) if _registry != null else null
+	if room == null or not room.is_dark:
+		return null
+	return _make_dark_overlay()
+
+
+func _make_dark_overlay() -> StandardMaterial3D:
+	var overlay := StandardMaterial3D.new()
+	overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	overlay.albedo_color = Color(UiPalette.SOOT, _dark_tint)
+	return overlay
+
+
 func _on_room_dark_changed(room: PlacedRoom) -> void:
 	_apply_tint(room)
 
 
 func _apply_tint(room: PlacedRoom) -> void:
+	if _furniture_view != null:
+		_furniture_view.set_room_overlay(room.id, _overlay_for_room(room.id))
 	var node: Node3D = _room_nodes.get(room.id)
 	if node == null:
 		return
@@ -594,12 +629,7 @@ func _apply_tint(room: PlacedRoom) -> void:
 		var slab := node.get_node("Slab") as MeshInstance3D
 		((slab.mesh as BoxMesh).material as StandardMaterial3D).albedo_color = tint
 		return
-	var overlay: StandardMaterial3D = null
-	if room.is_dark:
-		overlay = StandardMaterial3D.new()
-		overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		overlay.albedo_color = Color(UiPalette.SOOT, _dark_tint)
+	var overlay: StandardMaterial3D = _make_dark_overlay() if room.is_dark else null
 	for m: MeshInstance3D in _meshes_under(node.get_node("Art")):
 		m.material_overlay = overlay
 
