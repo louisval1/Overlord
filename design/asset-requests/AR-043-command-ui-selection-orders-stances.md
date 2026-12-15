@@ -1,6 +1,6 @@
 # AR-043: Command UI: selection ring, order markers, stance icons
 
-- **Status:** requested
+- **Status:** delivered
 - **Intended use:** Feedback for selecting and ordering units (box-select, right-click orders, stances). A ring on the ground under each selected unit, a marker on the floor where an order will happen, a dotted-line segment style for queued orders, and three stance icons on the selection card. Must read at the game's widest zoom-out. Placeholders (flat coloured circles and letters) are in use until this lands; keep the same meanings.
 - **Dimensions:** Selection ring: 1.0 m outer diameter ring, 0.08 m wide, as a flat ground mesh (.glb) and as a 128 × 128 px PNG for UI use; order markers 96 × 96 px each; stance icons 64 × 64 px each; dotted line dot 16 × 16 px; box-select frame 9-slice 96 × 96 px (corner 16 px)
 - **Grid footprint:** selection ring 1 × 1 tile; order markers 1 × 1 tile when billboarded on the floor; others n/a
@@ -15,3 +15,13 @@
 
 
 > **Reconcile note (M4.5 planning):** Overlap: AR-031 (UI icons) already covers order and stance icons; this request adds only the selection ring and the in-world order markers. Drop duplicated icons.
+
+## Delivery
+
+`tools/asset-pipeline/blender/selection_ring.py` builds `assets/ui/command/selection_ring.glb` (192 triangles, 1 m diameter, 0.08 m band) and renders `model-preview.png`. Triangle counts are N/A for all PNGs. AR-031 supplies the command-bar and stance icons.
+
+`assets/ui/command/command_atlas.png` (576 × 240) contains these separate files at the listed top-left pixel coordinates.
+
+- From (0, 0), every 96 px horizontally — `order_move.png`, `order_attack.png`, `order_capture.png`, `order_guard.png`, `order_seal_door.png`, `order_unseal_door.png`.
+- At (0, 104) and (128, 104) — `selection_ring.png`, `selection_ring_hovered.png`. At (264, 104) — `box_select_frame.png` (16 px corners). At (368, 160) — `queue_dot.png`.
+- From (368, 104), every 32 px horizontally — `group_badge_1.png`, `group_badge_2.png`, `group_badge_3.png`, `group_badge_4.png`, `group_badge_5.png` (24 px each).
