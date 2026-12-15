@@ -32,6 +32,8 @@ var _room_catalog: RoomCatalog
 var _registry: RoomRegistry
 ## Room id -> its Node3D (slab + name label).
 var _room_nodes: Dictionary = {}
+var _lamp_oil: LampOil
+var _dark_tint: float = 0.85
 var _hover_cell := GridMath.INVALID_CELL
 var _selected_cell := GridMath.INVALID_CELL
 
@@ -340,6 +342,41 @@ func _on_room_added(room: PlacedRoom) -> void:
 	node.add_child(label)
 	add_child(node)
 	_room_nodes[room.id] = node
+	if _lamp_oil != null:
+		_apply_tint(room)
+
+
+## Tints dark rooms toward soot black (`amount` 0-1) and restores them when
+## relit. Call after bind_rooms().
+func bind_dark(lamp_oil: LampOil, amount: float) -> void:
+	_lamp_oil = lamp_oil
+	_dark_tint = clampf(amount, 0.0, 1.0)
+	lamp_oil.room_darkened.connect(_on_room_dark_changed)
+	lamp_oil.room_relit.connect(_on_room_dark_changed)
+	for room: PlacedRoom in _registry.rooms():
+		_apply_tint(room)
+
+
+## Current slab colour of a room (for tests); transparent black if none.
+func room_slab_color(room_id: int) -> Color:
+	var node: Node3D = _room_nodes.get(room_id)
+	if node == null:
+		return Color(0, 0, 0, 0)
+	var slab := node.get_node("Slab") as MeshInstance3D
+	return ((slab.mesh as BoxMesh).material as StandardMaterial3D).albedo_color
+
+
+func _on_room_dark_changed(room: PlacedRoom) -> void:
+	_apply_tint(room)
+
+
+func _apply_tint(room: PlacedRoom) -> void:
+	var node: Node3D = _room_nodes.get(room.id)
+	if node == null:
+		return
+	var base: Color = _room_catalog.color_of(room.type_id)
+	var slab := node.get_node("Slab") as MeshInstance3D
+	((slab.mesh as BoxMesh).material as StandardMaterial3D).albedo_color = base.lerp(UiPalette.SOOT, _dark_tint) if room.is_dark else base
 
 
 func _on_room_removed(room: PlacedRoom) -> void:

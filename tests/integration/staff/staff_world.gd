@@ -4,7 +4,8 @@ extends RefCounted
 ## controller built directly (no scene). Workers are hired at `spawn`.
 
 const STAFF_JSON := """{
-	"roles": {"worker": {"display_name": "Worker", "live": true}},
+	"default_role": "runner",
+	"roles": {"runner": {"display_name": "Runner", "live": true}},
 	"roster_cap": 30, "hire_fee": 0, "move_speed": 2.0, "candidate_count": 30,
 	"skill_min": 1.0, "skill_max": 1.0, "rng_seed": 7,
 	"names": ["A", "B", "C"],
@@ -66,3 +67,31 @@ func run_until_done(limit: int) -> int:
 		controller.tick(1)
 		ticks += 1
 	return ticks
+
+
+# --- M4 needs seeking helpers ---
+var needs: Needs
+var economy: EconomyConfig
+
+
+## Turns on need seeking with the real room, economy and staff data.
+func enable_needs() -> void:
+	var staff_config: StaffConfig = StaffConfig.load_file()
+	economy = EconomyConfig.load_file()
+	needs = Needs.new(staff_config, sim_config.ticks_per_day)
+	controller.bind_needs(needs, registry, RoomCatalog.load_file(), staff_config, economy, sim_config)
+
+
+## Places a room straight into the registry (no purchase).
+func add_room(type_id: StringName, rect: Rect2i) -> PlacedRoom:
+	var room: PlacedRoom = registry.add_room(type_id, rect, 0)
+	nav.refresh_rect(rect)
+	return room
+
+
+## Runs `count` ticks: needs decay first (as EconomyController does), then the controller.
+func step(count: int) -> void:
+	for _i: int in count:
+		for member: StaffMember in roster.members():
+			needs.tick(member, 1)
+		controller.tick(1)

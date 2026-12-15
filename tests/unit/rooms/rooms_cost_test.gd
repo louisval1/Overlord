@@ -4,8 +4,8 @@ extends GdUnitTestSuite
 
 func test_cost_is_cost_per_tile_times_tiles() -> void:
 	var catalog := RoomsFixtures.rooms()
-	assert_int(RoomCost.cost_of(catalog, &"barracks", Rect2i(0, 0, 2, 3))).is_equal(90)
-	assert_int(RoomCost.cost_of(catalog, &"barracks", Rect2i(0, 0, 3, 2))).is_equal(90)
+	assert_int(RoomCost.cost_of(catalog, &"bone_bunks", Rect2i(0, 0, 2, 3))).is_equal(90)
+	assert_int(RoomCost.cost_of(catalog, &"bone_bunks", Rect2i(0, 0, 3, 2))).is_equal(90)
 	assert_int(RoomCost.cost_of(catalog, &"nope", Rect2i(0, 0, 3, 3))).is_equal(0)
 
 
@@ -36,5 +36,5 @@ func test_unknown_room_id_cannot_be_removed() -> void:
 
 func test_ordinary_room_is_removable() -> void:
 	var registry := RoomRegistry.new()
-	var room := registry.add_room(&"storage", Rect2i(0, 0, 2, 2), 40)
+	var room := registry.add_room(&"fences_hoard", Rect2i(0, 0, 2, 2), 40)
 	assert_bool(RemovalRules.can_remove(room.id, registry, RoomsFixtures.rooms())["ok"]).is_true()

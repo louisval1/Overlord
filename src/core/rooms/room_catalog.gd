@@ -102,7 +102,12 @@ func is_walkable(id: StringName) -> bool:
 	return bool(_def(id).get("walkable", true))
 
 
-## Id of the Command Center type.
+## Lamp-oil dark order of the type (lower goes dark first; M4 spec 5). Unknown: 50.
+func dark_order(id: StringName) -> int:
+	return int(_def(id).get("dark_order", 50))
+
+
+## Id of the Guildmaster's Table type.
 func command_center_id() -> StringName:
 	return _command_center_id
 
@@ -114,6 +119,11 @@ func reason_text(reason: StringName, params: Array = []) -> String:
 	if params.is_empty():
 		return template
 	return template % params
+
+
+## Tiles per seat or bed (rooms.json "tiles_per_slot", default 2; M4 spec 6).
+func tiles_per_slot(id: StringName) -> int:
+	return maxi(int(_def(id).get("tiles_per_slot", 2)), 1)
 
 
 func _def(id: StringName) -> Dictionary:

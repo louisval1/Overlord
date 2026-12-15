@@ -1,6 +1,17 @@
 {
-  "_doc": "Economy tuning. Money values in funds; refund_rate is the fraction of a room's cost returned when it is removed.",
+  "_doc": "Economy tuning. Money values in funds (Coin); refund_rate is the fraction of a room's cost returned when it is removed. Spec: design/m4-economy-and-needs.md sections 4-5. Oil and Supplies amounts per tile are of the room type named by cistern_room / hoard_room.",
   "start_funds": 5000,
-  "start_supplies": 0,
-  "refund_rate": 0.5
+  "start_supplies": 30,
+  "refund_rate": 0.5,
+  "supplies_cap_base": 50,
+  "supplies_cap_per_hoard_tile": 25,
+  "hoard_room": "fences_hoard",
+  "meal_supplies": 1,
+  "cistern_room": "lamp_cistern",
+  "oil_start": 100,
+  "oil_capacity_per_tile": 50,
+  "oil_inflow_per_tile_per_day": 20,
+  "oil_burn_per_lit_tile_per_day": 0.5,
+  "oil_price": 1,
+  "dark_work_mult": 0.5
 }

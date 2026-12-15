@@ -23,11 +23,15 @@ var _floor_top: float = 0.0
 var _capsules: Dictionary = {} # worker id -> MeshInstance3D
 var _materials: Dictionary = {} # state -> StandardMaterial3D (shared)
 var _mesh: CapsuleMesh
+var _warn_below: int = 0 # Loyalty under this shows the icon; 0 = never
+var _icon_text: String = "!"
 
 
 ## Binds the roster (who exists) and controller (where and what they do).
 ## `floor_top` is the walking surface height in metres.
-func bind(roster: StaffRoster, staff: StaffController, floor_top: float) -> void:
+func bind(roster: StaffRoster, staff: StaffController, floor_top: float, warn_below: int = 0, icon_text: String = "!") -> void:
+	_warn_below = warn_below
+	_icon_text = icon_text
 	_roster = roster
 	_staff = staff
 	_floor_top = floor_top
@@ -61,11 +65,20 @@ func refresh(delta: float = -1.0) -> void:
 			gone.queue_free()
 	for id: int in _capsules:
 		_place(id, delta)
+	for member: StaffMember in _roster.members():
+		var icon: Label3D = (_capsules[member.id] as Node3D).get_node("LoyaltyIcon")
+		icon.visible = member.loyalty < _warn_below
 
 
 ## Number of capsules (for tests).
 func capsule_count() -> int:
 	return _capsules.size()
+
+
+## True if the worker's Loyalty icon is showing (for tests).
+func icon_visible(worker_id: int) -> bool:
+	var capsule: MeshInstance3D = _capsules.get(worker_id)
+	return capsule != null and (capsule.get_node("LoyaltyIcon") as Label3D).visible
 
 
 ## A worker's capsule, or null (for tests).
@@ -81,6 +94,19 @@ func _add_capsule(id: int) -> void:
 	var capsule := MeshInstance3D.new()
 	capsule.name = "Worker_%d" % id
 	capsule.mesh = _mesh
+	var icon := Label3D.new()
+	icon.name = "LoyaltyIcon"
+	icon.text = _icon_text
+	icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	icon.no_depth_test = true
+	icon.pixel_size = 0.01
+	icon.font_size = 64
+	icon.outline_size = 12
+	icon.modulate = UiPalette.SIGNAL_RED
+	icon.outline_modulate = UiPalette.CHARCOAL
+	icon.position = Vector3(0.0, HEIGHT * 0.5 + 0.4, 0.0)
+	icon.visible = false
+	capsule.add_child(icon)
 	add_child(capsule)
 	_capsules[id] = capsule
 	_place(id, -1.0)

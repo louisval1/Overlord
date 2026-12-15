@@ -31,15 +31,21 @@ static func job_rows(config: JobsConfig, priorities: JobPriorities) -> Array[Dic
 	return rows
 
 
-## One row per worker in hire order: {id, name, state, text}.
-static func roster_rows(roster: StaffRoster, texts: Dictionary) -> Array[Dictionary]:
+## One row per worker in hire order: {id, name, state, warn, text}. `warn` is
+## Loyalty < warn_below (the row text then carries the warning).
+static func roster_rows(roster: StaffRoster, texts: Dictionary, warn_below: int = -1) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for member: StaffMember in roster.members():
 		var state_text: String = String(texts.get("state_%s" % member.state, member.state))
+		var warn: bool = member.loyalty < warn_below
+		var text: String = String(texts.get("roster_line", "%s %s")) % [member.name, state_text]
+		if warn:
+			text = String(texts.get("roster_warning", "%s %d")) % [text, member.loyalty]
 		rows.append({
 			"id": member.id,
 			"name": member.name,
 			"state": member.state,
-			"text": String(texts.get("roster_line", "%s %s")) % [member.name, state_text],
+			"warn": warn,
+			"text": text,
 		})
 	return rows

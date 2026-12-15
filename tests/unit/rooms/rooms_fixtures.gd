@@ -22,10 +22,10 @@ static func map_of(text: String) -> MapData:
 	return MapLoader.parse(text, tiles())["map"]
 
 
-## Registry holding a Command Center at CC_RECT.
+## Registry holding a Guildmaster's Table at CC_RECT.
 static func registry_with_cc() -> RoomRegistry:
 	var registry := RoomRegistry.new()
-	registry.add_room(&"command_center", CC_RECT, 270)
+	registry.add_room(&"guildmasters_table", CC_RECT, 270)
 	return registry
 
 

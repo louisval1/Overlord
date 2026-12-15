@@ -3,7 +3,8 @@ extends RefCounted
 ## Shared fixtures for staff tests.
 
 const STAFF_JSON := """{
-	"roles": {"worker": {"display_name": "Worker", "live": true}, "guard": {"display_name": "Guard", "live": false}},
+	"default_role": "runner",
+	"roles": {"runner": {"display_name": "Runner", "live": true}, "lookout": {"display_name": "Lookout", "live": false}},
 	"roster_cap": 2, "hire_fee": 100, "move_speed": 2.0, "candidate_count": 3,
 	"skill_min": 0.8, "skill_max": 1.2, "rng_seed": 42,
 	"names": ["A", "B", "C", "D"],

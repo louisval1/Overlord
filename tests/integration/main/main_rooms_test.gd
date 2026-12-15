@@ -17,7 +17,7 @@ func after_test() -> void:
 	get_tree().root.size = _original_window_size
 
 
-func test_place_command_center_then_barracks_then_remove_it() -> void:
+func test_place_table_then_bunks_then_remove_it() -> void:
 	var runner := scene_runner(MAIN_SCENE)
 	await runner.simulate_frames(5)
 	var main: Node = runner.scene()
@@ -30,31 +30,31 @@ func test_place_command_center_then_barracks_then_remove_it() -> void:
 	main._tools.press(Vector2i(38, 6))
 	main._tools.release(Vector2i(40, 6))
 	assert_bool(main._map.get_kind(Vector2i(40, 6)) == &"floor").is_true()
-	# Key 3 + the picker choose the Command Center.
+	# Key 3 + the picker choose the Guildmaster's Table.
 	runner.simulate_key_pressed(KEY_3)
 	await runner.await_input_processed()
 	assert_int(main._tools.current_tool()).is_equal(ToolController.Tool.PLACE_ROOM)
 	var picker: Control = main.get_node("Hud/Root/RoomPicker")
 	assert_int(picker.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
-	var cc_button: Button = picker.find_child("Room_command_center", true, false)
-	assert_str(cc_button.text).is_equal("Command Center  3x3+  30/tile")
-	var locked: Button = picker.find_child("Room_laboratory", true, false)
+	var cc_button: Button = picker.find_child("Room_guildmasters_table", true, false)
+	assert_str(cc_button.text).is_equal("Guildmaster's Table  3x3+  30/tile")
+	var locked: Button = picker.find_child("Room_cartographers_crypt", true, false)
 	assert_bool(locked.disabled).is_true()
 	cc_button.pressed.emit()
 	await _drag_cells(runner, viewport, main, Vector2i(29, 5), Vector2i(31, 7))
 	assert_int(wallet.funds).is_equal(start_funds - 270)
-	assert_int(main._registry.count_of_type(&"command_center")).is_equal(1)
+	assert_int(main._registry.count_of_type(&"guildmasters_table")).is_equal(1)
 	assert_int(main._map_view.room_node_count()).is_equal(1)
 	var status: Label = main.get_node("Hud/Root/ToolbarArea/StatusLine")
-	assert_str(status.text).is_equal("Placed Command Center for 270")
+	assert_str(status.text).is_equal("Placed Guildmaster's Table for 270")
 	# Barracks 2x3 right next to it.
-	var barracks_button: Button = picker.find_child("Room_barracks", true, false)
+	var barracks_button: Button = picker.find_child("Room_bone_bunks", true, false)
 	barracks_button.pressed.emit()
 	await _drag_cells(runner, viewport, main, Vector2i(32, 5), Vector2i(33, 7))
 	assert_int(wallet.funds).is_equal(start_funds - 270 - 90)
-	var barracks: PlacedRoom = main._registry.room_at(Vector2i(32, 5))
-	assert_object(barracks).is_not_null()
-	# Remove tool via key 4, click the barracks.
+	var bone_bunks: PlacedRoom = main._registry.room_at(Vector2i(32, 5))
+	assert_object(bone_bunks).is_not_null()
+	# Remove tool via key 4, click the bone_bunks.
 	runner.simulate_key_pressed(KEY_4)
 	await runner.await_input_processed()
 	assert_int(main._tools.current_tool()).is_equal(ToolController.Tool.REMOVE)
@@ -64,7 +64,7 @@ func test_place_command_center_then_barracks_then_remove_it() -> void:
 	await runner.simulate_frames(2)
 	assert_int(wallet.funds).is_equal(start_funds - 270 - 45)
 	assert_bool(main._registry.is_occupied(Vector2i(32, 5))).is_false()
-	assert_str(status.text).is_equal("Removed Barracks, refunded 45")
+	assert_str(status.text).is_equal("Removed Bone Bunks, refunded 45")
 	assert_int(main._map_view.room_node_count()).is_equal(1)
 
 

@@ -83,4 +83,22 @@ func test_view_takes_no_mouse_input() -> void:
 	var view := _view(world)
 	world.hire(1)
 	assert_bool(view.capsule_of(1).get_class() == "MeshInstance3D").is_true()
-	assert_int(view.capsule_of(1).get_child_count()).is_equal(0)
+	# Only the Loyalty icon label (no collision shape, no Control).
+	assert_int(view.capsule_of(1).get_child_count()).is_equal(1)
+	assert_bool(view.capsule_of(1).get_child(0) is Label3D).is_true()
+
+
+func test_loyalty_icon_shows_only_below_threshold() -> void:
+	var world := _world()
+	var members: Array[StaffMember] = world.hire(2)
+	var view: StaffView = auto_free(StaffView.new())
+	add_child(view)
+	view.bind(world.roster, world.controller, world.tiles.height_of(&"floor"), 40, "!")
+	members[0].loyalty = 39
+	members[1].loyalty = 40
+	view.refresh(-1.0)
+	assert_bool(view.icon_visible(members[0].id)).is_true()
+	assert_bool(view.icon_visible(members[1].id)).is_false()
+	members[0].loyalty = 60
+	view.refresh(-1.0)
+	assert_bool(view.icon_visible(members[0].id)).is_false()

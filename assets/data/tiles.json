@@ -1,5 +1,6 @@
 {
   "_doc": "Tile kinds. symbol = character in map files. height in metres (1 tile = 1 m). color = placeholder colour (design-bible §14). Digging fields are used from Milestone 2.",
+  "cell_defaults": { "level": 0, "wet": 0, "support": 0, "hidden": false, "fittings": [] },
   "kinds": {
     "floor":     { "symbol": ".", "display_name": "Floor",     "height": 0.1, "color": "#16213A", "diggable": false, "solid": false },
     "soft_rock": { "symbol": "s", "display_name": "Soft rock", "height": 1.5, "color": "#3A3D44", "diggable": true,  "solid": true },

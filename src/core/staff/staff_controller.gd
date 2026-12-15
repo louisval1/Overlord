@@ -44,6 +44,8 @@ var _unreachable: Dictionary = {} # job id -> true, cleared on map change
 var _announced: Dictionary = {} # job id -> true, those already sent as unreachable_marked
 var _changed_cells: Array[Vector2i] = []
 var _map_dirty: bool = false
+var _seeker: NeedSeeking
+var _tick_count: int = 0
 var _next_select_id: int = 0 # round-robin cursor: lowest worker id served next
 
 
@@ -65,6 +67,18 @@ func _init(
 	_ticks_per_cell = maxi(_whole_ticks(float(_ticks_per_second) / maxf(staff_config.move_speed, 0.01)), 1)
 	_map.cell_changed.connect(_on_cell_changed)
 	_board.job_cancelled.connect(_on_job_cancelled)
+
+
+## Turns on need seeking (M4-S08). Without it workers never eat or sleep.
+func bind_needs(needs: Needs, registry: RoomRegistry, room_catalog: RoomCatalog, staff_config: StaffConfig,
+		economy: EconomyConfig, sim_config: SimConfig) -> void:
+	_seeker = NeedSeeking.new(needs, registry, room_catalog, _nav, _wallet, staff_config, economy,
+		sim_config.ticks_per_second, sim_config.ticks_per_day, _ticks_per_cell)
+
+
+## The need seeker (null until bind_needs).
+func seeker() -> NeedSeeking:
+	return _seeker
 
 
 ## Runs the controller on the clock's tick signal.
@@ -109,6 +123,8 @@ func position_of(worker_id: int) -> Vector2:
 	if member.state == StaffMember.WALKING and run != null and run.path_index + 1 < run.path.size():
 		var next := Vector2(run.path[run.path_index + 1])
 		position += (next - position) * (float(run.step_ticks) / float(_ticks_per_cell))
+	elif member.state == StaffMember.SEEKING and _seeker != null:
+		position += _seeker.walk_offset(worker_id)
 	return position
 
 
@@ -146,6 +162,10 @@ func worker_info(worker_id: int) -> WorkerInfo:
 	info.display_name = member.name
 	info.skill = member.skill
 	info.state = member.state
+	info.food = member.food
+	info.rest = member.rest
+	info.loyalty = member.loyalty
+	info.informer = member.informer
 	var job: Job = _board.get_job(member.job_id) if member.job_id != StaffMember.NO_JOB else null
 	if job != null:
 		info.job_name = _jobs_config.display_name(job.type_id)
@@ -182,7 +202,10 @@ func ticks_per_cell() -> int:
 func _step() -> void:
 	_handle_map_changes()
 	var workers: Array[StaffMember] = _roster.members() # hire order == ascending id
+	_tick_count += 1
 	for member: StaffMember in workers:
+		if _seeker != null:
+			_step_needs(member)
 		match member.state:
 			StaffMember.WALKING:
 				_walk(member)
@@ -211,6 +234,21 @@ func _handle_map_changes() -> void:
 			_free_worker(job.claimed_by)
 			_board.release(job.id)
 		_board.complete_unworked(job.id)
+
+
+## Starts a need trip (releasing the job) or advances the running one.
+func _step_needs(member: StaffMember) -> void:
+	if _seeker.is_busy(member.id):
+		if _seeker.step(member, _tick_count):
+			member.state = _seeker.state_of(member.id)
+		else:
+			member.state = StaffMember.IDLE
+		return
+	if member.state in [StaffMember.IDLE, StaffMember.WALKING, StaffMember.WORKING] and _seeker.begin(member, _tick_count):
+		if member.job_id != StaffMember.NO_JOB:
+			_board.release(member.job_id)
+		_free_worker(member.id)
+		member.state = _seeker.state_of(member.id)
 
 
 func _select_round(workers: Array[StaffMember]) -> void:

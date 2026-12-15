@@ -13,6 +13,8 @@ signal supplies_changed(supplies: int)
 var funds: int = 0
 ## Supplies counter (stub until M4: nothing consumes it yet; never negative).
 var supplies: int = 0
+## Supplies cap; credits above it are lost. -1 means no cap.
+var supplies_cap: int = -1
 
 
 ## Creates a wallet with a starting balance (clamped to zero or more).
@@ -62,9 +64,26 @@ func spend_supplies(amount: int) -> bool:
 	return true
 
 
-## Adds Supplies. Non-positive amounts are ignored.
+## Sets the Supplies cap (negative = none) and clamps current Supplies to it.
+func set_supplies_cap(cap: int) -> void:
+	var changed: bool = cap != supplies_cap
+	supplies_cap = maxi(cap, -1)
+	if supplies_cap >= 0 and supplies > supplies_cap:
+		supplies = supplies_cap
+		changed = true
+	if changed:
+		supplies_changed.emit(supplies)
+
+
+## Adds Supplies, clamped to the cap (the excess is lost). Non-positive
+## amounts are ignored.
 func credit_supplies(amount: int) -> void:
 	if amount <= 0:
 		return
-	supplies += amount
+	var new_supplies: int = supplies + amount
+	if supplies_cap >= 0:
+		new_supplies = mini(new_supplies, supplies_cap)
+	if new_supplies == supplies:
+		return
+	supplies = new_supplies
 	supplies_changed.emit(supplies)

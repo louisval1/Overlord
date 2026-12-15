@@ -13,11 +13,15 @@ var _map_view: MapView
 var _camera_rig: CameraRig
 var _hud: Hud
 var _wallet: Wallet
+var _supplies_cap: SuppliesCap
+var _oil_store: OilStore
+var _lamp_oil: LampOil
 var _tools: ToolController
 var _construction: ConstructionConfig
 var _registry: RoomRegistry
 var _service: ConstructionService
 var _clock: SimClock
+var _economy: EconomyController
 var _roster_service: RosterService
 var _nav: NavGrid
 var _board: JobBoard
@@ -62,7 +66,10 @@ func _ready() -> void:
 	_registry = RoomRegistry.new()
 	var room_catalog: RoomCatalog = RoomCatalog.load_file()
 	_service = ConstructionService.new(_map, _catalog, room_catalog, _registry, _wallet, EconomyConfig.load_file().refund_rate)
+	_supplies_cap = SuppliesCap.new(EconomyConfig.load_file(), _registry, _wallet)
+	_oil_store = OilStore.new(EconomyConfig.load_file(), _registry)
 	_map_view.bind_rooms(_registry, room_catalog)
+	var hud_values: Dictionary = DataFile.load_dict(HUD_PATH)
 	var sim_config: SimConfig = SimConfig.load_file()
 	_clock = SimClock.new(sim_config)
 	_hud.bind_clock(_clock, sim_config.speed_labels)
@@ -75,6 +82,17 @@ func _ready() -> void:
 	_staff = StaffController.new(_roster_service.roster, _board, _priorities, _nav, _map, _catalog,
 		_jobs_config, _wallet, staff_config, sim_config, _construction.dug_kind)
 	_staff.bind_clock(_clock)
+	var economy_config: EconomyConfig = EconomyConfig.load_file()
+	var needs := Needs.new(staff_config, sim_config.ticks_per_day)
+	_staff.bind_needs(needs, _registry, room_catalog, staff_config, economy_config, sim_config)
+	var lamp_oil := LampOil.new(economy_config, _registry, room_catalog, _oil_store, _wallet)
+	_economy = EconomyController.new(Payroll.new(staff_config, _wallet, _roster_service.roster),
+		lamp_oil,
+		needs, _roster_service.roster, _clock, sim_config.ticks_per_day, Loyalty.new(staff_config))
+	_lamp_oil = lamp_oil
+	_hud.bind_oil(_oil_store, _lamp_oil)
+	_hud.bind_loyalty_warn(staff_config.loyalty_warn_below)
+	_map_view.bind_dark(_lamp_oil, float(hud_values.get("dark_tint", 0.85)))
 	_overlay = DesignationOverlay.new()
 	_overlay.name = "DesignationOverlay"
 	add_child(_overlay)
@@ -82,7 +100,8 @@ func _ready() -> void:
 	_staff_view = StaffView.new()
 	_staff_view.name = "StaffView"
 	add_child(_staff_view)
-	_staff_view.bind(_roster_service.roster, _staff, _catalog.height_of(_construction.dug_kind))
+	_staff_view.bind(_roster_service.roster, _staff, _catalog.height_of(_construction.dug_kind),
+		staff_config.loyalty_warn_below, String(hud_values.get("loyalty_icon", "!")))
 	_service.worker_cells_source = Callable(_staff, "worker_cells")
 	_service.room_placed.connect(_on_room_changed_placed)
 	_service.room_removed.connect(_on_room_changed_removed)
@@ -309,7 +328,9 @@ func _add_environment() -> void:
 ## advances the staff N sim ticks; --evidence-staff-panel=recruit|jobs opens
 ## the staff panel on that tab; --evidence-funds=N sets Funds to N (spends the
 ## difference, so it only lowers); --evidence-priority=type,level sets a level; --evidence-select-worker=ID selects that
-## worker. Applied in order. Ignored in normal play.
+## worker; --evidence-oil=N / --evidence-coin=N / --evidence-supplies=N set the
+## stores (oil also runs one hourly lamp tick; set coin 0 first to stop inflow); --evidence-needs=food,rest,loyalty sets the selected Runner (use
+## after --evidence-select-worker). Applied in order. Ignored in normal play.
 func _apply_evidence_args(args: PackedStringArray) -> void:
 	for arg: String in args:
 		if arg.begins_with("--evidence-rotate="):
@@ -335,6 +356,30 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 				or arg.begins_with("--evidence-pocket=") or arg.begins_with("--evidence-ticks=") \
 				or arg.begins_with("--evidence-select-worker="):
 			_evidence_staff(arg)
+		elif arg.begins_with("--evidence-oil="):
+			_oil_store.drain(_oil_store.stock)
+			_oil_store.add(float(arg.get_slice("=", 1)))
+			_lamp_oil.hourly_tick() # show the dark rooms this stock causes
+		elif arg.begins_with("--evidence-coin="):
+			var target: int = int(arg.get_slice("=", 1))
+			if target < _wallet.funds:
+				_wallet.spend(_wallet.funds - target)
+			else:
+				_wallet.credit(target - _wallet.funds)
+		elif arg.begins_with("--evidence-supplies="):
+			var want: int = int(arg.get_slice("=", 1))
+			_wallet.spend_supplies(maxi(_wallet.supplies - want, 0))
+			_wallet.credit_supplies(maxi(want - _wallet.supplies, 0))
+		elif arg.begins_with("--evidence-needs="):
+			var nv: PackedStringArray = arg.get_slice("=", 1).split(",")
+			var member: StaffMember = null
+			for m: StaffMember in _roster_service.roster.members():
+				if m.id == _selected_worker:
+					member = m
+			if member != null and nv.size() == 3:
+				member.food = float(nv[0])
+				member.rest = float(nv[1])
+				member.loyalty = int(nv[2])
 		elif arg.begins_with("--evidence-staff-panel="):
 			if not _staff_panel.is_open():
 				_staff_panel.toggle()

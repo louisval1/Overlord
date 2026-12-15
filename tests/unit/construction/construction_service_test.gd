@@ -18,10 +18,10 @@ func test_place_deducts_exact_cost_and_registers_room() -> void:
 	var service := _service(RoomsFixtures.OPEN_MAP, 1000)
 	var placed: Array[PlacedRoom] = []
 	service.room_placed.connect(func(r: PlacedRoom) -> void: placed.append(r))
-	var result: PlacementResult = service.try_place(&"command_center", RoomsFixtures.CC_RECT)
+	var result: PlacementResult = service.try_place(&"guildmasters_table", RoomsFixtures.CC_RECT)
 	assert_bool(result.ok).is_true()
 	assert_int(_wallet(service).funds).is_equal(1000 - 270)
-	assert_int(service._registry.count_of_type(&"command_center")).is_equal(1)
+	assert_int(service._registry.count_of_type(&"guildmasters_table")).is_equal(1)
 	assert_int(placed.size()).is_equal(1)
 	assert_int(placed[0].price_paid).is_equal(270)
 
@@ -29,16 +29,16 @@ func test_place_deducts_exact_cost_and_registers_room() -> void:
 func test_failed_placements_change_nothing() -> void:
 	# Each case: map, funds, registry builder, type, rect, expected reason.
 	var cases: Array = [
-		[ROCK_MAP, 5000, true, &"barracks", BARRACKS_RECT, &"not_dug"],
-		[RoomsFixtures.OPEN_MAP, 5000, true, &"barracks", Rect2i(2, 0, 2, 3), &"overlap"],
-		[RoomsFixtures.OPEN_MAP, 50, true, &"barracks", BARRACKS_RECT, &"cannot_afford"],
-		[RoomsFixtures.SPLIT_MAP, 5000, true, &"barracks", Rect2i(8, 0, 2, 3), &"not_connected"],
-		[RoomsFixtures.OPEN_MAP, 5000, false, &"barracks", BARRACKS_RECT, &"no_command_center"],
+		[ROCK_MAP, 5000, true, &"bone_bunks", BARRACKS_RECT, &"not_dug"],
+		[RoomsFixtures.OPEN_MAP, 5000, true, &"bone_bunks", Rect2i(2, 0, 2, 3), &"overlap"],
+		[RoomsFixtures.OPEN_MAP, 50, true, &"bone_bunks", BARRACKS_RECT, &"cannot_afford"],
+		[RoomsFixtures.SPLIT_MAP, 5000, true, &"bone_bunks", Rect2i(8, 0, 2, 3), &"not_connected"],
+		[RoomsFixtures.OPEN_MAP, 5000, false, &"bone_bunks", BARRACKS_RECT, &"no_table"],
 	]
 	for c: Array in cases:
 		var registry := RoomRegistry.new()
 		if bool(c[2]):
-			registry.add_room(&"command_center", RoomsFixtures.CC_RECT, 270)
+			registry.add_room(&"guildmasters_table", RoomsFixtures.CC_RECT, 270)
 		var service := _service(c[0], int(c[1]), registry)
 		var rooms_before: int = registry.rooms().size()
 		var result: PlacementResult = service.try_place(c[3], c[4])
@@ -52,7 +52,7 @@ func test_failed_placements_change_nothing() -> void:
 func test_remove_refunds_half_rounded_down_and_frees_cells() -> void:
 	var registry := RoomsFixtures.registry_with_cc()
 	var service := _service(RoomsFixtures.OPEN_MAP, 1000, registry)
-	service.try_place(&"barracks", BARRACKS_RECT)
+	service.try_place(&"bone_bunks", BARRACKS_RECT)
 	var funds_after_place: int = _wallet(service).funds
 	assert_int(funds_after_place).is_equal(1000 - 90)
 	var room: PlacedRoom = registry.room_at(Vector2i(3, 0))
@@ -68,7 +68,7 @@ func test_remove_refunds_half_rounded_down_and_frees_cells() -> void:
 
 func test_refund_rounds_down_odd_price() -> void:
 	var registry := RoomRegistry.new()
-	var room: PlacedRoom = registry.add_room(&"storage", Rect2i(0, 0, 2, 2), 41)
+	var room: PlacedRoom = registry.add_room(&"fences_hoard", Rect2i(0, 0, 2, 2), 41)
 	var service := _service(RoomsFixtures.OPEN_MAP, 0, registry)
 	assert_int(service.try_remove(room.id)["refund"]).is_equal(20)
 
@@ -99,7 +99,7 @@ func test_place_remove_cycle_over_ten_rooms_funds_arithmetic() -> void:
 	var wallet: Wallet = _wallet(service)
 	var expected: int = 1000
 	for i: int in 10:
-		var result: PlacementResult = service.try_place(&"barracks", BARRACKS_RECT)
+		var result: PlacementResult = service.try_place(&"bone_bunks", BARRACKS_RECT)
 		assert_bool(result.ok).is_true()
 		expected -= 90
 		assert_int(wallet.funds).is_equal(expected)
@@ -114,6 +114,6 @@ func test_place_remove_cycle_over_ten_rooms_funds_arithmetic() -> void:
 
 func test_funds_never_negative_when_broke() -> void:
 	var service := _service(RoomsFixtures.OPEN_MAP, 269)
-	var result: PlacementResult = service.try_place(&"command_center", RoomsFixtures.CC_RECT)
+	var result: PlacementResult = service.try_place(&"guildmasters_table", RoomsFixtures.CC_RECT)
 	assert_bool(result.ok).is_false()
 	assert_int(_wallet(service).funds).is_equal(269)

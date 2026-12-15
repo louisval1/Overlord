@@ -39,9 +39,10 @@ func hire(candidate: Candidate) -> Dictionary:
 	member.id = _next_id
 	_next_id += 1
 	member.name = candidate.name
-	member.role = StaffConfig.WORKER
+	member.role = _config.default_role
 	member.skill = candidate.skill
 	member.cell = _spawn_cell
+	member.loyalty = _config.loyalty_start
 	_members.append(member)
 	member_hired.emit(member)
 	return {"ok": true, "reason": &"", "text": "", "member": member}
