@@ -29,3 +29,11 @@ func test_from_json_missing_kinds_returns_null() -> void:
 func test_from_json_duplicate_symbol_returns_null() -> void:
 	var text := """{"kinds": {"a": {"symbol": "x"}, "b": {"symbol": "x"}}}"""
 	assert_that(TileCatalog.from_json_text(text)).is_null()
+
+
+func test_unknown_kind_falls_back_to_safe_defaults() -> void:
+	var catalog := GridFixtures.catalog()
+	assert_bool(catalog.has_kind(&"lava")).is_false()
+	assert_bool(catalog.is_solid(&"lava")).is_true()
+	assert_bool(catalog.is_diggable(&"lava")).is_false()
+	assert_float(catalog.height_of(&"lava")).is_equal_approx(1.0, 0.0001)

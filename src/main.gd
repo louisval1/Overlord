@@ -18,6 +18,9 @@ var _selected := GridMath.INVALID_CELL
 func _ready() -> void:
 	InputSetup.ensure_actions()
 	_catalog = TileCatalog.load_file(TILES_PATH)
+	if _catalog == null or not _catalog.has_kind(MapData.OUTSIDE_KIND):
+		push_error("Main: %s must load and define '%s'" % [TILES_PATH, MapData.OUTSIDE_KIND])
+		return
 	var result: Dictionary = MapLoader.load_file(MAP_PATH, _catalog)
 	if result["map"] == null:
 		push_error("Main: could not load map: %s" % result["error"])

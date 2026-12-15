@@ -44,6 +44,7 @@ func _build_top_bar(values: Dictionary) -> Control:
 	var bar := PanelContainer.new()
 	bar.name = "TopBar"
 	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	bar.add_theme_stylebox_override("panel", _panel_style(UiPalette.CHARCOAL, UiPalette.TEAL))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 28)
@@ -70,6 +71,7 @@ func _build_info_panel() -> Control:
 	var panel := PanelContainer.new()
 	panel.name = "InfoPanel"
 	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.offset_left = -270.0
 	panel.offset_top = 52.0
 	panel.offset_right = -12.0

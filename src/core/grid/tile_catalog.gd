@@ -59,24 +59,30 @@ func id_for_symbol(symbol: String) -> StringName:
 
 ## Height in metres of a kind's block.
 func height_of(id: StringName) -> float:
-	return float(_defs[id].get("height", 1.0))
+	return float(_def(id).get("height", 1.0))
 
 
 ## Placeholder colour of a kind.
 func color_of(id: StringName) -> Color:
-	return Color.from_string(String(_defs[id].get("color", "#FF00FF")), Color.MAGENTA)
+	return Color.from_string(String(_def(id).get("color", "#FF00FF")), Color.MAGENTA)
 
 
 ## Player-facing name of a kind.
 func display_name(id: StringName) -> String:
-	return String(_defs[id].get("display_name", String(id)))
+	return String(_def(id).get("display_name", String(id)))
 
 
 ## True if the kind blocks movement (rock of any sort).
 func is_solid(id: StringName) -> bool:
-	return bool(_defs[id].get("solid", true))
+	return bool(_def(id).get("solid", true))
 
 
 ## True if workers can dig the kind (used from Milestone 2).
 func is_diggable(id: StringName) -> bool:
-	return bool(_defs[id].get("diggable", false))
+	return bool(_def(id).get("diggable", false))
+
+
+## Definition of a kind; an empty Dictionary (so callers fall back to safe
+## defaults) for an id the catalog does not know.
+func _def(id: StringName) -> Dictionary:
+	return _defs.get(id, {})

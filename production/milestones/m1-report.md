@@ -31,8 +31,9 @@ Date: 2026-12-15 · Branch: `claude/project-thread-gehrur` · Godot 4.8 stable
 | Fullscreen | Alt+Enter (built into Godot 4.8) |
 
 ## Tests performed
-- Automated: 40 gdUnit4 tests, 8 suites, all passing on the dev PC (exit 0) and in
-  the cloud check. Unit: tile catalog, map data, map loader, grid math, cell picker
+- Automated: 42 gdUnit4 tests, 8 suites, all passing in the cloud check (exit 0); the
+  first 40 also passed on the dev PC (exit 0). The 2 added after the technical review
+  (HUD click guard, unknown-tile fallback) are not yet run on the dev PC. Unit: tile catalog, map data, map loader, grid math, cell picker
   (top faces, side faces, rays from outside the map), camera math (zoom limits,
   rotation, pan direction, edge pan, map clamping). Integration: shipped data files
   load; the main scene selects the clicked tile, Esc clears it, E rotates 90°, wheel
@@ -42,6 +43,17 @@ Date: 2026-12-15 · Branch: `claude/project-thread-gehrur` · Godot 4.8 stable
   `production/qa/evidence/m1-map/rot0.png` … `rot3.png`. No errors in the logs.
 - Not tested: real mouse-and-keyboard feel (needs your playtest below); frame rate
   was not measured.
+
+## Technical review (technical-director): CONCERNS, nothing blocking
+Fixed in this milestone: HUD panels now stop clicks explicitly (the regression test
+passes with or without the fix, so Godot 4.8 already blocked it; the guard stays);
+a missing or incomplete tile file now logs an error instead of crashing; the scene
+test restores the window size and reads the zoom limit from data.
+Deferred to the start of Milestone 2 (the director's list): a `cell_changed` signal
+and incremental map redraw for digging; a tool controller (Select / Dig / Place room)
+out of `main.gd`; one economy data file owning funds; a HUD Theme resource; tests for
+picking at all four rotations. The reviewer could not run Godot, so it checked the
+code by reading only.
 
 ## Manual playtest (please try, ~5 minutes)
 1. Pan with WASD, the screen edge and middle-drag. Does speed feel right when zoomed in and out?
