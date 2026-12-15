@@ -126,6 +126,16 @@ func tiles_per_slot(id: StringName) -> int:
 	return maxi(int(_def(id).get("tiles_per_slot", 2)), 1)
 
 
+## One plain-English line saying what the room does and needs ("" if none).
+func purpose(id: StringName) -> String:
+	return String(_def(id).get("purpose", ""))
+
+
+## What the room's slots are called ("Beds", "Seats"); "" when it has none.
+func slot_label(id: StringName) -> String:
+	return String(_def(id).get("slot_label", ""))
+
+
 ## Art block of the type: {floor: String, footprint: Vector2, prop: String,
 ## prop_scale: float}. Empty when the type has no valid art block.
 func art_of(id: StringName) -> Dictionary:

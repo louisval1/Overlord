@@ -24,6 +24,10 @@ var _toolbar_row: HBoxContainer
 var _oil: OilStore
 var _lamp_oil: LampOil
 var _loyalty_warn_below: int = 0 # 0 = never show Loyalty
+var _room_catalog: RoomCatalog
+var _economy: EconomyConfig
+var _seeker: NeedSeeking
+var _room_ctx: Dictionary = {} # static room-panel numbers (wage, eat seconds, ...)
 var _texts: Dictionary = {} # player-facing strings from hud.json "texts"
 
 ## Cost / reason line colours while previewing a placement.
@@ -119,6 +123,25 @@ func bind_oil(store: OilStore, lamp_oil: LampOil) -> void:
 	refresh_oil()
 
 
+## Enables the room info panel and the top-bar tooltips. Call after setup()
+## and bind_wallet(). `seeker` may be null (no slot counts). ctx carries
+## wage, eat_seconds, mine_supplies, kitchen_room (see RoomInfoText).
+func bind_room_info(room_catalog: RoomCatalog, economy: EconomyConfig, seeker: NeedSeeking, ctx: Dictionary) -> void:
+	_room_catalog = room_catalog
+	_economy = economy
+	_seeker = seeker
+	_room_ctx = ctx
+	for key: String in _resource_labels:
+		var label := _resource_labels[key] as Label
+		label.mouse_filter = Control.MOUSE_FILTER_STOP
+		label.tooltip_text = RoomInfoText.resource_tooltip(key, economy, _texts, ctx)
+
+
+## Tooltip of a top-bar resource label: funds, oil or supplies (for tests).
+func resource_tooltip(key: String) -> String:
+	return (_resource_labels[key] as Label).tooltip_text
+
+
 ## Runner Loyalty under this value shows in the info panel. Call after setup().
 func bind_loyalty_warn(warn_below: int) -> void:
 	_loyalty_warn_below = warn_below
@@ -200,6 +223,11 @@ func show_status(text: String) -> void:
 func show_cell(info: CellInfo) -> void:
 	_info_title.text = info.display_name
 	var lines: PackedStringArray = []
+	if info.room != null and info.worker == null and _economy != null:
+		var panel: Dictionary = RoomInfoText.room_panel(info.room, _room_catalog, _economy, _texts, _live_ctx(info.room))
+		_info_title.text = String(panel["title"])
+		_info_body.text = "\n".join(panel["lines"] as PackedStringArray)
+		return
 	if info.worker != null:
 		_info_title.text = info.worker.display_name
 		lines.append(_text("worker_skill") % info.worker.skill)
@@ -217,6 +245,20 @@ func show_cell(info: CellInfo) -> void:
 	lines.append("Walkable: %s" % ("no" if info.solid else "yes"))
 	lines.append("Diggable: %s" % ("yes" if info.diggable else "no"))
 	_info_body.text = "\n".join(lines)
+
+
+func _live_ctx(room: PlacedRoom) -> Dictionary:
+	var ctx: Dictionary = _room_ctx.duplicate()
+	if _seeker != null:
+		ctx["occupied"] = _seeker.occupied(room.id)
+		ctx["slots"] = _seeker.slots(room)
+	if _oil != null:
+		ctx["oil_stock"] = _oil.stock
+		ctx["oil_capacity"] = _oil.capacity()
+	if _wallet != null:
+		ctx["supplies"] = _wallet.supplies
+		ctx["supplies_cap"] = maxi(_wallet.supplies_cap, 0)
+	return ctx
 
 
 ## Info panel title text (for tests).
@@ -457,6 +499,8 @@ func _build_info_panel() -> Control:
 	_info_title.add_theme_font_size_override("font_size", 18)
 	column.add_child(_info_title)
 	_info_body = _label("", UiPalette.TEXT)
+	_info_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info_body.custom_minimum_size = Vector2(238, 0)
 	column.add_child(_info_body)
 	return panel
 

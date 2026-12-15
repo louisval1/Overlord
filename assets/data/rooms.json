@@ -1,5 +1,5 @@
 {
-  "_doc": "Room types. min_size is an orientation-free [w, d] pair (2x3 also accepts 3x2). cost_per_tile in coin. tier/unlocked: locked types exist as a data hook for later milestones. color = placeholder slab colour (art palette tints). command_center_id names the unique, non-removable first room. reason_texts are the player-facing placement failure messages (%d placeholders: too_small = min width, min depth; cannot_afford = cost). art = glTF models: floor (stretched to the room rect, rotated 90 degrees for portrait), footprint [w,d] of that floor model, prop (one signature piece at the rect centre), prop_scale. Types without art, or whose models fail to load, draw the colour slab.",
+  "_doc": "Room types. min_size is an orientation-free [w, d] pair (2x3 also accepts 3x2). cost_per_tile in coin. tier/unlocked: locked types exist as a data hook for later milestones. color = placeholder slab colour (art palette tints). command_center_id names the unique, non-removable first room. reason_texts are the player-facing placement failure messages (%d placeholders: too_small = min width, min depth; cannot_afford = cost). art = glTF models: floor (stretched to the room rect, rotated 90 degrees for portrait), footprint [w,d] of that floor model, prop (one signature piece at the rect centre), prop_scale. Types without art, or whose models fail to load, draw the colour slab. purpose = one plain-English line for the room info panel; slot_label = what the room's slots are called (Beds, Seats).",
   "command_center_id": "guildmasters_table",
   "types": {
     "guildmasters_table": {
@@ -23,7 +23,8 @@
         ],
         "prop": "res://assets/models/rooms/guildmasters_table/map_table.glb",
         "prop_scale": 1.0
-      }
+      },
+      "purpose": "Your command post. Runners are hired and paid from here. It cannot be removed."
     },
     "bone_bunks": {
       "tiles_per_slot": 2,
@@ -47,7 +48,9 @@
         ],
         "prop": "res://assets/models/rooms/bone_bunks/bunk.glb",
         "prop_scale": 1.0
-      }
+      },
+      "purpose": "Tired Runners sleep here to refill Rest. Needs 2 tiles per bed.",
+      "slot_label": "Beds"
     },
     "cellar_kitchen": {
       "tiles_per_slot": 2,
@@ -71,7 +74,9 @@
         ],
         "prop": "res://assets/models/rooms/cellar_kitchen/trestle_table.glb",
         "prop_scale": 1.0
-      }
+      },
+      "purpose": "Hungry Runners eat here, using Supplies. Needs 2 tiles per seat.",
+      "slot_label": "Seats"
     },
     "lamp_cistern": {
       "color": "#F7CF8A",
@@ -94,7 +99,8 @@
         ],
         "prop": "res://assets/models/rooms/lamp_cistern/oil_tank.glb",
         "prop_scale": 1.0
-      }
+      },
+      "purpose": "Stores lamp oil, which lights your rooms. Lit rooms burn it; dark rooms slow work."
     },
     "fences_hoard": {
       "color": "#5C6068",
@@ -117,7 +123,8 @@
         ],
         "prop": "res://assets/models/rooms/fences_hoard/chest_closed.glb",
         "prop_scale": 1.0
-      }
+      },
+      "purpose": "Stores Supplies. Each tile raises how many Supplies you can hold."
     },
     "cartographers_crypt": {
       "color": "#8FE3DA",
@@ -131,7 +138,8 @@
       "tier": 1,
       "unlocked": false,
       "removable": true,
-      "dark_order": 3
+      "dark_order": 3,
+      "purpose": "Not yet in use."
     },
     "watchers_nook": {
       "color": "#1E8C82",
@@ -145,7 +153,8 @@
       "tier": 1,
       "unlocked": false,
       "removable": true,
-      "dark_order": 2
+      "dark_order": 2,
+      "purpose": "Not yet in use."
     },
     "long_table": {
       "color": "#3F5F9E",
@@ -159,7 +168,8 @@
       "tier": 1,
       "unlocked": false,
       "removable": true,
-      "dark_order": 1
+      "dark_order": 1,
+      "purpose": "Not yet in use."
     }
   },
   "reason_texts": {

@@ -12,6 +12,8 @@ var solid: bool = true
 var diggable: bool = false
 ## The worker standing on the cell, or null (set by the scene, not by from_map).
 var worker: WorkerInfo = null
+## The room covering the cell, or null (set by the scene, not by from_map).
+var room: PlacedRoom = null
 
 
 ## Builds the info for a cell from the map and catalog.

@@ -31,6 +31,7 @@ var _staff: StaffController
 var _staff_panel: StaffPanel
 var _staff_view: StaffView
 var _overlay: DesignationOverlay
+var _selected_room_cell: Vector2i = GridMath.INVALID_CELL # room cell whose panel is shown
 var _selected_worker: int = -1 # worker whose info the panel shows, or -1
 
 
@@ -93,6 +94,12 @@ func _ready() -> void:
 	_lamp_oil = lamp_oil
 	_hud.bind_oil(_oil_store, _lamp_oil)
 	_hud.bind_loyalty_warn(staff_config.loyalty_warn_below)
+	_hud.bind_room_info(room_catalog, economy_config, _staff.seeker(), {
+		"wage": staff_config.wage_of(&"runner"),
+		"eat_seconds": staff_config.eat_seconds,
+		"mine_supplies": _jobs_config.supplies_yield(&"mine"),
+		"kitchen_room": staff_config.kitchen_room,
+	})
 	_map_view.bind_dark(_lamp_oil, float(hud_values.get("dark_tint", 0.85)))
 	_overlay = DesignationOverlay.new()
 	_overlay.name = "DesignationOverlay"
@@ -134,6 +141,7 @@ func _process(delta: float) -> void:
 		_clock.advance(delta)
 		_hud.refresh_clock()
 		_refresh_worker_panel()
+		_refresh_room_panel()
 
 
 ## Runs before the GUI so a drag released over a HUD panel still ends.
@@ -247,6 +255,8 @@ func _on_drag_changed(rect: Rect2i, diggable_count: int) -> void:
 func _on_cell_selected(info: CellInfo) -> void:
 	_selected_worker = _staff.worker_at(info.cell)
 	info.worker = _staff.worker_info(_selected_worker) if _selected_worker >= 0 else null
+	info.room = _registry.room_at(info.cell)
+	_selected_room_cell = info.cell if info.room != null and info.worker == null else GridMath.INVALID_CELL
 	_map_view.show_selection(info.cell)
 	_hud.show_cell(info)
 
@@ -263,7 +273,21 @@ func _refresh_worker_panel() -> void:
 	_hud.show_cell(info)
 
 
+## Keeps a shown room panel live (slots in use, oil stock).
+func _refresh_room_panel() -> void:
+	if _selected_room_cell == GridMath.INVALID_CELL or _selected_worker >= 0:
+		return
+	var room: PlacedRoom = _registry.room_at(_selected_room_cell)
+	if room == null:
+		_selected_room_cell = GridMath.INVALID_CELL
+		return
+	var info: CellInfo = CellInfo.from_map(_selected_room_cell, _map, _catalog)
+	info.room = room
+	_hud.show_cell(info)
+
+
 func _on_selection_cleared() -> void:
+	_selected_room_cell = GridMath.INVALID_CELL
 	_selected_worker = -1
 	_map_view.show_selection(GridMath.INVALID_CELL)
 	_hud.clear_selection()
@@ -316,6 +340,7 @@ func _add_environment() -> void:
 
 
 ## Screenshot helpers for QA evidence runs (args after `--`):
+## --evidence-room=X,Y selects the room at that cell (its panel shows);
 ## --evidence-rotate=N turns the view N steps; --evidence-select=X,Y selects
 ## and hovers that cell; --evidence-tool=select|dig picks the tool;
 ## --evidence-drag=x1,y1,x2,y2 leaves a dig drag in progress (preview shown);
@@ -343,6 +368,11 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 				var cell := Vector2i(int(parts[0]), int(parts[1]))
 				_tools.click(cell)
 				_tools.hover(cell)
+		elif arg.begins_with("--evidence-room="):
+			var rp: PackedStringArray = arg.get_slice("=", 1).split(",")
+			if rp.size() == 2:
+				_tools.set_tool(ToolController.Tool.SELECT)
+				_tools.click(Vector2i(int(rp[0]), int(rp[1])))
 		elif arg.begins_with("--evidence-tool="):
 			_tools.set_tool(ToolController.Tool.DIG if arg.get_slice("=", 1) == "dig" else ToolController.Tool.SELECT)
 		elif arg.begins_with("--evidence-drag="):
