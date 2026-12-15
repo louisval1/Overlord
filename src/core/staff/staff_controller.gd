@@ -27,6 +27,7 @@ class _Run:
 	var path_index: int = 0
 	var step_ticks: int = 0 # ticks spent on the current step
 	var work_left: int = 0
+	var work_acc: float = 0.0 # fractional work progress (Food/Rest slowdown)
 
 var _roster: StaffRoster
 var _board: JobBoard
@@ -45,6 +46,8 @@ var _announced: Dictionary = {} # job id -> true, those already sent as unreacha
 var _changed_cells: Array[Vector2i] = []
 var _map_dirty: bool = false
 var _seeker: NeedSeeking
+var _needs: Needs # work speed multiplier source (null until bind_needs)
+var _coin_per_dug_cell: int = 0 # TEMPORARY stub income (see economy.json)
 var _tick_count: int = 0
 var _next_select_id: int = 0 # round-robin cursor: lowest worker id served next
 
@@ -72,6 +75,8 @@ func _init(
 ## Turns on need seeking (M4-S08). Without it workers never eat or sleep.
 func bind_needs(needs: Needs, registry: RoomRegistry, room_catalog: RoomCatalog, staff_config: StaffConfig,
 		economy: EconomyConfig, sim_config: SimConfig) -> void:
+	_needs = needs
+	_coin_per_dug_cell = economy.stub_coin_per_dug_cell
 	_seeker = NeedSeeking.new(needs, registry, room_catalog, _nav, _wallet, staff_config, economy,
 		sim_config.ticks_per_second, sim_config.ticks_per_day, _ticks_per_cell)
 
@@ -313,6 +318,7 @@ func _walk(member: StaffMember) -> void:
 
 func _start_work(member: StaffMember, run: _Run, job: Job) -> void:
 	member.state = StaffMember.WORKING
+	run.work_acc = 0.0
 	run.work_left = _whole_ticks(job.work_seconds / maxf(member.skill, 0.01) * float(_ticks_per_second))
 	if run.work_left == 0:
 		_finish(member, job)
@@ -324,7 +330,11 @@ func _work(member: StaffMember) -> void:
 	if job == null or job.status != Job.CLAIMED or job.claimed_by != member.id:
 		_free_worker(member.id)
 		return
-	run.work_left -= 1
+	# Hungry or tired Runners dig slower (spec m4 section 6); walking is unaffected.
+	run.work_acc += _needs.work_multiplier(member) if _needs != null else 1.0
+	if run.work_acc >= 1.0 - _EPSILON:
+		run.work_acc -= 1.0
+		run.work_left -= 1
 	if run.work_left <= 0:
 		_finish(member, job)
 
@@ -336,6 +346,8 @@ func _finish(member: StaffMember, job: Job) -> void:
 	var kind: StringName = DigRules.result_kind(_map, _catalog, job.cell, _dug_kind)
 	if kind != &"":
 		_map.set_kind(job.cell, kind)
+		# TEMPORARY stub income until M7 supply runs land (economy.json stub_coin_per_dug_cell).
+		_wallet.credit(_coin_per_dug_cell)
 	_wallet.credit_supplies(_jobs_config.supplies_yield(job.type_id))
 	_free_worker(member.id)
 	job_finished.emit(member.id, job)

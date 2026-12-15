@@ -88,7 +88,8 @@ func _ready() -> void:
 	var lamp_oil := LampOil.new(economy_config, _registry, room_catalog, _oil_store, _wallet)
 	_economy = EconomyController.new(Payroll.new(staff_config, _wallet, _roster_service.roster),
 		lamp_oil,
-		needs, _roster_service.roster, _clock, sim_config.ticks_per_day, Loyalty.new(staff_config))
+		needs, _roster_service.roster, _clock, sim_config.ticks_per_day, Loyalty.new(staff_config),
+		_wallet, economy_config.stub_coin_per_hour)
 	_lamp_oil = lamp_oil
 	_hud.bind_oil(_oil_store, _lamp_oil)
 	_hud.bind_loyalty_warn(staff_config.loyalty_warn_below)

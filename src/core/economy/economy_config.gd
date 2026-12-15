@@ -35,6 +35,11 @@ var oil_price: int = 1
 ## Work speed multiplier in a dark room.
 var dark_work_mult: float = 0.5
 
+## TEMPORARY (removed when M7 supply runs land): Coin paid per cell a Runner digs.
+var stub_coin_per_dug_cell: int = 3
+## TEMPORARY (removed when M7 supply runs land): guild tithe in Coin per in-game hour.
+var stub_coin_per_hour: int = 4
+
 
 ## Loads the config; bad or missing data falls back to defaults with an error.
 static func load_file(path: String = PATH) -> EconomyConfig:
@@ -58,6 +63,8 @@ static func from_dict(data: Dictionary, source: String = PATH) -> EconomyConfig:
 	c.oil_burn_per_lit_tile_per_day = _num(data, "oil_burn_per_lit_tile_per_day", c.oil_burn_per_lit_tile_per_day, 0.0, source)
 	c.oil_price = _int(data, "oil_price", c.oil_price, 0, source)
 	c.dark_work_mult = _num(data, "dark_work_mult", c.dark_work_mult, 0.0, source)
+	c.stub_coin_per_dug_cell = _int(data, "stub_coin_per_dug_cell", c.stub_coin_per_dug_cell, 0, source)
+	c.stub_coin_per_hour = _int(data, "stub_coin_per_hour", c.stub_coin_per_hour, 0, source)
 	return c
 
 

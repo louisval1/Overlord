@@ -57,7 +57,7 @@ func test_economy_json_has_required_keys() -> void:
 	assert_bool(data.has("start_funds")).is_true()
 	assert_bool(data.has("refund_rate")).is_true()
 	var config := EconomyConfig.load_file()
-	assert_int(config.start_funds).is_equal(5000)
+	assert_int(config.start_funds).is_equal(1500)
 	assert_float(config.refund_rate).is_equal(0.5)
 
 
