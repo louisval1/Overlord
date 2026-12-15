@@ -23,8 +23,23 @@ don't need a request; requests are for art that replaces them.
 | AR-021 | Cellar Kitchen room set (3 × 3) | M2 | approved (models delivered) |
 | AR-022 | Lamp Cistern room set (2 × 2) | M2 | approved (models delivered) |
 | AR-023 | Fence's Hoard room set (2 × 2) | M2 | approved (models delivered) |
-| AR-024 | Runner status icons (8, 64 px) | gate tuning | requested |
-| AR-025 | Zone furniture footprints, tileable floors, variants | zones | requested (after Louis approves zones) |
+| AR-024 | Runner status icons (8, 64 px) | gate tuning | approved (delivered) |
+| AR-025 | Zone furniture cleanup, zone floor tiles and modular walls | M2 | approved (delivered) |
+| AR-026 | Rock, ore and bedrock blocks (replaces AR-001) | M1 map | approved (delivered) |
+| AR-027 | Holding Cells room set | M4.5 | requested |
+| AR-028 | Crew rig pilot: the Runner (also the shared skeleton) | M3 (live now) | approved (delivered) |
+| AR-029 | Rival burglar and the first two traps | M4.5 | queued (see priority) |
+| AR-030 | Doors, Merrow Door and hidden-door frame | M4.5 | requested |
+| AR-031 | UI icons: resources, needs, orders, stances | M4 to M4.5 | requested |
+| AR-032 | Alert icons, map markers and research marks | M4.5 and M5 | queued (see priority) |
+| AR-033 | Cartographer's Crypt set | M5 | queued (see priority) |
+| AR-034 | Watchers' Nook set | M5 | queued (see priority) |
+| AR-035 | The Long Table set | M7 | queued (see priority) |
+| AR-040 | Gilt-Hands spy; downed, bound and carried states (burglar is AR-029) | M4.5 | requested |
+| AR-041 | Watchman and Watch sergeant | M4.5 | requested |
+| AR-042 | Lookout and order/capture poses (Runner rig is AR-028) | M4.5 | requested |
+| AR-043 | Selection ring and in-world order markers (icons are AR-031) | M4.5 | requested |
+| AR-044 | Prisoner portrait frames, silhouettes, outcome icons | M4.5 | requested |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 
@@ -39,3 +54,12 @@ All models: glTF binary, metres, Y-up, origin bottom-centre, facing -Z, one file
 | Fence's Hoard | 2 × 2 | `assets/models/rooms/fences_hoard/` |
 
 Notes: each room has a `floor_*` piece and a vaulted `wall_corner` (about 0.12 m overhang per side). Flames, string pins and similar small parts are separate meshes so they can be hidden or made to flicker. Bone Bunks has occupied/private bunk variants; Fence's Hoard has coin heaps (full, half, sparse) and open/closed chests for fill levels. `assets/*/rooms/command_center/` is retired retro-futuristic art and unused.
+
+## Art batch 1 (approved 2026-12-15): where the files are
+
+| Request | Files |
+|---|---|
+| AR-024 | `assets/ui/status_icons/` (`atlas.png` 512x64 plus eight 64x64 PNGs: sleeping, eating, hungry, building, mining, tending, walking, idle) |
+| AR-025 | `assets/models/zones/<table\|bunks\|kitchen\|cistern\|hoard\|dug>/` with `floor_tile`, `wall_straight`, `wall_corner_outer`, `wall_corner_inner` (1 m tiles; walls 2.6 m tall, 0.12 m thick; corners 1.12 m). Furniture re-exported with centred pivots at exact footprints (bunk 1x2, map_table 2x1, hearth 2x1, trestle_table 2x1, bench 2x1, oil_tank 2x2, appraisal_cage 2x1), plus `bunk_b`, `stool` (1x1), `oil_tank_small` (1x1) in their room folders |
+| AR-026 | `assets/models/tiles/` (`soft_rock_a`, `soft_rock_b`, `hard_rock`, `bedrock`, `ore_vein`, `rock_stub`; 1x1 m, blocks 1.5 m tall) |
+| AR-028 | `assets/models/crew/runner.glb` (shared rig, clips `idle walk dig sleep carry build downed`, 24 fps, 1,530 tris), `runner_mesh_only.glb` |
