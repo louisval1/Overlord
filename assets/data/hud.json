@@ -1,8 +1,19 @@
 {
-  "_doc": "Milestone 1 HUD stub values. Funds now come from economy.json; real resource values arrive in Milestone 4.",
+  "_doc": "Milestone 1 HUD stub values. Funds now come from economy.json; real resource values arrive in Milestone 4. texts = player-facing strings: worker info lines (%s / %d are filled in by the HUD) and the controls hint, which must fit left of the info panel.",
   "start_power_used": 0,
   "start_power_capacity": 0,
   "start_supplies": 0,
   "start_intel": 0,
-  "start_heat": 0
+  "start_heat": 0,
+  "texts": {
+    "controls_hint": "WASD/edge: pan  Wheel: zoom  Q/E: rotate  1-4: tools  Space: pause  F1-F3: speed  Dig tool: left-drag marks, right-drag clears  Esc: cancel",
+    "worker_skill": "Skill: %.2f",
+    "worker_state": "State: %s",
+    "worker_job": "Job: %s",
+    "job_at": "%s at %d, %d",
+    "job_none": "none",
+    "state_idle": "Idle",
+    "state_walking": "Walking",
+    "state_working": "Working"
+  }
 }

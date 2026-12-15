@@ -20,6 +20,7 @@ var _clock: SimClock
 var _clock_label: Label
 var _speed_buttons: Array[Button] = []
 var _speed_row: HBoxContainer
+var _texts: Dictionary = {} # player-facing strings from hud.json "texts"
 
 ## Cost / reason line colours while previewing a placement.
 const PLACE_OK_COLOR := UiPalette.TEAL
@@ -36,6 +37,8 @@ const TOOLBAR: Array = [
 
 ## Builds the HUD from stub values.
 func setup(values: Dictionary) -> void:
+	var texts: Variant = values.get("texts", {})
+	_texts = texts if texts is Dictionary else {}
 	var root := Control.new()
 	root.name = "Root"
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -138,12 +141,38 @@ func show_status(text: String) -> void:
 ## Shows a selected cell.
 func show_cell(info: CellInfo) -> void:
 	_info_title.text = info.display_name
-	var lines: PackedStringArray = [
-		"Position: %d, %d" % [info.cell.x, info.cell.y],
-		"Walkable: %s" % ("no" if info.solid else "yes"),
-		"Diggable: %s" % ("yes" if info.diggable else "no"),
-	]
+	var lines: PackedStringArray = []
+	if info.worker != null:
+		_info_title.text = info.worker.display_name
+		lines.append(_text("worker_skill") % info.worker.skill)
+		lines.append(_text("worker_state") % _text("state_%s" % info.worker.state))
+		if info.worker.job_name == "":
+			lines.append(_text("worker_job") % _text("job_none"))
+		else:
+			lines.append(_text("worker_job") % (_text("job_at") % [info.worker.job_name, info.worker.job_cell.x, info.worker.job_cell.y]))
+	lines.append("Position: %d, %d" % [info.cell.x, info.cell.y])
+	lines.append("Walkable: %s" % ("no" if info.solid else "yes"))
+	lines.append("Diggable: %s" % ("yes" if info.diggable else "no"))
 	_info_body.text = "\n".join(lines)
+
+
+## Info panel title text (for tests).
+func info_title_text() -> String:
+	return _info_title.text
+
+
+## Info panel body text (for tests).
+func info_body_text() -> String:
+	return _info_body.text
+
+
+## Controls hint text (for tests).
+func hint_text() -> String:
+	return (_root.get_node("ControlsHint") as Label).text
+
+
+func _text(key: String) -> String:
+	return String(_texts.get(key, key))
 
 
 ## Resets the info panel to its empty state.
@@ -358,11 +387,16 @@ func _build_info_panel() -> Control:
 
 
 func _build_hint() -> Control:
-	var hint := _label("WASD / edge / middle-drag: pan   Wheel: zoom   Q/E: rotate   1-4: select, dig, place, remove   Space: pause   F1-F3: speed   Esc / right-click: cancel", UiPalette.TEXT_DIM)
+	var hint := _label(_text("controls_hint"), UiPalette.TEXT_DIM)
 	hint.name = "ControlsHint"
-	hint.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	# Stops left of the info panel (right inset = panel width + margins) and
+	# wraps within that width instead of running underneath it.
+	hint.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	hint.offset_left = 12.0
+	hint.offset_right = -282.0
 	hint.offset_top = 50.0
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 14)
 	return hint
 
 

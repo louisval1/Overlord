@@ -23,6 +23,12 @@ signal drag_ended
 ## Emitted in designate mode when a dig drag is released: the diggable cells
 ## in the rectangle. The map is not changed.
 signal designated(cells: Array[Vector2i])
+## Emitted when a clear drag (DIG tool, secondary button) starts or its
+## rectangle changes. Show the red-tinted drag preview.
+signal clear_drag_changed(rect: Rect2i)
+## Emitted when a clear drag is released after moving: the rectangle whose
+## designations should be cancelled.
+signal clear_requested(rect: Rect2i)
 ## Emitted after a dig applied, with how many cells were dug (never 0).
 signal dug(count: int)
 
@@ -43,6 +49,7 @@ var _map: MapData
 var _catalog: TileCatalog
 var _config: ConstructionConfig
 var _dragging: bool = false
+var _clearing: bool = false # the active drag is a clear drag (secondary button)
 var _drag_anchor := GridMath.INVALID_CELL
 var _drag_cell := GridMath.INVALID_CELL
 var _service: ConstructionService
@@ -106,6 +113,8 @@ func is_dragging() -> bool:
 ## Primary button pressed on a cell: SELECT selects it, DIG starts a drag.
 ## Pressing off the map (INVALID_CELL) starts nothing.
 func press(cell: Vector2i) -> void:
+	if _clearing:
+		return
 	match _tool:
 		Tool.SELECT:
 			_select(cell)
@@ -131,7 +140,7 @@ func drag_to(cell: Vector2i) -> void:
 ## Primary button released: applies the dig once (DIG) and ends the drag.
 ## Does nothing if no drag is active (e.g. it was cancelled).
 func release(cell: Vector2i) -> void:
-	if not _dragging:
+	if not _dragging or _clearing:
 		return
 	if cell != GridMath.INVALID_CELL:
 		_drag_cell = cell
@@ -160,13 +169,44 @@ func click(cell: Vector2i) -> void:
 	release(cell)
 
 
-## Cancel (Esc / right-click): abandons an active drag without digging;
+## Cancel (Esc, or a right-click that did not start a clear drag): abandons an active drag without digging;
 ## otherwise clears the selection.
 func cancel() -> void:
 	if _dragging:
 		_end_drag()
 		return
 	_select(GridMath.INVALID_CELL)
+
+
+## Secondary button (right mouse) pressed on a cell. With the DIG tool and no
+## drag running it starts a clear drag; otherwise it means cancel, as before.
+func press_secondary(cell: Vector2i) -> void:
+	if _tool == Tool.DIG and not _dragging and _map.in_bounds(cell):
+		_dragging = true
+		_clearing = true
+		_drag_anchor = cell
+		_drag_cell = cell
+		_emit_drag()
+		return
+	cancel()
+
+
+## Secondary button released. A clear drag that moved off its first cell emits
+## clear_requested with the rectangle; one that never moved is a plain
+## right-click and only cancels (clears the selection). Does nothing when no
+## clear drag is active.
+func release_secondary(cell: Vector2i) -> void:
+	if not _clearing:
+		return
+	if cell != GridMath.INVALID_CELL:
+		_drag_cell = cell
+	var rect: Rect2i = _drag_rect()
+	var moved: bool = _drag_cell != _drag_anchor
+	_end_drag()
+	if moved:
+		clear_requested.emit(rect)
+	else:
+		cancel()
 
 
 func _drag_rect() -> Rect2i:
@@ -190,6 +230,9 @@ func _remove_at(cell: Vector2i) -> void:
 
 func _emit_drag() -> void:
 	var rect: Rect2i = _drag_rect()
+	if _clearing:
+		clear_drag_changed.emit(rect)
+		return
 	if _tool == Tool.PLACE_ROOM:
 		place_preview.emit(rect, _service.validate(_room_type, rect))
 		return
@@ -200,6 +243,7 @@ func _end_drag() -> void:
 	if not _dragging:
 		return
 	_dragging = false
+	_clearing = false
 	_drag_anchor = GridMath.INVALID_CELL
 	_drag_cell = GridMath.INVALID_CELL
 	drag_ended.emit()

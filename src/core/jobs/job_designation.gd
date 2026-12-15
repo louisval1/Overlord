@@ -22,3 +22,16 @@ static func designate(
 		if job != null:
 			created.append(job)
 	return created
+
+
+## Cancels every active (open or claimed) job whose cell lies in the rectangle;
+## claimed jobs free their worker through the board's job_cancelled signal.
+## Returns how many jobs were cancelled. Jobs outside the rectangle stay.
+static func clear(board: JobBoard, rect: Rect2i) -> int:
+	var cancelled: int = 0
+	for y: int in range(rect.position.y, rect.end.y):
+		for x: int in range(rect.position.x, rect.end.x):
+			var job: Job = board.active_job_at(Vector2i(x, y))
+			if job != null and board.cancel(job.id):
+				cancelled += 1
+	return cancelled

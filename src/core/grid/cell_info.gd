@@ -10,6 +10,8 @@ var display_name: String = "?"
 var solid: bool = true
 ## True if workers can dig it.
 var diggable: bool = false
+## The worker standing on the cell, or null (set by the scene, not by from_map).
+var worker: WorkerInfo = null
 
 
 ## Builds the info for a cell from the map and catalog.

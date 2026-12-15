@@ -11,6 +11,11 @@ extends RefCounted
 ## A worker finished a job (before the cell changed).
 signal job_finished(worker_id: int, job: Job)
 
+## A job was newly found unreachable (no path to any approach cell).
+signal unreachable_marked(job_id: int)
+## The unreachable cache was emptied (map changed); every job gets another try.
+signal unreachable_reset
+
 ## Workers that may select per tick (spec 4.6 budget guard).
 const MAX_SELECTIONS_PER_TICK: int = 4
 ## Float noise guard so exact products such as 100.00000000000001 do not ceil up.
@@ -36,6 +41,7 @@ var _ticks_per_second: int
 var _ticks_per_cell: int
 var _runs: Dictionary = {} # worker id -> _Run
 var _unreachable: Dictionary = {} # job id -> true, cleared on map change
+var _announced: Dictionary = {} # job id -> true, those already sent as unreachable_marked
 var _changed_cells: Array[Vector2i] = []
 var _map_dirty: bool = false
 var _next_select_id: int = 0 # round-robin cursor: lowest worker id served next
@@ -106,6 +112,47 @@ func position_of(worker_id: int) -> Vector2:
 	return position
 
 
+## True if the job was found unreachable and the map has not changed since.
+func is_unreachable(job_id: int) -> bool:
+	return _unreachable.has(job_id)
+
+
+## Worker drawn on a cell, or -1. A walking worker counts for the cell its
+## capsule is over (the nearest cell), so clicking the capsule picks it.
+## Several workers on one cell: the lowest id.
+func worker_at(cell: Vector2i) -> int:
+	for member: StaffMember in _roster.members():
+		if visible_cell_of(member.id) == cell:
+			return member.id
+	return -1
+
+
+## Cell the worker's capsule is over (INVALID_CELL if unknown).
+func visible_cell_of(worker_id: int) -> Vector2i:
+	var member: StaffMember = _member(worker_id)
+	if member == null:
+		return GridMath.INVALID_CELL
+	var centre: Vector2 = position_of(worker_id) + Vector2(0.5, 0.5) # world X/Z of the capsule
+	return Vector2i(floori(centre.x), floori(centre.y))
+
+
+## What the info panel shows about a worker (null if unknown).
+func worker_info(worker_id: int) -> WorkerInfo:
+	var member: StaffMember = _member(worker_id)
+	if member == null:
+		return null
+	var info := WorkerInfo.new()
+	info.worker_id = member.id
+	info.display_name = member.name
+	info.skill = member.skill
+	info.state = member.state
+	var job: Job = _board.get_job(member.job_id) if member.job_id != StaffMember.NO_JOB else null
+	if job != null:
+		info.job_name = _jobs_config.display_name(job.type_id)
+		info.job_cell = job.cell
+	return info
+
+
 ## StaffMember.IDLE, WALKING or WORKING (&"" if unknown).
 func state_of(worker_id: int) -> StringName:
 	var member: StaffMember = _member(worker_id)
@@ -150,7 +197,10 @@ func _handle_map_changes() -> void:
 	if not _map_dirty:
 		return
 	_map_dirty = false
-	_unreachable.clear()
+	if not _unreachable.is_empty():
+		_unreachable.clear()
+		_announced.clear()
+		unreachable_reset.emit()
 	var cells: Array[Vector2i] = _changed_cells
 	_changed_cells = []
 	for cell: Vector2i in cells:
@@ -185,6 +235,7 @@ func _select_round(workers: Array[StaffMember]) -> void:
 
 func _select_and_claim(member: StaffMember) -> void:
 	var job_id: int = JobSelector.choose(member.cell, _board, _priorities, _nav, _unreachable)
+	_announce_unreachable()
 	if job_id == -1 or not _board.claim(job_id, member.id):
 		return
 	var job: Job = _board.get_job(job_id)
@@ -192,6 +243,7 @@ func _select_and_claim(member: StaffMember) -> void:
 	if route.size() < 2:
 		_unreachable[job_id] = true
 		_board.release(job_id)
+		_announce_unreachable()
 		return
 	route.remove_at(route.size() - 1) # stop on the approach cell
 	var run := _Run.new()
@@ -254,6 +306,15 @@ func _finish(member: StaffMember, job: Job) -> void:
 func _lose_job(member: StaffMember) -> void:
 	_board.release(member.job_id)
 	_free_worker(member.id)
+
+
+func _announce_unreachable() -> void:
+	if _unreachable.size() == _announced.size():
+		return
+	for job_id: int in _unreachable:
+		if not _announced.has(job_id):
+			_announced[job_id] = true
+			unreachable_marked.emit(job_id)
 
 
 func _free_worker(worker_id: int) -> void:
