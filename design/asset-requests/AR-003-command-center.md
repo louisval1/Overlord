@@ -1,6 +1,6 @@
 # AR-003: Command Center console set (PILOT for all room art)
 
-- **Status:** stage 2 approved by Claude 2026-12-15 (Louis to confirm); files are in assets/models/rooms/command_center/. Wiring notes: floor_3x3 and wall_corner are 3 m footprint (wall_corner overhangs 0.12 m each side for wall thickness); origins bottom-centre; console 3x1x1.4 m, wall_screen 2x1.2 m, chair 0.7 m; unlit materials named by piece (emissive teal on screens). Console faces -Z per request, verify in-engine.
+- **Status:** obsolete (retro-futuristic theme dropped). Superseded by AR-019. Prior status: stage 2 approved by Claude 2026-12-15 (Louis to confirm); files are in assets/models/rooms/command_center/. Wiring notes: floor_3x3 and wall_corner are 3 m footprint (wall_corner overhangs 0.12 m each side for wall thickness); origins bottom-centre; console 3x1x1.4 m, wall_screen 2x1.2 m, chair 0.7 m; unlit materials named by piece (emissive teal on screens). Console faces -Z per request, verify in-engine.
 - **Stage 2 note:** Exported five GLBs under 2,000 triangles each and rendered model-preview.png with command_center.py. Override Radar and CRT glass with dark materials for unpowered screens.
 - **Delivery note:** The concept sheet shows the powered room and front and side views of all three pieces with screens off.
 - **Intended use:** Furniture auto-placed inside the Command Center room (Milestone 2). The base's landmark.

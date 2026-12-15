@@ -1,6 +1,6 @@
 # AR-007: Storage room set
 
-- **Status:** queued (do not start until AR-003 stage 1 and 2 are approved by Claude)
+- **Status:** obsolete (retro-futuristic theme dropped)
 - **Intended use:** Auto-placed furniture and floor/wall dressing inside the Storage (Milestone 2).
 - **Dimensions:** Room 2 × 2 m, props ≤ 2 m tall; staff ≈ 1.8 m for scale
 - **Grid footprint:** 2 × 2 tiles (proposed; may change)

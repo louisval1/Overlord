@@ -1,6 +1,6 @@
 # AR-005: Mess Hall room set
 
-- **Status:** queued (do not start until AR-003 stage 1 and 2 are approved by Claude)
+- **Status:** obsolete (retro-futuristic theme dropped)
 - **Intended use:** Auto-placed furniture and floor/wall dressing inside the Mess Hall (Milestone 2).
 - **Dimensions:** Room 3 × 3 m, props ≤ 2.4 m tall; staff ≈ 1.8 m for scale
 - **Grid footprint:** 3 × 3 tiles (proposed; may change)

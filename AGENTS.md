@@ -21,9 +21,22 @@ implementation. Louis is the game director and approves all work.
 
 ## Art rules
 - Read `design/design-bible.md` §14 (art direction) first.
-- Style: stylised 1960s–70s retro-futurism, low-poly, readable silhouettes.
-- Palette: charcoal `#2B2D31`, dark navy `#16213A`, teal `#2EC4B6` (light, info),
-  amber `#F2A541` (interactive, alerts), signal red `#D7263D` (danger, sparingly).
+- Style: fantasy catacombs, The Undercroft (a thieves' guild in candlelit
+  catacombs): damp vaulted brick, bone niches, dripping wax, rope, canvas, rough
+  timber. Low-poly (under 2k triangles per piece), flat or simple gradient
+  materials, readable silhouettes. Mood reference only (not a model spec):
+  `/mnt/project-files/undercroft/art/guildmaster-table.png`.
+- Palette (design-bible §14): wet slate `#2A2F36` (rock, walls, UI panels), soot
+  black `#1A1A1F` (floors, backgrounds, shadow), brick red `#8A3B2E` (brickwork,
+  danger sparingly), verdigris `#4F8A7B` (information, selection), candle gold
+  `#E0A84A` (interactive items, light pools), Watch light `#CFE3F0` (the Watch
+  only: lanterns, raids; never on guild props).
+- Blender 5.3 is installed at `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`.
+  Models are built by scripts in `tools/asset-pipeline/blender/` (pipeline example:
+  `tools/asset-pipeline/blender/command_center.py` and
+  `assets/models/rooms/command_center/`, from the retired Command Center pilot;
+  reuse the structure, not the look). Export `.glb` in metres, Y-up, origin
+  bottom-centre, facing -Z.
 - Scale: 1 grid tile = 1 m; staff ≈ 1.8 m. Y-up, origin at the footprint's
   bottom-centre, facing −Z. Models as glTF binary (`.glb`), metres.
 - Original work only: never copy or trace characters, art, logos, maps or
