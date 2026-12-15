@@ -15,3 +15,11 @@ var state: StringName = StaffMember.IDLE
 var job_name: String = ""
 ## Target cell of the held job (INVALID_CELL when no job).
 var job_cell: Vector2i = GridMath.INVALID_CELL
+## Food need 0..100.
+var food: float = 100.0
+## Rest need 0..100.
+var rest: float = 100.0
+## Loyalty 0..100.
+var loyalty: int = 50
+## Informer flag (debug line only).
+var informer: bool = false

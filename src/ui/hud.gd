@@ -21,6 +21,9 @@ var _clock_label: Label
 var _speed_buttons: Array[Button] = []
 var _speed_row: HBoxContainer
 var _toolbar_row: HBoxContainer
+var _oil: OilStore
+var _lamp_oil: LampOil
+var _loyalty_warn_below: int = 0 # 0 = never show Loyalty
 var _texts: Dictionary = {} # player-facing strings from hud.json "texts"
 
 ## Cost / reason line colours while previewing a placement.
@@ -46,7 +49,7 @@ func setup(values: Dictionary) -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root = root
 	add_child(root)
-	root.add_child(_build_top_bar(values))
+	root.add_child(_build_top_bar())
 	root.add_child(_build_info_panel())
 	root.add_child(_build_hint())
 	root.add_child(_build_toolbar())
@@ -99,7 +102,44 @@ func bind_wallet(wallet: Wallet) -> void:
 		_wallet.funds_changed.disconnect(_on_funds_changed)
 	_wallet = wallet
 	_wallet.funds_changed.connect(_on_funds_changed)
+	if not _wallet.supplies_changed.is_connected(_on_supplies_changed):
+		_wallet.supplies_changed.connect(_on_supplies_changed)
 	_on_funds_changed(_wallet.funds)
+	_on_supplies_changed(_wallet.supplies)
+
+
+## Shows Lamp oil `stock / capacity` (red plus `N dark` while rooms are dark)
+## and keeps it current from the store and the lamp-oil signals. Call after setup().
+func bind_oil(store: OilStore, lamp_oil: LampOil) -> void:
+	_oil = store
+	_lamp_oil = lamp_oil
+	store.oil_changed.connect(_on_oil_changed)
+	lamp_oil.room_darkened.connect(_on_dark_changed)
+	lamp_oil.room_relit.connect(_on_dark_changed)
+	refresh_oil()
+
+
+## Runner Loyalty under this value shows in the info panel. Call after setup().
+func bind_loyalty_warn(warn_below: int) -> void:
+	_loyalty_warn_below = warn_below
+
+
+## Redraws the oil label from the store and the dark count.
+func refresh_oil() -> void:
+	if _oil == null or not _resource_labels.has("oil"):
+		return
+	var dark: int = _lamp_oil.dark_count() if _lamp_oil != null else 0
+	var text: String = _text("label_oil") % [roundi(_oil.stock), roundi(_oil.capacity())]
+	if dark > 0:
+		text += "  " + _text("label_dark") % dark
+	var label := _resource_labels["oil"] as Label
+	label.text = text
+	label.add_theme_color_override("font_color", UiPalette.SIGNAL_RED if dark > 0 else UiPalette.TEXT)
+
+
+## Top-bar resource label text by key: funds, oil, supplies (for tests).
+func resource_text(key: String) -> String:
+	return (_resource_labels[key] as Label).text
 
 
 ## Connects the toolbar to a tool controller: buttons switch the tool, the
@@ -168,6 +208,11 @@ func show_cell(info: CellInfo) -> void:
 			lines.append(_text("worker_job") % _text("job_none"))
 		else:
 			lines.append(_text("worker_job") % (_text("job_at") % [info.worker.job_name, info.worker.job_cell.x, info.worker.job_cell.y]))
+		lines.append(_text("worker_food") % roundi(info.worker.food))
+		lines.append(_text("worker_rest") % roundi(info.worker.rest))
+		if info.worker.loyalty < _loyalty_warn_below:
+			lines.append(_text("worker_loyalty") % info.worker.loyalty)
+		lines.append(_text("worker_debug") % _text("debug_yes" if info.worker.informer else "debug_no"))
 	lines.append("Position: %d, %d" % [info.cell.x, info.cell.y])
 	lines.append("Walkable: %s" % ("no" if info.solid else "yes"))
 	lines.append("Diggable: %s" % ("yes" if info.diggable else "no"))
@@ -347,10 +392,24 @@ func _button_style(active: bool) -> StyleBoxFlat:
 
 func _on_funds_changed(funds: int) -> void:
 	if _resource_labels.has("funds"):
-		(_resource_labels["funds"] as Label).text = "Coin  %d" % funds
+		(_resource_labels["funds"] as Label).text = _text("label_coin") % funds
 
 
-func _build_top_bar(values: Dictionary) -> Control:
+func _on_supplies_changed(supplies: int) -> void:
+	if _resource_labels.has("supplies"):
+		var cap: int = maxi(_wallet.supplies_cap, 0)
+		(_resource_labels["supplies"] as Label).text = _text("label_supplies") % [supplies, cap]
+
+
+func _on_oil_changed(_stock: float, _capacity: float) -> void:
+	refresh_oil()
+
+
+func _on_dark_changed(_room: PlacedRoom) -> void:
+	refresh_oil()
+
+
+func _build_top_bar() -> Control:
 	var bar := PanelContainer.new()
 	bar.name = "TopBar"
 	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -359,17 +418,14 @@ func _build_top_bar(values: Dictionary) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 28)
 	bar.add_child(row)
-	var entries: Array = [
-		["funds", "Coin", "0"],
-		["power", "Power", "%d / %d" % [int(values.get("start_power_used", 0)), int(values.get("start_power_capacity", 0))]],
-		["supplies", "Supplies", "%d" % int(values.get("start_supplies", 0))],
-		["intel", "Intel", "%d" % int(values.get("start_intel", 0))],
-		["heat", "Heat", "%d%%" % int(values.get("start_heat", 0))],
-	]
-	for entry: Array in entries:
-		var label := _label("%s  %s" % [entry[1], entry[2]], UiPalette.TEXT)
-		_resource_labels[entry[0]] = label
+	for key: String in ["funds", "oil", "supplies"]:
+		var label := _label("", UiPalette.TEXT)
+		label.name = "Resource_%s" % key
+		_resource_labels[key] = label
 		row.add_child(label)
+	(_resource_labels["funds"] as Label).text = _text("label_coin") % 0
+	(_resource_labels["oil"] as Label).text = _text("label_oil") % [0, 0]
+	(_resource_labels["supplies"] as Label).text = _text("label_supplies") % [0, 0]
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)

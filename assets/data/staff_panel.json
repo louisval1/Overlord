@@ -13,7 +13,8 @@
     "roster_line": "%s    %s",
     "state_idle": "Idle",
     "state_walking": "Walking",
-    "state_working": "Working"
+    "state_working": "Working",
+    "roster_warning": "%s    Loyalty %d - unhappy"
   },
   "sizes": {
     "panel_width": 540,

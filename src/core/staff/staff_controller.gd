@@ -162,6 +162,10 @@ func worker_info(worker_id: int) -> WorkerInfo:
 	info.display_name = member.name
 	info.skill = member.skill
 	info.state = member.state
+	info.food = member.food
+	info.rest = member.rest
+	info.loyalty = member.loyalty
+	info.informer = member.informer
 	var job: Job = _board.get_job(member.job_id) if member.job_id != StaffMember.NO_JOB else null
 	if job != null:
 		info.job_name = _jobs_config.display_name(job.type_id)

@@ -107,7 +107,7 @@ func priority_button(type_id: StringName, level: StringName) -> Button:
 ## Roster lines as shown (for tests).
 func roster_lines() -> PackedStringArray:
 	var lines := PackedStringArray()
-	for row: Dictionary in StaffPanelModel.roster_rows(_roster, _texts):
+	for row: Dictionary in StaffPanelModel.roster_rows(_roster, _texts, _staff_config.loyalty_warn_below):
 		lines.append(row["text"])
 	return lines
 
@@ -217,7 +217,7 @@ func _refresh_jobs() -> void:
 
 
 func _refresh_roster() -> void:
-	var rows: Array[Dictionary] = StaffPanelModel.roster_rows(_roster, _texts)
+	var rows: Array[Dictionary] = StaffPanelModel.roster_rows(_roster, _texts, _staff_config.loyalty_warn_below)
 	_roster_title.text = _text("roster_title") % [_roster.count(), _staff_config.roster_cap]
 	var lines := PackedStringArray()
 	for row: Dictionary in rows:
@@ -231,6 +231,8 @@ func _refresh_roster() -> void:
 		_roster_box.add_child(_label(_text("roster_empty"), UiPalette.TEXT_DIM, _size("reason_font")))
 	for row: Dictionary in rows:
 		var color: Color = UiPalette.TEAL if row["state"] != StaffMember.IDLE else UiPalette.TEXT
+		if row["warn"]:
+			color = UiPalette.SIGNAL_RED
 		_roster_box.add_child(_label(row["text"], color, _size("reason_font")))
 
 

@@ -3,7 +3,9 @@ extends GdUnitTestSuite
 
 const TEXTS := {"texts": {"worker_skill": "Skill: %.2f", "worker_state": "State: %s", "worker_job": "Job: %s",
 	"job_at": "%s at %d, %d", "job_none": "none", "state_idle": "Idle", "state_walking": "Walking",
-	"state_working": "Working", "controls_hint": "hint"}}
+	"state_working": "Working", "controls_hint": "hint",
+	"worker_food": "Food: %d", "worker_rest": "Rest: %d", "worker_loyalty": "Loyalty: %d", "worker_debug": "[debug] informer: %s",
+	"debug_yes": "yes", "debug_no": "no"}}
 
 
 func _hud() -> Hud:
@@ -53,3 +55,26 @@ func test_controls_hint_comes_from_data_and_stays_left_of_info_panel() -> void:
 	assert_str(hud.hint_text()).is_equal("hint")
 	var hint: Control = hud.get_node("Root/ControlsHint")
 	assert_float(hint.offset_right).is_less_equal(-270.0)
+
+
+func test_loyalty_line_only_below_threshold_and_informer_only_in_debug_line() -> void:
+	var world := StaffWorld.new("bbbbbbbb\nb.sssbbb\nbbbbbbbb\n", Vector2i(1, 1))
+	var member: StaffMember = world.hire(1)[0]
+	var hud := _hud()
+	hud.bind_loyalty_warn(40)
+	member.food = 37.0
+	member.rest = 80.0
+	member.loyalty = 40
+	var info := CellInfo.from_map(Vector2i(1, 1), world.map, world.tiles)
+	info.worker = world.controller.worker_info(member.id)
+	hud.show_cell(info)
+	assert_str(hud.info_body_text()).contains("Food: 37")
+	assert_str(hud.info_body_text()).contains("Rest: 80")
+	assert_str(hud.info_body_text()).not_contains("Loyalty")
+	assert_str(hud.info_body_text()).contains("informer: no")
+	member.loyalty = 39
+	member.informer = true
+	info.worker = world.controller.worker_info(member.id)
+	hud.show_cell(info)
+	assert_str(hud.info_body_text()).contains("Loyalty: 39")
+	assert_str(hud.info_body_text()).contains("informer: yes")

@@ -62,3 +62,14 @@ func test_roster_rows_show_name_and_state() -> void:
 	var rows: Array[Dictionary] = StaffPanelModel.roster_rows(s[3], TEXTS)
 	assert_int(rows.size()).is_equal(1)
 	assert_str(rows[0]["text"]).is_equal("%s/Idle" % rows[0]["name"])
+
+
+func test_roster_row_warns_below_loyalty_threshold() -> void:
+	var world := StaffWorld.new("bbbbbbbb\nb.sssbbb\nbbbbbbbb\n", Vector2i(1, 1))
+	var members: Array[StaffMember] = world.hire(2)
+	members[0].loyalty = 39
+	members[1].loyalty = 40
+	var rows: Array[Dictionary] = StaffPanelModel.roster_rows(world.roster, {"roster_line": "%s %s", "roster_warning": "%s LOW %d"}, 40)
+	assert_bool(rows[0]["warn"]).is_true()
+	assert_str(rows[0]["text"]).contains("LOW 39")
+	assert_bool(rows[1]["warn"]).is_false()

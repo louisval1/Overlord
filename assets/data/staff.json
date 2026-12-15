@@ -18,7 +18,7 @@
     "sleep_in_place_mult": 0.5, "retry_hours": 1
   },
   "loyalty": {
-    "start": 50, "min": 0, "max": 100, "informer_below": 15,
+    "start": 50, "min": 0, "max": 100, "informer_below": 15, "warn_below": 40,
     "paid": 1, "late_1": -2, "late_2": -4, "late_3_plus": -6,
     "care_ok": 1, "hungry": -2, "tired": -1
   },

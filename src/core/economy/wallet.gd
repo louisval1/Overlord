@@ -66,9 +66,12 @@ func spend_supplies(amount: int) -> bool:
 
 ## Sets the Supplies cap (negative = none) and clamps current Supplies to it.
 func set_supplies_cap(cap: int) -> void:
+	var changed: bool = cap != supplies_cap
 	supplies_cap = maxi(cap, -1)
 	if supplies_cap >= 0 and supplies > supplies_cap:
 		supplies = supplies_cap
+		changed = true
+	if changed:
 		supplies_changed.emit(supplies)
 
 

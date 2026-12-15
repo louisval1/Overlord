@@ -43,6 +43,8 @@ var loyalty_start: int = 50
 var loyalty_min: int = 0
 var loyalty_max: int = 100
 var informer_below: int = 15
+## Loyalty under this shows the icon and the staff panel warning (spec 7).
+var loyalty_warn_below: int = 40
 var loyalty_paid: int = 1
 var loyalty_late_1: int = -2
 var loyalty_late_2: int = -4
@@ -193,6 +195,7 @@ func _read_loyalty(raw: Variant, source: String) -> void:
 	loyalty_min = _number(d, "min", loyalty_min, 0, source) as int
 	loyalty_max = _number(d, "max", loyalty_max, 1, source) as int
 	informer_below = _number(d, "informer_below", informer_below, 0, source) as int
+	loyalty_warn_below = _number(d, "warn_below", loyalty_warn_below, 0, source) as int
 	loyalty_paid = int(d.get("paid", loyalty_paid))
 	loyalty_late_1 = int(d.get("late_1", loyalty_late_1))
 	loyalty_late_2 = int(d.get("late_2", loyalty_late_2))

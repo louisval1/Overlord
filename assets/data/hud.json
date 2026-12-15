@@ -1,10 +1,5 @@
 {
-  "_doc": "Milestone 1 HUD stub values. Coin now come from economy.json; real resource values arrive in Milestone 4. texts = player-facing strings: runner info lines (%s / %d are filled in by the HUD) and the controls hint, which must fit left of the info panel.",
-  "start_power_used": 0,
-  "start_power_capacity": 0,
-  "start_supplies": 0,
-  "start_intel": 0,
-  "start_heat": 0,
+  "_doc": "HUD strings. texts = player-facing strings (%s / %d are filled in by the HUD); the controls hint must fit left of the info panel. Resource bar: label_coin, label_oil, label_dark, label_supplies. dark_tint = how far dark rooms fade to soot (0-1).",
   "texts": {
     "controls_hint": "WASD/edge: pan  Wheel: zoom  Q/E: rotate  1-4: tools  Space: pause  F1-F3: speed  Dig tool: left-drag marks, right-drag clears  Esc: cancel",
     "worker_skill": "Skill: %.2f",
@@ -14,6 +9,18 @@
     "job_none": "none",
     "state_idle": "Idle",
     "state_walking": "Walking",
-    "state_working": "Working"
-  }
+    "state_working": "Working",
+    "label_coin": "Coin  %d",
+    "label_oil": "Lamp oil  %d / %d",
+    "label_dark": "%d dark",
+    "label_supplies": "Supplies  %d / %d",
+    "worker_food": "Food: %d",
+    "worker_rest": "Rest: %d",
+    "worker_loyalty": "Loyalty: %d",
+    "worker_debug": "[debug] informer: %s",
+    "debug_yes": "yes",
+    "debug_no": "no"
+  },
+  "dark_tint": 0.85,
+  "loyalty_icon": "!"
 }
