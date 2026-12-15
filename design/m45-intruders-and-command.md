@@ -12,7 +12,9 @@ Fully live; intruders walk the real tunnels; no after-action report; any unit ca
 
 **In (M4.5):** 3 intruder types (rival burglar, Gilt-Hands spy, Watch patrol of 3); 2 traps (bell tripwire, net trap); 2 door types (hidden door, barred door with seal); selection (click, box, Ctrl+1 to 5 groups) and 5 orders; stances; combat rolls; Downed, bound, carried and captive states; Holding Cells zone; prisoner screen with 3 outcomes; alerts and event feed; the Lookout role goes live.
 
-**Out:** after-action report; Suspicion (M6; M4.5 only logs the deltas, section 9); arrivals driven by Suspicion and the Door Book (M6; M4.5 uses a fixed schedule); interrogation, double agent, trade, execute, rescue parties; guardians; more than 2 traps; supply-run cards (M7); known-cell fog for intruders (they know the whole map except undiscovered hidden doors); stacked levels.
+**Intruder knowledge (Louis, 2026-12-15): fog.** Intruders know only cells they have seen. They start knowing the entrance cell and their goal's room (burglar: where loot is; spy: the Table; Watch: where a hidden door may be), see a radius of `intruders.json.sight_radius` cells with line of sight, remember what they saw, and explore toward the nearest unseen frontier when their route is unknown. Mazes, dead ends and false rooms now work as defence. Cost: +2 days (story M45-S05b: known-cell map, frontier exploration, tests). Total estimate 29.5 days.
+
+**Out:** after-action report; Suspicion (M6; M4.5 only logs the deltas, section 9); arrivals driven by Suspicion and the Door Book (M6; M4.5 uses a fixed schedule); interrogation, double agent, trade, execute, rescue parties; guardians; more than 2 traps; supply-run cards (M7); stacked levels.
 
 **Prisoner outcomes, first version: Ransom, Recruit, Release.** Ransom is the first real coin faucet (M4 has none) and proves captive to economy. Recruit proves captive to roster (a prisoner becomes a hired Runner). Release is the free exit that stops full cells from deadlocking the player, and it feeds the later Suspicion rule. Execute is trivial but depends on Suspicion to mean anything, so it is the first cut-in (0.5 day, section 12). Interrogation needs the Fixer (not live); double agent needs spies plus the Fixer; trade needs factions: all M6.
 
@@ -111,7 +113,7 @@ Everything else (doors, traps, units, orders, combat, feed, prisoner screen) is 
 
 ## 12. Estimate, risks, cut list
 
-About 27.5 days of work (stories sum in `production/milestones/m45-stories.md`), roughly 5 to 6 weeks with slack; the roadmap said "roughly one milestone".
+About 29.5 days of work (stories sum in `production/milestones/m45-stories.md`), roughly 5 to 6 weeks with slack; the roadmap said "roughly one milestone".
 
 **Risks:** (1) orders mattering more than layout: tune defender combat numbers down first, not traps. (2) Input conflicts: `1` to `4` are tool keys today and right-click is bound to `cancel` and room removal; groups need `1` to `5`. (3) `StaffController` is single-class and grows: keep orders and fights in new classes called from `_step`, do not inline. (4) First-time overload: ship burglar first (S05 order), unlock spy and Watch behind the schedule. (5) Pathing cost with moving targets: budget mean tick under 2 ms with 20 crew and 10 intruders (logged, as in M4-S08). (6) Art lag: placeholders (capsules, coloured slabs) until AR-027, AR-029, AR-030 (doors), AR-031 and AR-040 to AR-044 land.
 
