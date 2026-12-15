@@ -63,9 +63,10 @@ jobs:
           path: build/web
 
   deploy-pages:
-    # Runs only after Pages is enabled: set repo variable PAGES_ENABLED=true.
+    # Needs Settings > Pages > Source: GitHub Actions. Until then this job fails harmlessly.
+    continue-on-error: true
     needs: [test, export-web]
-    if: github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
