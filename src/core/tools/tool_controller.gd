@@ -20,6 +20,9 @@ signal tool_changed(tool: Tool)
 signal drag_changed(rect: Rect2i, diggable_count: int)
 ## Emitted when a drag ends, whether applied or cancelled.
 signal drag_ended
+## Emitted in designate mode when a dig drag is released: the diggable cells
+## in the rectangle. The map is not changed.
+signal designated(cells: Array[Vector2i])
 ## Emitted after a dig applied, with how many cells were dug (never 0).
 signal dug(count: int)
 
@@ -140,6 +143,11 @@ func release(cell: Vector2i) -> void:
 			var result: PlacementResult = _service.try_place(_room_type, rect)
 			if not result.ok:
 				action_failed.emit(result.text)
+		return
+	if _config.dig_mode == ConstructionConfig.MODE_DESIGNATE:
+		var picked: Array[Vector2i] = DigRules.diggable_cells(_map, _catalog, rect)
+		if not picked.is_empty():
+			designated.emit(picked)
 		return
 	var cells: Array[Vector2i] = DigRules.dig_rect(_map, _catalog, rect, _config.dug_kind)
 	if not cells.is_empty():

@@ -26,3 +26,11 @@ func test_camera_config_has_required_keys() -> void:
 	var config := DataFile.load_dict("res://assets/data/camera.json")
 	for key: String in ["pitch_degrees", "zoom_start", "zoom_min", "zoom_max", "zoom_step"]:
 		assert_bool(config.has(key)).override_failure_message("missing " + key).is_true()
+
+
+func test_spawn_cell_is_walkable_on_shipped_map() -> void:
+	var catalog := TileCatalog.load_file("res://assets/data/tiles.json")
+	var map: MapData = MapLoader.load_file("res://assets/data/maps/start_map.txt", catalog)["map"]
+	var rule := Walkability.new(map, catalog, RoomRegistry.new(), RoomCatalog.load_file())
+	var spawn: Vector2i = ConstructionConfig.load_file().spawn_cell
+	assert_bool(rule.is_walkable(spawn)).is_true()

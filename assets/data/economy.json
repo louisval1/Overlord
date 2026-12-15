@@ -1,5 +1,6 @@
 {
   "_doc": "Economy tuning. Money values in funds; refund_rate is the fraction of a room's cost returned when it is removed.",
   "start_funds": 5000,
+  "start_supplies": 0,
   "refund_rate": 0.5
 }

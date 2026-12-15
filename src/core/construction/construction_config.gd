@@ -3,12 +3,19 @@ extends RefCounted
 ## Typed view of assets/data/construction.json. Design: design-bible section 3
 ## (Construction); digging is instant and free in Milestone 2.
 
+const MODE_INSTANT: StringName = &"instant"
+const MODE_DESIGNATE: StringName = &"designate"
 const PATH := "res://assets/data/construction.json"
 
 ## Kind a dug cell becomes. Empty means digging is disabled.
 var dug_kind: StringName = &""
 ## Seconds the HUD status line stays visible after an action.
 var status_seconds: float = 0.0
+## What releasing a dig drag does: "instant" digs now, "designate" only
+## reports the cells (M3 job board). Unknown or missing values mean instant.
+var dig_mode: StringName = MODE_INSTANT
+## Cell where workers appear (INVALID_CELL = none configured).
+var spawn_cell: Vector2i = GridMath.INVALID_CELL
 
 
 ## Loads the config; missing keys keep their defaults (and push an error).
@@ -20,4 +27,11 @@ static func load_file(path: String = PATH) -> ConstructionConfig:
 			push_error("ConstructionConfig: %s is missing '%s'" % [path, key])
 	config.dug_kind = StringName(String(data.get("dug_kind", "")))
 	config.status_seconds = maxf(float(data.get("status_seconds", 0.0)), 0.0)
+	if StringName(String(data.get("dig_mode", ""))) == MODE_DESIGNATE:
+		config.dig_mode = MODE_DESIGNATE
+	var spawn: Variant = data.get("spawn_cell", null)
+	if spawn is Array and (spawn as Array).size() == 2:
+		config.spawn_cell = Vector2i(int((spawn as Array)[0]), int((spawn as Array)[1]))
+	else:
+		push_error("ConstructionConfig: %s has no valid 'spawn_cell' [x, y]" % path)
 	return config

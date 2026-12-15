@@ -45,7 +45,7 @@ func _ready() -> void:
 	_hud.name = "Hud"
 	add_child(_hud)
 	_hud.setup(DataFile.load_dict(HUD_PATH))
-	_wallet = Wallet.new(EconomyConfig.load_file().start_funds)
+	_wallet = Wallet.new(EconomyConfig.load_file().start_funds, EconomyConfig.load_file().start_supplies)
 	_hud.bind_wallet(_wallet)
 	_construction = ConstructionConfig.load_file()
 	_registry = RoomRegistry.new()

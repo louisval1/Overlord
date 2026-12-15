@@ -16,6 +16,9 @@ var _room_catalog: RoomCatalog
 var _registry: RoomRegistry
 var _wallet: Wallet
 var _refund_rate: float
+## Optional provider of the cells workers stand on: func() -> Array[Vector2i].
+## Placement over any of them is refused (blocked_by_worker). Invalid = none.
+var worker_cells_source: Callable = Callable()
 
 
 ## Creates the service. refund_rate is the fraction of price paid returned
@@ -42,7 +45,10 @@ func room_at(cell: Vector2i) -> PlacedRoom:
 
 ## What placing would do, without changing anything (used for previews).
 func validate(type_id: StringName, rect: Rect2i) -> PlacementResult:
-	return PlacementValidator.validate(type_id, rect, _map, _tile_catalog, _room_catalog, _registry, _wallet)
+	var workers: Array[Vector2i] = []
+	if worker_cells_source.is_valid():
+		workers.assign(worker_cells_source.call())
+	return PlacementValidator.validate(type_id, rect, _map, _tile_catalog, _room_catalog, _registry, _wallet, workers)
 
 
 ## Places a room: validates, spends the exact cost, registers it. On any
