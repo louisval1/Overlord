@@ -31,10 +31,10 @@ don't need a request; requests are for art that replaces them.
 | AR-029 | Rival burglar and the first two traps | M4.5 | approved (delivered) |
 | AR-030 | Doors, Merrow Door and hidden-door frame | M4.5 | approved (delivered) |
 | AR-031 | UI icons: resources, needs, orders, stances | M4 to M4.5 | approved (delivered) |
-| AR-032 | Alert icons and research marks (markers moved to AR-043) | M4.5 and M5 | queued (see priority) |
-| AR-033 | Cartographer's Crypt set | M5 | queued (see priority) |
-| AR-034 | Watchers' Nook set | M5 | queued (see priority) |
-| AR-035 | The Long Table set | M7 | queued (see priority) |
+| AR-032 | Alert icons and research marks (markers moved to AR-043) | M4.5 and M5 | approved (delivered) |
+| AR-033 | Cartographer's Crypt set | M5 | approved (delivered) |
+| AR-034 | Watchers' Nook set | M5 | approved (delivered) |
+| AR-035 | The Long Table set | M7 | approved (delivered) |
 | AR-040 | Gilt-Hands spy; downed, bound and carried states (burglar is AR-029) | M4.5 | approved (delivered) |
 | AR-041 | Watchman and Watch sergeant | M4.5 | approved (delivered) |
 | AR-042 | Lookout and order/capture poses (Runner rig is AR-028) | M4.5 | approved (delivered) |
@@ -76,7 +76,7 @@ Notes: each room has a `floor_*` piece and a vaulted `wall_corner` (about 0.12 m
 Review note: the lamp-oil icon is a flask that can read as a potion; swap for a lamp or oil-drop glyph in a later polish pass.
 
 Retired 2026-12-15 (lamp oil removed, light comes from placed lamp furniture): AR-022 Lamp Cistern, the `oil_tank`, `oil_tank_small`, `hand_pump`, `oil_drum_rack` pieces and the `lamp_oil` icon in AR-031. Files stay in the repo but are unused; make no more oil art.
-| AR-045 | Wall sconce (the only new lamp piece; candle_stand, candle_cluster and lamp_rack already exist) | M4 | requested |
+| AR-045 | Wall sconce (the only new lamp piece; candle_stand, candle_cluster and lamp_rack already exist) | M4 | approved (delivered) |
 
 ## Art batch 3 (approved 2026-12-15): where the files are
 
@@ -93,3 +93,15 @@ Unit art here is **static pose files** (one .glb per pose, swap in code; walk_a/
 All poses rest on Y = 0, origin at the feet, facing -Z; every piece is under 1.5k triangles.
 | AR-046 | Door tiers: wood, reinforced, vault, double, hidden (built, open, foundation) | M4.5 | on hold (game designer defining all variants first) |
 | AR-047 | Wall tiers: timber, rough stone, mortared stone, vault stone (built and foundation) | M4.5 | on hold (game designer defining all variants first) |
+
+## Art batch 4 (approved 2026-12-15): where the files are
+
+| Request | Files |
+|---|---|
+| AR-045 | `assets/models/lamps/wall_sconce.glb` (wall-mounted on a 1 x 0 edge, lamp body at 1.42 to 1.77 m, separate `flame` mesh) |
+| AR-032 | `assets/ui/icons/alerts/` (intruder_sighted, trap_fired, captive_escaping, door_breached, raid_warning; icon and marker versions; `atlas_alerts.png`, `atlas_markers.png`); `assets/ui/research/` (arcane_lore, alchemy, craft, `atlas_research.png`) |
+| AR-033 | `assets/models/rooms/cartographers_crypt/` drafting_desk (2x1), map_chest, instrument_shelf, orrery (1x1 each), floor_tile, wall pieces |
+| AR-034 | `assets/models/rooms/watchers_nook/` bell_post, lookout_stool, spyglass_stand, rally_flag (1x1 each), floor_tile, wall pieces |
+| AR-035 | `assets/models/rooms/long_table/` long_table (3x1), chair_plain, lantern_stand, run_board (2 m wall board), floor_tile, wall pieces |
+
+Known: brick in all room and wall pieces reads slightly more orange than `#8A3B2E`; fix by tinting the brick material in-engine or in one later Blender pass for every script.
