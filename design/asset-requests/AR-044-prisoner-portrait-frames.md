@@ -1,6 +1,11 @@
 # AR-044: Prisoner screen: portrait frames, silhouettes and outcome icons
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** `assets/ui/prisoners/` contains `atlas.png` (512 × 384), with these regions listed left to right from top-left pixel coordinates. Triangles per piece are N/A throughout (2D PNGs).
+  - (0, 0), 128 × 160 each — `frame_healthy.png`, `frame_hurt.png`, `frame_downed.png`, `frame_bound.png`. Place portraits at (12, 12) inside each frame.
+  - (0, 160), 104 × 136 each — `portrait_burglar.png`, `portrait_spy.png`, `portrait_watchman.png`.
+  - (0, 296), 48 × 48 each — `outcome_ransom.png`, `outcome_recruit.png`, `outcome_release.png`, `outcome_execute.png` (reserved).
+  - (320, 160), 192 × 224 — `card_bg.png` with 24 px nine-slice margins.
 - **Intended use:** The prisoner screen opened by clicking a Holding Cells zone: one card per captive with a portrait, a state, and three outcome buttons (Ransom, Recruit, Release). Portraits are faceless silhouettes, not individual art, so every captive of a type shares one portrait until narrative art exists (M9). The selection card in M4.5 reuses the same frame for units.
 - **Dimensions:** Portrait frame 128 × 160 px (inner window 104 × 136 px); 3 silhouette portraits 104 × 136 px; 4 frame states (same size); outcome icons 48 × 48 px; card background 9-slice 192 × 224 px (corner 24 px)
 - **Grid footprint:** n/a
