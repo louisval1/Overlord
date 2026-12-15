@@ -126,5 +126,24 @@ func tiles_per_slot(id: StringName) -> int:
 	return maxi(int(_def(id).get("tiles_per_slot", 2)), 1)
 
 
+## Art block of the type: {floor: String, footprint: Vector2, prop: String,
+## prop_scale: float}. Empty when the type has no valid art block.
+func art_of(id: StringName) -> Dictionary:
+	var art: Variant = _def(id).get("art")
+	if typeof(art) != TYPE_DICTIONARY:
+		return {}
+	var fp: Variant = (art as Dictionary).get("footprint")
+	var floor_path: String = String((art as Dictionary).get("floor", ""))
+	if floor_path.is_empty() or typeof(fp) != TYPE_ARRAY or (fp as Array).size() != 2 \
+			or float(fp[0]) <= 0.0 or float(fp[1]) <= 0.0:
+		return {}
+	return {
+		"floor": floor_path,
+		"footprint": Vector2(float(fp[0]), float(fp[1])),
+		"prop": String((art as Dictionary).get("prop", "")),
+		"prop_scale": float((art as Dictionary).get("prop_scale", 1.0)),
+	}
+
+
 func _def(id: StringName) -> Dictionary:
 	return _types.get(id, {})

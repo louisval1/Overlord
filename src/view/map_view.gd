@@ -316,6 +316,71 @@ func _on_room_added(room: PlacedRoom) -> void:
 	var area: Rect2i = room.rect
 	var centre := Vector3(area.position.x + area.size.x * 0.5, 0.0, area.position.y + area.size.y * 0.5)
 	var floor_top: float = _floor_top()
+	if not _add_art(node, room, centre, floor_top):
+		node.add_child(_make_slab(room, centre, floor_top))
+	var label := Label3D.new()
+	label.name = "Name"
+	label.text = _room_catalog.display_name(room.type_id)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.pixel_size = 0.008
+	label.font_size = 48
+	label.outline_size = 12
+	label.outline_modulate = UiPalette.CHARCOAL
+	label.modulate = UiPalette.TEXT
+	label.position = centre + Vector3(0.0, floor_top + 1.3, 0.0)
+	node.add_child(label)
+	add_child(node)
+	_room_nodes[room.id] = node
+	if _lamp_oil != null:
+		_apply_tint(room)
+	else:
+		node.set_meta("tint_color", _room_catalog.color_of(room.type_id))
+
+
+## Builds the room's glTF floor + prop under `node`. Returns false (adding
+## nothing) when the type has no art block or a model fails to load.
+func _add_art(node: Node3D, room: PlacedRoom, centre: Vector3, floor_top: float) -> bool:
+	var art: Dictionary = _room_catalog.art_of(room.type_id)
+	if art.is_empty():
+		return false
+	var floor_scene := _load_scene(art["floor"])
+	if floor_scene == null:
+		return false
+	var prop_scene: PackedScene = null
+	if not String(art["prop"]).is_empty():
+		prop_scene = _load_scene(art["prop"])
+		if prop_scene == null:
+			return false
+	var area: Rect2i = room.rect
+	var fp: Vector2 = art["footprint"]
+	var rotated: bool = (area.size.y > area.size.x) != (fp.y > fp.x)
+	var art_root := Node3D.new()
+	art_root.name = "Art"
+	art_root.position = centre + Vector3(0.0, floor_top, 0.0)
+	node.add_child(art_root)
+	var floor_node: Node3D = floor_scene.instantiate()
+	floor_node.name = "Floor"
+	if rotated:
+		floor_node.basis = Basis(Vector3.UP, PI * 0.5) * Basis.from_scale(Vector3(area.size.y / fp.x, 1.0, area.size.x / fp.y))
+	else:
+		floor_node.basis = Basis.from_scale(Vector3(area.size.x / fp.x, 1.0, area.size.y / fp.y))
+	art_root.add_child(floor_node)
+	if prop_scene != null:
+		var prop: Node3D = prop_scene.instantiate()
+		prop.name = "Prop"
+		prop.scale = Vector3.ONE * float(art["prop_scale"])
+		art_root.add_child(prop)
+	return true
+
+
+func _load_scene(path: String) -> PackedScene:
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	return load(path) as PackedScene
+
+
+func _make_slab(room: PlacedRoom, centre: Vector3, floor_top: float) -> MeshInstance3D:
+	var area: Rect2i = room.rect
 	var slab := MeshInstance3D.new()
 	slab.name = "Slab"
 	var mesh := BoxMesh.new()
@@ -328,22 +393,7 @@ func _on_room_added(room: PlacedRoom) -> void:
 	mesh.material = material
 	slab.mesh = mesh
 	slab.position = centre + Vector3(0.0, floor_top + ROOM_SLAB_HEIGHT * 0.5, 0.0)
-	node.add_child(slab)
-	var label := Label3D.new()
-	label.name = "Name"
-	label.text = _room_catalog.display_name(room.type_id)
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.pixel_size = 0.008
-	label.font_size = 48
-	label.outline_size = 12
-	label.outline_modulate = UiPalette.CHARCOAL
-	label.modulate = UiPalette.TEXT
-	label.position = centre + Vector3(0.0, floor_top + 0.45, 0.0)
-	node.add_child(label)
-	add_child(node)
-	_room_nodes[room.id] = node
-	if _lamp_oil != null:
-		_apply_tint(room)
+	return slab
 
 
 ## Tints dark rooms toward soot black (`amount` 0-1) and restores them when
@@ -357,13 +407,40 @@ func bind_dark(lamp_oil: LampOil, amount: float) -> void:
 		_apply_tint(room)
 
 
-## Current slab colour of a room (for tests); transparent black if none.
+## Current tint colour of a room (for tests): the slab colour, or for glTF art
+## the base colour lerped toward soot when dark; transparent black if none.
 func room_slab_color(room_id: int) -> Color:
 	var node: Node3D = _room_nodes.get(room_id)
 	if node == null:
 		return Color(0, 0, 0, 0)
-	var slab := node.get_node("Slab") as MeshInstance3D
-	return ((slab.mesh as BoxMesh).material as StandardMaterial3D).albedo_color
+	return node.get_meta("tint_color", Color(0, 0, 0, 0))
+
+
+## Whether a room is drawn with glTF art rather than the slab (for tests).
+func room_has_art(room_id: int) -> bool:
+	var node: Node3D = _room_nodes.get(room_id)
+	return node != null and node.has_node("Art")
+
+
+## Whether the room's art carries the dark overlay on every mesh (for tests).
+func room_art_dark_overlay(room_id: int) -> bool:
+	var node: Node3D = _room_nodes.get(room_id)
+	if node == null or not node.has_node("Art"):
+		return false
+	var meshes: Array[MeshInstance3D] = _meshes_under(node.get_node("Art"))
+	for m: MeshInstance3D in meshes:
+		if m.material_overlay == null:
+			return false
+	return not meshes.is_empty()
+
+
+func _meshes_under(root: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	if root is MeshInstance3D:
+		out.append(root as MeshInstance3D)
+	for child: Node in root.get_children():
+		out.append_array(_meshes_under(child))
+	return out
 
 
 func _on_room_dark_changed(room: PlacedRoom) -> void:
@@ -375,8 +452,20 @@ func _apply_tint(room: PlacedRoom) -> void:
 	if node == null:
 		return
 	var base: Color = _room_catalog.color_of(room.type_id)
-	var slab := node.get_node("Slab") as MeshInstance3D
-	((slab.mesh as BoxMesh).material as StandardMaterial3D).albedo_color = base.lerp(UiPalette.SOOT, _dark_tint) if room.is_dark else base
+	var tint: Color = base.lerp(UiPalette.SOOT, _dark_tint) if room.is_dark else base
+	node.set_meta("tint_color", tint)
+	if node.has_node("Slab"):
+		var slab := node.get_node("Slab") as MeshInstance3D
+		((slab.mesh as BoxMesh).material as StandardMaterial3D).albedo_color = tint
+		return
+	var overlay: StandardMaterial3D = null
+	if room.is_dark:
+		overlay = StandardMaterial3D.new()
+		overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		overlay.albedo_color = Color(UiPalette.SOOT, _dark_tint)
+	for m: MeshInstance3D in _meshes_under(node.get_node("Art")):
+		m.material_overlay = overlay
 
 
 func _on_room_removed(room: PlacedRoom) -> void:
