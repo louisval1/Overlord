@@ -59,15 +59,23 @@ func path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 ## temporarily open; the second-to-last point. GridMath.INVALID_CELL if the
 ## target is outside the map, `from` is not walkable, or nothing is reachable.
 func approach_cell(target: Vector2i, from: Vector2i) -> Vector2i:
-	if not _in_grid(target) or not is_walkable(from) or from == target:
+	var route: Array[Vector2i] = route_to(target, from)
+	if route.size() < 2:
 		return GridMath.INVALID_CELL
+	return route[route.size() - 2]
+
+
+## Route from `from` to a (solid) target cell, target included as the last
+## point; the target is treated as open for this one run. Empty if the target
+## is outside the map, `from` is not walkable or `from` == target or no route.
+func route_to(target: Vector2i, from: Vector2i) -> Array[Vector2i]:
+	if not _in_grid(target) or not is_walkable(from) or from == target:
+		return []
 	var was_solid: bool = _astar.is_point_solid(target)
 	_astar.set_point_solid(target, false)
 	var route: Array[Vector2i] = _astar.get_id_path(from, target)
 	_astar.set_point_solid(target, was_solid)
-	if route.size() < 2:
-		return GridMath.INVALID_CELL
-	return route[route.size() - 2]
+	return route
 
 
 ## True for a non-walkable cell inside the map with a walkable 4-neighbour

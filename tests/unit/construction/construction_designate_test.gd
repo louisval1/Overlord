@@ -62,7 +62,7 @@ func test_instant_mode_digs_and_does_not_designate() -> void:
 	assert_int(tools._map.count_kind(&"soft_rock")).is_equal(4)
 
 
-func test_shipped_config_defaults_to_instant_with_spawn_cell() -> void:
+func test_shipped_config_designates_with_spawn_cell() -> void:
 	var config := ConstructionConfig.load_file()
-	assert_str(String(config.dig_mode)).is_equal("instant")
+	assert_str(String(config.dig_mode)).is_equal("designate")
 	assert_bool(config.spawn_cell != GridMath.INVALID_CELL).is_true()

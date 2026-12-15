@@ -19,6 +19,11 @@ var _registry: RoomRegistry
 var _service: ConstructionService
 var _clock: SimClock
 var _roster_service: RosterService
+var _nav: NavGrid
+var _board: JobBoard
+var _priorities: JobPriorities
+var _jobs_config: JobsConfig
+var _staff: StaffController
 
 
 func _ready() -> void:
@@ -57,10 +62,22 @@ func _ready() -> void:
 	var sim_config: SimConfig = SimConfig.load_file()
 	_clock = SimClock.new(sim_config)
 	_hud.bind_clock(_clock, sim_config.speed_labels)
-	_roster_service = RosterService.new(StaffConfig.load_file(), _wallet, _clock, _construction.spawn_cell)
+	var staff_config: StaffConfig = StaffConfig.load_file()
+	_roster_service = RosterService.new(staff_config, _wallet, _clock, _construction.spawn_cell)
+	_nav = NavGrid.new(_map, Walkability.new(_map, _catalog, _registry, room_catalog))
+	_jobs_config = JobsConfig.load_file()
+	_board = JobBoard.new()
+	_priorities = JobPriorities.new(_jobs_config)
+	_staff = StaffController.new(_roster_service.roster, _board, _priorities, _nav, _map, _catalog,
+		_jobs_config, _wallet, staff_config, sim_config, _construction.dug_kind)
+	_staff.bind_clock(_clock)
+	_service.worker_cells_source = Callable(_staff, "worker_cells")
+	_service.room_placed.connect(_on_room_changed_placed)
+	_service.room_removed.connect(_on_room_changed_removed)
 	_tools = ToolController.new(_map, _catalog, _construction, _service)
 	_hud.bind_tools(_tools, _construction.status_seconds)
 	_hud.bind_construction(_service)
+	_tools.designated.connect(_on_designated)
 	_tools.place_preview.connect(_map_view.show_place_preview)
 	_tools.drag_ended.connect(_map_view.hide_place_preview)
 	_tools.drag_changed.connect(_on_drag_changed)
@@ -113,6 +130,38 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tools.set_tool(ToolController.Tool.PLACE_ROOM)
 	elif event.is_action_pressed(&"tool_remove"):
 		_tools.set_tool(ToolController.Tool.REMOVE)
+
+
+## Dig drag in designate mode: one job per diggable cell (M3 spec 4.3).
+func _on_designated(cells: Array[Vector2i]) -> void:
+	JobDesignation.designate(_board, _map, _catalog, _jobs_config, cells)
+
+
+func _on_room_changed_placed(room: PlacedRoom) -> void:
+	_refresh_nav(room.rect)
+
+
+func _on_room_changed_removed(room: PlacedRoom, _refund: int) -> void:
+	_refresh_nav(room.rect)
+
+
+func _refresh_nav(rect: Rect2i) -> void:
+	_nav.refresh_rect(rect)
+	_staff.notify_nav_changed()
+
+
+## TEMPORARY, tests only: the roster, so a test can hire without the staff panel (M3-S09).
+func debug_roster_service() -> RosterService:
+	return _roster_service
+
+
+## TEMPORARY, tests only: the staff controller and job board.
+func debug_staff() -> StaffController:
+	return _staff
+
+
+func debug_board() -> JobBoard:
+	return _board
 
 
 func _on_drag_changed(rect: Rect2i, diggable_count: int) -> void:
