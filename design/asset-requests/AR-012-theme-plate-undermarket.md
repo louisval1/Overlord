@@ -1,6 +1,7 @@
 # AR-012: Theme concept plate, The Undermarket
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** Saved the original 1254 × 1254 opaque PNG at the requested path using built-in image generation.
 - **Intended use:** One hero illustration for the theme-options document (design/theme-options.md). Louis uses it to choose the game's theme. Not a game asset.
 - **Dimensions:** 1254 px square PNG
 - **Grid footprint:** n/a
