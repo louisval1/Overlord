@@ -1,0 +1,14 @@
+class_name RemovalRules
+extends RefCounted
+## Whether a room may be removed.
+
+
+## Returns {"ok": bool, "reason": StringName}. Reasons: &"unknown_room",
+## &"not_removable" (e.g. the Command Center); &"" when ok.
+static func can_remove(room_id: int, registry: RoomRegistry, catalog: RoomCatalog) -> Dictionary:
+	var room: PlacedRoom = registry.get_room(room_id)
+	if room == null:
+		return {"ok": false, "reason": &"unknown_room"}
+	if not catalog.is_removable(room.type_id):
+		return {"ok": false, "reason": &"not_removable"}
+	return {"ok": true, "reason": &""}

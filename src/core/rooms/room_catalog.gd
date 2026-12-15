@@ -1,0 +1,114 @@
+class_name RoomCatalog
+extends RefCounted
+## Room type definitions loaded from assets/data/rooms.json (design-bible
+## section 4). Pure data. Unknown ids get safe fallbacks.
+
+const PATH := "res://assets/data/rooms.json"
+
+var _types: Dictionary = {}
+var _texts: Dictionary = {}
+var _command_center_id: StringName = &""
+
+
+## Builds a catalog from JSON text. Returns null and pushes an error if invalid.
+static func from_json_text(text: String) -> RoomCatalog:
+	var parsed: Variant = JSON.parse_string(text)
+	if typeof(parsed) != TYPE_DICTIONARY or not (parsed as Dictionary).has("types"):
+		push_error("RoomCatalog: JSON has no 'types' object")
+		return null
+	var data: Dictionary = parsed
+	var catalog := RoomCatalog.new()
+	var types: Dictionary = data["types"]
+	for id: String in types:
+		catalog._types[StringName(id)] = types[id]
+	catalog._texts = data.get("reason_texts", {})
+	catalog._command_center_id = StringName(String(data.get("command_center_id", "")))
+	return catalog
+
+
+## Loads a catalog from a res:// or user:// path.
+static func load_file(path: String = PATH) -> RoomCatalog:
+	return from_json_text(FileAccess.get_file_as_string(path))
+
+
+## All type ids, in file order.
+func type_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for id: StringName in _types:
+		ids.append(id)
+	return ids
+
+
+## Ids of the types that are currently unlocked.
+func unlocked_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for id: StringName in _types:
+		if is_unlocked(id):
+			ids.append(id)
+	return ids
+
+
+## True if the catalog defines this type.
+func has_type(id: StringName) -> bool:
+	return _types.has(id)
+
+
+## True if the type exists and is unlocked.
+func is_unlocked(id: StringName) -> bool:
+	return bool(_def(id).get("unlocked", false))
+
+
+## Unlock tier of the type (0 = from the start).
+func tier_of(id: StringName) -> int:
+	return int(_def(id).get("tier", 0))
+
+
+## Player-facing name; the id itself for unknown types.
+func display_name(id: StringName) -> String:
+	return String(_def(id).get("display_name", String(id)))
+
+
+## Cost per tile in funds (0 for unknown types).
+func cost_per_tile(id: StringName) -> int:
+	return int(_def(id).get("cost_per_tile", 0))
+
+
+## Minimum size as an orientation-free pair (0, 0 for unknown types).
+func min_size(id: StringName) -> Vector2i:
+	var pair: Array = _def(id).get("min_size", [0, 0])
+	if pair.size() != 2:
+		return Vector2i.ZERO
+	return Vector2i(int(pair[0]), int(pair[1]))
+
+
+## Placeholder colour of the type (charcoal for unknown types or bad values).
+func color_of(id: StringName) -> Color:
+	return Color.from_string(String(_def(id).get("color", "")), Color("#2B2D31"))
+
+
+## True if only one room of this type may exist.
+func is_unique(id: StringName) -> bool:
+	return bool(_def(id).get("unique", false))
+
+
+## True if the room may be removed (unknown types: false).
+func is_removable(id: StringName) -> bool:
+	return bool(_def(id).get("removable", false))
+
+
+## Id of the Command Center type.
+func command_center_id() -> StringName:
+	return _command_center_id
+
+
+## Player-facing text for a failure reason; "%d" placeholders are filled from
+## params. Unknown reasons give the reason code itself.
+func reason_text(reason: StringName, params: Array = []) -> String:
+	var template: String = String(_texts.get(String(reason), String(reason)))
+	if params.is_empty():
+		return template
+	return template % params
+
+
+func _def(id: StringName) -> Dictionary:
+	return _types.get(id, {})

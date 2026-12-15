@@ -12,7 +12,11 @@ var _map: MapData
 var _map_view: MapView
 var _camera_rig: CameraRig
 var _hud: Hud
-var _selected := GridMath.INVALID_CELL
+var _wallet: Wallet
+var _tools: ToolController
+var _construction: ConstructionConfig
+var _registry: RoomRegistry
+var _service: ConstructionService
 
 
 func _ready() -> void:
@@ -41,33 +45,67 @@ func _ready() -> void:
 	_hud.name = "Hud"
 	add_child(_hud)
 	_hud.setup(DataFile.load_dict(HUD_PATH))
+	_wallet = Wallet.new(EconomyConfig.load_file().start_funds)
+	_hud.bind_wallet(_wallet)
+	_construction = ConstructionConfig.load_file()
+	_registry = RoomRegistry.new()
+	var room_catalog: RoomCatalog = RoomCatalog.load_file()
+	_service = ConstructionService.new(_map, _catalog, room_catalog, _registry, _wallet, EconomyConfig.load_file().refund_rate)
+	_map_view.bind_rooms(_registry, room_catalog)
+	_tools = ToolController.new(_map, _catalog, _construction, _service)
+	_hud.bind_tools(_tools, _construction.status_seconds)
+	_hud.bind_construction(_service)
+	_tools.place_preview.connect(_map_view.show_place_preview)
+	_tools.drag_ended.connect(_map_view.hide_place_preview)
+	_tools.drag_changed.connect(_on_drag_changed)
+	_tools.drag_ended.connect(_map_view.hide_drag_preview)
+	_tools.hover_changed.connect(_map_view.show_hover)
+	_tools.cell_selected.connect(_on_cell_selected)
+	_tools.selection_cleared.connect(_on_selection_cleared)
 	_apply_evidence_args(OS.get_cmdline_user_args())
+
+
+## Runs before the GUI so a drag released over a HUD panel still ends.
+func _input(event: InputEvent) -> void:
+	if _map == null or not event is InputEventMouseButton:
+		return
+	if event.is_action_released(&"select"):
+		_tools.release(_cell_under_mouse((event as InputEventMouseButton).position))
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _map == null:
 		return
 	if event is InputEventMouseMotion:
-		_map_view.show_hover(_cell_under_mouse((event as InputEventMouseMotion).position))
+		var cell: Vector2i = _cell_under_mouse((event as InputEventMouseMotion).position)
+		_tools.hover(cell)
+		_tools.drag_to(cell)
 	elif event.is_action_pressed(&"select") and event is InputEventMouseButton:
-		_select(_cell_under_mouse((event as InputEventMouseButton).position))
+		_tools.press(_cell_under_mouse((event as InputEventMouseButton).position))
 	elif event.is_action_pressed(&"cancel"):
-		_select(GridMath.INVALID_CELL)
+		_tools.cancel()
+	elif event.is_action_pressed(&"tool_select"):
+		_tools.set_tool(ToolController.Tool.SELECT)
+	elif event.is_action_pressed(&"tool_dig"):
+		_tools.set_tool(ToolController.Tool.DIG)
+	elif event.is_action_pressed(&"tool_place"):
+		_tools.set_tool(ToolController.Tool.PLACE_ROOM)
+	elif event.is_action_pressed(&"tool_remove"):
+		_tools.set_tool(ToolController.Tool.REMOVE)
 
 
-func _select(cell: Vector2i) -> void:
-	_selected = cell
-	_map_view.show_selection(cell)
-	if cell == GridMath.INVALID_CELL:
-		_hud.clear_selection()
-		return
-	var kind: StringName = _map.get_kind(cell)
-	_hud.show_cell({
-		"cell": cell,
-		"name": _catalog.display_name(kind),
-		"solid": _catalog.is_solid(kind),
-		"diggable": _catalog.is_diggable(kind),
-	})
+func _on_drag_changed(rect: Rect2i, diggable_count: int) -> void:
+	_map_view.show_drag_preview(rect, diggable_count > 0)
+
+
+func _on_cell_selected(info: CellInfo) -> void:
+	_map_view.show_selection(info.cell)
+	_hud.show_cell(info)
+
+
+func _on_selection_cleared() -> void:
+	_map_view.show_selection(GridMath.INVALID_CELL)
+	_hud.clear_selection()
 
 
 func _cell_under_mouse(screen_position: Vector2) -> Vector2i:
@@ -118,7 +156,12 @@ func _add_environment() -> void:
 
 ## Screenshot helpers for QA evidence runs (args after `--`):
 ## --evidence-rotate=N turns the view N steps; --evidence-select=X,Y selects
-## and hovers that cell. Ignored in normal play.
+## and hovers that cell; --evidence-tool=select|dig picks the tool;
+## --evidence-drag=x1,y1,x2,y2 leaves a dig drag in progress (preview shown);
+## --evidence-dig=x1,y1,x2,y2 digs that rectangle;
+## --evidence-place=type,x1,y1,x2,y2 places a room through the service;
+## --evidence-preview=type,x1,y1,x2,y2 leaves a placement preview showing;
+## --evidence-remove=x,y removes the room at that cell. Ignored in normal play.
 func _apply_evidence_args(args: PackedStringArray) -> void:
 	for arg: String in args:
 		if arg.begins_with("--evidence-rotate="):
@@ -128,5 +171,47 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			var parts: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if parts.size() == 2:
 				var cell := Vector2i(int(parts[0]), int(parts[1]))
-				_select(cell)
-				_map_view.show_hover(cell)
+				_tools.click(cell)
+				_tools.hover(cell)
+		elif arg.begins_with("--evidence-tool="):
+			_tools.set_tool(ToolController.Tool.DIG if arg.get_slice("=", 1) == "dig" else ToolController.Tool.SELECT)
+		elif arg.begins_with("--evidence-drag="):
+			_evidence_drag(arg.get_slice("=", 1), false)
+		elif arg.begins_with("--evidence-dig="):
+			_evidence_drag(arg.get_slice("=", 1), true)
+		elif arg.begins_with("--evidence-place="):
+			_evidence_room(arg.get_slice("=", 1), true)
+		elif arg.begins_with("--evidence-preview="):
+			_evidence_room(arg.get_slice("=", 1), false)
+		elif arg.begins_with("--evidence-remove="):
+			var cell_parts: PackedStringArray = arg.get_slice("=", 1).split(",")
+			if cell_parts.size() == 2:
+				_tools.set_tool(ToolController.Tool.REMOVE)
+				_tools.click(Vector2i(int(cell_parts[0]), int(cell_parts[1])))
+
+
+func _evidence_drag(spec: String, apply: bool) -> void:
+	var p: PackedStringArray = spec.split(",")
+	if p.size() != 4:
+		return
+	_tools.set_tool(ToolController.Tool.DIG)
+	var end := Vector2i(int(p[2]), int(p[3]))
+	_tools.press(Vector2i(int(p[0]), int(p[1])))
+	_tools.drag_to(end)
+	if apply:
+		_tools.release(end)
+
+
+func _evidence_room(spec: String, apply: bool) -> void:
+	var p: PackedStringArray = spec.split(",")
+	if p.size() != 5:
+		return
+	var type_id := StringName(p[0])
+	var start := Vector2i(int(p[1]), int(p[2]))
+	var end := Vector2i(int(p[3]), int(p[4]))
+	if apply:
+		_service.try_place(type_id, CellRect.from_cells(start, end, _map.size()))
+		return
+	_tools.select_room_type(type_id)
+	_tools.press(start)
+	_tools.drag_to(end)

@@ -1,0 +1,33 @@
+class_name RoomsFixtures
+extends RefCounted
+## Shared fixtures for room tests.
+
+const OPEN_MAP := "............\n............\n............\n............\n............\n............\n"
+## Left dug area and right dug area split by a rock column (x=6).
+const SPLIT_MAP := "......s.....\n......s.....\n......s.....\n......s.....\n......s.....\n......s.....\n"
+## Dug area joined to the right area by a corridor on row 2.
+const CORRIDOR_MAP := "......s.....\n......s.....\n............\n......s.....\n......s.....\n......s.....\n"
+const CC_RECT := Rect2i(0, 0, 3, 3)
+
+
+static func tiles() -> TileCatalog:
+	return GridFixtures.catalog()
+
+
+static func rooms() -> RoomCatalog:
+	return RoomCatalog.load_file()
+
+
+static func map_of(text: String) -> MapData:
+	return MapLoader.parse(text, tiles())["map"]
+
+
+## Registry holding a Command Center at CC_RECT.
+static func registry_with_cc() -> RoomRegistry:
+	var registry := RoomRegistry.new()
+	registry.add_room(&"command_center", CC_RECT, 270)
+	return registry
+
+
+static func validate(type_id: StringName, rect: Rect2i, map: MapData, registry: RoomRegistry, funds: int = 100000) -> PlacementResult:
+	return PlacementValidator.validate(type_id, rect, map, tiles(), rooms(), registry, Wallet.new(funds))

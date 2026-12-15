@@ -4,6 +4,9 @@ extends RefCounted
 ##
 ## Cells are Vector2i(x, y); x runs along world +X and y along world +Z.
 
+## Emitted after a cell's kind actually changed (not on same-kind writes).
+signal cell_changed(cell: Vector2i, old_kind: StringName, new_kind: StringName)
+
 ## Kind reported for cells outside the map.
 const OUTSIDE_KIND: StringName = &"bedrock"
 
@@ -35,10 +38,16 @@ func get_kind(cell: Vector2i) -> StringName:
 
 
 ## Sets the kind at a cell. Returns false (and changes nothing) if outside.
+## Emits cell_changed only when the kind differs from the current one.
 func set_kind(cell: Vector2i, kind: StringName) -> bool:
 	if not in_bounds(cell):
 		return false
-	_cells[cell.y * width + cell.x] = kind
+	var index: int = cell.y * width + cell.x
+	var old_kind: StringName = _cells[index]
+	if old_kind == kind:
+		return true
+	_cells[index] = kind
+	cell_changed.emit(cell, old_kind, kind)
 	return true
 
 

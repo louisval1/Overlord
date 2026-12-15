@@ -28,12 +28,12 @@ func test_click_selects_tile_under_mouse_and_escape_clears() -> void:
 	assert_that(expected).is_not_equal(GridMath.INVALID_CELL)
 	_push_click(main.get_viewport(), center, MOUSE_BUTTON_LEFT)
 	await runner.simulate_frames(2)
-	assert_that(main._selected).is_equal(expected)
+	assert_that(main._tools.selected_cell).is_equal(expected)
 	var hud: Hud = main.get_node("Hud")
 	assert_str(hud._info_title.text).is_not_equal("Nothing selected")
 	runner.simulate_key_pressed(KEY_ESCAPE)
 	await runner.await_input_processed()
-	assert_that(main._selected).is_equal(GridMath.INVALID_CELL)
+	assert_that(main._tools.selected_cell).is_equal(GridMath.INVALID_CELL)
 	assert_str(hud._info_title.text).is_equal("Nothing selected")
 
 
@@ -46,7 +46,7 @@ func test_click_on_hud_panel_does_not_select_tile_behind_it() -> void:
 	var inside: Vector2 = panel.get_global_rect().get_center()
 	_push_click(main.get_viewport(), inside, MOUSE_BUTTON_LEFT)
 	await runner.simulate_frames(2)
-	assert_that(main._selected).is_equal(GridMath.INVALID_CELL)
+	assert_that(main._tools.selected_cell).is_equal(GridMath.INVALID_CELL)
 
 
 func test_rotate_key_turns_view_90_degrees() -> void:

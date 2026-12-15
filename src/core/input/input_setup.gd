@@ -15,6 +15,10 @@ const DEFAULT_BINDINGS: Dictionary = {
 	&"cam_zoom_in": [{"mouse": MOUSE_BUTTON_WHEEL_UP}, KEY_EQUAL, KEY_KP_ADD],
 	&"cam_zoom_out": [{"mouse": MOUSE_BUTTON_WHEEL_DOWN}, KEY_MINUS, KEY_KP_SUBTRACT],
 	&"select": [{"mouse": MOUSE_BUTTON_LEFT}],
+	&"tool_select": [KEY_1],
+	&"tool_dig": [KEY_2],
+	&"tool_place": [KEY_3],
+	&"tool_remove": [KEY_4],
 	&"cancel": [KEY_ESCAPE, {"mouse": MOUSE_BUTTON_RIGHT}],
 }
 

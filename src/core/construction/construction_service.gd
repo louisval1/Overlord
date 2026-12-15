@@ -1,0 +1,75 @@
+class_name ConstructionService
+extends RefCounted
+## Places and removes rooms: validates, moves funds through the Wallet and
+## updates the RoomRegistry as one atomic step (design-bible sections 3-4,
+## Milestone 2 batch 4). Pure logic, everything injected. Digging stays in
+## DigRules / ToolController (no try_dig exists to preserve).
+
+## Emitted after a room was placed and paid for.
+signal room_placed(room: PlacedRoom)
+## Emitted after a room was removed and its refund credited.
+signal room_removed(room: PlacedRoom, refund: int)
+
+var _map: MapData
+var _tile_catalog: TileCatalog
+var _room_catalog: RoomCatalog
+var _registry: RoomRegistry
+var _wallet: Wallet
+var _refund_rate: float
+
+
+## Creates the service. refund_rate is the fraction of price paid returned
+## on removal (economy.json).
+func _init(map: MapData, tile_catalog: TileCatalog, room_catalog: RoomCatalog,
+		registry: RoomRegistry, wallet: Wallet, refund_rate: float) -> void:
+	_map = map
+	_tile_catalog = tile_catalog
+	_room_catalog = room_catalog
+	_registry = registry
+	_wallet = wallet
+	_refund_rate = refund_rate
+
+
+## The room catalog (for UI listings and names).
+func room_catalog() -> RoomCatalog:
+	return _room_catalog
+
+
+## The room covering a cell, or null.
+func room_at(cell: Vector2i) -> PlacedRoom:
+	return _registry.room_at(cell)
+
+
+## What placing would do, without changing anything (used for previews).
+func validate(type_id: StringName, rect: Rect2i) -> PlacementResult:
+	return PlacementValidator.validate(type_id, rect, _map, _tile_catalog, _room_catalog, _registry, _wallet)
+
+
+## Places a room: validates, spends the exact cost, registers it. On any
+## failure nothing changes and the result says why.
+func try_place(type_id: StringName, rect: Rect2i) -> PlacementResult:
+	var result: PlacementResult = validate(type_id, rect)
+	if not result.ok:
+		return result
+	if not _wallet.spend(result.cost):
+		result.ok = false
+		result.reason = &"cannot_afford"
+		result.text = _room_catalog.reason_text(&"cannot_afford", [result.cost])
+		return result
+	room_placed.emit(_registry.add_room(type_id, rect, result.cost))
+	return result
+
+
+## Removes a room and credits floor(rate x price paid). Returns
+## {ok, reason, refund, text}; text is the player-facing reason ("" when ok).
+func try_remove(room_id: int) -> Dictionary:
+	var check: Dictionary = RemovalRules.can_remove(room_id, _registry, _room_catalog)
+	if not bool(check["ok"]):
+		var reason: StringName = check["reason"]
+		return {"ok": false, "reason": reason, "refund": 0, "text": _room_catalog.reason_text(reason)}
+	var room: PlacedRoom = _registry.get_room(room_id)
+	var refund: int = RoomCost.refund_of(room.price_paid, _refund_rate)
+	_registry.remove_room(room_id)
+	_wallet.credit(refund)
+	room_removed.emit(room, refund)
+	return {"ok": true, "reason": &"", "refund": refund, "text": ""}
