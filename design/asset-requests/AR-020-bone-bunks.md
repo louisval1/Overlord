@@ -1,6 +1,6 @@
 # AR-020: Bone Bunks room set
 
-- **Status:** delivered (stage 2)
+- **Status:** approved by Claude 2026-12-15 (Louis to confirm). Style notes: brick reads more orange than #8A3B2E in renders; tune in-engine or in a later pass.
 - **Delivery note:** Added the concept sheet, bone_bunks.py, nine GLBs (436–1,772 triangles each) and a 3 × 3 preview. The exported floor is 2 × 3 m and the candle shelf has a hideable Flames mesh.
 - **Intended use:** Furniture auto-placed in Bone Bunks (crew sleep; tier 1 six sleepers, tier 3 private nooks). Reads as a crowded ossuary dormitory.
 - **Dimensions:** Bunk (two tiers, rough timber, canvas bedding) 0.9 × 2.0 × 1.7 m; bone-niche wall (sleeper's nook with skulls) 1.0 × 0.3 × 2.0 m; hanging lantern-free candle stub shelf 0.5 × 0.2 m; footlocker 0.7 × 0.4 × 0.4 m; floor section 2 × 3 m; vaulted wall corner 3 m (reuse AR-019 corner, add a low-arch variant)
