@@ -11,10 +11,15 @@ var _hour_ticks: int
 var _last_hour: int = 0
 var _clock: SimClock
 var _loyalty: Loyalty
+var _wallet: Wallet
+var _hourly_coin: int = 0
 
 
 ## Binds the parts; hour length is ticks_per_day / 24.
-func _init(payroll: Payroll, lamp_oil: LampOil, needs: Needs, roster: StaffRoster, clock: SimClock, ticks_per_day: int, loyalty: Loyalty = null) -> void:
+func _init(payroll: Payroll, lamp_oil: LampOil, needs: Needs, roster: StaffRoster, clock: SimClock, ticks_per_day: int, loyalty: Loyalty = null,
+		wallet: Wallet = null, hourly_coin: int = 0) -> void:
+	_wallet = wallet
+	_hourly_coin = hourly_coin
 	_loyalty = loyalty
 	_payroll = payroll
 	_lamp_oil = lamp_oil
@@ -34,7 +39,11 @@ func _on_tick(count: int) -> void:
 	var hour: int = _clock.total_ticks() / _hour_ticks
 	while _last_hour < hour:
 		_last_hour += 1
-		_lamp_oil.hourly_tick()
+		# TEMPORARY stub guild tithe (economy.json stub_coin_per_hour), paid before oil is bought.
+		if _wallet != null and _hourly_coin > 0:
+			_wallet.credit(_hourly_coin)
+		if _lamp_oil != null:
+			_lamp_oil.hourly_tick()
 
 
 func _on_day_changed(_day: int) -> void:
