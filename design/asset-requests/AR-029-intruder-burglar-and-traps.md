@@ -1,6 +1,6 @@
 # AR-029: Rival burglar and the first two traps
 
-- **Status:** queued (see priority)
+- **Status:** delivered
 - **Priority:** P1 (after AR-028). Needed by M4.5. Forecast art: made ahead of the code, so only stable designs; wiring into Godot is Claude's job.
 - **Intended use:** P1. The first intruder and the only two M4.5 traps (bell and net). Hostile figures must read as clearly different from the guild at a glance.
 - **Dimensions:** Burglar uses the AR-028 skeleton; bell tripwire 1 m wide; net trap 1 x 1
@@ -16,3 +16,10 @@
 
 ## Pieces
 Pieces: `rival_burglar.glb` (rig and clips from AR-028 plus `sneak` and `captured`: bound, kneeling; colours: dark cloak, muted red scarf, no guild verdigris), `trap_bell_armed`, `trap_bell_sprung`, `trap_net_armed` (net coiled, hidden under straw), `trap_net_sprung` (net dropped, filling the tile). Needs AR-028 approved first (reuses its rig).
+
+## Delivery
+
+- `assets/models/intruders/` — `rival_burglar.glb` (1,714 triangles), `model-preview.png`.
+- `assets/models/traps/` — `trap_bell_armed.glb` (616), `trap_bell_sprung.glb` (700), `trap_net_armed.glb` (1,312), `trap_net_sprung.glb` (1,312), `model-preview.png`.
+- `tools/asset-pipeline/blender/` — `intruder_burglar.py`, `traps_m45.py`.
+- Runner's 17 joints match. Exported clips include `build`, `captured`, `carry`, `dig`, `downed`, `idle`, `sleep`, `sneak`, `walk`.
