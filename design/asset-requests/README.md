@@ -76,3 +76,4 @@ Notes: each room has a `floor_*` piece and a vaulted `wall_corner` (about 0.12 m
 Review note: the lamp-oil icon is a flask that can read as a potion; swap for a lamp or oil-drop glyph in a later polish pass.
 
 Retired 2026-12-15 (lamp oil removed, light comes from placed lamp furniture): AR-022 Lamp Cistern, the `oil_tank`, `oil_tank_small`, `hand_pump`, `oil_drum_rack` pieces and the `lamp_oil` icon in AR-031. Files stay in the repo but are unused; make no more oil art.
+| AR-045 | Wall sconce (the only new lamp piece; candle_stand, candle_cluster and lamp_rack already exist) | M4 | requested |
