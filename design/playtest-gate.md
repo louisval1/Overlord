@@ -42,3 +42,17 @@ Answer: **KEEP** (go to M4.5), **TUNE** (data/UI fixes, retest), or **CHANGE**
 - New art requests beyond the room art; new depth in `design/theme-undercroft/`
 
 Allowed during the freeze: the 3 additions, bugs found in the playtest, data tuning.
+
+## 4. Retest 1 (after Louis's first playtest: verdict TUNE)
+Fixed: rooms now explain themselves (click a room; hover Coin, Lamp oil, Supplies);
+each Runner gets its own bed and seat; rooms are foundations that Runners build over
+time; idle Runners tend the Cistern (oil) and sort the Hoard (Supplies, temporary);
+a status icon floats over each Runner (placeholder letters; final art is AR-024).
+Retest in about 15 minutes:
+1. Place the Guildmaster's Table. Do you see it being built, and can you tell what it does by clicking it?
+2. Build Bone Bunks, Cellar Kitchen, Lamp Cistern, Fence's Hoard. Do the crew build them one after another?
+3. Leave 4 to 6 Runners alone for 5 minutes at 3x. Does anyone just stand around? What do the icons say?
+4. Do Lamp oil and Supplies visibly rise, and do you know why (click the Cistern and Hoard)?
+5. Place 3 Bone Bunks. Do sleepers use different beds?
+6. Does Coin feel tight but recoverable?
+Then answer KEEP, TUNE or CHANGE.

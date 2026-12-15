@@ -23,6 +23,7 @@ func _init(config: EconomyConfig, registry: RoomRegistry) -> void:
 	stock = minf(config.oil_start, _capacity)
 	registry.room_added.connect(_on_rooms_changed)
 	registry.room_removed.connect(_on_rooms_changed)
+	registry.room_completed.connect(_on_rooms_changed)
 
 
 ## Total oil capacity.
@@ -50,7 +51,7 @@ func drain(amount: float) -> float:
 
 func _compute_capacity() -> float:
 	var tiles: int = 0
-	for room: PlacedRoom in _registry.rooms_of_type(_config.cistern_room):
+	for room: PlacedRoom in _registry.complete_rooms_of_type(_config.cistern_room):
 		tiles += room.rect.get_area()
 	return tiles * _config.oil_capacity_per_tile
 

@@ -22,6 +22,13 @@ static func map_of(text: String) -> MapData:
 	return MapLoader.parse(text, tiles())["map"]
 
 
+## Finishes a foundation (GT-03): rooms placed through ConstructionService start
+## unbuilt; tests that need a working room call this first.
+static func complete(room: PlacedRoom) -> PlacedRoom:
+	room.build_all()
+	return room
+
+
 ## Registry holding a Guildmaster's Table at CC_RECT.
 static func registry_with_cc() -> RoomRegistry:
 	var registry := RoomRegistry.new()

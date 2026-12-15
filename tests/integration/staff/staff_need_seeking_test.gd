@@ -132,6 +132,75 @@ func test_full_bunks_mean_sleeping_in_place_at_half_rate() -> void:
 	assert_bool(BUNKS.has_point(members[0].cell)).is_true()
 
 
+func _tired(world: StaffWorld, count: int) -> Array[StaffMember]:
+	var members: Array[StaffMember] = world.hire(count)
+	for m: StaffMember in members:
+		m.rest = 20.0
+	return members
+
+
+func test_three_tired_runners_take_three_different_bunk_cells() -> void:
+	var world: StaffWorld = _world()
+	world.add_room(&"bone_bunks", BUNKS)
+	var members: Array[StaffMember] = _tired(world, 3)
+	world.step(200)
+	var cells: Dictionary = {}
+	for m: StaffMember in members:
+		assert_bool(BUNKS.has_point(m.cell)).is_true()
+		cells[m.cell] = true
+	assert_int(cells.size()).is_equal(3)
+
+
+func test_fourth_tired_runner_uses_a_second_bunks_when_first_is_full() -> void:
+	var world: StaffWorld = _world()
+	var first: PlacedRoom = world.add_room(&"bone_bunks", BUNKS)
+	var second: PlacedRoom = world.add_room(&"bone_bunks", Rect2i(1, 2, 2, 3))
+	var members: Array[StaffMember] = _tired(world, 4)
+	world.step(1)
+	var seeker: NeedSeeking = world.controller.seeker()
+	assert_int(seeker.occupied(first.id) + seeker.occupied(second.id)).is_equal(4)
+	assert_int(maxi(seeker.occupied(first.id), seeker.occupied(second.id))).is_equal(3)
+	assert_int(mini(seeker.occupied(first.id), seeker.occupied(second.id))).is_equal(1)
+	world.step(300)
+	var cells: Dictionary = {}
+	for m: StaffMember in members:
+		cells[m.cell] = true
+	assert_int(cells.size()).is_equal(4)
+
+
+func test_removing_the_room_frees_its_reservations() -> void:
+	var world: StaffWorld = _world()
+	var room: PlacedRoom = world.add_room(&"bone_bunks", BUNKS)
+	var members: Array[StaffMember] = _tired(world, 2)
+	world.step(1)
+	var seeker: NeedSeeking = world.controller.seeker()
+	assert_int(seeker.occupied(room.id)).is_equal(2)
+	world.registry.remove_room(room.id)
+	world.step(2)
+	assert_int(seeker.occupied(room.id)).is_equal(0)
+	assert_bool(seeker.is_busy(members[0].id) and seeker.reserved_cell(members[0].id).x >= 0).is_false()
+
+
+func test_kitchen_seats_are_distinct_cells() -> void:
+	var world: StaffWorld = _world()
+	world.add_room(&"cellar_kitchen", KITCHEN)
+	var members: Array[StaffMember] = world.hire(4)
+	for m: StaffMember in members:
+		m.food = 30.0
+	world.step(1)
+	var seeker: NeedSeeking = world.controller.seeker()
+	var cells: Dictionary = {}
+	for m: StaffMember in members:
+		cells[seeker.reserved_cell(m.id)] = true
+	assert_int(cells.size()).is_equal(4)
+	world.step(60)
+	cells.clear()
+	for m: StaffMember in members:
+		assert_bool(KITCHEN.has_point(m.cell)).is_true()
+		cells[m.cell] = true
+	assert_int(cells.size()).is_equal(4)
+
+
 func test_food_before_rest() -> void:
 	var world: StaffWorld = _world()
 	world.add_room(&"cellar_kitchen", KITCHEN)

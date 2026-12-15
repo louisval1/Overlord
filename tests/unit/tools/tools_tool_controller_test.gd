@@ -235,6 +235,8 @@ func test_remove_tool_removes_room_and_command_center_reports_reason() -> void:
 	var service: ConstructionService = tools._service
 	service.try_place(&"guildmasters_table", Rect2i(1, 1, 3, 3))
 	service.try_place(&"fences_hoard", Rect2i(4, 1, 2, 2)) # 4 tiles, 40
+	for room: PlacedRoom in service._registry.rooms():
+		RoomsFixtures.complete(room) # finished rooms: 50% refund, Table fixed
 	var failures: Array[String] = []
 	tools.action_failed.connect(func(t: String) -> void: failures.append(t))
 	tools.set_tool(ToolController.Tool.REMOVE)

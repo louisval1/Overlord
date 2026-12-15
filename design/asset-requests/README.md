@@ -23,6 +23,7 @@ don't need a request; requests are for art that replaces them.
 | AR-021 | Cellar Kitchen room set (3 × 3) | M2 | approved (models delivered) |
 | AR-022 | Lamp Cistern room set (2 × 2) | M2 | approved (models delivered) |
 | AR-023 | Fence's Hoard room set (2 × 2) | M2 | approved (models delivered) |
+| AR-024 | Runner status icons (8, 64 px) | gate tuning | requested |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 

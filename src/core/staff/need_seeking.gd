@@ -17,6 +17,7 @@ class _Session:
 	var path_index: int = 0
 	var step_ticks: int = 0
 	var progress: float = 0.0 # eating progress in lit-ticks
+	var slot_cell: Vector2i = Vector2i.ZERO # reserved bed/seat cell (room_id != -1)
 
 var _needs: Needs
 var _registry: RoomRegistry
@@ -31,7 +32,7 @@ var _retry_ticks: int
 var _sessions: Dictionary = {} # member id -> _Session
 var _retry_food: Dictionary = {} # member id -> tick
 var _retry_rest: Dictionary = {}
-var _occupied: Dictionary = {} # room id -> seats in use
+var _reserved: Dictionary = {} # room id -> {slot cell -> member id} (GT-01, design/gate-tuning.md E)
 
 
 ## Binds the parts. `ticks_per_cell` comes from the controller.
@@ -56,7 +57,36 @@ func is_busy(member_id: int) -> bool:
 
 ## Seats or beds in use in a room.
 func occupied(room_id: int) -> int:
-	return int(_occupied.get(room_id, 0))
+	var cells: Dictionary = _reserved.get(room_id, {})
+	return cells.size()
+
+
+## Bed/seat cells of a room: the first cell of each tiles_per_slot group, row order.
+func slot_cells(room: PlacedRoom) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var per: int = _room_catalog.tiles_per_slot(room.type_id)
+	var n: int = slots(room)
+	var width: int = room.rect.size.x
+	for i: int in n:
+		var idx: int = i * per
+		out.append(room.rect.position + Vector2i(idx % width, idx / width))
+	return out
+
+
+## Cell reserved by a member in a room, or null-like (-1,-1) when none.
+func reserved_cell(member_id: int) -> Vector2i:
+	var s: _Session = _sessions.get(member_id, null)
+	if s == null or s.room_id == -1:
+		return Vector2i(-1, -1)
+	return s.slot_cell
+
+
+## Drops a member's session and reservation (Runner removed).
+func release_member(member_id: int) -> void:
+	var s: _Session = _sessions.get(member_id, null)
+	if s != null:
+		_release(s, member_id)
+		_sessions.erase(member_id)
 
 
 ## Seats or beds a room has: floor(tiles / tiles_per_slot).
@@ -92,6 +122,12 @@ func begin(member: StaffMember, tick: int) -> bool:
 			return true
 		_retry_rest[member.id] = tick + _retry_ticks
 	return false
+
+
+## Kind of the member's running session, &"food" or &"rest" (&"" if none).
+func kind_of(member_id: int) -> StringName:
+	var s: _Session = _sessions.get(member_id, null)
+	return s.kind if s != null else &""
 
 
 ## Member state for its session (SEEKING, EATING or SLEEPING).
@@ -162,6 +198,7 @@ func _start_food(member: StaffMember) -> bool:
 	var s := _Session.new()
 	s.kind = &"food"
 	s.room_id = int(found["room"])
+	s.slot_cell = found["cell"]
 	s.path.assign(found["path"])
 	_open(member, s)
 	if s.path.size() == 1 and not _wallet.spend_supplies(_economy.meal_supplies):
@@ -176,6 +213,7 @@ func _start_rest(member: StaffMember) -> bool:
 	var found: Dictionary = _nearest(member.cell, _staff.bunks_room)
 	if not found.is_empty():
 		s.room_id = int(found["room"])
+		s.slot_cell = found["cell"]
 		s.path.assign(found["path"])
 	else:
 		s.path.assign([member.cell]) # sleep in place
@@ -186,15 +224,26 @@ func _start_rest(member: StaffMember) -> bool:
 func _open(member: StaffMember, s: _Session) -> void:
 	_sessions[member.id] = s
 	if s.room_id != -1:
-		_occupied[s.room_id] = occupied(s.room_id) + 1
+		var cells: Dictionary = _reserved.get(s.room_id, {})
+		cells[s.slot_cell] = member.id
+		_reserved[s.room_id] = cells
 
 
 func _end(member: StaffMember, s: _Session) -> void:
 	_sessions.erase(member.id)
-	if s.room_id != -1:
-		_occupied[s.room_id] = maxi(occupied(s.room_id) - 1, 0)
+	_release(s, member.id)
 	if s.kind == &"rest":
 		member.asleep = false
+
+
+func _release(s: _Session, member_id: int) -> void:
+	if s.room_id == -1 or not _reserved.has(s.room_id):
+		return
+	var cells: Dictionary = _reserved[s.room_id]
+	if int(cells.get(s.slot_cell, -1)) == member_id:
+		cells.erase(s.slot_cell)
+	if cells.is_empty():
+		_reserved.erase(s.room_id)
 
 
 func _abort(member: StaffMember, tick: int, s: _Session) -> bool:
@@ -204,25 +253,28 @@ func _abort(member: StaffMember, tick: int, s: _Session) -> bool:
 	return false
 
 
-## Nearest room of the type with a free seat/bed by path length; {room, path}
-## or {} when none is reachable. Rooms are tried by id order on ties.
+## Nearest room of the type that still has a free slot cell, by path length to
+## that exact cell; {room, cell, path} or {} when none is reachable. Rooms are
+## tried by id order on ties.
 func _nearest(from: Vector2i, type_id: StringName) -> Dictionary:
 	var best: Dictionary = {}
 	var best_len: int = 1 << 30
-	for room: PlacedRoom in _registry.rooms_of_type(type_id):
-		if occupied(room.id) >= slots(room):
-			continue
-		var target := Vector2i(clampi(from.x, room.rect.position.x, room.rect.end.x - 1),
-			clampi(from.y, room.rect.position.y, room.rect.end.y - 1))
-		var path: Array[Vector2i] = []
-		if from == target:
-			path.append(from)
-		else:
-			path = _nav.path(from, target)
-		if path.is_empty() or path.size() >= best_len:
-			continue
-		best_len = path.size()
-		best = {"room": room.id, "path": path}
+	for room: PlacedRoom in _registry.complete_rooms_of_type(type_id):
+		var taken: Dictionary = _reserved.get(room.id, {})
+		for cell: Vector2i in slot_cells(room):
+			if taken.has(cell):
+				continue
+			if absi(cell.x - from.x) + absi(cell.y - from.y) + 1 >= best_len:
+				continue
+			var path: Array[Vector2i] = []
+			if from == cell:
+				path.append(from)
+			else:
+				path = _nav.path(from, cell)
+			if path.is_empty() or path.size() >= best_len:
+				continue
+			best_len = path.size()
+			best = {"room": room.id, "cell": cell, "path": path}
 	return best
 
 

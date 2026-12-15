@@ -14,6 +14,8 @@ var status_seconds: float = 0.0
 ## What releasing a dig drag does: "instant" digs now, "designate" only
 ## reports the cells (M3 job board). Unknown or missing values mean instant.
 var dig_mode: StringName = MODE_INSTANT
+## Seconds one room tile takes to build at skill 1.0 (GT-04).
+var build_seconds_per_tile: float = 3.0
 ## Cell where workers appear (INVALID_CELL = none configured).
 var spawn_cell: Vector2i = GridMath.INVALID_CELL
 
@@ -29,6 +31,7 @@ static func load_file(path: String = PATH) -> ConstructionConfig:
 	config.status_seconds = maxf(float(data.get("status_seconds", 0.0)), 0.0)
 	if StringName(String(data.get("dig_mode", ""))) == MODE_DESIGNATE:
 		config.dig_mode = MODE_DESIGNATE
+	config.build_seconds_per_tile = maxf(float(data.get("build_seconds_per_tile", 3.0)), 0.0)
 	var spawn: Variant = data.get("spawn_cell", null)
 	if spawn is Array and (spawn as Array).size() == 2:
 		config.spawn_cell = Vector2i(int((spawn as Array)[0]), int((spawn as Array)[1]))

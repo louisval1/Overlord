@@ -1,5 +1,5 @@
 {
-  "_doc": "Job tuning (M3 spec 4.3, 4.4). levels = priority level name -> numeric order (higher is chosen first, 0 means never). default_level = level every job type starts at. types.<id>.kinds = tile kind id -> base work seconds at skill 1.0 (the kind decides the type). supplies_yield = Supplies credited when the job completes. Kinds must exist in tiles.json.",
+  "_doc": "Job tuning (M3 spec 4.3, 4.4). levels = priority level name -> numeric order (higher is chosen first, 0 means never). default_level = level every job type starts at. types.<id>.kinds = tile kind id -> base work seconds at skill 1.0 (the kind decides the type). supplies_yield = Supplies credited when the job completes. default_level (optional) = level a type starts at instead of the global default; station job types (rooms.json station) are Low. Kinds must exist in tiles.json.",
   "levels": { "High": 3, "Normal": 2, "Low": 1, "Off": 0 },
   "default_level": "Normal",
   "types": {
@@ -8,10 +8,27 @@
       "kinds": { "soft_rock": 4.0, "hard_rock": 12.0 },
       "supplies_yield": 0
     },
+    "build": {
+      "display_name": "Build",
+      "kinds": {},
+      "supplies_yield": 0
+    },
     "mine": {
       "display_name": "Mine",
       "kinds": { "ore_vein": 6.0 },
       "supplies_yield": 10
+    },
+    "tend_cistern": {
+      "display_name": "Tend Cistern",
+      "default_level": "Low",
+      "kinds": {},
+      "supplies_yield": 0
+    },
+    "sort_hoard": {
+      "display_name": "Sort Hoard (temporary)",
+      "default_level": "Low",
+      "kinds": {},
+      "supplies_yield": 0
     }
   }
 }

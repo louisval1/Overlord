@@ -5,6 +5,8 @@ extends RefCounted
 
 ## Emitted after a room was added.
 signal room_added(room: PlacedRoom)
+## Emitted once when a room's last tile was built (stores recompute on it).
+signal room_completed(room: PlacedRoom)
 ## Emitted after a room was removed.
 signal room_removed(room: PlacedRoom)
 
@@ -13,14 +15,19 @@ var _by_cell: Dictionary = {}
 var _next_id: int = 1
 
 
-## Adds a room and returns it.
-func add_room(type_id: StringName, rect: Rect2i, price_paid: int) -> PlacedRoom:
+## Adds a room and returns it. built = false creates a foundation (no tiles
+## built); ConstructionService places rooms that way. The default keeps direct
+## registry use complete.
+func add_room(type_id: StringName, rect: Rect2i, price_paid: int, built: bool = true) -> PlacedRoom:
 	var room := PlacedRoom.new()
 	room.id = _next_id
 	_next_id += 1
 	room.type_id = type_id
 	room.rect = rect.abs()
 	room.price_paid = maxi(price_paid, 0)
+	if built:
+		room.built_tiles = room.total_tiles()
+	room.completed.connect(func(r: PlacedRoom) -> void: room_completed.emit(r))
 	_rooms[room.id] = room
 	for cell: Vector2i in room.cells():
 		_by_cell[cell] = room
@@ -62,6 +69,24 @@ func count_of_type(type_id: StringName) -> int:
 		if room.type_id == type_id:
 			count += 1
 	return count
+
+
+## Finished rooms of one type; foundations are ignored by every consumer
+## (oil capacity, Supplies cap, lamp oil, need seeking, stations).
+func complete_rooms_of_type(type_id: StringName) -> Array[PlacedRoom]:
+	var result: Array[PlacedRoom] = []
+	for room: PlacedRoom in rooms_of_type(type_id):
+		if room.is_complete():
+			result.append(room)
+	return result
+
+
+## Builds the tile at a cell of a foundation. Returns the room or null.
+func build_tile_at(cell: Vector2i) -> PlacedRoom:
+	var room: PlacedRoom = room_at(cell)
+	if room != null:
+		room.build_tile()
+	return room
 
 
 ## All rooms, in the order they were added.

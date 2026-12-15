@@ -35,6 +35,8 @@ var _room_nodes: Dictionary = {}
 var _lamp_oil: LampOil
 var _dark_tint: float = 0.85
 var _hover_cell := GridMath.INVALID_CELL
+## Foundation look (assets/data/construction_look.json).
+var _look: Dictionary = {}
 var _selected_cell := GridMath.INVALID_CELL
 
 
@@ -68,13 +70,67 @@ func build(map: MapData, catalog: TileCatalog, hover_color: Color, select_color:
 ## Call after build(); rebuilding the map re-draws the rooms.
 func bind_rooms(registry: RoomRegistry, room_catalog: RoomCatalog) -> void:
 	if _registry != null:
+		_registry.room_completed.disconnect(_on_room_completed)
 		_registry.room_added.disconnect(_on_room_added)
 		_registry.room_removed.disconnect(_on_room_removed)
 	_registry = registry
 	_room_catalog = room_catalog
 	_registry.room_added.connect(_on_room_added)
 	_registry.room_removed.connect(_on_room_removed)
+	_registry.room_completed.connect(_on_room_completed)
+	if _look.is_empty():
+		load_look()
 	_draw_existing_rooms()
+
+
+## Loads the foundation look from a JSON file (alpha, tint, label). Missing or
+## malformed files fall back to built-in defaults so a foundation still reads.
+func load_look(path: String = "res://assets/data/construction_look.json") -> void:
+	var parsed: Variant = null
+	if FileAccess.file_exists(path):
+		parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var d: Dictionary = parsed if parsed is Dictionary else {}
+	_look = {
+		"tint": Color.from_string(String(d.get("scaffold_tint", "#C9A66B")), Color(0.79, 0.65, 0.42)),
+		"alpha": clampf(float(d.get("scaffold_alpha", 0.4)), 0.0, 1.0),
+		"format": String(d.get("label_format", "Building %d/%d")),
+		"height": float(d.get("label_height", 0.9)),
+		"color": Color.from_string(String(d.get("label_color", "#F2E3B8")), Color.WHITE),
+	}
+
+
+## Whether a room is currently drawn as a foundation (for tests).
+func room_is_foundation(room_id: int) -> bool:
+	var node: Node3D = _room_nodes.get(room_id)
+	return node != null and node.has_node("Foundation")
+
+
+## Text of a foundation's progress label, or "" (for tests).
+func room_build_label(room_id: int) -> String:
+	var node: Node3D = _room_nodes.get(room_id)
+	if node == null or not node.has_node("BuildLabel"):
+		return ""
+	return (node.get_node("BuildLabel") as Label3D).text
+
+
+## Alpha of a foundation's floor, or -1 (for tests).
+func foundation_alpha(room_id: int) -> float:
+	var node: Node3D = _room_nodes.get(room_id)
+	if node == null or not node.has_node("Foundation"):
+		return -1.0
+	return (((node.get_node("Foundation") as MeshInstance3D).mesh as BoxMesh).material as StandardMaterial3D).albedo_color.a
+
+
+## Keeps foundation labels in step with built_tiles (core has no per-tile signal).
+func _process(_delta: float) -> void:
+	if _registry == null:
+		return
+	for id: int in _room_nodes:
+		var node: Node3D = _room_nodes[id]
+		if node.has_node("BuildLabel"):
+			var room: PlacedRoom = _registry.get_room(id) if _registry.has_method("get_room") else null
+			if room != null:
+				_update_build_label(node, room)
 
 
 ## Number of room placeholders currently drawn (for tests).
@@ -316,8 +372,7 @@ func _on_room_added(room: PlacedRoom) -> void:
 	var area: Rect2i = room.rect
 	var centre := Vector3(area.position.x + area.size.x * 0.5, 0.0, area.position.y + area.size.y * 0.5)
 	var floor_top: float = _floor_top()
-	if not _add_art(node, room, centre, floor_top):
-		node.add_child(_make_slab(room, centre, floor_top))
+	_add_body(node, room, centre, floor_top)
 	var label := Label3D.new()
 	label.name = "Name"
 	label.text = _room_catalog.display_name(room.type_id)
@@ -331,6 +386,66 @@ func _on_room_added(room: PlacedRoom) -> void:
 	node.add_child(label)
 	add_child(node)
 	_room_nodes[room.id] = node
+	if _lamp_oil != null:
+		_apply_tint(room)
+	else:
+		node.set_meta("tint_color", _room_catalog.color_of(room.type_id))
+
+
+## Foundation (incomplete) or finished body: art, or slab fallback.
+func _add_body(node: Node3D, room: PlacedRoom, centre: Vector3, floor_top: float) -> void:
+	if not room.is_complete():
+		node.add_child(_make_foundation(room, centre, floor_top))
+		var build := Label3D.new()
+		build.name = "BuildLabel"
+		build.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		build.pixel_size = 0.008
+		build.font_size = 40
+		build.outline_size = 12
+		build.outline_modulate = UiPalette.CHARCOAL
+		build.modulate = _look["color"]
+		build.position = centre + Vector3(0.0, floor_top + float(_look["height"]), 0.0)
+		node.add_child(build)
+		_update_build_label(node, room)
+	elif not _add_art(node, room, centre, floor_top):
+		node.add_child(_make_slab(room, centre, floor_top))
+
+
+func _make_foundation(room: PlacedRoom, centre: Vector3, floor_top: float) -> MeshInstance3D:
+	var area: Rect2i = room.rect
+	var slab := MeshInstance3D.new()
+	slab.name = "Foundation"
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(area.size.x - ROOM_INSET, ROOM_SLAB_HEIGHT, area.size.y - ROOM_INSET)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(_look["tint"], float(_look["alpha"]))
+	mesh.material = material
+	slab.mesh = mesh
+	slab.position = centre + Vector3(0.0, floor_top + ROOM_SLAB_HEIGHT * 0.5, 0.0)
+	return slab
+
+
+func _update_build_label(node: Node3D, room: PlacedRoom) -> void:
+	var label := node.get_node("BuildLabel") as Label3D
+	var text: String = String(_look["format"]) % [room.built_tiles, room.total_tiles()]
+	if label.text != text:
+		label.text = text
+
+
+## Swaps a finished room's foundation for its real floor and props.
+func _on_room_completed(room: PlacedRoom) -> void:
+	var node: Node3D = _room_nodes.get(room.id)
+	if node == null or not node.has_node("Foundation"):
+		return
+	for child_name: String in ["Foundation", "BuildLabel"]:
+		var child: Node = node.get_node(child_name)
+		node.remove_child(child)
+		child.queue_free()
+	var area: Rect2i = room.rect
+	var centre := Vector3(area.position.x + area.size.x * 0.5, 0.0, area.position.y + area.size.y * 0.5)
+	_add_body(node, room, centre, _floor_top())
 	if _lamp_oil != null:
 		_apply_tint(room)
 	else:
@@ -454,6 +569,12 @@ func _apply_tint(room: PlacedRoom) -> void:
 	var base: Color = _room_catalog.color_of(room.type_id)
 	var tint: Color = base.lerp(UiPalette.SOOT, _dark_tint) if room.is_dark else base
 	node.set_meta("tint_color", tint)
+	if node.has_node("Foundation"):
+		var f: Color = _look["tint"]
+		if room.is_dark:
+			f = f.lerp(UiPalette.SOOT, _dark_tint)
+		(((node.get_node("Foundation") as MeshInstance3D).mesh as BoxMesh).material as StandardMaterial3D).albedo_color = Color(f, float(_look["alpha"]))
+		return
 	if node.has_node("Slab"):
 		var slab := node.get_node("Slab") as MeshInstance3D
 		((slab.mesh as BoxMesh).material as StandardMaterial3D).albedo_color = tint

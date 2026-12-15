@@ -25,7 +25,7 @@ static func choose(
 	var tiers: Dictionary = {} # level order -> Array[Job], ascending id
 	for job: Job in board.with_status(Job.OPEN):
 		var order: int = priorities.order_of(job.type_id)
-		if order <= 0 or unreachable.has(job.id) or not nav.is_frontier(job.cell):
+		if order <= 0 or unreachable.has(job.id) or not _workable(job, nav):
 			continue
 		if not tiers.has(order):
 			tiers[order] = [] as Array[Job]
@@ -50,7 +50,7 @@ static func _best_in_tier(worker_cell: Vector2i, jobs: Array[Job], nav: NavGrid,
 	var best_length: int = 0
 	for i: int in mini(SHORTLIST_SIZE, ranked.size()):
 		var job: Job = ranked[i]
-		var route: Array[Vector2i] = nav.route_to(job.cell, worker_cell)
+		var route: Array[Vector2i] = route_for(job, nav, worker_cell)
 		if route.size() < 2:
 			unreachable[job.id] = true
 			continue
@@ -63,3 +63,21 @@ static func _best_in_tier(worker_cell: Vector2i, jobs: Array[Job], nav: NavGrid,
 
 static func _manhattan(a: Vector2i, b: Vector2i) -> int:
 	return absi(a.x - b.x) + absi(a.y - b.y)
+
+
+## True if a worker could reach the job's cell from outside: rock with a
+## walkable neighbour (dig, mine), or any walkable cell for a build job
+## (room foundations are walkable floor, GT-04).
+static func _workable(job: Job, nav: NavGrid) -> bool:
+	if job.is_floor_work():
+		return nav.is_walkable(job.cell)
+	return nav.is_frontier(job.cell)
+
+
+## Route from `from` to the job cell, last point = the cell itself (the
+## approach cell is the one before it). A build job whose cell the worker
+## already stands on returns [from, from] so work starts at once.
+static func route_for(job: Job, nav: NavGrid, from: Vector2i) -> Array[Vector2i]:
+	if job.is_floor_work() and from == job.cell and nav.is_walkable(from):
+		return [from, from] as Array[Vector2i]
+	return nav.route_to(job.cell, from)

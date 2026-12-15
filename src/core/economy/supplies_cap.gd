@@ -15,13 +15,14 @@ func _init(config: EconomyConfig, registry: RoomRegistry, wallet: Wallet) -> voi
 	_wallet = wallet
 	registry.room_added.connect(_on_rooms_changed)
 	registry.room_removed.connect(_on_rooms_changed)
+	registry.room_completed.connect(_on_rooms_changed)
 	_apply()
 
 
 ## Current cap from the registry's Hoard tiles.
 func compute() -> int:
 	var tiles: int = 0
-	for room: PlacedRoom in _registry.rooms_of_type(_config.hoard_room):
+	for room: PlacedRoom in _registry.complete_rooms_of_type(_config.hoard_room):
 		tiles += room.rect.get_area()
 	return _config.supplies_cap_base + _config.supplies_cap_per_hoard_tile * tiles
 

@@ -114,6 +114,15 @@ func level_order(name: StringName) -> int:
 	return int(_levels.get(name, 0))
 
 
+## Level a type starts at: its own default_level, else the global default.
+func default_level_of(type_id: StringName) -> StringName:
+	if _types.has(type_id):
+		var own := StringName(String((_types[type_id] as Dictionary).get("default_level", "")))
+		if _levels.has(own):
+			return own
+	return _default_level
+
+
 ## Level every job type starts at.
 func default_level() -> StringName:
 	return _default_level
@@ -147,4 +156,5 @@ func _add_type(type_id: StringName, raw: Variant, source: String) -> void:
 		"display_name": String(def.get("display_name", String(type_id))),
 		"kinds": kinds,
 		"supplies_yield": maxi(int(def.get("supplies_yield", 0)), 0),
+		"default_level": String(def.get("default_level", "")),
 	}

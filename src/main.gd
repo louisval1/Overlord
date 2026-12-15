@@ -19,6 +19,7 @@ var _lamp_oil: LampOil
 var _tools: ToolController
 var _construction: ConstructionConfig
 var _registry: RoomRegistry
+var _build_jobs: BuildJobs
 var _service: ConstructionService
 var _clock: SimClock
 var _economy: EconomyController
@@ -28,9 +29,11 @@ var _board: JobBoard
 var _priorities: JobPriorities
 var _jobs_config: JobsConfig
 var _staff: StaffController
+var _stations: StationService
 var _staff_panel: StaffPanel
 var _staff_view: StaffView
 var _overlay: DesignationOverlay
+var _selected_room_cell: Vector2i = GridMath.INVALID_CELL # room cell whose panel is shown
 var _selected_worker: int = -1 # worker whose info the panel shows, or -1
 
 
@@ -65,7 +68,7 @@ func _ready() -> void:
 	_construction = ConstructionConfig.load_file()
 	_registry = RoomRegistry.new()
 	var room_catalog: RoomCatalog = RoomCatalog.load_file()
-	_service = ConstructionService.new(_map, _catalog, room_catalog, _registry, _wallet, EconomyConfig.load_file().refund_rate)
+	_service = ConstructionService.new(_map, _catalog, room_catalog, _registry, _wallet, EconomyConfig.load_file().refund_rate, EconomyConfig.load_file().unfinished_refund_rate)
 	_supplies_cap = SuppliesCap.new(EconomyConfig.load_file(), _registry, _wallet)
 	_oil_store = OilStore.new(EconomyConfig.load_file(), _registry)
 	_map_view.bind_rooms(_registry, room_catalog)
@@ -79,12 +82,15 @@ func _ready() -> void:
 	_jobs_config = JobsConfig.load_file()
 	_board = JobBoard.new()
 	_priorities = JobPriorities.new(_jobs_config)
+	_build_jobs = BuildJobs.new(_board, _registry, _construction.build_seconds_per_tile)
 	_staff = StaffController.new(_roster_service.roster, _board, _priorities, _nav, _map, _catalog,
 		_jobs_config, _wallet, staff_config, sim_config, _construction.dug_kind)
 	_staff.bind_clock(_clock)
 	var economy_config: EconomyConfig = EconomyConfig.load_file()
 	var needs := Needs.new(staff_config, sim_config.ticks_per_day)
 	_staff.bind_needs(needs, _registry, room_catalog, staff_config, economy_config, sim_config)
+	_stations = StationService.new(_board, _registry, room_catalog, economy_config, _oil_store, _wallet)
+	_staff.bind_stations(_stations)
 	var lamp_oil := LampOil.new(economy_config, _registry, room_catalog, _oil_store, _wallet)
 	_economy = EconomyController.new(Payroll.new(staff_config, _wallet, _roster_service.roster),
 		lamp_oil,
@@ -93,6 +99,13 @@ func _ready() -> void:
 	_lamp_oil = lamp_oil
 	_hud.bind_oil(_oil_store, _lamp_oil)
 	_hud.bind_loyalty_warn(staff_config.loyalty_warn_below)
+	_hud.bind_room_info(room_catalog, economy_config, _staff.seeker(), {
+		"wage": staff_config.wage_of(&"runner"),
+		"eat_seconds": staff_config.eat_seconds,
+		"mine_supplies": _jobs_config.supplies_yield(&"mine"),
+		"oil_shift_yield": int(room_catalog.station_of(economy_config.cistern_room).get("yield_per_shift", 0)),
+		"kitchen_room": staff_config.kitchen_room,
+	})
 	_map_view.bind_dark(_lamp_oil, float(hud_values.get("dark_tint", 0.85)))
 	_overlay = DesignationOverlay.new()
 	_overlay.name = "DesignationOverlay"
@@ -102,7 +115,7 @@ func _ready() -> void:
 	_staff_view.name = "StaffView"
 	add_child(_staff_view)
 	_staff_view.bind(_roster_service.roster, _staff, _catalog.height_of(_construction.dug_kind),
-		staff_config.loyalty_warn_below, String(hud_values.get("loyalty_icon", "!")))
+		staff_config.loyalty_warn_below, String(hud_values.get("loyalty_icon", "!")), hud_values.get("status_icons", {}))
 	_service.worker_cells_source = Callable(_staff, "worker_cells")
 	_service.room_placed.connect(_on_room_changed_placed)
 	_service.room_removed.connect(_on_room_changed_removed)
@@ -134,6 +147,7 @@ func _process(delta: float) -> void:
 		_clock.advance(delta)
 		_hud.refresh_clock()
 		_refresh_worker_panel()
+		_refresh_room_panel()
 
 
 ## Runs before the GUI so a drag released over a HUD panel still ends.
@@ -247,6 +261,8 @@ func _on_drag_changed(rect: Rect2i, diggable_count: int) -> void:
 func _on_cell_selected(info: CellInfo) -> void:
 	_selected_worker = _staff.worker_at(info.cell)
 	info.worker = _staff.worker_info(_selected_worker) if _selected_worker >= 0 else null
+	info.room = _registry.room_at(info.cell)
+	_selected_room_cell = info.cell if info.room != null and info.worker == null else GridMath.INVALID_CELL
 	_map_view.show_selection(info.cell)
 	_hud.show_cell(info)
 
@@ -263,7 +279,21 @@ func _refresh_worker_panel() -> void:
 	_hud.show_cell(info)
 
 
+## Keeps a shown room panel live (slots in use, oil stock).
+func _refresh_room_panel() -> void:
+	if _selected_room_cell == GridMath.INVALID_CELL or _selected_worker >= 0:
+		return
+	var room: PlacedRoom = _registry.room_at(_selected_room_cell)
+	if room == null:
+		_selected_room_cell = GridMath.INVALID_CELL
+		return
+	var info: CellInfo = CellInfo.from_map(_selected_room_cell, _map, _catalog)
+	info.room = room
+	_hud.show_cell(info)
+
+
 func _on_selection_cleared() -> void:
+	_selected_room_cell = GridMath.INVALID_CELL
 	_selected_worker = -1
 	_map_view.show_selection(GridMath.INVALID_CELL)
 	_hud.clear_selection()
@@ -316,7 +346,8 @@ func _add_environment() -> void:
 
 
 ## Screenshot helpers for QA evidence runs (args after `--`):
-## --evidence-rotate=N turns the view N steps; --evidence-select=X,Y selects
+## --evidence-room=X,Y selects the room at that cell (its panel shows);
+## --evidence-zoom=S sets the camera size (metres); --evidence-rotate=N turns the view N steps; --evidence-select=X,Y selects
 ## and hovers that cell; --evidence-tool=select|dig picks the tool;
 ## --evidence-drag=x1,y1,x2,y2 leaves a dig drag in progress (preview shown);
 ## --evidence-dig=x1,y1,x2,y2 digs that rectangle;
@@ -331,7 +362,8 @@ func _add_environment() -> void:
 ## difference, so it only lowers); --evidence-priority=type,level sets a level; --evidence-select-worker=ID selects that
 ## worker; --evidence-oil=N / --evidence-coin=N / --evidence-supplies=N set the
 ## stores (oil also runs one hourly lamp tick; set coin 0 first to stop inflow); --evidence-needs=food,rest,loyalty sets the selected Runner (use
-## after --evidence-select-worker). Applied in order. Ignored in normal play.
+## after --evidence-select-worker); --evidence-build=N builds N tiles of the
+## most recently placed room (never the last one, so it stays a foundation). Applied in order. Ignored in normal play.
 func _apply_evidence_args(args: PackedStringArray) -> void:
 	for arg: String in args:
 		if arg.begins_with("--evidence-rotate="):
@@ -343,6 +375,11 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 				var cell := Vector2i(int(parts[0]), int(parts[1]))
 				_tools.click(cell)
 				_tools.hover(cell)
+		elif arg.begins_with("--evidence-room="):
+			var rp: PackedStringArray = arg.get_slice("=", 1).split(",")
+			if rp.size() == 2:
+				_tools.set_tool(ToolController.Tool.SELECT)
+				_tools.click(Vector2i(int(rp[0]), int(rp[1])))
 		elif arg.begins_with("--evidence-tool="):
 			_tools.set_tool(ToolController.Tool.DIG if arg.get_slice("=", 1) == "dig" else ToolController.Tool.SELECT)
 		elif arg.begins_with("--evidence-drag="):
@@ -371,6 +408,8 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			var want: int = int(arg.get_slice("=", 1))
 			_wallet.spend_supplies(maxi(_wallet.supplies - want, 0))
 			_wallet.credit_supplies(maxi(want - _wallet.supplies, 0))
+		elif arg.begins_with("--evidence-zoom="):
+			_camera_rig.camera.size = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--evidence-needs="):
 			var nv: PackedStringArray = arg.get_slice("=", 1).split(",")
 			var member: StaffMember = null
@@ -391,6 +430,12 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			var pp: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if pp.size() == 2:
 				_priorities.set_level(StringName(pp[0]), StringName(pp[1]))
+		elif arg.begins_with("--evidence-build="):
+			var placed: Array[PlacedRoom] = _registry.rooms()
+			if not placed.is_empty():
+				var last: PlacedRoom = placed[placed.size() - 1]
+				for _i: int in mini(int(arg.get_slice("=", 1)), last.total_tiles() - 1):
+					last.build_tile()
 		elif arg.begins_with("--evidence-remove="):
 			var cell_parts: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if cell_parts.size() == 2:

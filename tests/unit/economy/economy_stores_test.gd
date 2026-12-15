@@ -16,7 +16,7 @@ func test_config_reads_spec_values() -> void:
 	assert_int(_config.start_supplies).is_equal(30)
 	assert_float(_config.oil_start).is_equal(100.0)
 	assert_float(_config.oil_capacity_per_tile).is_equal(50.0)
-	assert_float(_config.oil_inflow_per_tile_per_day).is_equal(20.0)
+	assert_float(_config.oil_inflow_per_tile_per_day).is_equal(0.0) # GT-07: oil comes from tending
 	assert_int(_config.oil_price).is_equal(1)
 	assert_float(_config.dark_work_mult).is_equal(0.5)
 

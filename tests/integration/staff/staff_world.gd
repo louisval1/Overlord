@@ -31,7 +31,7 @@ func _init(map_text: String, spawn: Vector2i) -> void:
 	tiles = JobsFixtures.tiles()
 	map = MapLoader.parse(map_text, tiles)["map"]
 	nav = NavGrid.new(map, Walkability.new(map, tiles, registry, RoomCatalog.from_json_text(ROOMS_JSON)))
-	jobs_config = JobsFixtures.config()
+	jobs_config = JobsFixtures.config_with_build()
 	priorities = JobPriorities.new(jobs_config)
 	sim_config = SimConfig.load_file()
 	clock = SimClock.new(sim_config)

@@ -16,6 +16,7 @@ var _room_catalog: RoomCatalog
 var _registry: RoomRegistry
 var _wallet: Wallet
 var _refund_rate: float
+var _unfinished_refund_rate: float
 ## Optional provider of the cells workers stand on: func() -> Array[Vector2i].
 ## Placement over any of them is refused (blocked_by_worker). Invalid = none.
 var worker_cells_source: Callable = Callable()
@@ -24,13 +25,15 @@ var worker_cells_source: Callable = Callable()
 ## Creates the service. refund_rate is the fraction of price paid returned
 ## on removal (economy.json).
 func _init(map: MapData, tile_catalog: TileCatalog, room_catalog: RoomCatalog,
-		registry: RoomRegistry, wallet: Wallet, refund_rate: float) -> void:
+		registry: RoomRegistry, wallet: Wallet, refund_rate: float,
+		unfinished_refund_rate: float = 1.0) -> void:
 	_map = map
 	_tile_catalog = tile_catalog
 	_room_catalog = room_catalog
 	_registry = registry
 	_wallet = wallet
 	_refund_rate = refund_rate
+	_unfinished_refund_rate = unfinished_refund_rate
 
 
 ## The room catalog (for UI listings and names).
@@ -62,7 +65,7 @@ func try_place(type_id: StringName, rect: Rect2i) -> PlacementResult:
 		result.reason = &"cannot_afford"
 		result.text = _room_catalog.reason_text(&"cannot_afford", [result.cost])
 		return result
-	room_placed.emit(_registry.add_room(type_id, rect, result.cost))
+	room_placed.emit(_registry.add_room(type_id, rect, result.cost, false)) # starts as a foundation (GT-03)
 	return result
 
 
@@ -74,7 +77,7 @@ func try_remove(room_id: int) -> Dictionary:
 		var reason: StringName = check["reason"]
 		return {"ok": false, "reason": reason, "refund": 0, "text": _room_catalog.reason_text(reason)}
 	var room: PlacedRoom = _registry.get_room(room_id)
-	var refund: int = RoomCost.refund_of(room.price_paid, _refund_rate)
+	var refund: int = RoomCost.refund_of(room.price_paid, _refund_rate if room.is_complete() else _unfinished_refund_rate)
 	_registry.remove_room(room_id)
 	_wallet.credit(refund)
 	room_removed.emit(room, refund)

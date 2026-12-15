@@ -126,6 +126,37 @@ func tiles_per_slot(id: StringName) -> int:
 	return maxi(int(_def(id).get("tiles_per_slot", 2)), 1)
 
 
+## One plain-English line saying what the room does and needs ("" if none).
+func purpose(id: StringName) -> String:
+	return String(_def(id).get("purpose", ""))
+
+
+## Station block of the type (rooms.json "station"): {job_type, resource,
+## tiles_per_station, shift_seconds, yield_per_shift}. Empty if the type has
+## no valid station.
+func station_of(id: StringName) -> Dictionary:
+	var raw: Variant = _def(id).get("station")
+	if typeof(raw) != TYPE_DICTIONARY:
+		return {}
+	var d: Dictionary = raw
+	var job_type := StringName(String(d.get("job_type", "")))
+	var resource := StringName(String(d.get("resource", "")))
+	if job_type == &"" or resource not in [&"oil", &"supplies"]:
+		return {}
+	return {
+		"job_type": job_type,
+		"resource": resource,
+		"tiles_per_station": maxi(int(d.get("tiles_per_station", 2)), 1),
+		"shift_seconds": maxf(float(d.get("shift_seconds", 30.0)), 0.0),
+		"yield_per_shift": maxi(int(d.get("yield_per_shift", 1)), 0),
+	}
+
+
+## What the room's slots are called ("Beds", "Seats"); "" when it has none.
+func slot_label(id: StringName) -> String:
+	return String(_def(id).get("slot_label", ""))
+
+
 ## Art block of the type: {floor: String, footprint: Vector2, prop: String,
 ## prop_scale: float}. Empty when the type has no valid art block.
 func art_of(id: StringName) -> Dictionary:

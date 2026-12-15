@@ -25,6 +25,16 @@ var claimed_by: int = NO_WORKER
 var work_seconds: float = 0.0
 
 
+## True for work done standing on a walkable floor cell (build, station
+## shifts) rather than digging a rock cell from outside.
+var floor_work: bool = false
+
+
+## True if the worker works on the cell itself from the floor (GT-04, GT-06).
+func is_floor_work() -> bool:
+	return floor_work or type_id == &"build"
+
+
 ## True while the job still needs doing (open or claimed).
 func is_active() -> bool:
 	return status == OPEN or status == CLAIMED

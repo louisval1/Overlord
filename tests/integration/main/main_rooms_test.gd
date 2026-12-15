@@ -54,6 +54,7 @@ func test_place_table_then_bunks_then_remove_it() -> void:
 	assert_int(wallet.funds).is_equal(start_funds - 270 - 90)
 	var bone_bunks: PlacedRoom = main._registry.room_at(Vector2i(32, 5))
 	assert_object(bone_bunks).is_not_null()
+	RoomsFixtures.complete(bone_bunks)
 	# Remove tool via key 4, click the bone_bunks.
 	runner.simulate_key_pressed(KEY_4)
 	await runner.await_input_processed()

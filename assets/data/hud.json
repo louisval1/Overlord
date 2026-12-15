@@ -19,8 +19,47 @@
     "worker_loyalty": "Loyalty: %d",
     "worker_debug": "[debug] informer: %s",
     "debug_yes": "yes",
-    "debug_no": "no"
+    "debug_no": "no",
+    "room_state_lit": "State: Lit",
+    "room_state_dark": "State: Dark (no oil)",
+    "room_slots": "%s %d/%d in use",
+    "room_oil_stock": "Oil stored: %d / %d",
+    "room_oil_cap": "Holds %d oil per tile",
+    "room_oil_inflow": "Refines %s oil per tile per day (%d Coin each)",
+    "room_supplies_stock": "Supplies: %d / %d",
+    "room_supplies_cap": "Raises the cap by %d per tile (+%d here)",
+    "room_meal": "Each meal uses %d Supplies and takes %d s",
+    "room_station_oil": "Tended by Runners: +%d oil per shift (costs %d Coin)",
+    "room_station_supplies": "Sorted by Runners: +%d Supplies per shift (temporary)",
+    "room_burn": "Burns %s oil per tile per day",
+    "income_header": "Income",
+    "income_dig": "Coin +%d for each cell a Runner digs (temporary)",
+    "income_hour": "Coin +%d every hour, guild tithe (temporary)",
+    "income_wages": "Wages: %d Coin per Runner, paid when the day changes",
+    "income_note": "Lamp oil costs Coin too.",
+    "tip_coin": "Coin pays for rooms, wages and lamp oil.\nIn (temporary): +%d per cell dug, +%d per hour guild tithe.\nOut: wages %d per Runner at day change, oil %d per unit, new rooms.",
+    "tip_oil": "Lamp oil lights your rooms; dark rooms slow work.\nIn: Cistern refines %s per tile per day, costing %d Coin per oil.\nOut: lit rooms burn %s per tile per day.",
+    "tip_oil_tended": "Lamp oil lights your rooms; dark rooms slow work.\nIn: Runners tend the Cistern, +%d oil per shift, costing %d Coin per oil.\nOut: lit rooms burn %s per tile per day.",
+    "tip_supplies": "Supplies feed your Runners.\nIn: +%d per ore vein mined.\nOut: %d per meal eaten.\nCap: %d, plus %d per Hoard tile."
   },
   "dark_tint": 0.85,
-  "loyalty_icon": "!"
+  "loyalty_icon": "!",
+  "status_icons": {
+    "_doc": "Runner status icons (GT-08). zoom_ref = camera size at which icons are 1x (they grow with larger sizes so they stay readable zoomed out), size = diameter in metres (readable at max zoom-out), height = metres above the capsule top, font_size = letter size. Per state: letter, color (hex), optional texture (res:// path; used instead of the placeholder when it loads).",
+    "size": 1.0,
+    "height": 0.75,
+    "font_size": 72,
+    "loyalty_gap": 0.25,
+    "zoom_ref": 22.0,
+    "states": {
+      "sleeping": { "letter": "Z", "color": "#4A6FD8" },
+      "eating": { "letter": "E", "color": "#3FA66B" },
+      "hungry": { "letter": "!", "color": "#D7263D" },
+      "building": { "letter": "B", "color": "#F2A541" },
+      "mining": { "letter": "M", "color": "#8C6A4A" },
+      "tending": { "letter": "T", "color": "#B8892E" },
+      "walking": { "letter": ">", "color": "#8A93A6" },
+      "idle": { "letter": "?", "color": "#5A5F6B" }
+    }
+  }
 }
