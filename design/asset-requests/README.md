@@ -26,11 +26,11 @@ don't need a request; requests are for art that replaces them.
 | AR-024 | Runner status icons (8, 64 px) | gate tuning | approved (delivered) |
 | AR-025 | Zone furniture cleanup, zone floor tiles and modular walls | M2 | approved (delivered) |
 | AR-026 | Rock, ore and bedrock blocks (replaces AR-001) | M1 map | approved (delivered) |
-| AR-027 | Holding Cells room set | M4.5 | requested |
+| AR-027 | Holding Cells room set | M4.5 | approved (delivered) |
 | AR-028 | Crew rig pilot: the Runner (also the shared skeleton) | M3 (live now) | approved (delivered) |
-| AR-029 | Rival burglar and the first two traps | M4.5 | queued (see priority) |
-| AR-030 | Doors, Merrow Door and hidden-door frame | M4.5 | requested |
-| AR-031 | UI icons: resources, needs, orders, stances | M4 to M4.5 | requested |
+| AR-029 | Rival burglar and the first two traps | M4.5 | approved (delivered) |
+| AR-030 | Doors, Merrow Door and hidden-door frame | M4.5 | approved (delivered) |
+| AR-031 | UI icons: resources, needs, orders, stances | M4 to M4.5 | approved (delivered) |
 | AR-032 | Alert icons, map markers and research marks | M4.5 and M5 | queued (see priority) |
 | AR-033 | Cartographer's Crypt set | M5 | queued (see priority) |
 | AR-034 | Watchers' Nook set | M5 | queued (see priority) |
@@ -63,3 +63,14 @@ Notes: each room has a `floor_*` piece and a vaulted `wall_corner` (about 0.12 m
 | AR-025 | `assets/models/zones/<table\|bunks\|kitchen\|cistern\|hoard\|dug>/` with `floor_tile`, `wall_straight`, `wall_corner_outer`, `wall_corner_inner` (1 m tiles; walls 2.6 m tall, 0.12 m thick; corners 1.12 m). Furniture re-exported with centred pivots at exact footprints (bunk 1x2, map_table 2x1, hearth 2x1, trestle_table 2x1, bench 2x1, oil_tank 2x2, appraisal_cage 2x1), plus `bunk_b`, `stool` (1x1), `oil_tank_small` (1x1) in their room folders |
 | AR-026 | `assets/models/tiles/` (`soft_rock_a`, `soft_rock_b`, `hard_rock`, `bedrock`, `ore_vein`, `rock_stub`; 1x1 m, blocks 1.5 m tall) |
 | AR-028 | `assets/models/crew/runner.glb` (shared rig, clips `idle walk dig sleep carry build downed`, 24 fps, 1,530 tris), `runner_mesh_only.glb` |
+
+## Art batch 2 (approved 2026-12-15): where the files are
+
+| Request | Files |
+|---|---|
+| AR-029 | `assets/models/intruders/rival_burglar.glb` (same rig as the Runner; clips `idle walk dig sleep carry build downed sneak captured`); `assets/models/traps/` `trap_bell_armed/sprung`, `trap_net_armed/sprung` (1x1 tile) |
+| AR-027 | `assets/models/rooms/holding_cells/` `cell_bars`, `cell_door_open/closed` (1 m, 2 m tall), `cot` (1x2), `bucket`, `shackles`, `floor_tile`, `wall_straight`, `wall_corner_outer/inner` |
+| AR-030 | `assets/models/doors/` `door_closed`, `door_open` (swings 0.5 m each way), `door_sealed`, `hidden_door_frame_closed/open`, `merrow_door` (2 m wide). Doors span one 1 m edge, 2.6 m tall |
+| AR-031 | `assets/ui/icons/{resources,needs,orders,stances}/` one PNG per meaning plus `atlas_<group>.png` |
+
+Review note: the lamp-oil icon is a flask that can read as a potion; swap for a lamp or oil-drop glyph in a later polish pass.
