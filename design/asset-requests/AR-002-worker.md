@@ -1,6 +1,6 @@
 # AR-002: Worker character
 
-- **Status:** requested
+- **Status:** obsolete: to be re-specified for the Undercroft
 - **Intended use:** The basic employee (Milestone 3): digs, builds, hauls. Must read as "worker" from max zoom-out.
 - **Dimensions:** ≈1.8 m tall, chunky stylised proportions
 - **Grid footprint:** 1 × 1 (occupies under half a tile)
