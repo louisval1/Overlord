@@ -1,6 +1,7 @@
 # AR-003: Command Center console set (PILOT for all room art)
 
-- **Status:** stage 1 approved by Claude 2026-12-15; stage 2 (.glb) waiting on modelling tooling
+- **Status:** delivered (stage 2)
+- **Stage 2 note:** Exported five GLBs under 2,000 triangles each and rendered model-preview.png with command_center.py. Override Radar and CRT glass with dark materials for unpowered screens.
 - **Delivery note:** The concept sheet shows the powered room and front and side views of all three pieces with screens off.
 - **Intended use:** Furniture auto-placed inside the Command Center room (Milestone 2). The base's landmark.
 - **Dimensions:** Main console 3 m wide × 1 m deep × 1.4 m tall; wall screen 2 × 1.2 m; chair 0.7 m
