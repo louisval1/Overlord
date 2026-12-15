@@ -1,6 +1,6 @@
 # AR-028: Crew rig pilot: the Runner (also the shared skeleton)
 
-- **Status:** requested
+- **Status:** delivered
 - **Priority:** P1 (pilot; Lookout, Tinker, Cutpurse, intruders follow once approved). Needed by M3 (live now). Forecast art: made ahead of the code, so only stable designs; wiring into Godot is Claude's job.
 - **Intended use:** P1 PILOT for all character art. The Runner is the digger and general worker, seen constantly. This job proves the shared skeleton, animation export and Godot import before the other roles.
 - **Dimensions:** Body about 1.6 m, hooded, with a pick on the back and a sack
@@ -16,3 +16,11 @@
 
 ## Pieces
 Rig: ONE shared humanoid armature for all crew and intruders (so animations are reused); roles differ by mesh (hood, tools, cloak) only. Body about 1.6 m (low, hooded, rounded crew silhouettes; reference `/mnt/project-files/undercroft/art/crew-lineup.png`, mood only). Export a single .glb with the rig and these animation clips (names exact, loopable unless noted, 24 fps, under 2 s each): `idle`, `walk`, `dig`, `sleep` (lying down), `carry`, `build`, `downed` (one-shot). Under 3k triangles. Origin at the feet, facing -Z. The pipeline script must be reusable for the other roles. Role mesh: Runner (grey-brown hooded smock, pick, sack, verdigris scarf). Also export `runner_mesh_only.glb` (no animations) for static use. Report triangle count, clip list and rig bone count.
+
+## Delivery
+- `assets/models/crew/runner.glb` (1,530 triangles, 17 bones, 1.618 m)
+- `assets/models/crew/runner_mesh_only.glb` (1,530 triangles, static)
+- `assets/models/crew/model-preview.png` (four isometric views)
+- `tools/asset-pipeline/blender/crew_rig.py` and `tools/asset-pipeline/blender/crew_runner.py`
+
+Read back from the GLB at 24 fps and reimported in Blender 5.3.1. Verified loops for `idle`, `walk`, `dig`, `sleep`, `carry`, `build` and a one-shot `downed`. Godot import remains untested.

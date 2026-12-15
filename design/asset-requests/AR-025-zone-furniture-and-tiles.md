@@ -1,6 +1,6 @@
 # AR-025: Zone furniture cleanup, zone floor tiles and modular walls
 
-- **Status:** requested
+- **Status:** delivered
 - **Intended use:** Free-form zones replace fixed rooms (spec: `design/zones-and-furniture.md` §2 furniture table and §6 on branch `origin/claude/project-thread-gehrur`). Furniture is auto-placed on the 1 m grid and rotated in 90 degree steps. Floors and walls are assembled per tile for any rectangle of any zone type. Must read as the same candlelit Undercroft as AR-019 to AR-023.
 - **Dimensions:** 1 tile = 1 m. Floor tile 1 x 1 m, 0.1 m thick. Wall piece 1 m long, 0.12 m thick, 2.6 m tall (same height as AR-019 `wall_corner`). Corners: 1 m per leg plus 0.12 m overhang, 2.6 m tall. Furniture heights stay as in the existing models.
 - **Grid footprint:** bunk 1x2, map_table 2x1, hearth 2x1, trestle_table 2x1, bench 2x1, oil_tank 2x2, appraisal_cage 2x1; new bunk_b 1x2, stool 1x1, oil_tank_small 1x1; tiles 1x1; wall pieces 1x0 (edge).
@@ -34,3 +34,37 @@
 
 ## Delivery
 Branch `codex/zone-art`. Set Status to `delivered`, list files and the bounds report in this file. Add `model-preview.png` (assembled sample zone) to each of `assets/models/zones/<zone>/` if cheap.
+
+## Delivery — 2026-12-15
+
+Built on `codex/zone-art` with Blender 5.3.1. Verified all 36 GLBs, including child meshes. Bounds below are glTF XYZ in metres, measured from the exported positions. The map table re-export matched the existing binary.
+
+| File under `assets/models/rooms/` | Triangles | Min XYZ | Max XYZ |
+|---|---:|---|---|
+| bone_bunks/bunk.glb | 956 | −0.5, 0, −1 | 0.5, 1.7, 1 |
+| bone_bunks/bunk_b.glb | 956 | −0.5, 0, −1 | 0.5, 1.7, 1 |
+| bone_bunks/bunk_occupied.glb | 988 | −0.5, 0, −1 | 0.5, 1.7, 1 |
+| bone_bunks/bunk_private.glb | 1192 | −0.5, 0, −1 | 0.5, 1.7, 1 |
+| guildmasters_table/map_table.glb | 1388 | −1, 0, −0.5 | 1, 1.053, 0.5 |
+| cellar_kitchen/hearth.glb | 1668 | −1, 0, −0.5 | 1, 1.8, 0.5 |
+| cellar_kitchen/trestle_table.glb | 1524 | −1, 0, −0.5 | 1, 0.974, 0.5 |
+| cellar_kitchen/bench.glb | 468 | −1, 0, −0.5 | 1, 0.45, 0.5 |
+| cellar_kitchen/stool.glb | 460 | −0.5, 0, −0.5 | 0.5, 0.528, 0.5 |
+| lamp_cistern/oil_tank.glb | 1776 | −1, 0, −1 | 1, 1.6, 1 |
+| lamp_cistern/oil_tank_small.glb | 1204 | −0.5, 0, −0.5 | 0.5, 0.93, 0.5 |
+| fences_hoard/appraisal_cage.glb | 1156 | −1, 0, −0.5 | 1, 2, 0.5 |
+
+Each folder under `assets/models/zones/` includes `model-preview.png` and the following files. Cells give triangle counts.
+
+| Folder | floor_tile.glb | wall_straight.glb | wall_corner_outer.glb | wall_corner_inner.glb |
+|---|---:|---:|---:|---:|
+| table | 126 | 568 | 1148 | 1148 |
+| bunks | 126 | 592 | 1196 | 1196 |
+| kitchen | 126 | 580 | 1172 | 1172 |
+| cistern | 126 | 532 | 1076 | 1076 |
+| hoard | 126 | 580 | 1172 | 1172 |
+| dug | 126 | 492 | 996 | 996 |
+
+Floor bounds run from (−0.5, 0, −0.5) to (0.5, 0.1, 0.5), straight walls from (−0.5, 0, −0.06) to (0.5, 2.6, 0.06), and both corners from (−0.56, 0, −0.56) to (0.56, 2.6, 0.56). Both legs extend along +X and −Z. Outer arches face into the L, inner arches face away. Relative to the corner, the next straight centres in XZ are (1.06, 0.5) and (−0.5, −1.06). Both end profiles and all rotated tile borders matched.
+
+Under `tools/asset-pipeline/blender/`, updated `bone_bunks.py`, `guildmasters_table.py`, `cellar_kitchen.py`, `lamp_cistern.py` and `fences_hoard.py`. Run `zone_furniture_extra.py`, `zone_floors.py` and then `zone_walls.py` in separate headless Blender processes. The last script also renders the assembled previews.

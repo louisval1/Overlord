@@ -127,6 +127,14 @@ def export(name, location, angle=0, size=None):
             for i, length in enumerate(size):
                 v[i] *= length/(high[i]-low[i])
         low, high = [Vector(f(v[i] for v in points) for i in range(3)) for f in (min,max)]
+    # Grid footprint includes every hideable part. Preserve vertical scale.
+    if name == "appraisal_cage":
+        for axis, length in enumerate((2,1)):
+            factor = length / (high[axis] - low[axis])
+            for v in points:
+                v[axis] *= factor
+            low[axis] *= factor
+            high[axis] *= factor
     origin = Vector(((low.x+high.x)/2,(low.y+high.y)/2,low.z))
     bpy.ops.object.select_all(action='DESELECT')
     root = None

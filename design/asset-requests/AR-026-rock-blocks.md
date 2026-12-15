@@ -1,6 +1,6 @@
 # AR-026: Rock, ore and bedrock blocks (replaces AR-001)
 
-- **Status:** requested
+- **Status:** delivered
 - **Priority:** P1 (now). Needed by M1 map. Forecast art: made ahead of the code, so only stable designs; wiring into Godot is Claude's job.
 - **Intended use:** P1. The base map's diggable blocks, in the brick-catacomb look. Rock kinds must be told apart at a glance at maximum zoom-out.
 - **Dimensions:** Each block 1 x 1 m footprint, 1.5 m tall; rock stub (dug remains) 0.3 m tall
@@ -16,3 +16,16 @@
 
 ## Pieces
 Pieces: `soft_rock_a`, `soft_rock_b` (two variants, tile without obvious repeats), `hard_rock` (darker, verdigris veins), `bedrock` (near-black, undiggable), `ore_vein` (gold glints, a rock block), `rock_stub`. Blocks must butt together with no gaps from any rotation. The dug floor tile is in AR-025, not here.
+
+## Delivery
+Built with `tools/asset-pipeline/blender/rock_blocks.py` in Blender 5.3.1.
+`assets/models/tiles/` contains `model-preview.png` and these exports (triangles per piece).
+
+| File | Triangles |
+| --- | ---: |
+| soft_rock_a.glb | 1,122 |
+| soft_rock_b.glb | 902 |
+| hard_rock.glb | 1,422 |
+| bedrock.glb | 662 |
+| ore_vein.glb | 1,382 |
+| rock_stub.glb | 302 |
