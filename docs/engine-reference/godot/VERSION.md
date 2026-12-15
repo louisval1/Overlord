@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Engine Version** | Godot 4.8 |
-| **Installed at pin time** | NOT INSTALLED (2026-12-15 probe on the dev PC: no Godot executable on PATH, in winget, or in Program Files / LOCALAPPDATA / user folders / Steam; no export templates). Install 4.8 stable (standard build) and update this row. |
+| **Installed at pin time** | 4.8.stable.official.6b1d9928d — MATCH (installed 2026-12-15 via winget on the dev PC; export templates 4.8.stable installed, SHA512 verified) |
 | **Release Date** | December 10, 2026 (4.8 stable) |
 | **Project Pinned** | 2026-12-15 |
 | **Last Docs Verified** | 2026-12-15 (4.7 → 4.8 migration guide); 2026-10-21 (Windows driver default and Compositor, against Godot source); 2026-10-17 (release timeline and 4.7 changes); 2026-02-12 (4.4-4.6 content) |

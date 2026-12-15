@@ -40,6 +40,7 @@ engine:
   language: "GDScript"
   rendering: "Forward+"
   physics: "Jolt"
+  path: "C:/Users/louis/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.8-stable_win64_console.exe"
 
 specialists:
   code: "godot-gdscript-specialist"
@@ -56,9 +57,8 @@ naming:
   scenes: snake_case
 
 commands:
-  # TODO: godot is not on PATH on the dev PC yet (not installed at pin time).
-  # After installing, set the editor's full path here via /project-settings.
-  build: "godot --headless --export-debug 'Windows Desktop'"
-  test: "godot --headless -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode"
-  run: "godot --path . --windowed --resolution 1280x720"
-  smoke: "godot --headless --quit-after 5"
+  # Godot console exe on the dev PC (winget install, not on PATH as `godot`).
+  build: '"C:/Users/louis/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.8-stable_win64_console.exe" --headless --export-debug "Windows Desktop"'
+  test: '"C:/Users/louis/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.8-stable_win64_console.exe" --headless -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode'
+  run: '"C:/Users/louis/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.8-stable_win64_console.exe" --path . --windowed --resolution 1280x720'
+  smoke: '"C:/Users/louis/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.8-stable_win64_console.exe" --headless --quit-after 5'
