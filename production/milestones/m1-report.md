@@ -41,6 +41,9 @@ Date: 2026-12-15 · Branch: `claude/project-thread-gehrur` · Godot 4.8 stable
 - Run and observe: 4 windowed screenshots on the dev PC (Vulkan Forward+, RTX 5080),
   one per camera rotation, with a selected floor tile:
   `production/qa/evidence/m1-map/rot0.png` … `rot3.png`. No errors in the logs.
+  **The 4 PNGs exist only on the dev PC (commit d256f75, not yet pushed) and are added
+  to this PR when the PC is reachable; the visual gate is not closed until then.**
+  A cloud software-renderer screenshot confirmed the layout meanwhile.
 - Not tested: real mouse-and-keyboard feel (needs your playtest below); frame rate
   was not measured.
 
