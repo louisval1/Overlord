@@ -46,7 +46,12 @@ jobs:
       - name: Export Web build
         run: |
           mkdir -p build/web
-          godot --headless --export-release "Web" build/web/index.html
+          godot --headless --export-release "Web" build/web/index.html 2>&1 | tee export.log || true
+          if [ ! -f build/web/index.html ]; then
+            echo "::error title=Web export failed::$(tail -n 25 export.log | sed ':a;N;$!ba;s/\n/%0A/g')"
+            ls ~/.local/share/godot/export_templates/ || true
+            exit 1
+          fi
           touch build/web/.nojekyll
       - uses: actions/upload-artifact@v4
         with:
