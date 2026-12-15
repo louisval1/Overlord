@@ -1,6 +1,18 @@
 # AR-027: Holding Cells room set
 
-- **Status:** requested
+- **Status:** delivered
+
+Delivery (2026-12-15) — `tools/asset-pipeline/blender/holding_cells.py` generated
+`assets/models/rooms/holding_cells/model-preview.png` and these files alongside it (triangles):
+
+- `cell_bars.glb` 752, `cell_door_open.glb` 996, `cell_door_closed.glb` 996
+- `cot.glb` 824, `bucket.glb` 592, `shackles.glb` 1,304
+- `floor_tile.glb` 468, `wall_straight.glb` 492
+- `wall_corner_outer.glb` 996, `wall_corner_inner.glb` 996
+
+Preview uses two 2 × 3 cells. To keep the jambs aligned when swapping doors,
+place the open model 0.385 m inward (local +Z) from the closed model.
+
 - **Priority:** P1. Needed by M4.5. Forecast art: made ahead of the code, so only stable designs; wiring into Godot is Claude's job.
 - **Intended use:** P1. The only new room in M4.5: one captive per cell, so the set must show an empty and an occupied-looking cell.
 - **Dimensions:** Cell bars 1 m wide, 2 m tall; cot 1 x 2; bucket 0.4 m; chain and shackle set
