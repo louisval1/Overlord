@@ -10,6 +10,8 @@ var type_id: StringName = &""
 var rect := Rect2i()
 ## Funds actually paid; the refund is based on this.
 var price_paid: int = 0
+## Supplies actually paid; refunded at the same rate as price_paid.
+var supplies_paid: int = 0
 ## Tiles built so far (GT-03, design/gate-tuning.md D). A room that is not
 ## complete is a foundation: it does nothing until every tile is built.
 var built_tiles: int = 0

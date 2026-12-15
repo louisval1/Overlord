@@ -1,5 +1,5 @@
 {
-  "_doc": "Economy tuning. Money values in funds (Coin); refund_rate is the fraction of a room's cost returned when it is removed; unfinished_refund_rate applies to rooms not yet built. Spec: design/m4-economy-and-needs.md sections 4-5. Oil and Supplies amounts per tile are of the room type named by cistern_room / hoard_room. TEMPORARY: stub_coin_per_dug_cell (Coin per cell a Runner digs) and oil_inflow_per_tile_per_day is 0: oil now comes from Runners tending the Cistern (rooms.json station); a value above 0 re-enables the old automatic refinery. stub_coin_per_hour (guild tithe per in-game hour, paid before oil purchase) are playtest-gate stand-ins; remove when M7 supply runs land.",
+  "_doc": "Economy tuning. supplies_per_soft_rock / supplies_per_hard_rock = Supplies credited (clamped to the cap) when a Runner finishes digging that rock; ore pays jobs.json mine supplies_yield. Rooms cost Supplies too (rooms.json supplies_per_tile). Money values in funds (Coin); refund_rate is the fraction of a room's cost returned when it is removed; unfinished_refund_rate applies to rooms not yet built. Spec: design/m4-economy-and-needs.md sections 4-5. Oil and Supplies amounts per tile are of the room type named by cistern_room / hoard_room. TEMPORARY: stub_coin_per_dug_cell (Coin per cell a Runner digs) and oil_inflow_per_tile_per_day is 0: oil now comes from Runners tending the Cistern (rooms.json station); a value above 0 re-enables the old automatic refinery. stub_coin_per_hour (guild tithe per in-game hour, paid before oil purchase) are playtest-gate stand-ins; remove when M7 supply runs land.",
   "start_funds": 1500,
   "start_supplies": 30,
   "refund_rate": 0.5,
@@ -15,6 +15,8 @@
   "oil_burn_per_lit_tile_per_day": 0.5,
   "oil_price": 1,
   "dark_work_mult": 0.5,
+  "supplies_per_soft_rock": 1,
+  "supplies_per_hard_rock": 2,
   "stub_coin_per_dug_cell": 3,
   "stub_coin_per_hour": 4
 }

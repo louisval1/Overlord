@@ -1,5 +1,5 @@
 {
-  "_doc": "Room types. min_size is an orientation-free [w, d] pair (2x3 also accepts 3x2). cost_per_tile in coin. tier/unlocked: locked types exist as a data hook for later milestones. color = placeholder slab colour (art palette tints). command_center_id names the unique, non-removable first room. reason_texts are the player-facing placement failure messages (%d placeholders: too_small = min width, min depth; cannot_afford = cost). art = glTF models: floor (stretched to the room rect, rotated 90 degrees for portrait), footprint [w,d] of that floor model, prop (one signature piece at the rect centre), prop_scale. Types without art, or whose models fail to load, draw the colour slab. purpose = one plain-English line for the room info panel; slot_label = what the room's slots are called (Beds, Seats).",
+  "_doc": "Room types. min_size is an orientation-free [w, d] pair (2x3 also accepts 3x2). cost_per_tile in coin; supplies_per_tile = Supplies also paid per tile (up front; refunded like coin). tier/unlocked: locked types exist as a data hook for later milestones. color = placeholder slab colour (art palette tints). command_center_id names the unique, non-removable first room. reason_texts are the player-facing placement failure messages (%d placeholders: too_small = min width, min depth; cannot_afford = cost, cannot_afford_supplies = Supplies needed). art = glTF models: floor (stretched to the room rect, rotated 90 degrees for portrait), footprint [w,d] of that floor model, prop (one signature piece at the rect centre), prop_scale. Types without art, or whose models fail to load, draw the colour slab. purpose = one plain-English line for the room info panel; slot_label = what the room's slots are called (Beds, Seats).",
   "command_center_id": "guildmasters_table",
   "types": {
     "guildmasters_table": {
@@ -10,6 +10,7 @@
         3
       ],
       "cost_per_tile": 30,
+      "supplies_per_tile": 1,
       "unique": true,
       "tier": 0,
       "unlocked": true,
@@ -35,6 +36,7 @@
         3
       ],
       "cost_per_tile": 15,
+      "supplies_per_tile": 1,
       "unique": false,
       "tier": 0,
       "unlocked": true,
@@ -47,6 +49,8 @@
           3
         ],
         "prop": "res://assets/models/rooms/bone_bunks/bunk.glb",
+        "prop_per_slot": true,
+        "prop_slot_yaw": 90,
         "prop_scale": 1.0
       },
       "purpose": "Tired Runners sleep here to refill Rest. Needs 2 tiles per bed.",
@@ -61,6 +65,7 @@
         3
       ],
       "cost_per_tile": 20,
+      "supplies_per_tile": 1,
       "unique": false,
       "tier": 0,
       "unlocked": true,
@@ -73,6 +78,7 @@
           3
         ],
         "prop": "res://assets/models/rooms/cellar_kitchen/trestle_table.glb",
+        "prop_per_slot": true,
         "prop_scale": 1.0
       },
       "purpose": "Hungry Runners eat here, using Supplies. Needs 2 tiles per seat.",
@@ -86,6 +92,7 @@
         2
       ],
       "cost_per_tile": 40,
+      "supplies_per_tile": 2,
       "unique": false,
       "tier": 0,
       "unlocked": true,
@@ -117,6 +124,7 @@
         2
       ],
       "cost_per_tile": 10,
+      "supplies_per_tile": 1,
       "unique": false,
       "tier": 0,
       "unlocked": true,
@@ -149,6 +157,7 @@
         3
       ],
       "cost_per_tile": 25,
+      "supplies_per_tile": 1,
       "unique": false,
       "tier": 1,
       "unlocked": false,
@@ -164,6 +173,7 @@
         3
       ],
       "cost_per_tile": 25,
+      "supplies_per_tile": 1,
       "unique": false,
       "tier": 1,
       "unlocked": false,
@@ -179,6 +189,7 @@
         3
       ],
       "cost_per_tile": 35,
+      "supplies_per_tile": 1,
       "unique": false,
       "tier": 1,
       "unlocked": false,
@@ -198,6 +209,7 @@
     "no_table": "Build the Guildmaster's Table first.",
     "not_connected": "Must connect to the Guildmaster's Table by floor.",
     "cannot_afford": "Not enough coin: costs %d.",
+    "cannot_afford_supplies": "Not enough Supplies: needs %d.",
     "not_removable": "This room cannot be removed.",
     "blocked_by_worker": "A Runner is standing there.",
     "unknown_room": "No such room."

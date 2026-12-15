@@ -18,13 +18,14 @@ var _next_id: int = 1
 ## Adds a room and returns it. built = false creates a foundation (no tiles
 ## built); ConstructionService places rooms that way. The default keeps direct
 ## registry use complete.
-func add_room(type_id: StringName, rect: Rect2i, price_paid: int, built: bool = true) -> PlacedRoom:
+func add_room(type_id: StringName, rect: Rect2i, price_paid: int, built: bool = true, supplies_paid: int = 0) -> PlacedRoom:
 	var room := PlacedRoom.new()
 	room.id = _next_id
 	_next_id += 1
 	room.type_id = type_id
 	room.rect = rect.abs()
 	room.price_paid = maxi(price_paid, 0)
+	room.supplies_paid = maxi(supplies_paid, 0)
 	if built:
 		room.built_tiles = room.total_tiles()
 	room.completed.connect(func(r: PlacedRoom) -> void: room_completed.emit(r))

@@ -7,7 +7,7 @@ const BARRACKS_RECT := Rect2i(3, 0, 2, 3) # 6 tiles, 90 funds, touches CC_RECT
 
 func _service(map_text: String, funds: int, registry: RoomRegistry = null) -> ConstructionService:
 	var reg: RoomRegistry = registry if registry != null else RoomRegistry.new()
-	return ConstructionService.new(RoomsFixtures.map_of(map_text), RoomsFixtures.tiles(), RoomsFixtures.rooms(), reg, Wallet.new(funds), 0.5)
+	return ConstructionService.new(RoomsFixtures.map_of(map_text), RoomsFixtures.tiles(), RoomsFixtures.rooms(), reg, Wallet.new(funds, 100000), 0.5)
 
 
 func _wallet(service: ConstructionService) -> Wallet:

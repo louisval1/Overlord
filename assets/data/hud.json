@@ -40,6 +40,11 @@
     "tip_coin": "Coin pays for rooms, wages and lamp oil.\nIn (temporary): +%d per cell dug, +%d per hour guild tithe.\nOut: wages %d per Runner at day change, oil %d per unit, new rooms.",
     "tip_oil": "Lamp oil lights your rooms; dark rooms slow work.\nIn: Cistern refines %s per tile per day, costing %d Coin per oil.\nOut: lit rooms burn %s per tile per day.",
     "tip_oil_tended": "Lamp oil lights your rooms; dark rooms slow work.\nIn: Runners tend the Cistern, +%d oil per shift, costing %d Coin per oil.\nOut: lit rooms burn %s per tile per day.",
+    "room_cost": "Cost: %d Coin + %d Supplies per tile",
+    "room_list_cost": "%s  %dx%d+  %d/tile + %d Supp/tile",
+    "place_ok": "%s: %d tiles, %d Coin + %d Supplies",
+    "placed_status": "Placed %s for %d Coin + %d Supplies",
+    "tip_supplies_rock": "Digging also gives Supplies: +%d soft rock, +%d hard rock.",
     "tip_supplies": "Supplies feed your Runners.\nIn: +%d per ore vein mined.\nOut: %d per meal eaten.\nCap: %d, plus %d per Hoard tile."
   },
   "dark_tint": 0.85,

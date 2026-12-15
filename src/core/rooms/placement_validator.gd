@@ -3,7 +3,7 @@ extends RefCounted
 ## Room placement rules (design-bible section 4). First failure wins, in this
 ## order: unknown_type, locked, out_of_bounds, not_dug, overlap,
 ## blocked_by_worker, too_small,
-## table_exists, no_table, not_connected, cannot_afford.
+## table_exists, no_table, not_connected, cannot_afford, cannot_afford_supplies.
 
 
 ## Validates placing a room of type_id on rect. "Dug floor" means any
@@ -17,6 +17,7 @@ static func validate(type_id: StringName, rect: Rect2i, map: MapData, tile_catal
 	if not room_catalog.has_type(type_id):
 		return _fail(result, room_catalog, &"unknown_type")
 	result.cost = RoomCost.cost_of(room_catalog, type_id, area)
+	result.supplies_cost = RoomCost.supplies_of(room_catalog, type_id, area)
 	if not room_catalog.is_unlocked(type_id):
 		return _fail(result, room_catalog, &"locked")
 	var outside: Array[Vector2i] = []
@@ -66,6 +67,8 @@ static func validate(type_id: StringName, rect: Rect2i, map: MapData, tile_catal
 			return _fail(result, room_catalog, &"not_connected")
 	if not wallet.can_afford(result.cost):
 		return _fail(result, room_catalog, &"cannot_afford", [result.cost])
+	if not wallet.can_afford_supplies(result.supplies_cost):
+		return _fail(result, room_catalog, &"cannot_afford_supplies", [result.supplies_cost])
 	result.ok = true
 	return result
 

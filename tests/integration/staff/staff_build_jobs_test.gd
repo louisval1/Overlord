@@ -19,6 +19,7 @@ func _rig() -> Rig:
 	rig.world = StaffWorld.new(FLOOR, Vector2i(6, 3))
 	rig.world.enable_needs()
 	rig.world.wallet.credit(100000)
+	rig.world.wallet.credit_supplies(100000)
 	rig.world.registry.add_room(&"guildmasters_table", Rect2i(1, 1, 3, 3), 0)
 	rig.service = ConstructionService.new(rig.world.map, rig.world.tiles, RoomCatalog.load_file(),
 		rig.world.registry, rig.world.wallet, 0.5, 1.0)

@@ -36,5 +36,5 @@ static func registry_with_cc() -> RoomRegistry:
 	return registry
 
 
-static func validate(type_id: StringName, rect: Rect2i, map: MapData, registry: RoomRegistry, funds: int = 100000) -> PlacementResult:
-	return PlacementValidator.validate(type_id, rect, map, tiles(), rooms(), registry, Wallet.new(funds))
+static func validate(type_id: StringName, rect: Rect2i, map: MapData, registry: RoomRegistry, funds: int = 100000, supplies: int = 100000) -> PlacementResult:
+	return PlacementValidator.validate(type_id, rect, map, tiles(), rooms(), registry, Wallet.new(funds, supplies))

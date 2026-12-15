@@ -11,6 +11,7 @@ const TEXTS := {
 	"income_header": "Income", "income_dig": "Coin +%d per dug cell", "income_hour": "Coin +%d per hour",
 	"income_wages": "Wages: %d per Runner at day change", "income_note": "note",
 	"tip_coin": "In: +%d dug, +%d hour. Out: wages %d, oil %d",
+	"room_cost": "Cost: %d Coin + %d Supplies per tile",
 	"tip_oil": "In: %s, %d. Out: %s", "tip_supplies": "In: +%d. Out: %d. Cap %d + %d",
 }
 

@@ -362,7 +362,7 @@ func _add_environment() -> void:
 ## difference, so it only lowers); --evidence-priority=type,level sets a level; --evidence-select-worker=ID selects that
 ## worker; --evidence-oil=N / --evidence-coin=N / --evidence-supplies=N set the
 ## stores (oil also runs one hourly lamp tick; set coin 0 first to stop inflow); --evidence-needs=food,rest,loyalty sets the selected Runner (use
-## after --evidence-select-worker); --evidence-build=N builds N tiles of the
+## after --evidence-select-worker); --evidence-complete finishes every placed room; --evidence-build=N builds N tiles of the
 ## most recently placed room (never the last one, so it stays a foundation). Applied in order. Ignored in normal play.
 func _apply_evidence_args(args: PackedStringArray) -> void:
 	for arg: String in args:
@@ -436,6 +436,9 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 				var last: PlacedRoom = placed[placed.size() - 1]
 				for _i: int in mini(int(arg.get_slice("=", 1)), last.total_tiles() - 1):
 					last.build_tile()
+		elif arg == "--evidence-complete":
+			for done: PlacedRoom in _registry.rooms():
+				done.build_all()
 		elif arg.begins_with("--evidence-remove="):
 			var cell_parts: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if cell_parts.size() == 2:

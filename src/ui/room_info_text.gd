@@ -16,6 +16,7 @@ static func room_panel(room: PlacedRoom, catalog: RoomCatalog, economy: EconomyC
 	if purpose != "":
 		lines.append(purpose)
 	lines.append(_t(texts, "room_state_dark" if room.is_dark else "room_state_lit"))
+	lines.append(_t(texts, "room_cost") % [catalog.cost_per_tile(id), catalog.supplies_per_tile(id)])
 	var label: String = catalog.slot_label(id)
 	if label != "":
 		lines.append(_t(texts, "room_slots") % [label, int(ctx.get("occupied", 0)), int(ctx.get("slots", 0))])
@@ -59,8 +60,11 @@ static func resource_tooltip(key: String, economy: EconomyConfig, texts: Diction
 			return _t(texts, "tip_oil") % [String.num(economy.oil_inflow_per_tile_per_day), economy.oil_price,
 				String.num(economy.oil_burn_per_lit_tile_per_day)]
 		"supplies":
-			return _t(texts, "tip_supplies") % [int(ctx.get("mine_supplies", 0)), economy.meal_supplies,
+			var tip: String = _t(texts, "tip_supplies") % [int(ctx.get("mine_supplies", 0)), economy.meal_supplies,
 				economy.supplies_cap_base, economy.supplies_cap_per_hoard_tile]
+			if texts.has("tip_supplies_rock"):
+				tip += "\n" + _t(texts, "tip_supplies_rock") % [economy.supplies_per_soft_rock, economy.supplies_per_hard_rock]
+			return tip
 	return ""
 
 

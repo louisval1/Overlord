@@ -13,7 +13,7 @@ func before_test() -> void:
 
 func _service(funds: int = 5000) -> ConstructionService:
 	return ConstructionService.new(RoomsFixtures.map_of(RoomsFixtures.OPEN_MAP), RoomsFixtures.tiles(),
-		RoomsFixtures.rooms(), _registry, Wallet.new(funds), 0.5, 1.0)
+		RoomsFixtures.rooms(), _registry, Wallet.new(funds, 100000), 0.5, 1.0)
 
 
 func _place(service: ConstructionService, type_id: StringName, rect: Rect2i) -> PlacedRoom:
@@ -49,7 +49,7 @@ func test_foundation_adds_no_oil_capacity_and_completion_adds_it_once() -> void:
 
 
 func test_foundation_adds_no_supplies_cap() -> void:
-	var wallet := Wallet.new(5000)
+	var wallet := Wallet.new(5000, 100000)
 	var cap := SuppliesCap.new(_config, _registry, wallet)
 	var service := ConstructionService.new(RoomsFixtures.map_of(RoomsFixtures.OPEN_MAP), RoomsFixtures.tiles(),
 		RoomsFixtures.rooms(), _registry, wallet, 0.5, 1.0)
@@ -90,7 +90,7 @@ func test_unfinished_removal_refunds_full_price_finished_keeps_half() -> void:
 
 func test_unfinished_refund_rate_comes_from_config() -> void:
 	var service := ConstructionService.new(RoomsFixtures.map_of(RoomsFixtures.OPEN_MAP), RoomsFixtures.tiles(),
-		RoomsFixtures.rooms(), _registry, Wallet.new(5000), 0.5, 0.8)
+		RoomsFixtures.rooms(), _registry, Wallet.new(5000, 100000), 0.5, 0.8)
 	var room: PlacedRoom = _place(service, &"bone_bunks", Rect2i(3, 0, 2, 3))
 	assert_int(service.try_remove(room.id)["refund"]).is_equal(72)
 	assert_float(EconomyConfig.from_dict({}).unfinished_refund_rate).is_equal(1.0)
@@ -100,7 +100,7 @@ func test_unfinished_refund_rate_comes_from_config() -> void:
 func test_table_foundation_is_removable_but_finished_table_is_not() -> void:
 	var registry := RoomRegistry.new()
 	var service := ConstructionService.new(RoomsFixtures.map_of(RoomsFixtures.OPEN_MAP), RoomsFixtures.tiles(),
-		RoomsFixtures.rooms(), registry, Wallet.new(5000), 0.5, 1.0)
+		RoomsFixtures.rooms(), registry, Wallet.new(5000, 100000), 0.5, 1.0)
 	assert_bool(service.try_place(&"guildmasters_table", RoomsFixtures.CC_RECT).ok).is_true()
 	var table: PlacedRoom = registry.room_at(Vector2i(0, 0))
 	# A foundation Table already lets rooms be planned (no_table / links).
@@ -111,7 +111,7 @@ func test_table_foundation_is_removable_but_finished_table_is_not() -> void:
 	assert_str(String(out["reason"])).is_equal("not_removable")
 	var registry2 := RoomRegistry.new()
 	var service2 := ConstructionService.new(RoomsFixtures.map_of(RoomsFixtures.OPEN_MAP), RoomsFixtures.tiles(),
-		RoomsFixtures.rooms(), registry2, Wallet.new(5000), 0.5, 1.0)
+		RoomsFixtures.rooms(), registry2, Wallet.new(5000, 100000), 0.5, 1.0)
 	service2.try_place(&"guildmasters_table", RoomsFixtures.CC_RECT)
 	var out2: Dictionary = service2.try_remove(registry2.room_at(Vector2i(0, 0)).id)
 	assert_bool(out2["ok"]).is_true()

@@ -37,6 +37,11 @@ var oil_price: int = 1
 ## Work speed multiplier in a dark room.
 var dark_work_mult: float = 0.5
 
+## Supplies credited when a Runner finishes digging soft rock.
+var supplies_per_soft_rock: int = 1
+## Supplies credited when a Runner finishes digging hard rock.
+var supplies_per_hard_rock: int = 2
+
 ## TEMPORARY (removed when M7 supply runs land): Coin paid per cell a Runner digs.
 var stub_coin_per_dug_cell: int = 3
 ## TEMPORARY (removed when M7 supply runs land): guild tithe in Coin per in-game hour.
@@ -68,9 +73,21 @@ static func from_dict(data: Dictionary, source: String = PATH) -> EconomyConfig:
 	c.oil_burn_per_lit_tile_per_day = _num(data, "oil_burn_per_lit_tile_per_day", c.oil_burn_per_lit_tile_per_day, 0.0, source)
 	c.oil_price = _int(data, "oil_price", c.oil_price, 0, source)
 	c.dark_work_mult = _num(data, "dark_work_mult", c.dark_work_mult, 0.0, source)
+	c.supplies_per_soft_rock = _int(data, "supplies_per_soft_rock", c.supplies_per_soft_rock, 0, source)
+	c.supplies_per_hard_rock = _int(data, "supplies_per_hard_rock", c.supplies_per_hard_rock, 0, source)
 	c.stub_coin_per_dug_cell = _int(data, "stub_coin_per_dug_cell", c.stub_coin_per_dug_cell, 0, source)
 	c.stub_coin_per_hour = _int(data, "stub_coin_per_hour", c.stub_coin_per_hour, 0, source)
 	return c
+
+
+## Supplies for finishing a dig of this kind (0 for kinds that give none).
+func supplies_for_dug(kind: StringName) -> int:
+	match kind:
+		&"soft_rock":
+			return supplies_per_soft_rock
+		&"hard_rock":
+			return supplies_per_hard_rock
+	return 0
 
 
 static func _num(data: Dictionary, key: String, fallback: float, min_value: float, source: String) -> float:

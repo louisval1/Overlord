@@ -45,7 +45,8 @@ func test_hungry_runner_releases_job_walks_eats_and_returns_to_work() -> void:
 		world.step(1)
 		ticks += 1
 	assert_int(world.board.count(Job.DONE)).is_equal(1)
-	assert_int(world.wallet.supplies).is_equal(29)
+	# 30 - 1 meal + the soft rock the Runner then dug (economy.json supplies_per_soft_rock).
+	assert_int(world.wallet.supplies).is_equal(29 + EconomyConfig.load_file().supplies_per_soft_rock)
 
 
 func test_released_job_is_taken_by_another_runner() -> void:
@@ -65,6 +66,7 @@ func test_no_supplies_goes_back_to_work_and_retries_hourly() -> void:
 	var world: StaffWorld = _world()
 	world.add_room(&"cellar_kitchen", KITCHEN)
 	var a: StaffMember = world.hire(1)[0]
+	world.economy.supplies_per_soft_rock = 0 # keep digging from topping up Supplies in this test
 	world.wallet.supplies = 0
 	world.designate([Vector2i(8, 4)])
 	world.step(30)

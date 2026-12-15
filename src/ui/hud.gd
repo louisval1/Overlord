@@ -304,7 +304,7 @@ func _on_dug(count: int) -> void:
 func _on_place_preview(rect: Rect2i, result: PlacementResult) -> void:
 	var catalog: RoomCatalog = _service.room_catalog()
 	if result.ok:
-		_place_line.text = "%s: %d tiles, %d" % [catalog.display_name(_tools.room_type()), rect.size.x * rect.size.y, result.cost]
+		_place_line.text = _text("place_ok") % [catalog.display_name(_tools.room_type()), rect.size.x * rect.size.y, result.cost, result.supplies_cost]
 	else:
 		_place_line.text = result.text
 	_place_line.add_theme_color_override("font_color", PLACE_OK_COLOR if result.ok else PLACE_BAD_COLOR)
@@ -316,7 +316,7 @@ func _on_drag_ended() -> void:
 
 
 func _on_room_placed(room: PlacedRoom) -> void:
-	show_status("Placed %s for %d" % [_service.room_catalog().display_name(room.type_id), room.price_paid])
+	show_status(_text("placed_status") % [_service.room_catalog().display_name(room.type_id), room.price_paid, room.supplies_paid])
 
 
 func _on_room_removed(room: PlacedRoom, refund: int) -> void:
@@ -351,7 +351,7 @@ func _build_room_picker(catalog: RoomCatalog) -> Control:
 	column.add_child(title)
 	for id: StringName in catalog.type_ids():
 		var min_size: Vector2i = catalog.min_size(id)
-		var text := "%s  %dx%d+  %d/tile" % [catalog.display_name(id), min_size.x, min_size.y, catalog.cost_per_tile(id)]
+		var text := _text("room_list_cost") % [catalog.display_name(id), min_size.x, min_size.y, catalog.cost_per_tile(id), catalog.supplies_per_tile(id)]
 		var button := Button.new()
 		button.name = "Room_%s" % id
 		button.focus_mode = Control.FOCUS_NONE
