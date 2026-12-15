@@ -18,7 +18,7 @@ don't need a request; requests are for art that replaces them.
 | AR-005 | Mess Hall room set | M2 | obsolete (retro-futuristic theme dropped) |
 | AR-006 | Generator Room room set | M2 | obsolete (retro-futuristic theme dropped) |
 | AR-007 | Storage room set | M2 | obsolete (retro-futuristic theme dropped) |
-| AR-019 | Guildmaster's Table room set (Undercroft art PILOT, 3 × 3) | M2 | requested |
+| AR-019 | Guildmaster's Table room set (Undercroft art PILOT, 3 × 3) | M2 | approved (models delivered) |
 | AR-020 | Bone Bunks room set (2 × 3) | M2 | queued (after AR-019 pilot approved) |
 | AR-021 | Cellar Kitchen room set (3 × 3) | M2 | queued (after AR-019 pilot approved) |
 | AR-022 | Lamp Cistern room set (2 × 2) | M2 | queued (after AR-019 pilot approved) |
