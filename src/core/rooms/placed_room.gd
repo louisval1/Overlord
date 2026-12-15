@@ -15,3 +15,7 @@ var price_paid: int = 0
 ## Every cell of the room, row by row.
 func cells() -> Array[Vector2i]:
 	return RoomCells.of(rect)
+## Sentinel: no per-room dark order override.
+const NO_OVERRIDE: int = -1
+## Per-room dark order override (plain data, no UI in M4); NO_OVERRIDE uses the type's.
+var dark_order_override: int = NO_OVERRIDE

@@ -20,6 +20,19 @@ var skill_min: float = 0.8
 var skill_max: float = 1.2
 var rng_seed: int = 1
 var names: Array[String] = ["Alex"]
+## Needs numbers (staff.json "needs"; M4 spec 6).
+var need_start: float = 100.0
+var need_max: float = 100.0
+var food_decay_per_day: float = 66.0
+var rest_decay_per_awake_day: float = 100.0
+var rest_recover_per_day: float = 400.0
+var food_seek_below: float = 40.0
+var rest_seek_below: float = 30.0
+var rest_low_below: float = 30.0
+var rest_low_mult: float = 0.8
+var rest_critical_below: float = 10.0
+var rest_critical_mult: float = 0.5
+var food_empty_mult: float = 0.5
 var _roles: Dictionary = {} # StringName -> {display_name, live}
 var _texts: Dictionary = {} # String -> String
 
@@ -79,7 +92,9 @@ static func from_dict(data: Dictionary, source: String = "dict") -> StaffConfig:
 				config._roles[StringName(String(id))] = {
 					"display_name": String((def as Dictionary).get("display_name", String(id))),
 					"live": bool((def as Dictionary).get("live", false)),
+					"wage": maxi(int((def as Dictionary).get("wage", 0)), 0),
 				}
+	config._read_needs(data.get("needs", null), source)
 	if not config.is_live(config.default_role):
 		push_error("StaffConfig: %s needs the default role '%s' to be live; forcing it" % [source, config.default_role])
 		config._roles[config.default_role] = {"display_name": String(config.default_role).capitalize(), "live": true}
@@ -106,6 +121,13 @@ func is_live(role: StringName) -> bool:
 	return _roles.has(role) and bool((_roles[role] as Dictionary)["live"])
 
 
+## Wage per day of a role (0 if unknown).
+func wage_of(role: StringName) -> int:
+	if not _roles.has(role):
+		return 0
+	return int((_roles[role] as Dictionary).get("wage", 0))
+
+
 ## Display text of a role (the id if unknown).
 func role_name(role: StringName) -> String:
 	if not _roles.has(role):
@@ -116,6 +138,24 @@ func role_name(role: StringName) -> String:
 ## Player-facing text by key (empty if missing).
 func text(key: String) -> String:
 	return String(_texts.get(key, ""))
+
+
+func _read_needs(raw: Variant, source: String) -> void:
+	if not raw is Dictionary:
+		return # optional block: the defaults above are the spec values
+	var d: Dictionary = raw
+	need_start = float(_number(d, "start", need_start, 0.0, source))
+	need_max = float(_number(d, "max", need_max, 1.0, source))
+	food_decay_per_day = float(_number(d, "food_decay_per_day", food_decay_per_day, 0.0, source))
+	rest_decay_per_awake_day = float(_number(d, "rest_decay_per_awake_day", rest_decay_per_awake_day, 0.0, source))
+	rest_recover_per_day = float(_number(d, "rest_recover_per_day", rest_recover_per_day, 0.0, source))
+	food_seek_below = float(_number(d, "food_seek_below", food_seek_below, 0.0, source))
+	rest_seek_below = float(_number(d, "rest_seek_below", rest_seek_below, 0.0, source))
+	rest_low_below = float(_number(d, "rest_low_below", rest_low_below, 0.0, source))
+	rest_low_mult = float(_number(d, "rest_low_mult", rest_low_mult, 0.0, source))
+	rest_critical_below = float(_number(d, "rest_critical_below", rest_critical_below, 0.0, source))
+	rest_critical_mult = float(_number(d, "rest_critical_mult", rest_critical_mult, 0.0, source))
+	food_empty_mult = float(_number(d, "food_empty_mult", food_empty_mult, 0.0, source))
 
 
 static func _number(data: Dictionary, key: String, fallback: Variant, minimum: float, source: String) -> Variant:

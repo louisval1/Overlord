@@ -17,3 +17,13 @@ var skill: float = 1.0
 ## One of IDLE, WALKING, WORKING.
 var state: StringName = IDLE
 var job_id: int = NO_JOB
+## Wage owed from missed paydays (M4 spec 3).
+var owed: int = 0
+## Consecutive paydays missed.
+var days_late: int = 0
+## Food need, 0..max (M4 spec 6).
+var food: float = 100.0
+## Rest need, 0..max.
+var rest: float = 100.0
+## True while sleeping (Rest does not decay).
+var asleep: bool = false

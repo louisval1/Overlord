@@ -102,6 +102,11 @@ func is_walkable(id: StringName) -> bool:
 	return bool(_def(id).get("walkable", true))
 
 
+## Lamp-oil dark order of the type (lower goes dark first; M4 spec 5). Unknown: 50.
+func dark_order(id: StringName) -> int:
+	return int(_def(id).get("dark_order", 50))
+
+
 ## Id of the Guildmaster's Table type.
 func command_center_id() -> StringName:
 	return _command_center_id

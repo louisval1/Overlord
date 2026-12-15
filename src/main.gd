@@ -20,6 +20,7 @@ var _construction: ConstructionConfig
 var _registry: RoomRegistry
 var _service: ConstructionService
 var _clock: SimClock
+var _economy: EconomyController
 var _roster_service: RosterService
 var _nav: NavGrid
 var _board: JobBoard
@@ -79,6 +80,10 @@ func _ready() -> void:
 	_staff = StaffController.new(_roster_service.roster, _board, _priorities, _nav, _map, _catalog,
 		_jobs_config, _wallet, staff_config, sim_config, _construction.dug_kind)
 	_staff.bind_clock(_clock)
+	var economy_config: EconomyConfig = EconomyConfig.load_file()
+	_economy = EconomyController.new(Payroll.new(staff_config, _wallet, _roster_service.roster),
+		LampOil.new(economy_config, _registry, room_catalog, _oil_store, _wallet),
+		Needs.new(staff_config, sim_config.ticks_per_day), _roster_service.roster, _clock, sim_config.ticks_per_day)
 	_overlay = DesignationOverlay.new()
 	_overlay.name = "DesignationOverlay"
 	add_child(_overlay)
