@@ -24,6 +24,7 @@
     "not_connected": "Must connect to the Command Center by floor.",
     "cannot_afford": "Not enough funds: costs %d.",
     "not_removable": "This room cannot be removed.",
+    "blocked_by_worker": "A worker is standing there.",
     "unknown_room": "No such room."
   }
 }

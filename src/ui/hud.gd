@@ -16,6 +16,12 @@ var _root: Control
 var _place_line: Label
 var _service: ConstructionService
 var _room_buttons: Dictionary = {}
+var _clock: SimClock
+var _clock_label: Label
+var _speed_buttons: Array[Button] = []
+var _speed_row: HBoxContainer
+var _toolbar_row: HBoxContainer
+var _texts: Dictionary = {} # player-facing strings from hud.json "texts"
 
 ## Cost / reason line colours while previewing a placement.
 const PLACE_OK_COLOR := UiPalette.TEAL
@@ -32,6 +38,8 @@ const TOOLBAR: Array = [
 
 ## Builds the HUD from stub values.
 func setup(values: Dictionary) -> void:
+	var texts: Variant = values.get("texts", {})
+	_texts = texts if texts is Dictionary else {}
 	var root := Control.new()
 	root.name = "Root"
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -47,6 +55,41 @@ func setup(values: Dictionary) -> void:
 	_status_timer.timeout.connect(_on_status_timeout)
 	add_child(_status_timer)
 	clear_selection()
+
+
+## Shows the sim clock as "Day N HH:MM" and builds the speed buttons
+## (labels from sim.json) with the active one highlighted. Call after setup().
+func bind_clock(clock: SimClock, speed_labels: Array[String]) -> void:
+	_clock = clock
+	_clock.speed_changed.connect(_on_speed_changed)
+	for speed: int in speed_labels.size():
+		var button := Button.new()
+		button.name = "Speed_%d" % speed
+		button.text = speed_labels[speed]
+		button.focus_mode = Control.FOCUS_NONE
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
+		button.pressed.connect(_clock.set_speed.bind(speed))
+		_speed_buttons.append(button)
+		_speed_row.add_child(button)
+	_on_speed_changed(_clock.speed())
+	refresh_clock()
+
+
+## Updates the top-bar clock text from the sim clock.
+func refresh_clock() -> void:
+	if _clock != null:
+		_clock_label.text = _clock.clock_text()
+
+
+func _on_speed_changed(speed: int) -> void:
+	for i: int in _speed_buttons.size():
+		var active: bool = i == speed
+		var button: Button = _speed_buttons[i]
+		button.add_theme_stylebox_override("normal", _button_style(active))
+		button.add_theme_stylebox_override("hover", _button_style(active))
+		button.add_theme_stylebox_override("pressed", _button_style(true))
+		button.add_theme_color_override("font_color", UiPalette.CHARCOAL if active else UiPalette.TEXT)
+		button.add_theme_color_override("font_hover_color", UiPalette.CHARCOAL if active else UiPalette.TEXT)
 
 
 ## Shows the funds of a wallet and keeps them current via funds_changed.
@@ -87,6 +130,23 @@ func bind_construction(service: ConstructionService) -> void:
 		_on_room_type_selected(_tools.room_type())
 
 
+## Adds a button at the end of the bottom toolbar and returns it (for panels
+## opened from the toolbar). Call after setup().
+func add_toolbar_button(button_name: String, text: String) -> Button:
+	var button := Button.new()
+	button.name = button_name
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	_toolbar_row.add_child(button)
+	return button
+
+
+## Adds a panel on top of the HUD layer. Call after setup().
+func add_overlay(control: Control) -> void:
+	_root.add_child(control)
+
+
 ## Shows a short status line that clears itself after the configured time.
 func show_status(text: String) -> void:
 	_status_label.text = text
@@ -99,12 +159,38 @@ func show_status(text: String) -> void:
 ## Shows a selected cell.
 func show_cell(info: CellInfo) -> void:
 	_info_title.text = info.display_name
-	var lines: PackedStringArray = [
-		"Position: %d, %d" % [info.cell.x, info.cell.y],
-		"Walkable: %s" % ("no" if info.solid else "yes"),
-		"Diggable: %s" % ("yes" if info.diggable else "no"),
-	]
+	var lines: PackedStringArray = []
+	if info.worker != null:
+		_info_title.text = info.worker.display_name
+		lines.append(_text("worker_skill") % info.worker.skill)
+		lines.append(_text("worker_state") % _text("state_%s" % info.worker.state))
+		if info.worker.job_name == "":
+			lines.append(_text("worker_job") % _text("job_none"))
+		else:
+			lines.append(_text("worker_job") % (_text("job_at") % [info.worker.job_name, info.worker.job_cell.x, info.worker.job_cell.y]))
+	lines.append("Position: %d, %d" % [info.cell.x, info.cell.y])
+	lines.append("Walkable: %s" % ("no" if info.solid else "yes"))
+	lines.append("Diggable: %s" % ("yes" if info.diggable else "no"))
 	_info_body.text = "\n".join(lines)
+
+
+## Info panel title text (for tests).
+func info_title_text() -> String:
+	return _info_title.text
+
+
+## Info panel body text (for tests).
+func info_body_text() -> String:
+	return _info_body.text
+
+
+## Controls hint text (for tests).
+func hint_text() -> String:
+	return (_root.get_node("ControlsHint") as Label).text
+
+
+func _text(key: String) -> String:
+	return String(_texts.get(key, key))
 
 
 ## Resets the info panel to its empty state.
@@ -229,6 +315,7 @@ func _build_toolbar() -> Control:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 8)
 	panel.add_child(row)
+	_toolbar_row = row
 	for entry: Array in TOOLBAR:
 		var id: ToolController.Tool = entry[0]
 		var button := Button.new()
@@ -286,7 +373,15 @@ func _build_top_bar(values: Dictionary) -> Control:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
-	row.add_child(_label(String(values.get("start_clock", "")), UiPalette.AMBER))
+	_clock_label = _label("", UiPalette.AMBER)
+	_clock_label.name = "ClockLabel"
+	row.add_child(_clock_label)
+	var speeds := HBoxContainer.new()
+	speeds.name = "SpeedButtons"
+	speeds.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	speeds.add_theme_constant_override("separation", 4)
+	row.add_child(speeds)
+	_speed_row = speeds
 	return bar
 
 
@@ -311,11 +406,16 @@ func _build_info_panel() -> Control:
 
 
 func _build_hint() -> Control:
-	var hint := _label("WASD / edge / middle-drag: pan   Wheel: zoom   Q/E: rotate   1-4: select, dig, place, remove   Esc / right-click: cancel", UiPalette.TEXT_DIM)
+	var hint := _label(_text("controls_hint"), UiPalette.TEXT_DIM)
 	hint.name = "ControlsHint"
-	hint.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	# Stops left of the info panel (right inset = panel width + margins) and
+	# wraps within that width instead of running underneath it.
+	hint.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	hint.offset_left = 12.0
+	hint.offset_right = -282.0
 	hint.offset_top = 50.0
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 14)
 	return hint
 
 

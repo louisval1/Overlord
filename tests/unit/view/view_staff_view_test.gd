@@ -1,0 +1,86 @@
+extends GdUnitTestSuite
+## M3-S08: one capsule per worker, placed at the controller's fractional position.
+
+const WALK_MAP := "bbbbbbbbbb\nb........s\nbbbbbbbbbb\n"
+
+
+func _view(world: StaffWorld) -> StaffView:
+	var view: StaffView = auto_free(StaffView.new())
+	add_child(view)
+	view.bind(world.roster, world.controller, world.tiles.height_of(&"floor"))
+	return view
+
+
+func _world() -> StaffWorld:
+	return StaffWorld.new(WALK_MAP, Vector2i(1, 1))
+
+
+func _designate(world: StaffWorld, cells: Array[Vector2i]) -> void:
+	JobDesignation.designate(world.board, world.map, world.tiles, world.jobs_config, cells)
+
+
+func test_capsule_is_created_per_hired_worker_with_capsule_mesh() -> void:
+	var world := _world()
+	var view := _view(world)
+	assert_int(view.capsule_count()).is_equal(0)
+	world.hire(2)
+	assert_int(view.capsule_count()).is_equal(2)
+	var mesh := view.capsule_of(1).mesh as CapsuleMesh
+	assert_float(mesh.height).is_equal_approx(1.7, 0.001)
+	assert_float(mesh.radius).is_equal_approx(0.3, 0.001)
+
+
+func test_capsule_is_removed_when_worker_leaves_roster() -> void:
+	var world := _world()
+	var view := _view(world)
+	world.hire(2)
+	world.roster._members.remove_at(0)
+	view.refresh()
+	assert_int(view.capsule_count()).is_equal(1)
+	assert_object(view.capsule_of(1)).is_null()
+	assert_object(view.capsule_of(2)).is_not_null()
+
+
+func test_capsule_stands_on_floor_at_cell_centre() -> void:
+	var world := _world()
+	var view := _view(world)
+	world.hire(1)
+	var position: Vector3 = view.capsule_of(1).position
+	assert_float(position.x).is_equal_approx(1.5, 0.001)
+	assert_float(position.z).is_equal_approx(1.5, 0.001)
+	assert_float(position.y - 0.85).is_equal_approx(0.1, 0.001) # capsule base on the floor top
+
+
+func test_capsule_follows_fractional_position_between_cells() -> void:
+	var world := _world()
+	var view := _view(world)
+	world.hire(1)
+	_designate(world, [Vector2i(9, 1)] as Array[Vector2i])
+	world.controller.tick(3) # claim, then two ticks into the first step
+	view.refresh()
+	var cell_position: Vector2 = world.controller.position_of(1)
+	assert_float(cell_position.x - floorf(cell_position.x)).is_greater(0.0)
+	var position: Vector3 = view.capsule_of(1).position
+	assert_float(position.x).is_equal_approx(cell_position.x + 0.5, 0.001)
+	assert_float(position.z).is_equal_approx(cell_position.y + 0.5, 0.001)
+
+
+func test_capsule_colour_changes_with_state() -> void:
+	var world := _world()
+	var view := _view(world)
+	world.hire(1)
+	var idle: Material = view.capsule_of(1).material_override
+	_designate(world, [Vector2i(9, 1)] as Array[Vector2i])
+	world.controller.tick(2)
+	view.refresh()
+	assert_str(String(world.controller.state_of(1))).is_equal("walking")
+	assert_object(view.capsule_of(1).material_override).is_not_same(idle)
+	assert_bool((view.capsule_of(1).material_override as StandardMaterial3D).albedo_color == UiPalette.TEXT).is_true()
+
+
+func test_view_takes_no_mouse_input() -> void:
+	var world := _world()
+	var view := _view(world)
+	world.hire(1)
+	assert_bool(view.capsule_of(1).get_class() == "MeshInstance3D").is_true()
+	assert_int(view.capsule_of(1).get_child_count()).is_equal(0)

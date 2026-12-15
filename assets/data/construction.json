@@ -1,5 +1,7 @@
 {
-  "_doc": "Construction tuning. dug_kind = tile kind a dug cell becomes (must exist in tiles.json). status_seconds = how long the HUD status line (e.g. 'Dug 5 tiles') stays visible.",
+  "_doc": "Construction tuning. dug_kind = tile kind a dug cell becomes (must exist in tiles.json). status_seconds = how long the HUD status line (e.g. 'Dug 5 tiles') stays visible. dig_mode = 'instant' (drag digs now) or 'designate' (drag reports cells for the job board). spawn_cell = [x, y] where workers appear; must be walkable.",
   "dug_kind": "floor",
-  "status_seconds": 3.0
+  "status_seconds": 3.0,
+  "dig_mode": "designate",
+  "spawn_cell": [32, 7]
 }

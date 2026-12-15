@@ -21,6 +21,7 @@ func test_key_2_then_drag_digs_rock_into_floor() -> void:
 	var runner := scene_runner(MAIN_SCENE)
 	await runner.simulate_frames(5)
 	var main: Node = runner.scene()
+	main._construction.dig_mode = ConstructionConfig.MODE_INSTANT # this test covers the instant tool
 	var viewport: Viewport = main.get_viewport()
 	runner.simulate_key_pressed(KEY_2)
 	await runner.await_input_processed()
@@ -53,6 +54,7 @@ func test_escape_during_drag_cancels_without_digging() -> void:
 	var runner := scene_runner(MAIN_SCENE)
 	await runner.simulate_frames(5)
 	var main: Node = runner.scene()
+	main._construction.dig_mode = ConstructionConfig.MODE_INSTANT # instant tool under test
 	var viewport: Viewport = main.get_viewport()
 	runner.simulate_key_pressed(KEY_2)
 	await runner.await_input_processed()

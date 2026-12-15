@@ -175,6 +175,12 @@ func show_drag_preview(rect: Rect2i, has_diggable: bool) -> void:
 	_drag_preview.visible = true
 
 
+## Shows the drag rectangle as the clear variant: red-tinted, same node and
+## height as the dig preview. Never takes mouse input.
+func show_clear_preview(rect: Rect2i) -> void:
+	show_drag_preview(rect, false)
+
+
 ## Hides the drag rectangle.
 func hide_drag_preview() -> void:
 	if _drag_preview != null:

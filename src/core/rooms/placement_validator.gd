@@ -1,14 +1,16 @@
 class_name PlacementValidator
 extends RefCounted
 ## Room placement rules (design-bible section 4). First failure wins, in this
-## order: unknown_type, locked, out_of_bounds, not_dug, overlap, too_small,
+## order: unknown_type, locked, out_of_bounds, not_dug, overlap,
+## blocked_by_worker, too_small,
 ## command_center_exists, no_command_center, not_connected, cannot_afford.
 
 
 ## Validates placing a room of type_id on rect. "Dug floor" means any
 ## non-solid tile kind. Never mutates anything.
 static func validate(type_id: StringName, rect: Rect2i, map: MapData, tile_catalog: TileCatalog,
-		room_catalog: RoomCatalog, registry: RoomRegistry, wallet: Wallet) -> PlacementResult:
+		room_catalog: RoomCatalog, registry: RoomRegistry, wallet: Wallet,
+		worker_cells: Array[Vector2i] = []) -> PlacementResult:
 	var area: Rect2i = rect.abs()
 	var cells: Array[Vector2i] = RoomCells.of(area)
 	var result := PlacementResult.new()
@@ -36,6 +38,13 @@ static func validate(type_id: StringName, rect: Rect2i, map: MapData, tile_catal
 	if not occupied.is_empty():
 		result.bad_cells = occupied
 		return _fail(result, room_catalog, &"overlap")
+	var stood_on: Array[Vector2i] = []
+	for cell: Vector2i in worker_cells:
+		if area.has_point(cell):
+			stood_on.append(cell)
+	if not stood_on.is_empty():
+		result.bad_cells = stood_on
+		return _fail(result, room_catalog, &"blocked_by_worker")
 	var min_size: Vector2i = room_catalog.min_size(type_id)
 	var fits: bool = (area.size.x >= min_size.x and area.size.y >= min_size.y) \
 		or (area.size.x >= min_size.y and area.size.y >= min_size.x)

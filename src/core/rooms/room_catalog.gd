@@ -96,6 +96,12 @@ func is_removable(id: StringName) -> bool:
 	return bool(_def(id).get("removable", false))
 
 
+## True if units may walk through rooms of this type (default true; set
+## "walkable": false on a type in rooms.json to block it).
+func is_walkable(id: StringName) -> bool:
+	return bool(_def(id).get("walkable", true))
+
+
 ## Id of the Command Center type.
 func command_center_id() -> StringName:
 	return _command_center_id

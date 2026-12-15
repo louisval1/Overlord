@@ -17,6 +17,17 @@ var _tools: ToolController
 var _construction: ConstructionConfig
 var _registry: RoomRegistry
 var _service: ConstructionService
+var _clock: SimClock
+var _roster_service: RosterService
+var _nav: NavGrid
+var _board: JobBoard
+var _priorities: JobPriorities
+var _jobs_config: JobsConfig
+var _staff: StaffController
+var _staff_panel: StaffPanel
+var _staff_view: StaffView
+var _overlay: DesignationOverlay
+var _selected_worker: int = -1 # worker whose info the panel shows, or -1
 
 
 func _ready() -> void:
@@ -45,16 +56,48 @@ func _ready() -> void:
 	_hud.name = "Hud"
 	add_child(_hud)
 	_hud.setup(DataFile.load_dict(HUD_PATH))
-	_wallet = Wallet.new(EconomyConfig.load_file().start_funds)
+	_wallet = Wallet.new(EconomyConfig.load_file().start_funds, EconomyConfig.load_file().start_supplies)
 	_hud.bind_wallet(_wallet)
 	_construction = ConstructionConfig.load_file()
 	_registry = RoomRegistry.new()
 	var room_catalog: RoomCatalog = RoomCatalog.load_file()
 	_service = ConstructionService.new(_map, _catalog, room_catalog, _registry, _wallet, EconomyConfig.load_file().refund_rate)
 	_map_view.bind_rooms(_registry, room_catalog)
+	var sim_config: SimConfig = SimConfig.load_file()
+	_clock = SimClock.new(sim_config)
+	_hud.bind_clock(_clock, sim_config.speed_labels)
+	var staff_config: StaffConfig = StaffConfig.load_file()
+	_roster_service = RosterService.new(staff_config, _wallet, _clock, _construction.spawn_cell)
+	_nav = NavGrid.new(_map, Walkability.new(_map, _catalog, _registry, room_catalog))
+	_jobs_config = JobsConfig.load_file()
+	_board = JobBoard.new()
+	_priorities = JobPriorities.new(_jobs_config)
+	_staff = StaffController.new(_roster_service.roster, _board, _priorities, _nav, _map, _catalog,
+		_jobs_config, _wallet, staff_config, sim_config, _construction.dug_kind)
+	_staff.bind_clock(_clock)
+	_overlay = DesignationOverlay.new()
+	_overlay.name = "DesignationOverlay"
+	add_child(_overlay)
+	_overlay.bind(_board, _staff, _map, _catalog)
+	_staff_view = StaffView.new()
+	_staff_view.name = "StaffView"
+	add_child(_staff_view)
+	_staff_view.bind(_roster_service.roster, _staff, _catalog.height_of(_construction.dug_kind))
+	_service.worker_cells_source = Callable(_staff, "worker_cells")
+	_service.room_placed.connect(_on_room_changed_placed)
+	_service.room_removed.connect(_on_room_changed_removed)
 	_tools = ToolController.new(_map, _catalog, _construction, _service)
 	_hud.bind_tools(_tools, _construction.status_seconds)
 	_hud.bind_construction(_service)
+	_staff_panel = StaffPanel.new()
+	_hud.add_overlay(_staff_panel)
+	var panel_values: Dictionary = DataFile.load_dict(StaffPanel.PATH)
+	_staff_panel.bind(panel_values, _roster_service.roster, _roster_service.pool, staff_config,
+		_jobs_config, _priorities, _wallet)
+	_staff_panel.attach_button(_hud.add_toolbar_button("StaffButton", String((panel_values.get("texts", {}) as Dictionary).get("toolbar_button", "Staff"))))
+	_tools.designated.connect(_on_designated)
+	_tools.clear_requested.connect(_on_clear_requested)
+	_tools.clear_drag_changed.connect(_map_view.show_clear_preview)
 	_tools.place_preview.connect(_map_view.show_place_preview)
 	_tools.drag_ended.connect(_map_view.hide_place_preview)
 	_tools.drag_changed.connect(_on_drag_changed)
@@ -65,12 +108,23 @@ func _ready() -> void:
 	_apply_evidence_args(OS.get_cmdline_user_args())
 
 
+## Drives the sim clock; ticks go out as the clock's `tick` signal.
+func _process(delta: float) -> void:
+	if _clock != null:
+		_clock.advance(delta)
+		_hud.refresh_clock()
+		_refresh_worker_panel()
+
+
 ## Runs before the GUI so a drag released over a HUD panel still ends.
 func _input(event: InputEvent) -> void:
 	if _map == null or not event is InputEventMouseButton:
 		return
+	var button: InputEventMouseButton = event
 	if event.is_action_released(&"select"):
-		_tools.release(_cell_under_mouse((event as InputEventMouseButton).position))
+		_tools.release(_cell_under_mouse(button.position))
+	elif button.button_index == MOUSE_BUTTON_RIGHT and not button.pressed:
+		_tools.release_secondary(_cell_under_mouse(button.position))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -82,6 +136,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tools.drag_to(cell)
 	elif event.is_action_pressed(&"select") and event is InputEventMouseButton:
 		_tools.press(_cell_under_mouse((event as InputEventMouseButton).position))
+	elif event.is_action_pressed(&"sim_pause"):
+		_clock.toggle_pause()
+	elif event.is_action_pressed(&"sim_speed_1"):
+		_clock.set_speed(1)
+	elif event.is_action_pressed(&"sim_speed_2"):
+		_clock.set_speed(2)
+	elif event.is_action_pressed(&"sim_speed_3"):
+		_clock.set_speed(3)
+	elif event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
+		# Right button: starts a clear drag with the Dig tool, else cancels as before.
+		_tools.press_secondary(_cell_under_mouse((event as InputEventMouseButton).position))
 	elif event.is_action_pressed(&"cancel"):
 		_tools.cancel()
 	elif event.is_action_pressed(&"tool_select"):
@@ -94,16 +159,92 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tools.set_tool(ToolController.Tool.REMOVE)
 
 
+## Dig drag in designate mode: one job per diggable cell (M3 spec 4.3).
+func _on_designated(cells: Array[Vector2i]) -> void:
+	JobDesignation.designate(_board, _map, _catalog, _jobs_config, cells)
+
+
+## Right-drag with the Dig tool: cancel every designation in the rectangle.
+func _on_clear_requested(rect: Rect2i) -> void:
+	JobDesignation.clear(_board, rect)
+
+
+func _on_room_changed_placed(room: PlacedRoom) -> void:
+	_refresh_nav(room.rect)
+
+
+func _on_room_changed_removed(room: PlacedRoom, _refund: int) -> void:
+	_refresh_nav(room.rect)
+
+
+func _refresh_nav(rect: Rect2i) -> void:
+	_nav.refresh_rect(rect)
+	_staff.notify_nav_changed()
+
+
+## TEMPORARY, tests only: the roster, so a test can hire without the staff panel (M3-S09).
+func debug_roster_service() -> RosterService:
+	return _roster_service
+
+
+## TEMPORARY, tests only: the staff controller and job board.
+func debug_staff() -> StaffController:
+	return _staff
+
+
+func debug_staff_panel() -> StaffPanel:
+	return _staff_panel
+
+
+func debug_wallet() -> Wallet:
+	return _wallet
+
+
+func debug_board() -> JobBoard:
+	return _board
+
+
+func debug_staff_view() -> StaffView:
+	return _staff_view
+
+
+func debug_overlay() -> DesignationOverlay:
+	return _overlay
+
+
+func debug_hud() -> Hud:
+	return _hud
+
+
+func debug_tools() -> ToolController:
+	return _tools
+
+
 func _on_drag_changed(rect: Rect2i, diggable_count: int) -> void:
 	_map_view.show_drag_preview(rect, diggable_count > 0)
 
 
 func _on_cell_selected(info: CellInfo) -> void:
+	_selected_worker = _staff.worker_at(info.cell)
+	info.worker = _staff.worker_info(_selected_worker) if _selected_worker >= 0 else null
 	_map_view.show_selection(info.cell)
 	_hud.show_cell(info)
 
 
+## Keeps the info panel (and the selection marker) on a selected worker as it
+## walks and changes state.
+func _refresh_worker_panel() -> void:
+	if _selected_worker < 0:
+		return
+	var cell: Vector2i = _staff.visible_cell_of(_selected_worker)
+	var info: CellInfo = CellInfo.from_map(cell, _map, _catalog)
+	info.worker = _staff.worker_info(_selected_worker)
+	_map_view.show_selection(cell)
+	_hud.show_cell(info)
+
+
 func _on_selection_cleared() -> void:
+	_selected_worker = -1
 	_map_view.show_selection(GridMath.INVALID_CELL)
 	_hud.clear_selection()
 
@@ -161,7 +302,14 @@ func _add_environment() -> void:
 ## --evidence-dig=x1,y1,x2,y2 digs that rectangle;
 ## --evidence-place=type,x1,y1,x2,y2 places a room through the service;
 ## --evidence-preview=type,x1,y1,x2,y2 leaves a placement preview showing;
-## --evidence-remove=x,y removes the room at that cell. Ignored in normal play.
+## --evidence-remove=x,y removes the room at that cell;
+## --evidence-hire=N hires N workers; --evidence-designate=x1,y1,x2,y2 marks
+## that rectangle for digging; --evidence-pocket=x,y makes an isolated floor
+## cell and marks the rock beside it (an unreachable job); --evidence-ticks=N
+## advances the staff N sim ticks; --evidence-staff-panel=recruit|jobs opens
+## the staff panel on that tab; --evidence-funds=N sets Funds to N (spends the
+## difference, so it only lowers); --evidence-priority=type,level sets a level; --evidence-select-worker=ID selects that
+## worker. Applied in order. Ignored in normal play.
 func _apply_evidence_args(args: PackedStringArray) -> void:
 	for arg: String in args:
 		if arg.begins_with("--evidence-rotate="):
@@ -183,11 +331,52 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			_evidence_room(arg.get_slice("=", 1), true)
 		elif arg.begins_with("--evidence-preview="):
 			_evidence_room(arg.get_slice("=", 1), false)
+		elif arg.begins_with("--evidence-hire=") or arg.begins_with("--evidence-designate=") \
+				or arg.begins_with("--evidence-pocket=") or arg.begins_with("--evidence-ticks=") \
+				or arg.begins_with("--evidence-select-worker="):
+			_evidence_staff(arg)
+		elif arg.begins_with("--evidence-staff-panel="):
+			if not _staff_panel.is_open():
+				_staff_panel.toggle()
+			_staff_panel.show_tab(StaffPanel.JOBS if arg.get_slice("=", 1) == "jobs" else StaffPanel.RECRUITMENT)
+		elif arg.begins_with("--evidence-funds="):
+			_wallet.spend(maxi(_wallet.funds - int(arg.get_slice("=", 1)), 0))
+		elif arg.begins_with("--evidence-priority="):
+			var pp: PackedStringArray = arg.get_slice("=", 1).split(",")
+			if pp.size() == 2:
+				_priorities.set_level(StringName(pp[0]), StringName(pp[1]))
 		elif arg.begins_with("--evidence-remove="):
 			var cell_parts: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if cell_parts.size() == 2:
 				_tools.set_tool(ToolController.Tool.REMOVE)
 				_tools.click(Vector2i(int(cell_parts[0]), int(cell_parts[1])))
+
+
+func _evidence_staff(arg: String) -> void:
+	var value: String = arg.get_slice("=", 1)
+	if arg.begins_with("--evidence-hire="):
+		for _i: int in int(value):
+			var pool: Array = _roster_service.pool.candidates()
+			if pool.is_empty() or not bool(_roster_service.roster.hire(pool[0])["ok"]):
+				break
+	elif arg.begins_with("--evidence-designate="):
+		var p: PackedStringArray = value.split(",")
+		if p.size() == 4:
+			var rect: Rect2i = CellRect.from_cells(Vector2i(int(p[0]), int(p[1])), Vector2i(int(p[2]), int(p[3])), _map.size())
+			_on_designated(DigRules.diggable_cells(_map, _catalog, rect))
+	elif arg.begins_with("--evidence-pocket="):
+		var q: PackedStringArray = value.split(",")
+		if q.size() == 2:
+			var pocket := Vector2i(int(q[0]), int(q[1]))
+			_map.set_kind(pocket, _construction.dug_kind)
+			_on_designated([pocket + Vector2i.RIGHT] as Array[Vector2i])
+	elif arg.begins_with("--evidence-ticks="):
+		_staff.tick(int(value))
+	elif arg.begins_with("--evidence-select-worker="):
+		var cell: Vector2i = _staff.visible_cell_of(int(value))
+		if cell != GridMath.INVALID_CELL:
+			_tools.set_tool(ToolController.Tool.SELECT)
+			_tools.click(cell)
 
 
 func _evidence_drag(spec: String, apply: bool) -> void:

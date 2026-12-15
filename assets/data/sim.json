@@ -1,0 +1,10 @@
+{
+  "_doc": "Simulation clock tuning (M3 spec 4.8). ticks_per_second = fixed step rate at 1x. speeds = speed index -> multiplier (index 0 must be 0 = paused; speed buttons are built from this list). default_speed = index at start. max_ticks_per_frame = cap so a slow frame cannot spiral. ticks_per_day = length of one sim day in ticks. start_hour = hour of day at tick 0 (day 1). Button labels are player-facing text.",
+  "ticks_per_second": 10,
+  "speeds": { "0": 0.0, "1": 1.0, "2": 2.0, "3": 3.0 },
+  "speed_labels": { "0": "Pause", "1": "1x", "2": "2x", "3": "3x" },
+  "default_speed": 1,
+  "max_ticks_per_frame": 12,
+  "ticks_per_day": 6000,
+  "start_hour": 8.0
+}

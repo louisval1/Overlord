@@ -1,0 +1,80 @@
+class_name StaffRoster
+extends RefCounted
+## The hired staff (M3 spec 4.1). Hiring charges the Wallet the hire fee,
+## takes the candidate out of the pool and spawns a worker on the spawn cell.
+
+## Emitted after a member joined the roster.
+signal member_hired(member: StaffMember)
+
+const REASON_FULL: StringName = &"roster_full"
+const REASON_BROKE: StringName = &"cannot_afford"
+const REASON_NO_CANDIDATE: StringName = &"no_such_candidate"
+
+var _config: StaffConfig
+var _wallet: Wallet
+var _pool: CandidatePool
+var _spawn_cell: Vector2i
+var _members: Array[StaffMember] = []
+var _next_id: int = 1
+
+
+func _init(config: StaffConfig, wallet: Wallet, pool: CandidatePool, spawn_cell: Vector2i) -> void:
+	_config = config
+	_wallet = wallet
+	_pool = pool
+	_spawn_cell = spawn_cell
+
+
+## Hires a candidate. Returns {ok, reason, text, member}; on failure nothing
+## changes (no charge, candidate stays) and reason/text say why.
+func hire(candidate: Candidate) -> Dictionary:
+	if not _pool.has_candidate(candidate):
+		return _fail(REASON_NO_CANDIDATE)
+	if is_full():
+		return _fail(REASON_FULL)
+	if not _wallet.spend(_config.hire_fee):
+		return _fail(REASON_BROKE)
+	_pool.take(candidate)
+	var member := StaffMember.new()
+	member.id = _next_id
+	_next_id += 1
+	member.name = candidate.name
+	member.role = StaffConfig.WORKER
+	member.skill = candidate.skill
+	member.cell = _spawn_cell
+	_members.append(member)
+	member_hired.emit(member)
+	return {"ok": true, "reason": &"", "text": "", "member": member}
+
+
+## Why a hire would fail right now, or &"" if it would work.
+func hire_block_reason() -> StringName:
+	if is_full():
+		return REASON_FULL
+	if not _wallet.can_afford(_config.hire_fee):
+		return REASON_BROKE
+	return &""
+
+
+## Player text for a block reason ("" for none).
+func reason_text(reason: StringName) -> String:
+	return "" if reason == &"" else _config.text(String(reason))
+
+
+## True when the roster is at its cap.
+func is_full() -> bool:
+	return _members.size() >= _config.roster_cap
+
+
+## Members in hire order (a copy).
+func members() -> Array[StaffMember]:
+	return _members.duplicate()
+
+
+## Number of staff.
+func count() -> int:
+	return _members.size()
+
+
+func _fail(reason: StringName) -> Dictionary:
+	return {"ok": false, "reason": reason, "text": _config.text(String(reason)), "member": null}

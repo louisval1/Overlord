@@ -1,0 +1,346 @@
+class_name StaffController
+extends RefCounted
+## Runs every worker (M3 spec 4.5 to 4.8, 6): idle -> select -> claim -> walk
+## -> work -> finish -> idle. Driven by SimClock.tick (bind_clock) or by an
+## explicit tick(n). All timers are whole ticks kept as integers: work ticks =
+## ceil(work_seconds / skill * ticks_per_second); ticks per cell =
+## ceil(ticks_per_second / move_speed). Selection and claiming run one worker
+## at a time in id order, at most MAX_SELECTIONS_PER_TICK workers per tick,
+## round-robin by worker id. Pure logic: no nodes; views read the getters.
+
+## A worker finished a job (before the cell changed).
+signal job_finished(worker_id: int, job: Job)
+
+## A job was newly found unreachable (no path to any approach cell).
+signal unreachable_marked(job_id: int)
+## The unreachable cache was emptied (map changed); every job gets another try.
+signal unreachable_reset
+
+## Workers that may select per tick (spec 4.6 budget guard).
+const MAX_SELECTIONS_PER_TICK: int = 4
+## Float noise guard so exact products such as 100.00000000000001 do not ceil up.
+const _EPSILON: float = 1e-6
+
+## Per-worker working data (plain values).
+class _Run:
+	var path: Array[Vector2i] = [] # from the current cell to the approach cell
+	var path_index: int = 0
+	var step_ticks: int = 0 # ticks spent on the current step
+	var work_left: int = 0
+
+var _roster: StaffRoster
+var _board: JobBoard
+var _priorities: JobPriorities
+var _nav: NavGrid
+var _map: MapData
+var _catalog: TileCatalog
+var _jobs_config: JobsConfig
+var _wallet: Wallet
+var _dug_kind: StringName
+var _ticks_per_second: int
+var _ticks_per_cell: int
+var _runs: Dictionary = {} # worker id -> _Run
+var _unreachable: Dictionary = {} # job id -> true, cleared on map change
+var _announced: Dictionary = {} # job id -> true, those already sent as unreachable_marked
+var _changed_cells: Array[Vector2i] = []
+var _map_dirty: bool = false
+var _next_select_id: int = 0 # round-robin cursor: lowest worker id served next
+
+
+func _init(
+	roster: StaffRoster, board: JobBoard, priorities: JobPriorities, nav: NavGrid, map: MapData,
+	catalog: TileCatalog, jobs_config: JobsConfig, wallet: Wallet, staff_config: StaffConfig,
+	sim_config: SimConfig, dug_kind: StringName
+) -> void:
+	_roster = roster
+	_board = board
+	_priorities = priorities
+	_nav = nav
+	_map = map
+	_catalog = catalog
+	_jobs_config = jobs_config
+	_wallet = wallet
+	_dug_kind = dug_kind
+	_ticks_per_second = maxi(sim_config.ticks_per_second, 1)
+	_ticks_per_cell = maxi(_whole_ticks(float(_ticks_per_second) / maxf(staff_config.move_speed, 0.01)), 1)
+	_map.cell_changed.connect(_on_cell_changed)
+	_board.job_cancelled.connect(_on_job_cancelled)
+
+
+## Runs the controller on the clock's tick signal.
+func bind_clock(clock: SimClock) -> void:
+	clock.tick.connect(tick)
+
+
+## The map or the walkability changed without a cell_changed (a room was
+## placed or removed). Wakes unreachable jobs on the next tick.
+func notify_nav_changed() -> void:
+	_map_dirty = true
+
+
+## Runs `count` simulation ticks.
+func tick(count: int = 1) -> void:
+	for _i: int in count:
+		_step()
+
+
+## Cells every worker stands on (for ConstructionService.worker_cells_source).
+func worker_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for member: StaffMember in _roster.members():
+		cells.append(member.cell)
+	return cells
+
+
+## Cell a worker stands on (INVALID_CELL if unknown).
+func cell_of(worker_id: int) -> Vector2i:
+	var member: StaffMember = _member(worker_id)
+	return member.cell if member != null else GridMath.INVALID_CELL
+
+
+## Position in cell units between cells for smooth movement (cell + fraction
+## toward the next path cell). Add 0.5 for the cell centre.
+func position_of(worker_id: int) -> Vector2:
+	var member: StaffMember = _member(worker_id)
+	if member == null:
+		return Vector2(GridMath.INVALID_CELL)
+	var position := Vector2(member.cell)
+	var run: _Run = _runs.get(worker_id, null)
+	if member.state == StaffMember.WALKING and run != null and run.path_index + 1 < run.path.size():
+		var next := Vector2(run.path[run.path_index + 1])
+		position += (next - position) * (float(run.step_ticks) / float(_ticks_per_cell))
+	return position
+
+
+## True if the job was found unreachable and the map has not changed since.
+func is_unreachable(job_id: int) -> bool:
+	return _unreachable.has(job_id)
+
+
+## Worker drawn on a cell, or -1. A walking worker counts for the cell its
+## capsule is over (the nearest cell), so clicking the capsule picks it.
+## Several workers on one cell: the lowest id.
+func worker_at(cell: Vector2i) -> int:
+	for member: StaffMember in _roster.members():
+		if visible_cell_of(member.id) == cell:
+			return member.id
+	return -1
+
+
+## Cell the worker's capsule is over (INVALID_CELL if unknown).
+func visible_cell_of(worker_id: int) -> Vector2i:
+	var member: StaffMember = _member(worker_id)
+	if member == null:
+		return GridMath.INVALID_CELL
+	var centre: Vector2 = position_of(worker_id) + Vector2(0.5, 0.5) # world X/Z of the capsule
+	return Vector2i(floori(centre.x), floori(centre.y))
+
+
+## What the info panel shows about a worker (null if unknown).
+func worker_info(worker_id: int) -> WorkerInfo:
+	var member: StaffMember = _member(worker_id)
+	if member == null:
+		return null
+	var info := WorkerInfo.new()
+	info.worker_id = member.id
+	info.display_name = member.name
+	info.skill = member.skill
+	info.state = member.state
+	var job: Job = _board.get_job(member.job_id) if member.job_id != StaffMember.NO_JOB else null
+	if job != null:
+		info.job_name = _jobs_config.display_name(job.type_id)
+		info.job_cell = job.cell
+	return info
+
+
+## StaffMember.IDLE, WALKING or WORKING (&"" if unknown).
+func state_of(worker_id: int) -> StringName:
+	var member: StaffMember = _member(worker_id)
+	return member.state if member != null else &""
+
+
+## Job id the worker holds, or StaffMember.NO_JOB.
+func job_of(worker_id: int) -> int:
+	var member: StaffMember = _member(worker_id)
+	return member.job_id if member != null else StaffMember.NO_JOB
+
+
+## Whole ticks of work left on the worker's job (0 unless working).
+func work_ticks_left(worker_id: int) -> int:
+	var run: _Run = _runs.get(worker_id, null)
+	var member: StaffMember = _member(worker_id)
+	if run == null or member == null or member.state != StaffMember.WORKING:
+		return 0
+	return run.work_left
+
+
+## Ticks a worker needs per cell (from move speed).
+func ticks_per_cell() -> int:
+	return _ticks_per_cell
+
+
+func _step() -> void:
+	_handle_map_changes()
+	var workers: Array[StaffMember] = _roster.members() # hire order == ascending id
+	for member: StaffMember in workers:
+		match member.state:
+			StaffMember.WALKING:
+				_walk(member)
+			StaffMember.WORKING:
+				_work(member)
+	_select_round(workers)
+
+
+## Coalesced once per tick: wake unreachable jobs, finish jobs whose target
+## someone else dug (spec 6).
+func _handle_map_changes() -> void:
+	if not _map_dirty:
+		return
+	_map_dirty = false
+	if not _unreachable.is_empty():
+		_unreachable.clear()
+		_announced.clear()
+		unreachable_reset.emit()
+	var cells: Array[Vector2i] = _changed_cells
+	_changed_cells = []
+	for cell: Vector2i in cells:
+		var job: Job = _board.active_job_at(cell)
+		if job == null or DigRules.can_dig(_map, _catalog, cell):
+			continue
+		if job.status == Job.CLAIMED:
+			_free_worker(job.claimed_by)
+			_board.release(job.id)
+		_board.complete_unworked(job.id)
+
+
+func _select_round(workers: Array[StaffMember]) -> void:
+	var idle: Array[StaffMember] = []
+	for member: StaffMember in workers:
+		if member.state == StaffMember.IDLE:
+			idle.append(member)
+	if idle.is_empty() or _board.count(Job.OPEN) == 0:
+		return
+	# Round-robin: start at the first idle worker at or after the cursor.
+	var start: int = 0
+	while start < idle.size() and idle[start].id < _next_select_id:
+		start += 1
+	var batch: Array[StaffMember] = []
+	for i: int in mini(MAX_SELECTIONS_PER_TICK, idle.size()):
+		batch.append(idle[(start + i) % idle.size()])
+	_next_select_id = batch[batch.size() - 1].id + 1
+	batch.sort_custom(func(a: StaffMember, b: StaffMember) -> bool: return a.id < b.id)
+	for member: StaffMember in batch: # one at a time, id order: no double claims
+		_select_and_claim(member)
+
+
+func _select_and_claim(member: StaffMember) -> void:
+	var job_id: int = JobSelector.choose(member.cell, _board, _priorities, _nav, _unreachable)
+	_announce_unreachable()
+	if job_id == -1 or not _board.claim(job_id, member.id):
+		return
+	var job: Job = _board.get_job(job_id)
+	var route: Array[Vector2i] = _nav.route_to(job.cell, member.cell)
+	if route.size() < 2:
+		_unreachable[job_id] = true
+		_board.release(job_id)
+		_announce_unreachable()
+		return
+	route.remove_at(route.size() - 1) # stop on the approach cell
+	var run := _Run.new()
+	run.path = route
+	_runs[member.id] = run
+	member.job_id = job_id
+	member.state = StaffMember.WALKING
+	if route.size() == 1:
+		_start_work(member, run, job)
+
+
+func _walk(member: StaffMember) -> void:
+	var run: _Run = _runs[member.id]
+	var job: Job = _board.get_job(member.job_id)
+	var approach: Vector2i = run.path[run.path.size() - 1]
+	var next: Vector2i = run.path[run.path_index + 1]
+	if job == null or not _nav.is_walkable(approach) or not _nav.is_walkable(next):
+		_lose_job(member) # lost approach cell or path (spec 6): release, re-select
+		return
+	run.step_ticks += 1
+	if run.step_ticks < _ticks_per_cell:
+		return
+	run.step_ticks = 0
+	run.path_index += 1
+	member.cell = next
+	if run.path_index == run.path.size() - 1:
+		_start_work(member, run, job)
+
+
+func _start_work(member: StaffMember, run: _Run, job: Job) -> void:
+	member.state = StaffMember.WORKING
+	run.work_left = _whole_ticks(job.work_seconds / maxf(member.skill, 0.01) * float(_ticks_per_second))
+	if run.work_left == 0:
+		_finish(member, job)
+
+
+func _work(member: StaffMember) -> void:
+	var run: _Run = _runs[member.id]
+	var job: Job = _board.get_job(member.job_id)
+	if job == null or job.status != Job.CLAIMED or job.claimed_by != member.id:
+		_free_worker(member.id)
+		return
+	run.work_left -= 1
+	if run.work_left <= 0:
+		_finish(member, job)
+
+
+## Completes the job first so the cell_changed that follows finds no active
+## job, then digs via the shared rule and pays the mine yield.
+func _finish(member: StaffMember, job: Job) -> void:
+	_board.complete(job.id)
+	var kind: StringName = DigRules.result_kind(_map, _catalog, job.cell, _dug_kind)
+	if kind != &"":
+		_map.set_kind(job.cell, kind)
+	_wallet.credit_supplies(_jobs_config.supplies_yield(job.type_id))
+	_free_worker(member.id)
+	job_finished.emit(member.id, job)
+
+
+func _lose_job(member: StaffMember) -> void:
+	_board.release(member.job_id)
+	_free_worker(member.id)
+
+
+func _announce_unreachable() -> void:
+	if _unreachable.size() == _announced.size():
+		return
+	for job_id: int in _unreachable:
+		if not _announced.has(job_id):
+			_announced[job_id] = true
+			unreachable_marked.emit(job_id)
+
+
+func _free_worker(worker_id: int) -> void:
+	var member: StaffMember = _member(worker_id)
+	_runs.erase(worker_id)
+	if member != null:
+		member.state = StaffMember.IDLE
+		member.job_id = StaffMember.NO_JOB
+
+
+func _member(worker_id: int) -> StaffMember:
+	for member: StaffMember in _roster.members():
+		if member.id == worker_id:
+			return member
+	return null
+
+
+func _whole_ticks(value: float) -> int:
+	return maxi(ceili(value - _EPSILON), 0)
+
+
+func _on_cell_changed(cell: Vector2i, _old_kind: StringName, _new_kind: StringName) -> void:
+	_changed_cells.append(cell)
+	_map_dirty = true
+
+
+func _on_job_cancelled(_job: Job, freed_worker: int) -> void:
+	if freed_worker != Job.NO_WORKER:
+		_free_worker(freed_worker)

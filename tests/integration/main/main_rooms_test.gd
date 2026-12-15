@@ -22,6 +22,7 @@ func test_place_command_center_then_barracks_then_remove_it() -> void:
 	await runner.simulate_frames(5)
 	var main: Node = runner.scene()
 	var viewport: Viewport = main.get_viewport()
+	main._construction.dig_mode = ConstructionConfig.MODE_INSTANT # this test digs through the instant tool
 	var wallet: Wallet = main._wallet
 	var start_funds: int = wallet.funds
 	# Dig a corridor east of the start cavern (cells x 38..40, row 6).

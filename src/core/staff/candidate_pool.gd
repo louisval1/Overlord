@@ -1,0 +1,67 @@
+class_name CandidatePool
+extends RefCounted
+## The candidates on offer (M3 spec 4.2). Slots are filled from a seeded RNG,
+## so one seed always gives the same people. Hiring removes a candidate; the
+## empty slot refills only when the day changes.
+
+## Emitted after candidates were added or removed.
+signal pool_changed
+
+var _config: StaffConfig
+var _rng := RandomNumberGenerator.new()
+var _slots: Array[Candidate] = []
+var _next_id: int = 1
+
+
+## Creates the pool and fills every slot (day 1).
+func _init(config: StaffConfig) -> void:
+	_config = config
+	_rng.seed = config.rng_seed
+	_fill_empty_slots()
+
+
+## Candidates currently on offer (a copy).
+func candidates() -> Array[Candidate]:
+	return _slots.duplicate()
+
+
+## Number of candidates on offer.
+func count() -> int:
+	return _slots.size()
+
+
+## True if the candidate is on offer.
+func has_candidate(candidate: Candidate) -> bool:
+	return candidate != null and _slots.has(candidate)
+
+
+## Removes a candidate from the pool. Returns false if it is not on offer.
+func take(candidate: Candidate) -> bool:
+	if not has_candidate(candidate):
+		return false
+	_slots.erase(candidate)
+	pool_changed.emit()
+	return true
+
+
+## Fills empty slots with new rolls. Call when the day changes.
+func refresh_on_day_change() -> void:
+	if _slots.size() >= _config.candidate_count:
+		return
+	_fill_empty_slots()
+	pool_changed.emit()
+
+
+## Text shown when nobody is on offer.
+func empty_text() -> String:
+	return _config.text("no_candidates")
+
+
+func _fill_empty_slots() -> void:
+	while _slots.size() < _config.candidate_count:
+		var candidate := Candidate.new()
+		candidate.id = _next_id
+		_next_id += 1
+		candidate.name = _config.names[_rng.randi() % _config.names.size()]
+		candidate.skill = snappedf(lerpf(_config.skill_min, _config.skill_max, _rng.randf()), 0.01)
+		_slots.append(candidate)
