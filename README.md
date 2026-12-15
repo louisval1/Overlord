@@ -2,6 +2,8 @@
 
 Overlord Game development
 
+**Playtest in your browser:** https://louisval1.github.io/Overlord/ (rebuilt on every merge to main; the CI run also keeps an `overlord-web` artifact).
+
 ## Studio setup
 
 This repository is built on the
