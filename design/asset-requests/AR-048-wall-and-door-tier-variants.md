@@ -1,6 +1,6 @@
 # AR-048: Wall and door tier variants (extends AR-030 and AR-025; supersedes AR-046 and AR-047)
 
-- **Status:** in progress, final list per `design/walls-and-doors.md` section 7 (waiting on Louis approving the open decisions in that file; none change the list except decision 4)
+- **Status:** delivered
 - **Priority:** P1. Needed by M4.5 (stories M45-S03 to S03f and S14). Placeholders (coloured slabs by tier) until it lands.
 - **Intended use:** The player hand-places walls and doors on cell edges in tiers. Each tier must be told apart at a glance from the isometric camera (cheap and weak to expensive and strong), and each state (closed, open, sealed, broken) must read clearly. Door modes (Auto, Open, Locked, Sealed) are shown with badges, not new models.
 - **Dimensions:** Door leaf 1 m wide, 2.6 m tall including frame, 0.15 m thick (secure 0.2 m, vault 0.35 m); wall pieces 1 m span, 2.6 m tall; thickness by tier below
@@ -52,7 +52,7 @@ Blender 5.3 exports and `model-preview.png` in `assets/models/doors/`.
 Run `tools/asset-pipeline/blender/doors.py` with factory startup for this set.
 The preview pairs each double leaf with its X mirror at ±0.5 m from the
 frame centre. The foundation stubs reach 0.5 m from floor level.
-AR-030 GLBs unchanged. Icons remain pending.
+AR-030 GLBs unchanged.
 
 | File | Triangles |
 |---|---:|
@@ -84,3 +84,16 @@ AR-030 GLBs unchanged. Icons remain pending.
 | wall_brick | 740 | 320 | 160 |
 | wall_reinforced | 756 | 404 | 236 |
 | wall_vault | 1044 | 684 | 236 |
+
+### UI icons delivered
+
+`assets/ui/icons/barriers/atlas_barriers.png` is 320 x 256 px with five
+64 x 64 cells per row. The individual transparent PNGs appear left to right
+in this order, with unused cells transparent.
+
+1. `door_normal.png`, `door_secure.png`, `door_vault.png`, `door_double.png`, `door_hidden.png`
+2. `wall_timber.png`, `wall_brick.png`, `wall_reinforced.png`, `wall_vault.png`
+3. `badge_sealed.png`, `badge_locked.png`, `badge_auto.png`, `badge_open.png`
+4. `badge_damaged.png`, `badge_broken.png`, `badge_found.png`, `badge_crew_only.png`
+
+Triangle counts are inapplicable to all 18 raster files. Model counts are listed above.
