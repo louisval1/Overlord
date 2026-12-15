@@ -4,9 +4,9 @@ extends GdUnitTestSuite
 
 const TEXTS := {"texts": {"label_coin": "Coin  %d", "label_oil": "Lamp oil  %d / %d", "label_dark": "%d dark",
 	"label_supplies": "Supplies  %d / %d", "controls_hint": "hint"}}
-const ECONOMY_JSON := """{"start_funds": 100, "start_supplies": 5, "oil_start": 80, "oil_capacity_per_tile": 50,
+const ECONOMY_JSON := """{"start_funds": 100, "start_supplies": 5, "oil_start": 80,
 	"oil_inflow_per_tile_per_day": 0, "oil_burn_per_lit_tile_per_day": 24, "oil_price": 1, "dark_work_mult": 0.5,
-	"supplies_cap_base": 10, "supplies_cap_per_hoard_tile": 5}"""
+	"supplies_cap_base": 10}"""
 
 var _registry: RoomRegistry
 var _store: OilStore
@@ -14,14 +14,16 @@ var _lamp: LampOil
 var _wallet: Wallet
 var _hud: Hud
 var _catalog: RoomCatalog
+var _kit: RoomsFixtures.FurnitureKit
 
 
 func before_test() -> void:
 	_registry = RoomRegistry.new()
 	_wallet = Wallet.new(100, 5)
 	var config: EconomyConfig = EconomyConfig.load_file()
-	_catalog = RoomCatalog.load_file()
-	_store = OilStore.new(config, _registry)
+	_kit = RoomsFixtures.FurnitureKit.new()
+	_catalog = _kit.rooms
+	_store = OilStore.new(config, _registry, _catalog)
 	_lamp = LampOil.new(config, _registry, _catalog, _store, _wallet)
 	_hud = auto_free(Hud.new())
 	add_child(_hud)
@@ -50,7 +52,7 @@ func test_supplies_label_follows_supplies_and_cap_changes() -> void:
 
 
 func test_oil_label_follows_store_and_shows_dark_count_in_red() -> void:
-	_room(&"lamp_cistern", Rect2i(0, 0, 2, 2))
+	_kit.place(_room(&"lamp_cistern", Rect2i(0, 0, 2, 2)), &"oil_tank", Vector2i(0, 0))
 	var label: Label = _hud.get_node("Root/TopBar").find_child("Resource_oil", true, false)
 	assert_str(_hud.resource_text("oil")).contains("/ 200")
 	assert_str(_hud.resource_text("oil")).not_contains("dark")

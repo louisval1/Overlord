@@ -3,8 +3,8 @@ extends GdUnitTestSuite
 ## open, then go idle at cap; dig outranks tending.
 
 const FLOOR := "bbbbbbbbbbbbbbbbbbbb\nb..................b\nb..................b\nb..................b\nb...............s..b\nbbbbbbbbbbbbbbbbbbbb\n"
-const CISTERN := Rect2i(8, 1, 2, 2)
-const HOARD := Rect2i(12, 1, 2, 2)
+const CISTERN := Rect2i(8, 1, 3, 2)
+const HOARD := Rect2i(12, 1, 3, 2)
 
 var _world: StaffWorld
 var _oil: OilStore
@@ -14,15 +14,21 @@ var _stations: StationService
 func _rig() -> void:
 	_world = StaffWorld.new(FLOOR, Vector2i(2, 2))
 	_world.wallet.credit(1000)
-	_world.add_room(&"lamp_cistern", CISTERN)
-	_world.add_room(&"fences_hoard", HOARD)
+	var catalog: RoomCatalog = RoomCatalog.load_file()
+	catalog.bind_furniture(_world.furniture, _world.furniture_catalog)
+	var cistern: PlacedRoom = _world.add_room(&"lamp_cistern", CISTERN)
+	_world.place_furniture(cistern, &"oil_tank", CISTERN.position) # +200 oil, 1 station
+	_world.place_furniture(cistern, &"hand_pump", CISTERN.position + Vector2i(2, 0)) # +1 station
+	var hoard: PlacedRoom = _world.add_room(&"fences_hoard", HOARD)
+	_world.place_furniture(hoard, &"chest_closed", HOARD.position) # 1 station
+	_world.place_furniture(hoard, &"appraisal_cage", HOARD.position + Vector2i(1, 0)) # +1 station
 	var economy: EconomyConfig = EconomyConfig.load_file()
-	_oil = OilStore.new(economy, _world.registry)
+	_oil = OilStore.new(economy, _world.registry, catalog)
 	_oil.drain(_oil.stock)
 	_oil.add(_oil.capacity() - 6.0) # 3 shifts from full
 	_world.wallet.set_supplies_cap(3)
 	_world.wallet.supplies = 1 # 2 shifts from the cap
-	_stations = StationService.new(_world.board, _world.registry, RoomCatalog.load_file(), economy, _oil, _world.wallet)
+	_stations = StationService.new(_world.board, _world.registry, catalog, economy, _oil, _world.wallet)
 	_world.controller.bind_stations(_stations)
 
 

@@ -31,24 +31,20 @@ func _init(board: JobBoard, registry: RoomRegistry, catalog: RoomCatalog, econom
 	registry.room_added.connect(func(_r: PlacedRoom) -> void: refresh())
 	registry.room_completed.connect(func(_r: PlacedRoom) -> void: refresh())
 	registry.room_removed.connect(_on_room_removed)
+	catalog.furniture_changed.connect(func() -> void: refresh())
 	oil.oil_changed.connect(func(_s: float, _c: float) -> void: refresh())
 	wallet.funds_changed.connect(func(_f: int) -> void: refresh())
 	wallet.supplies_changed.connect(func(_s: int) -> void: refresh())
 	refresh()
 
 
-## Station cells of a room: the first cell of each tiles_per_station group,
-## row order. Empty for a room without a station or one still being built.
+## Station cells of a room: the first cell of each BUILT furniture piece that adds
+## `stations` (Z5), in a working zone only (complete, required pieces built).
+## Empty for a room without a station block.
 func station_cells(room: PlacedRoom) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	var station: Dictionary = _catalog.station_of(room.type_id)
-	if station.is_empty() or not room.is_complete():
-		return cells
-	var per: int = int(station["tiles_per_station"])
-	var all: Array[Vector2i] = room.cells()
-	for i: int in range(0, all.size() - per + 1, per):
-		cells.append(all[i])
-	return cells
+	if _catalog.station_of(room.type_id).is_empty():
+		return [] as Array[Vector2i]
+	return _catalog.station_cells(room)
 
 
 ## True if the room's store wants another shift right now.
@@ -68,6 +64,7 @@ func refresh() -> void:
 	if _refreshing:
 		return
 	_refreshing = true
+	var live: Array[Vector2i] = []
 	for room: PlacedRoom in _registry.rooms():
 		var station: Dictionary = _catalog.station_of(room.type_id)
 		if station.is_empty():
@@ -75,6 +72,7 @@ func refresh() -> void:
 		var type_id: StringName = station["job_type"]
 		var wanted: bool = wants_shift(room)
 		for cell: Vector2i in station_cells(room):
+			live.append(cell)
 			var job: Job = _board.active_job_at(cell)
 			if wanted and job == null:
 				var posted: Job = _board.add(type_id, cell, &"", float(station["shift_seconds"]))
@@ -82,7 +80,21 @@ func refresh() -> void:
 					posted.floor_work = true
 			elif not wanted and job != null and job.type_id == type_id and job.status == Job.OPEN:
 				_board.cancel(job.id)
+	_cancel_stray(live)
 	_refreshing = false
+
+
+## Withdraws station jobs whose cell is no longer a live station (piece removed
+## or zone stopped working).
+func _cancel_stray(live: Array[Vector2i]) -> void:
+	var types: Array[StringName] = []
+	for room: PlacedRoom in _registry.rooms():
+		var station: Dictionary = _catalog.station_of(room.type_id)
+		if not station.is_empty() and not types.has(station["job_type"]):
+			types.append(station["job_type"])
+	for job: Job in _board.with_status(Job.OPEN) + _board.with_status(Job.CLAIMED):
+		if job.floor_work and types.has(job.type_id) and not live.has(job.cell):
+			_board.cancel(job.id)
 
 
 ## Applies the yield of a finished station shift (job already completed on the

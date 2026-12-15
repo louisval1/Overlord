@@ -26,6 +26,12 @@ func test_place_table_then_bunks_then_remove_it() -> void:
 	var wallet: Wallet = main._wallet
 	var start_funds: int = wallet.funds
 	var start_supplies: int = wallet.supplies
+	var catalog: RoomCatalog = main._service.room_catalog()
+	var table_cost: int = catalog.cost_per_tile(&"guildmasters_table") * 9
+	var table_supplies: int = catalog.supplies_per_tile(&"guildmasters_table") * 9
+	var bunk_cost: int = catalog.cost_per_tile(&"bone_bunks") * 6
+	var bunk_supplies: int = catalog.supplies_per_tile(&"bone_bunks") * 6
+	var bunk_refund: int = bunk_cost / 2
 	# Dig a corridor east of the start cavern (cells x 38..40, row 6).
 	main._tools.set_tool(ToolController.Tool.DIG)
 	main._tools.press(Vector2i(38, 6))
@@ -38,23 +44,23 @@ func test_place_table_then_bunks_then_remove_it() -> void:
 	var picker: Control = main.get_node("Hud/Root/RoomPicker")
 	assert_int(picker.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
 	var cc_button: Button = picker.find_child("Room_guildmasters_table", true, false)
-	assert_str(cc_button.text).is_equal("Guildmaster's Table  3x3+  30/tile + 1 Supp/tile")
+	assert_str(cc_button.text).is_equal("Guildmaster's Table  3x3+  %d/tile" % catalog.cost_per_tile(&"guildmasters_table"))
 	var locked: Button = picker.find_child("Room_cartographers_crypt", true, false)
 	assert_bool(locked.disabled).is_true()
 	cc_button.pressed.emit()
 	await _drag_cells(runner, viewport, main, Vector2i(29, 5), Vector2i(31, 7))
-	assert_int(wallet.funds).is_equal(start_funds - 270)
-	assert_int(wallet.supplies).is_equal(start_supplies - 9)
+	assert_int(wallet.funds).is_equal(start_funds - table_cost)
+	assert_int(wallet.supplies).is_equal(start_supplies - table_supplies)
 	assert_int(main._registry.count_of_type(&"guildmasters_table")).is_equal(1)
 	assert_int(main._map_view.room_node_count()).is_equal(1)
 	var status: Label = main.get_node("Hud/Root/ToolbarArea/StatusLine")
-	assert_str(status.text).starts_with("Placed Guildmaster's Table for 270 Coin + 9 Supplies")
+	assert_str(status.text).starts_with("Placed Guildmaster's Table for %d Coin" % table_cost)
 	# Barracks 2x3 right next to it.
 	var barracks_button: Button = picker.find_child("Room_bone_bunks", true, false)
 	barracks_button.pressed.emit()
 	await _drag_cells(runner, viewport, main, Vector2i(32, 5), Vector2i(33, 7))
-	assert_int(wallet.funds).is_equal(start_funds - 270 - 90)
-	assert_int(wallet.supplies).is_equal(start_supplies - 9 - 6)
+	assert_int(wallet.funds).is_equal(start_funds - table_cost - bunk_cost)
+	assert_int(wallet.supplies).is_equal(start_supplies - table_supplies - bunk_supplies)
 	var bone_bunks: PlacedRoom = main._registry.room_at(Vector2i(32, 5))
 	assert_object(bone_bunks).is_not_null()
 	RoomsFixtures.complete(bone_bunks)
@@ -66,10 +72,10 @@ func test_place_table_then_bunks_then_remove_it() -> void:
 	_push_button(viewport, screen, true)
 	_push_button(viewport, screen, false)
 	await runner.simulate_frames(2)
-	assert_int(wallet.funds).is_equal(start_funds - 270 - 45)
-	assert_int(wallet.supplies).is_equal(start_supplies - 9 - 6 + 3) # half of the 6 Supplies back
+	assert_int(wallet.funds).is_equal(start_funds - table_cost - bunk_cost + bunk_refund)
+	assert_int(wallet.supplies).is_equal(start_supplies - table_supplies - bunk_supplies + bunk_supplies / 2) # half of the 6 Supplies back
 	assert_bool(main._registry.is_occupied(Vector2i(32, 5))).is_false()
-	assert_str(status.text).is_equal("Removed Bone Bunks, refunded 45")
+	assert_str(status.text).is_equal("Removed Bone Bunks, refunded %d" % bunk_refund)
 	assert_int(main._map_view.room_node_count()).is_equal(1)
 
 

@@ -1,30 +1,36 @@
 class_name SuppliesCap
 extends RefCounted
-## Keeps Wallet.supplies_cap equal to base + per-tile * Fence's Hoard tiles.
+## Keeps Wallet.supplies_cap equal to supplies_cap_base + the "supplies_cap" adds of
+## BUILT furniture in complete Fence's Hoard zones with their required pieces built (Z5).
 ## Spec: design/m4-economy-and-needs.md section 4.
 
 var _config: EconomyConfig
 var _registry: RoomRegistry
 var _wallet: Wallet
+var _catalog: RoomCatalog
 
 
 ## Binds the wallet to the registry and applies the cap immediately.
-func _init(config: EconomyConfig, registry: RoomRegistry, wallet: Wallet) -> void:
+func _init(config: EconomyConfig, registry: RoomRegistry, wallet: Wallet, catalog: RoomCatalog = null) -> void:
+	_catalog = catalog
 	_config = config
 	_registry = registry
 	_wallet = wallet
 	registry.room_added.connect(_on_rooms_changed)
 	registry.room_removed.connect(_on_rooms_changed)
 	registry.room_completed.connect(_on_rooms_changed)
+	if catalog != null:
+		catalog.furniture_changed.connect(_apply)
 	_apply()
 
 
-## Current cap from the registry's Hoard tiles.
+## Current cap: base plus the Hoard furniture's supplies_cap.
 func compute() -> int:
-	var tiles: int = 0
-	for room: PlacedRoom in _registry.complete_rooms_of_type(_config.hoard_room):
-		tiles += room.rect.get_area()
-	return _config.supplies_cap_base + _config.supplies_cap_per_hoard_tile * tiles
+	var total: int = _config.supplies_cap_base
+	if _catalog != null:
+		for room: PlacedRoom in _registry.complete_rooms_of_type(_config.hoard_room):
+			total += _catalog.furniture_sum(room, "supplies_cap")
+	return total
 
 
 func _apply() -> void:

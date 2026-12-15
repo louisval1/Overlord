@@ -19,6 +19,8 @@ const DEFAULT_BINDINGS: Dictionary = {
 	&"tool_dig": [KEY_2],
 	&"tool_place": [KEY_3],
 	&"tool_remove": [KEY_4],
+	&"tool_furniture": [KEY_F],
+	&"rotate_piece": [KEY_R],
 	&"sim_pause": [KEY_SPACE],
 	&"sim_speed_1": [KEY_F1],
 	&"sim_speed_2": [KEY_F2],

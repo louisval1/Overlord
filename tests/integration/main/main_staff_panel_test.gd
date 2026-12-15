@@ -49,6 +49,7 @@ func test_staff_button_opens_and_closes_the_panel() -> void:
 func test_clicking_hire_adds_a_worker_and_spends_funds() -> void:
 	var runner := scene_runner(MAIN_SCENE)
 	await runner.simulate_frames(5)
+	MainTableHelper.place_table_and_map_table(runner.scene())
 	var panel: StaffPanel = await _open(runner)
 	var main: Node = runner.scene()
 	var service: RosterService = main.debug_roster_service()
@@ -88,6 +89,7 @@ func test_unaffordable_hire_is_disabled_and_shows_its_reason() -> void:
 	var runner := scene_runner(MAIN_SCENE)
 	await runner.simulate_frames(5)
 	var main: Node = runner.scene()
+	MainTableHelper.place_table_and_map_table(main)
 	var wallet: Wallet = main.debug_wallet()
 	wallet.spend(wallet.funds - 10)
 	var panel: StaffPanel = await _open(runner)

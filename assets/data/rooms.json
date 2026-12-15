@@ -1,17 +1,16 @@
 {
-  "_doc": "Room types. min_size / optional max_size are orientation-free [w, d] pairs (2x3 also accepts 3x2; max_size 0 or absent = unlimited). cost_per_tile in coin; supplies_per_tile = Supplies also paid per tile (up front; refunded like coin). tier/unlocked: locked types exist as a data hook for later milestones. color = placeholder slab colour (art palette tints). command_center_id names the unique, non-removable first room. reason_texts are the player-facing placement failure messages (%d placeholders: too_small = min width, min depth; cannot_afford = cost, cannot_afford_supplies = Supplies needed). art = glTF models: floor (stretched to the room rect, rotated 90 degrees for portrait), footprint [w,d] of that floor model, prop (one signature piece at the rect centre), prop_scale. Types without art, or whose models fail to load, draw the colour slab. purpose = one plain-English line for the room info panel; size_rule = one line on what a bigger room gives; {slot_tiles} {station_tiles} {oil_cap} {supplies_cap} {crew} are filled in from data. slot_label = what the room's slots are called (Beds, Seats).",
+  "_doc": "Zone types (rooms you paint as rectangles). min_size is an orientation-free [w, d] pair (2x3 also accepts 3x2); optional max_size (0 or absent = unlimited; none ship). cost_per_tile in coin (zones cost no Supplies: supplies_per_tile 0). A zone gives nothing by itself: beds, seats, oil and Supplies capacity and stations come from BUILT furniture (furniture.json adds). tier/unlocked: locked types exist as a data hook for later milestones. color = placeholder slab colour. command_center_id names the unique, non-removable first room. reason_texts are the player-facing placement failure messages (%d placeholders: too_small = min width, min depth; cannot_afford = cost, cannot_afford_supplies = Supplies needed). art = glTF models: floor (stretched to the room rect, rotated 90 degrees for portrait), footprint [w,d] of that floor model. Props come only from furniture (furniture.json). Types without art, or whose models fail to load, draw the colour slab. purpose = one plain-English line for the room info panel; size_rule = one 'adds by furniture' sentence. slot_label = what the room's slots are called (Beds, Seats); slot_piece_word = what the slot pieces are called in the panel, e.g. '(5 bunks)' (optional). station = job type, resource, shift_seconds and yield for the tending/sorting stations that furniture adds.",
   "command_center_id": "guildmasters_table",
   "types": {
     "guildmasters_table": {
       "color": "#F2A541",
       "display_name": "Guildmaster's Table",
-      "max_size": [3, 3],
       "min_size": [
         3,
         3
       ],
-      "cost_per_tile": 30,
-      "supplies_per_tile": 1,
+      "cost_per_tile": 10,
+      "supplies_per_tile": 0,
       "unique": true,
       "tier": 0,
       "unlocked": true,
@@ -22,23 +21,22 @@
         "footprint": [
           3,
           3
-        ],
-        "prop": "res://assets/models/rooms/guildmasters_table/map_table.glb",
-        "prop_scale": 1.0
+        ]
       },
-      "size_rule": "Fixed size: exactly 3 x 3.",
+      "size_rule": "Place the map table: hiring and wages work.",
       "purpose": "Your command post. Runners are hired and paid from here. It cannot be removed."
     },
     "bone_bunks": {
       "tiles_per_slot": 2,
+      "slot_key": "beds",
       "color": "#2EC4B6",
       "display_name": "Bone Bunks",
       "min_size": [
         2,
-        3
+        2
       ],
-      "cost_per_tile": 15,
-      "supplies_per_tile": 1,
+      "cost_per_tile": 5,
+      "supplies_per_tile": 0,
       "unique": false,
       "tier": 0,
       "unlocked": true,
@@ -49,26 +47,24 @@
         "footprint": [
           2,
           3
-        ],
-        "prop": "res://assets/models/rooms/bone_bunks/bunk.glb",
-        "prop_per_slot": true,
-        "prop_slot_yaw": 90,
-        "prop_scale": 1.0
+        ]
       },
-      "size_rule": "+1 bed per {slot_tiles} tiles",
-      "purpose": "Tired Runners sleep here to refill Rest. Needs 2 tiles per bed.",
-      "slot_label": "Beds"
+      "size_rule": "Place bunks: +1 bed each.",
+      "purpose": "Tired Runners sleep here to refill Rest. Each bunk you place gives one bed.",
+      "slot_label": "Beds",
+      "slot_piece_word": "bunks"
     },
     "cellar_kitchen": {
       "tiles_per_slot": 2,
+      "slot_key": "seats",
       "color": "#B8742A",
       "display_name": "Cellar Kitchen",
       "min_size": [
         3,
         3
       ],
-      "cost_per_tile": 20,
-      "supplies_per_tile": 1,
+      "cost_per_tile": 5,
+      "supplies_per_tile": 0,
       "unique": false,
       "tier": 0,
       "unlocked": true,
@@ -79,13 +75,10 @@
         "footprint": [
           3,
           3
-        ],
-        "prop": "res://assets/models/rooms/cellar_kitchen/trestle_table.glb",
-        "prop_per_slot": true,
-        "prop_scale": 1.0
+        ]
       },
-      "size_rule": "+1 seat per {slot_tiles} tiles",
-      "purpose": "Hungry Runners eat here, using Supplies. Needs 2 tiles per seat.",
+      "size_rule": "Place a hearth, then trestle tables and benches: +2 seats each.",
+      "purpose": "Hungry Runners eat here, using Supplies. Each trestle table or bench gives 2 seats.",
       "slot_label": "Seats"
     },
     "lamp_cistern": {
@@ -95,8 +88,8 @@
         2,
         2
       ],
-      "cost_per_tile": 40,
-      "supplies_per_tile": 2,
+      "cost_per_tile": 5,
+      "supplies_per_tile": 0,
       "unique": false,
       "tier": 0,
       "unlocked": true,
@@ -107,16 +100,13 @@
         "footprint": [
           2,
           2
-        ],
-        "prop": "res://assets/models/rooms/lamp_cistern/oil_tank.glb",
-        "prop_scale": 1.0
+        ]
       },
-      "size_rule": "+{oil_cap} oil capacity per tile, +1 tending station per {station_tiles} tiles",
+      "size_rule": "Place an oil tank: +200 oil capacity and +1 tending station. Oil drum racks add +50 oil, hand pumps add stations.",
       "purpose": "Stores lamp oil, which lights your rooms. Lit rooms burn it; dark rooms slow work. Runners tend it to make oil.",
       "station": {
         "job_type": "tend_cistern",
         "resource": "oil",
-        "tiles_per_station": 2,
         "shift_seconds": 30,
         "yield_per_shift": 2
       }
@@ -128,8 +118,8 @@
         2,
         2
       ],
-      "cost_per_tile": 10,
-      "supplies_per_tile": 1,
+      "cost_per_tile": 5,
+      "supplies_per_tile": 0,
       "unique": false,
       "tier": 0,
       "unlocked": true,
@@ -140,17 +130,14 @@
         "footprint": [
           2,
           2
-        ],
-        "prop": "res://assets/models/rooms/fences_hoard/chest_closed.glb",
-        "prop_scale": 1.0
+        ]
       },
-      "size_rule": "+{supplies_cap} Supplies cap per tile, +1 sorting station per {station_tiles} tiles",
-      "purpose": "Stores Supplies. Each tile raises how many Supplies you can hold. Runners sort it to make Supplies.",
+      "size_rule": "Place a chest: +50 Supplies cap and +1 sorting station. Crates add +25 cap, appraisal cages add stations.",
+      "purpose": "Stores Supplies. Chests and crates raise how many you can hold. Runners sort it to make Supplies.",
       "_station_doc": "TEMPORARY: Hoard sorting is a stand-in for M7 supply runs, like the stub Coin income.",
       "station": {
         "job_type": "sort_hoard",
         "resource": "supplies",
-        "tiles_per_station": 2,
         "shift_seconds": 30,
         "yield_per_shift": 1
       }
@@ -163,7 +150,7 @@
         3
       ],
       "cost_per_tile": 25,
-      "supplies_per_tile": 1,
+      "supplies_per_tile": 0,
       "unique": false,
       "tier": 1,
       "unlocked": false,
@@ -179,7 +166,7 @@
         3
       ],
       "cost_per_tile": 25,
-      "supplies_per_tile": 1,
+      "supplies_per_tile": 0,
       "unique": false,
       "tier": 1,
       "unlocked": false,
@@ -195,7 +182,7 @@
         3
       ],
       "cost_per_tile": 35,
-      "supplies_per_tile": 1,
+      "supplies_per_tile": 0,
       "unique": false,
       "tier": 1,
       "unlocked": false,

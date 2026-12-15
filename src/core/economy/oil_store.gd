@@ -1,7 +1,8 @@
 class_name OilStore
 extends RefCounted
-## Lamp oil stock. Capacity is oil_capacity_per_tile times the tiles of all
-## Lamp Cistern rooms in the registry, and follows room add/remove.
+## Lamp oil stock. Capacity is the sum of "oil_cap" adds of the BUILT furniture
+## of all complete Lamp Cistern zones whose required pieces are built (Z5,
+## design/zones-and-furniture.md section 2); follows room and furniture changes.
 ## Spec: design/m4-economy-and-needs.md section 5. Pure data (no nodes).
 
 ## Emitted after stock or capacity changed.
@@ -12,18 +13,23 @@ var stock: float = 0.0
 
 var _config: EconomyConfig
 var _registry: RoomRegistry
+var _catalog: RoomCatalog
 var _capacity: float = 0.0
 
 
-## Binds to a registry; start stock is config.oil_start clamped to capacity.
-func _init(config: EconomyConfig, registry: RoomRegistry) -> void:
+## Binds to a registry and the furniture-aware room catalog (null = capacity 0);
+## start stock is config.oil_start clamped to capacity.
+func _init(config: EconomyConfig, registry: RoomRegistry, catalog: RoomCatalog = null) -> void:
 	_config = config
 	_registry = registry
+	_catalog = catalog
 	_capacity = _compute_capacity()
 	stock = minf(config.oil_start, _capacity)
 	registry.room_added.connect(_on_rooms_changed)
 	registry.room_removed.connect(_on_rooms_changed)
 	registry.room_completed.connect(_on_rooms_changed)
+	if catalog != null:
+		catalog.furniture_changed.connect(_on_furniture_changed)
 
 
 ## Total oil capacity.
@@ -50,10 +56,12 @@ func drain(amount: float) -> float:
 
 
 func _compute_capacity() -> float:
-	var tiles: int = 0
+	if _catalog == null:
+		return 0.0
+	var total: int = 0
 	for room: PlacedRoom in _registry.complete_rooms_of_type(_config.cistern_room):
-		tiles += room.rect.get_area()
-	return tiles * _config.oil_capacity_per_tile
+		total += _catalog.furniture_sum(room, "oil_cap")
+	return float(total)
 
 
 func _on_rooms_changed(_room: PlacedRoom) -> void:
@@ -63,3 +71,7 @@ func _on_rooms_changed(_room: PlacedRoom) -> void:
 	_capacity = new_capacity
 	stock = minf(stock, _capacity)
 	oil_changed.emit(stock, _capacity)
+
+
+func _on_furniture_changed() -> void:
+	_on_rooms_changed(null)

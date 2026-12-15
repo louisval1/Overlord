@@ -20,6 +20,9 @@ var _tools: ToolController
 var _construction: ConstructionConfig
 var _registry: RoomRegistry
 var _build_jobs: BuildJobs
+var _furniture_registry: FurnitureRegistry
+var _furniture_service: FurnitureService
+var _furniture_jobs: FurnitureBuildJobs
 var _service: ConstructionService
 var _clock: SimClock
 var _economy: EconomyController
@@ -69,8 +72,8 @@ func _ready() -> void:
 	_registry = RoomRegistry.new()
 	var room_catalog: RoomCatalog = RoomCatalog.load_file()
 	_service = ConstructionService.new(_map, _catalog, room_catalog, _registry, _wallet, EconomyConfig.load_file().refund_rate, EconomyConfig.load_file().unfinished_refund_rate)
-	_supplies_cap = SuppliesCap.new(EconomyConfig.load_file(), _registry, _wallet)
-	_oil_store = OilStore.new(EconomyConfig.load_file(), _registry)
+	_supplies_cap = SuppliesCap.new(EconomyConfig.load_file(), _registry, _wallet, room_catalog)
+	_oil_store = OilStore.new(EconomyConfig.load_file(), _registry, room_catalog)
 	_map_view.bind_rooms(_registry, room_catalog)
 	var hud_values: Dictionary = DataFile.load_dict(HUD_PATH)
 	var sim_config: SimConfig = SimConfig.load_file()
@@ -78,7 +81,7 @@ func _ready() -> void:
 	_hud.bind_clock(_clock, sim_config.speed_labels)
 	var staff_config: StaffConfig = StaffConfig.load_file()
 	_roster_service = RosterService.new(staff_config, _wallet, _clock, _construction.spawn_cell)
-	_roster_service.roster.table_tiles_source = _complete_table_tiles
+	_roster_service.roster.table_ready_source = _table_ready
 	_nav = NavGrid.new(_map, Walkability.new(_map, _catalog, _registry, room_catalog))
 	_jobs_config = JobsConfig.load_file()
 	_board = JobBoard.new()
@@ -90,6 +93,16 @@ func _ready() -> void:
 	var economy_config: EconomyConfig = EconomyConfig.load_file()
 	var needs := Needs.new(staff_config, sim_config.ticks_per_day)
 	_staff.bind_needs(needs, _registry, room_catalog, staff_config, economy_config, sim_config)
+	var furniture_catalog: FurnitureCatalog = FurnitureCatalog.load_file()
+	_furniture_registry = FurnitureRegistry.new()
+	_furniture_service = FurnitureService.new(furniture_catalog, _furniture_registry, _registry, _wallet,
+		economy_config.refund_rate, economy_config.unfinished_refund_rate)
+	_furniture_service.removal_blocker = Callable(_staff.seeker(), "is_in_use")
+	_furniture_jobs = FurnitureBuildJobs.new(_board, _furniture_registry, furniture_catalog)
+	_staff.bind_furniture(_furniture_registry)
+	room_catalog.bind_furniture(_furniture_registry, furniture_catalog)
+	_map_view.bind_furniture(_furniture_registry, furniture_catalog)
+	_service.room_removal_hook = Callable(_furniture_service, "remove_room_furniture")
 	_stations = StationService.new(_board, _registry, room_catalog, economy_config, _oil_store, _wallet)
 	_staff.bind_stations(_stations)
 	var lamp_oil := LampOil.new(economy_config, _registry, room_catalog, _oil_store, _wallet)
@@ -106,7 +119,6 @@ func _ready() -> void:
 		"mine_supplies": _jobs_config.supplies_yield(&"mine"),
 		"oil_shift_yield": int(room_catalog.station_of(economy_config.cistern_room).get("yield_per_shift", 0)),
 		"kitchen_room": staff_config.kitchen_room,
-		"crew_per_table_tile": staff_config.crew_per_table_tile,
 	})
 	_map_view.bind_dark(_lamp_oil, float(hud_values.get("dark_tint", 0.85)))
 	_overlay = DesignationOverlay.new()
@@ -121,9 +133,10 @@ func _ready() -> void:
 	_service.worker_cells_source = Callable(_staff, "worker_cells")
 	_service.room_placed.connect(_on_room_changed_placed)
 	_service.room_removed.connect(_on_room_changed_removed)
-	_tools = ToolController.new(_map, _catalog, _construction, _service)
+	_tools = ToolController.new(_map, _catalog, _construction, _service, _furniture_service, _furniture_registry)
 	_hud.bind_tools(_tools, _construction.status_seconds)
 	_hud.bind_construction(_service)
+	_hud.bind_furniture_palette(FurniturePalette.new(furniture_catalog, _furniture_registry, _wallet))
 	_staff_panel = StaffPanel.new()
 	_hud.add_overlay(_staff_panel)
 	var panel_values: Dictionary = DataFile.load_dict(StaffPanel.PATH)
@@ -135,6 +148,8 @@ func _ready() -> void:
 	_tools.clear_drag_changed.connect(_map_view.show_clear_preview)
 	_tools.place_preview.connect(_map_view.show_place_preview)
 	_tools.drag_ended.connect(_map_view.hide_place_preview)
+	_tools.furniture_preview.connect(_map_view.show_furniture_preview)
+	_tools.furniture_preview_cleared.connect(_map_view.hide_furniture_preview)
 	_tools.drag_changed.connect(_on_drag_changed)
 	_tools.drag_ended.connect(_map_view.hide_drag_preview)
 	_tools.hover_changed.connect(_map_view.show_hover)
@@ -143,10 +158,10 @@ func _ready() -> void:
 	_apply_evidence_args(OS.get_cmdline_user_args())
 
 
-## Tiles of the complete Guildmaster's Table (0 when none) for the roster cap.
-func _complete_table_tiles() -> int:
-	var tables: Array[PlacedRoom] = _registry.complete_rooms_of_type(_service.room_catalog().command_center_id())
-	return 0 if tables.is_empty() else tables[0].total_tiles()
+## Hiring rule: a Guildmaster's Table zone exists (a foundation counts, because
+## Runners must be hired to build it; requiring a finished Table would deadlock).
+func _table_ready() -> bool:
+	return _registry.count_of_type(_service.room_catalog().command_center_id()) > 0
 
 
 ## Drives the sim clock; ticks go out as the clock's `tick` signal.
@@ -199,6 +214,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tools.set_tool(ToolController.Tool.PLACE_ROOM)
 	elif event.is_action_pressed(&"tool_remove"):
 		_tools.set_tool(ToolController.Tool.REMOVE)
+	elif event.is_action_pressed(&"tool_furniture"):
+		_tools.set_tool(ToolController.Tool.FURNITURE)
+	elif event.is_action_pressed(&"rotate_piece"):
+		_tools.rotate_piece()
 
 
 ## Dig drag in designate mode: one job per diggable cell (M3 spec 4.3).
@@ -225,6 +244,16 @@ func _refresh_nav(rect: Rect2i) -> void:
 
 
 ## TEMPORARY, tests only: the roster, so a test can hire without the staff panel (M3-S09).
+## Furniture registry (placed pieces).
+func furniture_registry() -> FurnitureRegistry:
+	return _furniture_registry
+
+
+## Furniture service (place and remove pieces; no UI yet).
+func furniture_service() -> FurnitureService:
+	return _furniture_service
+
+
 func debug_roster_service() -> RosterService:
 	return _roster_service
 
@@ -361,6 +390,9 @@ func _add_environment() -> void:
 ## --evidence-dig=x1,y1,x2,y2 digs that rectangle;
 ## --evidence-place=type,x1,y1,x2,y2 places a room through the service;
 ## --evidence-preview=type,x1,y1,x2,y2 leaves a placement preview showing;
+## --evidence-furniture=piece_id,x,y,rot places a BUILT piece without purchase (the zone must exist; use after
+## --evidence-place and --evidence-complete); --evidence-furniture-preview=piece_id,x,y,rot shows the placement ghost;
+## --evidence-palette=zone_type opens the furniture palette for that zone type (the zone's room is used when one exists);
 ## --evidence-remove=x,y removes the room at that cell;
 ## --evidence-hire=N hires N workers; --evidence-designate=x1,y1,x2,y2 marks
 ## that rectangle for digging; --evidence-pocket=x,y makes an isolated floor
@@ -396,6 +428,14 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			_evidence_drag(arg.get_slice("=", 1), true)
 		elif arg.begins_with("--evidence-place="):
 			_evidence_room(arg.get_slice("=", 1), true)
+		elif arg.begins_with("--evidence-furniture="):
+			_evidence_furniture(arg.get_slice("=", 1), true)
+		elif arg.begins_with("--evidence-furniture-preview="):
+			_evidence_furniture(arg.get_slice("=", 1), false)
+		elif arg.begins_with("--evidence-palette="):
+			var zone := StringName(arg.get_slice("=", 1))
+			var zone_rooms: Array[PlacedRoom] = _registry.rooms_of_type(zone)
+			_hud.open_palette_for(zone, zone_rooms[0].id if not zone_rooms.is_empty() else -1)
 		elif arg.begins_with("--evidence-preview="):
 			_evidence_room(arg.get_slice("=", 1), false)
 		elif arg.begins_with("--evidence-hire=") or arg.begins_with("--evidence-designate=") \
@@ -452,6 +492,25 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			if cell_parts.size() == 2:
 				_tools.set_tool(ToolController.Tool.REMOVE)
 				_tools.click(Vector2i(int(cell_parts[0]), int(cell_parts[1])))
+
+
+func _evidence_furniture(spec: String, apply: bool) -> void:
+	print("DBG ", spec, " rooms=", _registry.rooms().size())
+	var p: PackedStringArray = spec.split(",")
+	if p.size() != 4:
+		return
+	var piece: FurniturePiece = FurnitureCatalog.load_file().get_piece(StringName(p[0]))
+	var origin := Vector2i(int(p[1]), int(p[2]))
+	var rot: int = int(p[3])
+	if piece == null:
+		return
+	var room: PlacedRoom = _registry.room_at(origin)
+	if room == null:
+		return
+	if apply:
+		_furniture_registry.add(piece, room.id, origin, rot, true)
+	else:
+		_map_view.show_furniture_preview(piece.id, origin, rot, _furniture_service.validate(piece.id, room.id, origin, rot))
 
 
 func _evidence_staff(arg: String) -> void:

@@ -3,8 +3,8 @@ extends GdUnitTestSuite
 ## 5 ticks per cell, 100 ticks per meal, 250 ticks per hour (data).
 
 const FLOOR := "bbbbbbbbbbbbbbbbbb\nb................b\nb................b\nb................b\nb.......sssss....b\nbbbbbbbbbbbbbbbbbb\n"
-const KITCHEN := Rect2i(10, 1, 3, 3) # 9 tiles: 4 seats
-const BUNKS := Rect2i(14, 1, 2, 3) # 6 tiles: 3 beds
+const KITCHEN := Rect2i(10, 1, 3, 3) # hearth + 2 trestle tables: 4 seats
+const BUNKS := Rect2i(14, 1, 3, 2) # 3 built bunks: 3 beds
 const HOUR := 250
 
 
@@ -17,7 +17,7 @@ func _world(spawn: Vector2i = Vector2i(1, 1)) -> StaffWorld:
 
 func test_hungry_runner_eats_and_supplies_drop_by_one() -> void:
 	var world: StaffWorld = _world()
-	world.add_room(&"cellar_kitchen", KITCHEN)
+	world.add_kitchen(KITCHEN, 2)
 	var a: StaffMember = world.hire(1)[0]
 	a.food = 30.0
 	world.step(1)
@@ -31,7 +31,7 @@ func test_hungry_runner_eats_and_supplies_drop_by_one() -> void:
 
 func test_hungry_runner_releases_job_walks_eats_and_returns_to_work() -> void:
 	var world: StaffWorld = _world()
-	world.add_room(&"cellar_kitchen", KITCHEN)
+	world.add_kitchen(KITCHEN, 2)
 	var a: StaffMember = world.hire(1)[0]
 	var jobs: Array[Job] = world.designate([Vector2i(8, 4)])
 	world.step(60)
@@ -51,7 +51,7 @@ func test_hungry_runner_releases_job_walks_eats_and_returns_to_work() -> void:
 
 func test_released_job_is_taken_by_another_runner() -> void:
 	var world: StaffWorld = _world()
-	world.add_room(&"cellar_kitchen", KITCHEN)
+	world.add_kitchen(KITCHEN, 2)
 	var a: StaffMember = world.hire(1)[0]
 	var jobs: Array[Job] = world.designate([Vector2i(8, 4)])
 	world.step(60)
@@ -64,7 +64,7 @@ func test_released_job_is_taken_by_another_runner() -> void:
 
 func test_no_supplies_goes_back_to_work_and_retries_hourly() -> void:
 	var world: StaffWorld = _world()
-	world.add_room(&"cellar_kitchen", KITCHEN)
+	world.add_kitchen(KITCHEN, 2)
 	var a: StaffMember = world.hire(1)[0]
 	world.economy.supplies_per_soft_rock = 0 # keep digging from topping up Supplies in this test
 	world.wallet.supplies = 0
@@ -94,8 +94,8 @@ func test_no_kitchen_keeps_working() -> void:
 
 func test_nearest_kitchen_with_a_free_seat_is_chosen() -> void:
 	var world: StaffWorld = _world(Vector2i(8, 1))
-	var near: PlacedRoom = world.add_room(&"cellar_kitchen", Rect2i(10, 1, 3, 3))
-	var far: PlacedRoom = world.add_room(&"cellar_kitchen", Rect2i(1, 1, 3, 3))
+	var near: PlacedRoom = world.add_kitchen(Rect2i(10, 1, 3, 3), 2)
+	var far: PlacedRoom = world.add_kitchen(Rect2i(1, 1, 3, 3), 2)
 	var members: Array[StaffMember] = world.hire(5)
 	for m: StaffMember in members:
 		m.food = 30.0
@@ -106,7 +106,7 @@ func test_nearest_kitchen_with_a_free_seat_is_chosen() -> void:
 
 func test_tired_runner_sleeps_in_bunks_until_rested() -> void:
 	var world: StaffWorld = _world()
-	world.add_room(&"bone_bunks", BUNKS)
+	world.add_bunks(BUNKS, 3)
 	var a: StaffMember = world.hire(1)[0]
 	a.rest = 20.0
 	world.step(100)
@@ -122,7 +122,7 @@ func test_tired_runner_sleeps_in_bunks_until_rested() -> void:
 
 func test_full_bunks_mean_sleeping_in_place_at_half_rate() -> void:
 	var world: StaffWorld = _world()
-	world.add_room(&"bone_bunks", BUNKS)
+	world.add_bunks(BUNKS, 3)
 	var members: Array[StaffMember] = world.hire(4)
 	for m: StaffMember in members:
 		m.rest = 20.0
@@ -143,7 +143,7 @@ func _tired(world: StaffWorld, count: int) -> Array[StaffMember]:
 
 func test_three_tired_runners_take_three_different_bunk_cells() -> void:
 	var world: StaffWorld = _world()
-	world.add_room(&"bone_bunks", BUNKS)
+	world.add_bunks(BUNKS, 3)
 	var members: Array[StaffMember] = _tired(world, 3)
 	world.step(200)
 	var cells: Dictionary = {}
@@ -155,8 +155,8 @@ func test_three_tired_runners_take_three_different_bunk_cells() -> void:
 
 func test_fourth_tired_runner_uses_a_second_bunks_when_first_is_full() -> void:
 	var world: StaffWorld = _world()
-	var first: PlacedRoom = world.add_room(&"bone_bunks", BUNKS)
-	var second: PlacedRoom = world.add_room(&"bone_bunks", Rect2i(1, 2, 2, 3))
+	var first: PlacedRoom = world.add_bunks(BUNKS, 3)
+	var second: PlacedRoom = world.add_bunks(Rect2i(1, 2, 3, 2), 3)
 	var members: Array[StaffMember] = _tired(world, 4)
 	world.step(1)
 	var seeker: NeedSeeking = world.controller.seeker()
@@ -172,7 +172,7 @@ func test_fourth_tired_runner_uses_a_second_bunks_when_first_is_full() -> void:
 
 func test_removing_the_room_frees_its_reservations() -> void:
 	var world: StaffWorld = _world()
-	var room: PlacedRoom = world.add_room(&"bone_bunks", BUNKS)
+	var room: PlacedRoom = world.add_bunks(BUNKS, 3)
 	var members: Array[StaffMember] = _tired(world, 2)
 	world.step(1)
 	var seeker: NeedSeeking = world.controller.seeker()
@@ -185,7 +185,7 @@ func test_removing_the_room_frees_its_reservations() -> void:
 
 func test_kitchen_seats_are_distinct_cells() -> void:
 	var world: StaffWorld = _world()
-	world.add_room(&"cellar_kitchen", KITCHEN)
+	world.add_kitchen(KITCHEN, 2)
 	var members: Array[StaffMember] = world.hire(4)
 	for m: StaffMember in members:
 		m.food = 30.0
@@ -205,8 +205,8 @@ func test_kitchen_seats_are_distinct_cells() -> void:
 
 func test_food_before_rest() -> void:
 	var world: StaffWorld = _world()
-	world.add_room(&"cellar_kitchen", KITCHEN)
-	world.add_room(&"bone_bunks", BUNKS)
+	world.add_kitchen(KITCHEN, 2)
+	world.add_bunks(BUNKS, 3)
 	var a: StaffMember = world.hire(1)[0]
 	a.food = 30.0
 	a.rest = 20.0
@@ -229,7 +229,7 @@ func _dark_setup(world: StaffWorld) -> Array:
 
 func _meal_ticks(dark: bool) -> int:
 	var world: StaffWorld = _world(Vector2i(10, 1))
-	var kitchen: PlacedRoom = world.add_room(&"cellar_kitchen", KITCHEN)
+	var kitchen: PlacedRoom = world.add_kitchen(KITCHEN, 2)
 	var parts: Array = _dark_setup(world)
 	if dark:
 		(parts[1] as LampOil).hourly_tick() # stock 0 < demand: darkens
@@ -246,13 +246,14 @@ func _meal_ticks(dark: bool) -> int:
 func test_meal_takes_twice_as_long_in_a_dark_kitchen() -> void:
 	var lit: int = _meal_ticks(false)
 	var dark: int = _meal_ticks(true)
-	assert_int(lit).is_between(99, 102)
-	assert_int(dark).is_between(2 * lit - 3, 2 * lit + 3)
+	assert_int(lit).is_between(100, 112) # walk to a furniture seat adds a few ticks
+	# Only the meal itself doubles, not the walk to the seat: dark - lit is one extra meal (~100 ticks).
+	assert_int(dark - lit).is_between(97, 103)
 
 
 func test_oil_drain_darkens_and_refill_relights_with_one_signal_per_change() -> void:
 	var world: StaffWorld = _world()
-	var kitchen: PlacedRoom = world.add_room(&"cellar_kitchen", KITCHEN)
+	var kitchen: PlacedRoom = world.add_kitchen(KITCHEN, 2)
 	var parts: Array = _dark_setup(world)
 	var store: OilStore = parts[0]
 	var oil: LampOil = parts[1]
@@ -274,7 +275,7 @@ func test_sleep_in_dark_bunks_is_half_as_fast() -> void:
 	var gains: Array[float] = []
 	for dark: bool in [false, true]:
 		var world: StaffWorld = _world(Vector2i(14, 1))
-		var bunks: PlacedRoom = world.add_room(&"bone_bunks", BUNKS)
+		var bunks: PlacedRoom = world.add_bunks(BUNKS, 3)
 		var parts: Array = _dark_setup(world)
 		if dark:
 			(parts[1] as LampOil).hourly_tick()
@@ -288,8 +289,8 @@ func test_sleep_in_dark_bunks_is_half_as_fast() -> void:
 
 func test_twenty_runners_mean_tick_under_two_ms() -> void:
 	var world: StaffWorld = _world()
-	world.add_room(&"cellar_kitchen", KITCHEN)
-	world.add_room(&"bone_bunks", BUNKS)
+	world.add_kitchen(KITCHEN, 2)
+	world.add_bunks(BUNKS, 3)
 	var members: Array[StaffMember] = world.hire(20)
 	world.designate_rect(Rect2i(8, 4, 5, 1))
 	for i: int in members.size():

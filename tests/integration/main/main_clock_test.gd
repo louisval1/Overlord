@@ -94,6 +94,7 @@ func test_main_wires_roster_service_with_three_candidates() -> void:
 	var main: Node = runner.scene()
 	assert_int(main._roster_service.pool.count()).is_equal(3)
 	var spawn: Vector2i = main._construction.spawn_cell
+	MainTableHelper.place_table_and_map_table(main)
 	var result: Dictionary = main._roster_service.roster.hire(main._roster_service.pool.candidates()[0])
 	assert_bool(result["ok"]).is_true()
 	assert_vector((result["member"] as StaffMember).cell).is_equal(spawn)
@@ -106,3 +107,14 @@ func _push_button(viewport: Viewport, position: Vector2, pressed: bool) -> void:
 	event.position = position
 	event.global_position = position
 	viewport.push_input(event)
+
+
+func test_hiring_is_blocked_without_a_table_zone_but_a_foundation_unblocks_it() -> void:
+	var main: Node = auto_free(load("res://src/main.tscn").instantiate())
+	add_child(main)
+	await await_idle_frame()
+	var roster: StaffRoster = main._roster_service.roster
+	assert_str(String(roster.hire_block_reason())).is_equal("no_table")
+	assert_bool(main._table_ready()).is_false()
+	main._service.try_place(&"guildmasters_table", Rect2i(30, 6, 3, 3))
+	assert_bool(main._table_ready()).is_true() # still a foundation: no deadlock

@@ -38,3 +38,17 @@ static func registry_with_cc() -> RoomRegistry:
 
 static func validate(type_id: StringName, rect: Rect2i, map: MapData, registry: RoomRegistry, funds: int = 100000, supplies: int = 100000) -> PlacementResult:
 	return PlacementValidator.validate(type_id, rect, map, tiles(), rooms(), registry, Wallet.new(funds, supplies))
+
+
+## Room catalog bound to a furniture registry, with a helper to place built
+## (or ghost) furniture straight into it (no purchase). Z5 tests.
+class FurnitureKit extends RefCounted:
+	var rooms: RoomCatalog = RoomCatalog.load_file()
+	var furniture := FurnitureRegistry.new()
+	var pieces := FurnitureCatalog.load_file()
+
+	func _init() -> void:
+		rooms.bind_furniture(furniture, pieces)
+
+	func place(room: PlacedRoom, piece_id: StringName, origin: Vector2i, built: bool = true) -> PlacedFurniture:
+		return furniture.add(pieces.get_piece(piece_id), room.id, origin, 0, built)

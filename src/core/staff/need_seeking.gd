@@ -61,7 +61,7 @@ func occupied(room_id: int) -> int:
 	return cells.size()
 
 
-## Bed/seat cells of a room: the first cell of each tiles_per_slot group, row order.
+## Bed/seat cells of a room: from BUILT furniture only (Z4), complete rooms only.
 func slot_cells(room: PlacedRoom) -> Array[Vector2i]:
 	return _room_catalog.slot_cells(room)
 
@@ -82,9 +82,20 @@ func release_member(member_id: int) -> void:
 		_sessions.erase(member_id)
 
 
-## Seats or beds a room has: floor(tiles / tiles_per_slot).
+## Seats or beds a room has: built furniture with adds.beds / adds.seats; 0 when
+## the room is incomplete or its required piece is not built.
 func slots(room: PlacedRoom) -> int:
-	return room.rect.get_area() / _room_catalog.tiles_per_slot(room.type_id)
+	return slot_cells(room).size()
+
+
+## True if a Runner holds a bed or seat on one of the furniture item's cells
+## (wire to FurnitureService.removal_blocker).
+func is_in_use(item: PlacedFurniture) -> bool:
+	var taken: Dictionary = _reserved.get(item.room_id, {})
+	for cell: Vector2i in item.cells():
+		if taken.has(cell):
+			return true
+	return false
 
 
 ## Ticks one meal takes in a lit room.

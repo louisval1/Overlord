@@ -8,6 +8,7 @@ var _config: EconomyConfig
 var _registry: RoomRegistry
 var _catalog: RoomCatalog
 var _store: OilStore
+var _kit: RoomsFixtures.FurnitureKit
 var _wallet: Wallet
 var _oil: LampOil
 var _rooms: Dictionary = {}
@@ -24,7 +25,8 @@ func before_test() -> void:
 	_events.clear()
 	for type_id: StringName in [TABLE, &"long_table", &"watchers_nook", &"cartographers_crypt", &"cellar_kitchen"]:
 		_rooms[type_id] = _registry.add_room(type_id, Rect2i(0, 0, SIDE, SIDE), 0)
-	_store = OilStore.new(_config, _registry) # capacity 0: no Cistern
+	_kit = RoomsFixtures.FurnitureKit.new()
+	_store = OilStore.new(_config, _registry, _kit.rooms) # capacity 0: no Cistern
 	_oil = LampOil.new(_config, _registry, _catalog, _store, _wallet)
 	_oil.room_darkened.connect(func(r: PlacedRoom) -> void: _events.append("dark:" + String(r.type_id)))
 	_oil.room_relit.connect(func(r: PlacedRoom) -> void: _events.append("lit:" + String(r.type_id)))
@@ -89,8 +91,13 @@ func test_override_changes_order() -> void:
 	assert_array(_events).is_equal(["dark:cellar_kitchen"])
 
 
+func _cistern_with_tank() -> void:
+	var room: PlacedRoom = _registry.add_room(&"lamp_cistern", Rect2i(10, 0, 2, 2), 0)
+	_kit.place(room, &"oil_tank", Vector2i(10, 0))
+
+
 func test_inflow_is_coin_limited_and_costs_coin() -> void:
-	_registry.add_room(&"lamp_cistern", Rect2i(10, 0, 2, 2), 0) # 4 tiles, capacity 200, inflow 80/24 per hour
+	_cistern_with_tank() # 4 tiles, capacity 200 (oil tank), inflow 80/24 per hour
 	_store.stock = 0.0
 	_wallet.funds = 2
 	_oil.hourly_tick()
@@ -103,7 +110,7 @@ func test_inflow_is_coin_limited_and_costs_coin() -> void:
 
 
 func test_inflow_buys_full_amount_when_coin_covers_it() -> void:
-	_registry.add_room(&"lamp_cistern", Rect2i(10, 0, 2, 2), 0)
+	_cistern_with_tank()
 	_store.stock = 100.0
 	_wallet.funds = 100
 	_oil.hourly_tick()

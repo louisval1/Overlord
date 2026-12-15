@@ -5,6 +5,7 @@ extends CanvasLayer
 
 var _info_title: Label
 var _info_body: Label
+var _info_warning: Label # red "missing required piece" line above the room panel body
 var _wallet: Wallet
 var _resource_labels: Dictionary = {}
 var _tools: ToolController
@@ -29,6 +30,9 @@ var _economy: EconomyConfig
 var _seeker: NeedSeeking
 var _room_ctx: Dictionary = {} # static room-panel numbers (wage, eat seconds, ...)
 var _texts: Dictionary = {} # player-facing strings from hud.json "texts"
+var _palette_panel: FurniturePalettePanel
+var _sel_zone: StringName = &"" # zone type of the selected room ("" = none)
+var _sel_room_id: int = -1
 
 ## Cost / reason line colours while previewing a placement.
 const PLACE_OK_COLOR := UiPalette.TEAL
@@ -40,6 +44,7 @@ const TOOLBAR: Array = [
 	[ToolController.Tool.DIG, "Dig", "2", true],
 	[ToolController.Tool.PLACE_ROOM, "Place room", "3", true],
 	[ToolController.Tool.REMOVE, "Remove", "4", true],
+	[ToolController.Tool.FURNITURE, "Furniture", "F", true],
 ]
 
 
@@ -197,6 +202,55 @@ func bind_construction(service: ConstructionService) -> void:
 		_on_room_type_selected(_tools.room_type())
 
 
+## Builds the furniture palette panel (Z7). It opens when the FURNITURE tool is active or a
+## zone is selected with Select, and closes when neither applies. Call after bind_tools(),
+## bind_wallet() and bind_room_info().
+func bind_furniture_palette(palette: FurniturePalette) -> void:
+	_palette_panel = FurniturePalettePanel.new()
+	_palette_panel.setup(palette, _texts, _panel_style(UiPalette.NAVY, UiPalette.TEAL))
+	_root.add_child(_palette_panel)
+	_palette_panel.piece_chosen.connect(_tools.select_piece)
+	_tools.furniture_piece_selected.connect(func(piece_id: StringName, _rot: int) -> void: _palette_panel.set_active_piece(piece_id))
+	if _wallet != null:
+		_wallet.funds_changed.connect(func(_v: int) -> void: _refresh_palette())
+		_wallet.supplies_changed.connect(func(_v: int) -> void: _refresh_palette())
+	if _room_catalog != null:
+		_room_catalog.furniture_changed.connect(_refresh_palette)
+	_sync_palette()
+
+
+## The palette panel (null until bind_furniture_palette), for tests.
+func palette_panel() -> FurniturePalettePanel:
+	return _palette_panel
+
+
+## Opens the palette for a zone type without a selected zone (evidence runs, tests).
+func open_palette_for(zone_type: StringName, room_id: int = -1) -> void:
+	if _palette_panel == null:
+		return
+	_palette_panel.open_for(zone_type, room_id, _room_catalog.display_name(zone_type) if _room_catalog != null else String(zone_type))
+
+
+func _refresh_palette() -> void:
+	if _palette_panel != null and _palette_panel.is_open():
+		_palette_panel.refresh()
+
+
+## Shows, retargets or hides the palette from the tool and the selected zone.
+func _sync_palette() -> void:
+	if _palette_panel == null or _tools == null:
+		return
+	var tool: ToolController.Tool = _tools.current_tool()
+	if _sel_zone != &"" and (tool == ToolController.Tool.SELECT or tool == ToolController.Tool.FURNITURE):
+		if not _palette_panel.is_open() or _palette_panel.zone_type() != _sel_zone or _palette_panel.room_id() != _sel_room_id:
+			open_palette_for(_sel_zone, _sel_room_id)
+	elif tool == ToolController.Tool.FURNITURE:
+		if not _palette_panel.is_open() or _palette_panel.zone_type() != &"":
+			_palette_panel.open_empty()
+	else:
+		_palette_panel.close()
+
+
 ## Adds a button at the end of the bottom toolbar and returns it (for panels
 ## opened from the toolbar). Call after setup().
 func add_toolbar_button(button_name: String, text: String) -> Button:
@@ -230,8 +284,19 @@ func show_cell(info: CellInfo) -> void:
 	if info.room != null and info.worker == null and _economy != null:
 		var panel: Dictionary = RoomInfoText.room_panel(info.room, _room_catalog, _economy, _texts, _live_ctx(info.room))
 		_info_title.text = String(panel["title"])
-		_info_body.text = "\n".join(panel["lines"] as PackedStringArray)
+		var body: PackedStringArray = panel["lines"] as PackedStringArray
+		if _info_warning != null and String(panel["warning"]) != "":
+			body = body.slice(1) # the red warning label shows it first
+		_info_body.text = "\n".join(body)
+		_info_warning.text = String(panel["warning"])
+		_info_warning.visible = _info_warning.text != ""
+		_sel_zone = info.room.type_id
+		_sel_room_id = info.room.id
+		_sync_palette()
 		return
+	_sel_zone = &""
+	_sel_room_id = -1
+	_sync_palette()
 	if info.worker != null:
 		_info_title.text = info.worker.display_name
 		lines.append(_text("worker_skill") % info.worker.skill)
@@ -249,6 +314,7 @@ func show_cell(info: CellInfo) -> void:
 	lines.append("Walkable: %s" % ("no" if info.solid else "yes"))
 	lines.append("Diggable: %s" % ("yes" if info.diggable else "no"))
 	_info_body.text = "\n".join(lines)
+	_info_warning.visible = false
 
 
 func _live_ctx(room: PlacedRoom) -> Dictionary:
@@ -286,11 +352,18 @@ func _text(key: String) -> String:
 
 ## Resets the info panel to its empty state.
 func clear_selection() -> void:
+	_sel_zone = &""
+	_sel_room_id = -1
+	if _tools != null and _tools.current_tool() == ToolController.Tool.FURNITURE:
+		_tools.set_tool(ToolController.Tool.SELECT) # closing the palette (Esc) returns to Select
+	_sync_palette()
 	_info_title.text = "Nothing selected"
 	_info_body.text = "Click a tile to inspect it."
+	_info_warning.visible = false
 
 
 func _on_tool_changed(tool: ToolController.Tool) -> void:
+	_sync_palette()
 	for id: ToolController.Tool in _tool_buttons:
 		var button := _tool_buttons[id] as Button
 		var active: bool = id == tool
@@ -362,12 +435,18 @@ func _build_room_picker(catalog: RoomCatalog) -> Control:
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(column)
-	var title := _label("Rooms", UiPalette.AMBER)
+	var title := _label(_text("zones_header") if _texts.has("zones_header") else "Zones", UiPalette.AMBER)
 	title.add_theme_font_size_override("font_size", 18)
 	column.add_child(title)
+	if _texts.has("zones_hint"):
+		var hint := _label(_text("zones_hint"), UiPalette.TEXT_DIM)
+		hint.name = "ZonesHint"
+		column.add_child(hint)
 	for id: StringName in catalog.type_ids():
 		var min_size: Vector2i = catalog.min_size(id)
-		var text := _text("room_list_cost") % [catalog.display_name(id), min_size.x, min_size.y, catalog.cost_per_tile(id), catalog.supplies_per_tile(id)]
+		var text: String = _text("room_list_cost_coin") % [catalog.display_name(id), min_size.x, min_size.y, catalog.cost_per_tile(id)]
+		if catalog.supplies_per_tile(id) > 0 or not _texts.has("room_list_cost_coin"):
+			text = _text("room_list_cost") % [catalog.display_name(id), min_size.x, min_size.y, catalog.cost_per_tile(id), catalog.supplies_per_tile(id)]
 		var button := Button.new()
 		button.name = "Room_%s" % id
 		button.focus_mode = Control.FOCUS_NONE
@@ -514,6 +593,10 @@ func _build_info_panel() -> Control:
 	_info_title = _label("", UiPalette.AMBER)
 	_info_title.add_theme_font_size_override("font_size", 18)
 	column.add_child(_info_title)
+	_info_warning = _label("", PLACE_BAD_COLOR)
+	_info_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info_warning.visible = false
+	column.add_child(_info_warning)
 	_info_body = _label("", UiPalette.TEXT)
 	_info_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info_body.custom_minimum_size = Vector2(238, 0)

@@ -4,8 +4,10 @@ extends GdUnitTestSuite
 
 func test_cost_is_cost_per_tile_times_tiles() -> void:
 	var catalog := RoomsFixtures.rooms()
-	assert_int(RoomCost.cost_of(catalog, &"bone_bunks", Rect2i(0, 0, 2, 3))).is_equal(90)
-	assert_int(RoomCost.cost_of(catalog, &"bone_bunks", Rect2i(0, 0, 3, 2))).is_equal(90)
+	var per_tile: int = catalog.cost_per_tile(&"bone_bunks")
+	assert_int(per_tile).is_greater(0)
+	assert_int(RoomCost.cost_of(catalog, &"bone_bunks", Rect2i(0, 0, 2, 3))).is_equal(per_tile * 6)
+	assert_int(RoomCost.cost_of(catalog, &"bone_bunks", Rect2i(0, 0, 3, 2))).is_equal(per_tile * 6)
 	assert_int(RoomCost.cost_of(catalog, &"nope", Rect2i(0, 0, 3, 3))).is_equal(0)
 
 

@@ -189,7 +189,7 @@ func test_place_preview_carries_ok_and_reason() -> void:
 	tools.press(Vector2i(1, 1))
 	tools.drag_to(Vector2i(3, 3))
 	assert_bool(previews[previews.size() - 1][1].ok).is_true()
-	assert_int(previews[previews.size() - 1][1].cost).is_equal(270)
+	assert_int(previews[previews.size() - 1][1].cost).is_equal(RoomsFixtures.rooms().cost_per_tile(&"guildmasters_table") * 9)
 	tools.drag_to(Vector2i(3, 4)) # row 4 has rock at x=2,3
 	var bad: PlacementResult = previews[previews.size() - 1][1]
 	assert_bool(bad.ok).is_false()
@@ -199,15 +199,17 @@ func test_place_preview_carries_ok_and_reason() -> void:
 
 
 func test_failed_release_reports_reason_and_keeps_no_state() -> void:
-	var tools := _room_tools(100)
+	var cost: int = RoomsFixtures.rooms().cost_per_tile(&"guildmasters_table") * 9
+	var funds: int = cost - 1
+	var tools := _room_tools(funds)
 	var failures: Array[String] = []
 	tools.action_failed.connect(func(t: String) -> void: failures.append(t))
 	tools.select_room_type(&"guildmasters_table")
 	tools.press(Vector2i(1, 1))
 	tools.release(Vector2i(3, 3))
-	assert_array(failures).is_equal(["Not enough coin: costs 270."])
+	assert_array(failures).is_equal(["Not enough coin: costs %d." % cost])
 	assert_bool(tools.is_dragging()).is_false()
-	assert_int(tools._service._wallet.funds).is_equal(100)
+	assert_int(tools._service._wallet.funds).is_equal(funds)
 	assert_int(tools._service._registry.rooms().size()).is_equal(0)
 
 
@@ -233,8 +235,10 @@ func test_remove_tool_on_empty_cell_is_noop() -> void:
 func test_remove_tool_removes_room_and_command_center_reports_reason() -> void:
 	var tools := _room_tools()
 	var service: ConstructionService = tools._service
+	var table_price: int = RoomsFixtures.rooms().cost_per_tile(&"guildmasters_table") * 9
+	var hoard_price: int = RoomsFixtures.rooms().cost_per_tile(&"fences_hoard") * 4
 	service.try_place(&"guildmasters_table", Rect2i(1, 1, 3, 3))
-	service.try_place(&"fences_hoard", Rect2i(4, 1, 2, 2)) # 4 tiles, 40
+	service.try_place(&"fences_hoard", Rect2i(4, 1, 2, 2)) # 4 tiles
 	for room: PlacedRoom in service._registry.rooms():
 		RoomsFixtures.complete(room) # finished rooms: 50% refund, Table fixed
 	var failures: Array[String] = []
@@ -245,4 +249,4 @@ func test_remove_tool_removes_room_and_command_center_reports_reason() -> void:
 	assert_int(service._registry.rooms().size()).is_equal(2)
 	tools.click(Vector2i(4, 1))
 	assert_int(service._registry.rooms().size()).is_equal(1)
-	assert_int(service._wallet.funds).is_equal(5000 - 270 - 40 + 20)
+	assert_int(service._wallet.funds).is_equal(5000 - table_price - hoard_price + hoard_price / 2)

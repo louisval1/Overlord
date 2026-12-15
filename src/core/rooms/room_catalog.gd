@@ -8,6 +8,12 @@ const PATH := "res://assets/data/rooms.json"
 var _types: Dictionary = {}
 var _texts: Dictionary = {}
 var _command_center_id: StringName = &""
+var _furniture: FurnitureRegistry
+var _furniture_catalog: FurnitureCatalog
+
+## Emitted when furniture was added, removed or built, so stores that sum
+## furniture `adds` (oil, Supplies cap, stations) can recompute.
+signal furniture_changed
 
 
 ## Builds a catalog from JSON text. Returns null and pushes an error if invalid.
@@ -142,15 +148,13 @@ func purpose(id: StringName) -> String:
 	return String(_def(id).get("purpose", ""))
 
 
-## Raw size-rule template of the type ("" if none): what a bigger room gives.
-## Tokens {slot_tiles} {station_tiles} {oil_cap} {supplies_cap} {crew} are
-## filled by RoomInfoText.size_rule.
+## "Adds by furniture" sentence of the type ("" if none), plain data text.
 func size_rule(id: StringName) -> String:
 	return String(_def(id).get("size_rule", ""))
 
 
 ## Station block of the type (rooms.json "station"): {job_type, resource,
-## tiles_per_station, shift_seconds, yield_per_shift}. Empty if the type has
+## shift_seconds, yield_per_shift}. Station count and cells come from furniture. Empty if the type has
 ## no valid station.
 func station_of(id: StringName) -> Dictionary:
 	var raw: Variant = _def(id).get("station")
@@ -164,7 +168,6 @@ func station_of(id: StringName) -> Dictionary:
 	return {
 		"job_type": job_type,
 		"resource": resource,
-		"tiles_per_station": maxi(int(d.get("tiles_per_station", 2)), 1),
 		"shift_seconds": maxf(float(d.get("shift_seconds", 30.0)), 0.0),
 		"yield_per_shift": maxi(int(d.get("yield_per_shift", 1)), 0),
 	}
@@ -175,8 +178,8 @@ func slot_label(id: StringName) -> String:
 	return String(_def(id).get("slot_label", ""))
 
 
-## Art block of the type: {floor: String, footprint: Vector2, prop: String,
-## prop_scale: float, prop_per_slot: bool, prop_slot_yaw: float (degrees)}. Empty when the type has no valid art block.
+## Art block of the type: {floor: String, footprint: Vector2}. Props come only
+## from furniture. Empty when the type has no valid art block.
 func art_of(id: StringName) -> Dictionary:
 	var art: Variant = _def(id).get("art")
 	if typeof(art) != TYPE_DICTIONARY:
@@ -189,22 +192,121 @@ func art_of(id: StringName) -> Dictionary:
 	return {
 		"floor": floor_path,
 		"footprint": Vector2(float(fp[0]), float(fp[1])),
-		"prop": String((art as Dictionary).get("prop", "")),
-		"prop_scale": float((art as Dictionary).get("prop_scale", 1.0)),
-		"prop_per_slot": bool((art as Dictionary).get("prop_per_slot", false)),
-		"prop_slot_yaw": float((art as Dictionary).get("prop_slot_yaw", 0.0)),
 	}
 
 
-## Bed/seat cells of a room: the first cell of each tiles_per_slot group, row
-## order. Shared by seat reservation and the per-slot props in the map view.
+## Binds the furniture that supplies beds and seats (Z4, design/zones-and-furniture.md
+## section 4). Without it slot_cells() is empty.
+func bind_furniture(registry: FurnitureRegistry, catalog: FurnitureCatalog) -> void:
+	_furniture = registry
+	_furniture_catalog = catalog
+	registry.furniture_added.connect(func(_i: PlacedFurniture) -> void: furniture_changed.emit())
+	registry.furniture_removed.connect(func(_i: PlacedFurniture) -> void: furniture_changed.emit())
+	registry.furniture_built.connect(func(_i: PlacedFurniture) -> void: furniture_changed.emit())
+
+
+## What the room type's slots count in furniture "adds" ("beds", "seats"); "" = no slots.
+func slot_key(id: StringName) -> StringName:
+	return StringName(String(_def(id).get("slot_key", "")))
+
+
+## Bed/seat cells of a room, from BUILT furniture only, in placement order. A piece
+## adding N of the slot key gives its first N cells (bunk: 1 bed on its first cell;
+## trestle table or bench: 2 seats on its 2 cells). Empty for incomplete rooms,
+## types without a slot_key, zones whose required pieces are not all built, and
+## when no furniture is bound.
 func slot_cells(room: PlacedRoom) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	var per: int = tiles_per_slot(room.type_id)
-	var width: int = room.rect.size.x
-	for i: int in room.rect.get_area() / per:
-		var idx: int = i * per
-		out.append(room.rect.position + Vector2i(idx % width, idx / width))
+	var key: StringName = slot_key(room.type_id)
+	if key == &"" or _furniture == null or _furniture_catalog == null or not room.is_complete():
+		return out
+	if missing_required(room) != null:
+		return out # a required piece is missing or not built yet: the zone does nothing
+	var items: Array[PlacedFurniture] = _furniture.by_room(room.id)
+	for item: PlacedFurniture in items:
+		var piece: FurniturePiece = _furniture_catalog.get_piece(item.piece_id)
+		if not item.built or piece == null:
+			continue
+		var cells: Array[Vector2i] = item.cells()
+		for i: int in mini(int(piece.adds.get(String(key), 0)), cells.size()):
+			out.append(cells[i])
+	return out
+
+
+## First required piece of the room's zone type that is not BUILT in the room
+## (null when all are built, or when no furniture is bound). Z5: a zone with a
+## missing required piece does nothing.
+func missing_required(room: PlacedRoom) -> FurniturePiece:
+	if _furniture == null or _furniture_catalog == null:
+		return null
+	var items: Array[PlacedFurniture] = _furniture.by_room(room.id)
+	for req: FurniturePiece in _furniture_catalog.required_for_zone(room.type_id):
+		var have: bool = false
+		for item: PlacedFurniture in items:
+			have = have or (item.built and item.piece_id == req.id)
+		if not have:
+			return req
+	return null
+
+
+## Number of BUILT pieces in the room whose `adds` has a positive `key` (bunks for
+## "beds", oil tanks for "oil_cap"). 0 when no furniture is bound.
+func furniture_count(room: PlacedRoom, key: String) -> int:
+	if _furniture == null or _furniture_catalog == null:
+		return 0
+	var n: int = 0
+	for item: PlacedFurniture in _furniture.by_room(room.id):
+		var piece: FurniturePiece = _furniture_catalog.get_piece(item.piece_id)
+		if item.built and piece != null and int(piece.adds.get(key, 0)) > 0:
+			n += 1
+	return n
+
+
+## Tiles covered by furniture in the room, ghosts included (the "Space" line).
+func furniture_tiles(room: PlacedRoom) -> int:
+	if _furniture == null:
+		return 0
+	var n: int = 0
+	for item: PlacedFurniture in _furniture.by_room(room.id):
+		n += item.rect().get_area()
+	return n
+
+
+## Word for the slot pieces in the panel ("bunks"); "" = none.
+func slot_piece_word(id: StringName) -> String:
+	return String(_def(id).get("slot_piece_word", ""))
+
+
+## True if the room is complete and has every required piece built.
+func is_working(room: PlacedRoom) -> bool:
+	return _furniture != null and _furniture_catalog != null and room.is_complete() \
+		and missing_required(room) == null
+
+
+## Sum of a furniture `adds` key ("oil_cap", "supplies_cap", "stations", ...) over
+## the BUILT pieces of a working room; 0 otherwise.
+func furniture_sum(room: PlacedRoom, key: String) -> int:
+	if not is_working(room):
+		return 0
+	var total: int = 0
+	for item: PlacedFurniture in _furniture.by_room(room.id):
+		var piece: FurniturePiece = _furniture_catalog.get_piece(item.piece_id)
+		if item.built and piece != null:
+			total += maxi(int(piece.adds.get(key, 0)), 0)
+	return total
+
+
+## Station work cells of a working room: each built piece's "stations" units sit on
+## the piece's first cell (one job slot per cell, so duplicates collapse).
+func station_cells(room: PlacedRoom) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if not is_working(room):
+		return out
+	for item: PlacedFurniture in _furniture.by_room(room.id):
+		var piece: FurniturePiece = _furniture_catalog.get_piece(item.piece_id)
+		if item.built and piece != null and int(piece.adds.get("stations", 0)) > 0 \
+				and not out.has(item.origin):
+			out.append(item.origin)
 	return out
 
 

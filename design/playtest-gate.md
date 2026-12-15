@@ -56,3 +56,15 @@ Retest in about 15 minutes:
 5. Place 3 Bone Bunks. Do sleepers use different beds?
 6. Does Coin feel tight but recoverable?
 Then answer KEEP, TUNE or CHANGE.
+
+## 5. Retest 2 (zones and furniture, replaces the size-based rooms)
+Rooms are now **zones**: paint a zone of any size (5 Coin per tile, Table 10), Runners
+build the floor, then place furniture inside (palette opens when you click the zone; R
+rotates). Only furniture adds capacity or function.
+1. Place a Guildmaster's Table zone (3x3 or bigger), hire 3 Runners, watch them build it.
+2. Place the map table, then a Bone Bunks zone (try 4x4) and place 3 bunks. Do sleepers use each bed?
+3. Add a Cellar Kitchen with a hearth, a table and a bench. Do hungry Runners eat there?
+4. Add a Lamp Cistern with an oil tank and a pump, a Fence's Hoard with a chest. Do oil and Supplies rise?
+5. Is the palette clear about what each piece costs and what it does? Is the panel clear about what is missing?
+6. Does digging feel worth it (rock and ore give Supplies that furniture costs)?
+7. Keep or change?

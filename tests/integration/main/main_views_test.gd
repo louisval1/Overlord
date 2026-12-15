@@ -22,6 +22,7 @@ func after_test() -> void:
 
 
 func _hire(main: Node, count: int) -> void:
+	MainTableHelper.place_table_and_map_table(main)
 	var service: RosterService = main.debug_roster_service()
 	for _i: int in count:
 		assert_bool(service.roster.hire(service.pool.candidates()[0])["ok"]).is_true()
