@@ -83,9 +83,10 @@ func test_view_takes_no_mouse_input() -> void:
 	var view := _view(world)
 	world.hire(1)
 	assert_bool(view.capsule_of(1).get_class() == "MeshInstance3D").is_true()
-	# Only the Loyalty icon label (no collision shape, no Control).
-	assert_int(view.capsule_of(1).get_child_count()).is_equal(1)
+	# Only the Loyalty label and the status sprite (no collision shape, no Control).
+	assert_int(view.capsule_of(1).get_child_count()).is_equal(2)
 	assert_bool(view.capsule_of(1).get_child(0) is Label3D).is_true()
+	assert_bool(view.capsule_of(1).get_child(1) is Sprite3D).is_true()
 
 
 func test_loyalty_icon_shows_only_below_threshold() -> void:

@@ -115,7 +115,7 @@ func _ready() -> void:
 	_staff_view.name = "StaffView"
 	add_child(_staff_view)
 	_staff_view.bind(_roster_service.roster, _staff, _catalog.height_of(_construction.dug_kind),
-		staff_config.loyalty_warn_below, String(hud_values.get("loyalty_icon", "!")))
+		staff_config.loyalty_warn_below, String(hud_values.get("loyalty_icon", "!")), hud_values.get("status_icons", {}))
 	_service.worker_cells_source = Callable(_staff, "worker_cells")
 	_service.room_placed.connect(_on_room_changed_placed)
 	_service.room_removed.connect(_on_room_changed_removed)
@@ -347,7 +347,7 @@ func _add_environment() -> void:
 
 ## Screenshot helpers for QA evidence runs (args after `--`):
 ## --evidence-room=X,Y selects the room at that cell (its panel shows);
-## --evidence-rotate=N turns the view N steps; --evidence-select=X,Y selects
+## --evidence-zoom=S sets the camera size (metres); --evidence-rotate=N turns the view N steps; --evidence-select=X,Y selects
 ## and hovers that cell; --evidence-tool=select|dig picks the tool;
 ## --evidence-drag=x1,y1,x2,y2 leaves a dig drag in progress (preview shown);
 ## --evidence-dig=x1,y1,x2,y2 digs that rectangle;
@@ -408,6 +408,8 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			var want: int = int(arg.get_slice("=", 1))
 			_wallet.spend_supplies(maxi(_wallet.supplies - want, 0))
 			_wallet.credit_supplies(maxi(want - _wallet.supplies, 0))
+		elif arg.begins_with("--evidence-zoom="):
+			_camera_rig.camera.size = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--evidence-needs="):
 			var nv: PackedStringArray = arg.get_slice("=", 1).split(",")
 			var member: StaffMember = null

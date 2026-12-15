@@ -43,5 +43,23 @@
     "tip_supplies": "Supplies feed your Runners.\nIn: +%d per ore vein mined.\nOut: %d per meal eaten.\nCap: %d, plus %d per Hoard tile."
   },
   "dark_tint": 0.85,
-  "loyalty_icon": "!"
+  "loyalty_icon": "!",
+  "status_icons": {
+    "_doc": "Runner status icons (GT-08). zoom_ref = camera size at which icons are 1x (they grow with larger sizes so they stay readable zoomed out), size = diameter in metres (readable at max zoom-out), height = metres above the capsule top, font_size = letter size. Per state: letter, color (hex), optional texture (res:// path; used instead of the placeholder when it loads).",
+    "size": 1.0,
+    "height": 0.75,
+    "font_size": 72,
+    "loyalty_gap": 0.25,
+    "zoom_ref": 22.0,
+    "states": {
+      "sleeping": { "letter": "Z", "color": "#4A6FD8" },
+      "eating": { "letter": "E", "color": "#3FA66B" },
+      "hungry": { "letter": "!", "color": "#D7263D" },
+      "building": { "letter": "B", "color": "#F2A541" },
+      "mining": { "letter": "M", "color": "#8C6A4A" },
+      "tending": { "letter": "T", "color": "#B8892E" },
+      "walking": { "letter": ">", "color": "#8A93A6" },
+      "idle": { "letter": "?", "color": "#5A5F6B" }
+    }
+  }
 }

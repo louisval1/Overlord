@@ -192,6 +192,17 @@ func state_of(worker_id: int) -> StringName:
 	return member.state if member != null else &""
 
 
+## Status icon state id for the worker (StatusIcon), &"" if unknown.
+func status_of(worker_id: int) -> StringName:
+	var member: StaffMember = _member(worker_id)
+	if member == null:
+		return &""
+	var job: Job = _board.get_job(member.job_id) if member.job_id != StaffMember.NO_JOB else null
+	var kind: StringName = _seeker.kind_of(worker_id) if _seeker != null else &""
+	var seek_below: float = _needs.food_seek_below() if _needs != null else 0.0
+	return StatusIcon.resolve(member.state, job.type_id if job != null else &"", kind, member.food, seek_below)
+
+
 ## Job id the worker holds, or StaffMember.NO_JOB.
 func job_of(worker_id: int) -> int:
 	var member: StaffMember = _member(worker_id)

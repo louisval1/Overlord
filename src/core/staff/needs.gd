@@ -47,6 +47,11 @@ func is_hungry(member: StaffMember) -> bool:
 	return member.food < _config.food_seek_below
 
 
+## Food level under which a Runner seeks the Kitchen.
+func food_seek_below() -> float:
+	return _config.food_seek_below
+
+
 ## True if Rest is low enough to seek a bed.
 func is_tired(member: StaffMember) -> bool:
 	return member.rest < _config.rest_seek_below

@@ -25,11 +25,19 @@ var _materials: Dictionary = {} # state -> StandardMaterial3D (shared)
 var _mesh: CapsuleMesh
 var _warn_below: int = 0 # Loyalty under this shows the icon; 0 = never
 var _icon_text: String = "!"
+var _icon_size: float = 1.0
+var _icon_height: float = 0.75
+var _icon_font: int = 72
+var _icon_gap: float = 0.25
+var _icon_zoom_ref: float = 22.0 # camera size at which icons are drawn at 1x; larger sizes scale them up
+var _icon_states: Dictionary = {} # state id -> {letter, color, texture?}
+var _icon_textures: Dictionary = {} # state id -> Texture2D (loaded or generated disc)
 
 
 ## Binds the roster (who exists) and controller (where and what they do).
 ## `floor_top` is the walking surface height in metres.
-func bind(roster: StaffRoster, staff: StaffController, floor_top: float, warn_below: int = 0, icon_text: String = "!") -> void:
+func bind(roster: StaffRoster, staff: StaffController, floor_top: float, warn_below: int = 0, icon_text: String = "!", status_icons: Dictionary = {}) -> void:
+	_load_status_icons(status_icons)
 	_warn_below = warn_below
 	_icon_text = icon_text
 	_roster = roster
@@ -65,9 +73,14 @@ func refresh(delta: float = -1.0) -> void:
 			gone.queue_free()
 	for id: int in _capsules:
 		_place(id, delta)
+	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	# Orthographic zoom shrinks icons on screen, so grow them to stay readable.
+	var k: float = maxf(1.0, camera.size / _icon_zoom_ref) if camera != null and camera.projection == Camera3D.PROJECTION_ORTHOGONAL else 1.0
 	for member: StaffMember in _roster.members():
 		var icon: Label3D = (_capsules[member.id] as Node3D).get_node("LoyaltyIcon")
 		icon.visible = member.loyalty < _warn_below
+		_update_status((_capsules[member.id] as Node3D), _staff.status_of(member.id))
+		_scale_icons(_capsules[member.id] as Node3D, k)
 
 
 ## Number of capsules (for tests).
@@ -84,6 +97,74 @@ func icon_visible(worker_id: int) -> bool:
 ## A worker's capsule, or null (for tests).
 func capsule_of(worker_id: int) -> MeshInstance3D:
 	return _capsules.get(worker_id)
+
+
+## Status state id shown over a worker's head (for tests), &"" if none.
+func status_of(worker_id: int) -> StringName:
+	var capsule: MeshInstance3D = _capsules.get(worker_id)
+	if capsule == null:
+		return &""
+	return StringName(capsule.get_meta("status", &""))
+
+
+func _load_status_icons(cfg: Dictionary) -> void:
+	_icon_size = float(cfg.get("size", _icon_size))
+	_icon_height = float(cfg.get("height", _icon_height))
+	_icon_font = int(cfg.get("font_size", _icon_font))
+	_icon_gap = float(cfg.get("loyalty_gap", _icon_gap))
+	_icon_zoom_ref = maxf(float(cfg.get("zoom_ref", _icon_zoom_ref)), 0.01)
+	_icon_states = cfg.get("states", {})
+	var disc: ImageTexture = _disc_texture()
+	for state: String in _icon_states:
+		var tex: Texture2D = disc
+		var path: String = String((_icon_states[state] as Dictionary).get("texture", ""))
+		if path != "" and ResourceLoader.exists(path):
+			var loaded: Resource = load(path)
+			if loaded is Texture2D:
+				tex = loaded
+		_icon_textures[StringName(state)] = tex
+
+
+## White anti-aliased disc with a dark rim (tinted per state).
+func _disc_texture() -> ImageTexture:
+	var n: int = 64
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var c: float = (n - 1) * 0.5
+	for y: int in n:
+		for x: int in n:
+			var d: float = Vector2(x - c, y - c).length()
+			var a: float = clampf(c + 0.5 - d, 0.0, 1.0)
+			var rim: float = clampf((d - (c - 6.0)) / 2.0, 0.0, 1.0)
+			var col: Color = Color.WHITE.lerp(Color(0.1, 0.1, 0.12), rim)
+			img.set_pixel(x, y, Color(col.r, col.g, col.b, a))
+	return ImageTexture.create_from_image(img)
+
+
+func _scale_icons(capsule: Node3D, k: float) -> void:
+	var sprite: Node3D = capsule.get_node_or_null("StatusIcon")
+	var loyalty: Node3D = capsule.get_node_or_null("LoyaltyIcon")
+	if sprite == null or loyalty == null:
+		return
+	sprite.scale = Vector3.ONE * k
+	loyalty.scale = Vector3.ONE * k
+	var y: float = HEIGHT * 0.5 + (_icon_height + _icon_size * 0.5) * k
+	sprite.position = Vector3(0.0, y, 0.0)
+	loyalty.position = Vector3((_icon_size * 0.5 + _icon_gap + 0.2) * k, y, 0.0)
+
+
+func _update_status(capsule: Node3D, state: StringName) -> void:
+	var sprite: Sprite3D = capsule.get_node_or_null("StatusIcon")
+	if sprite == null or capsule.get_meta("status", &"") == state:
+		return
+	capsule.set_meta("status", state)
+	var def: Dictionary = _icon_states.get(state, {})
+	var custom: bool = _icon_textures.get(state) != null and String(def.get("texture", "")) != "" \
+		and ResourceLoader.exists(String(def.get("texture", "")))
+	sprite.texture = _icon_textures.get(state)
+	sprite.modulate = Color.WHITE if custom else Color(String(def.get("color", "#ffffff")))
+	sprite.pixel_size = _icon_size / float(maxi(sprite.texture.get_width(), 1)) if sprite.texture != null else 0.01
+	var letter: Label3D = sprite.get_node("Letter")
+	letter.text = "" if custom else String(def.get("letter", ""))
 
 
 func _process(delta: float) -> void:
@@ -104,9 +185,29 @@ func _add_capsule(id: int) -> void:
 	icon.outline_size = 12
 	icon.modulate = UiPalette.SIGNAL_RED
 	icon.outline_modulate = UiPalette.CHARCOAL
-	icon.position = Vector3(0.0, HEIGHT * 0.5 + 0.4, 0.0)
+	icon.position = Vector3(_icon_size * 0.5 + _icon_gap + 0.2, HEIGHT * 0.5 + _icon_height + _icon_size * 0.5, 0.0)
 	icon.visible = false
 	capsule.add_child(icon)
+	var sprite := Sprite3D.new()
+	sprite.name = "StatusIcon"
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.no_depth_test = true
+	sprite.shaded = false
+	sprite.position = Vector3(0.0, HEIGHT * 0.5 + _icon_height + _icon_size * 0.5, 0.0)
+	var letter := Label3D.new()
+	letter.name = "Letter"
+	letter.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	letter.no_depth_test = true
+	letter.font_size = _icon_font
+	letter.pixel_size = _icon_size / 100.0
+	letter.outline_size = 10
+	letter.modulate = Color.WHITE
+	letter.outline_modulate = UiPalette.CHARCOAL
+	letter.render_priority = 2
+	letter.position = Vector3(0.0, 0.0, 0.01)
+	sprite.add_child(letter)
+	sprite.render_priority = 1
+	capsule.add_child(sprite)
 	add_child(capsule)
 	_capsules[id] = capsule
 	_place(id, -1.0)

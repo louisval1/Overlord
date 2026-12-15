@@ -124,6 +124,12 @@ func begin(member: StaffMember, tick: int) -> bool:
 	return false
 
 
+## Kind of the member's running session, &"food" or &"rest" (&"" if none).
+func kind_of(member_id: int) -> StringName:
+	var s: _Session = _sessions.get(member_id, null)
+	return s.kind if s != null else &""
+
+
 ## Member state for its session (SEEKING, EATING or SLEEPING).
 func state_of(member_id: int) -> StringName:
 	var s: _Session = _sessions.get(member_id, null)
