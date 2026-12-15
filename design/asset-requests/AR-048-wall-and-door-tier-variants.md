@@ -1,6 +1,6 @@
-# AR-045: Wall and door tier variants (extends AR-030 and AR-025)
+# AR-048: Wall and door tier variants (extends AR-030 and AR-025)
 
-- **Status:** requested
+- **Status:** draft (waiting on Louis approving the variant list)
 - **Priority:** P1. Needed by M4.5 (spec section 5a, stories M45-S03 to S03c and S14). Placeholders (coloured slabs by tier) until it lands.
 - **Intended use:** The player hand-places walls and doors on cell edges in tiers. Each tier must be told apart at a glance from the isometric camera (cheap and weak to expensive and strong), and each state (closed, open, sealed, broken) must read clearly. Louis's decision: normal, secure, vault and double doors, hidden door, and several wall types.
 - **Dimensions:** Door leaf 1 m wide, 2.6 m tall including frame, 0.15 m thick (secure 0.2 m, vault 0.35 m); wall pieces 1 m span, 2.6 m tall; thickness by tier below

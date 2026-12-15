@@ -1,6 +1,6 @@
 # AR-040: Intruders: rival burglar and Gilt-Hands spy (with capture and wound states)
 
-- **Status:** requested
+- **Status:** delivered
 - **Intended use:** The two lone intruder units of M4.5 (live defence), walking the real tunnels under the isometric camera. Must read at the widest zoom-out: the burglar as a hunched thief with a sack, the spy as a slim figure in a plain cloak with a faint gilt glove. Hostile units read colder and sharper than the warm crew. Placeholders (type-coloured capsules) are in use until this lands; the model path is data, so no code change.
 - **Dimensions:** Standing height 1.7 m (burglar stooped, 1.55 m), body footprint 0.5 × 0.5 m, sack 0.45 × 0.3 × 0.35 m; crouched/bound pose 1.0 m tall; carried (slung) pose 1.1 × 0.4 × 0.4 m
 - **Grid footprint:** 1 × 1 tile (unit stands on one cell, 1 tile = 1 m)
@@ -15,3 +15,11 @@
 
 
 > **Reconcile note (M4.5 planning):** Overlap: the rival burglar and the two traps are AR-029; this request adds the Gilt-Hands spy and the downed, bound and carried states for all intruders. Skip the burglar base model.
+
+## Delivery
+
+- `tools/asset-pipeline/blender/intruders.py` builds the static poses on the Runner skeleton. No animation clips or skins are exported. AR-029 retains the burglar base.
+- `assets/models/units/intruders/` contains `model-preview.png` and the following GLBs (triangles per file, including both sack meshes).
+- `spy_idle.glb` (960), `spy_walk_a.glb` (960), `spy_walk_b.glb` (960), `spy_strike.glb` (1,004), `spy_bound.glb` (1,184), `spy_downed.glb` (960), `spy_carried.glb` (960).
+- `burglar_bound.glb` (1,428), `burglar_downed.glb` (1,204), `burglar_carried.glb` (1,204). Show one of `sack_full` and `sack_empty` at a time. Sack dimensions vary with the folded poses.
+- `overlay_net_wrap.glb` (1,080), `overlay_rope_bind.glb` (224), `overlay_dazed_stars.glb` (324). Both bound files include a fitted `ties` node. The standalone rope matches the spy's bound origin.
