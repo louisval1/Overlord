@@ -23,7 +23,7 @@ Each row names the **first version** (minimum viable Undercroft). Items marked
 | 8 | Save/load (JSON, versioned), autosave, settings (audio, video, keys), Windows export | Save, quit, load = identical lair, including orders, captives and runs in flight; `.exe` runs on a clean PC | Save→load round-trip equality; version migration | Fresh-PC install and play |
 | 9 | Final art from Codex, sound, UI polish, tutorial Directives (first-30-minute ramp), 6 events, the Crown Ledger finale (3 stages: dig to the vault, survive the great raid). *Later:* remaining events, endless mode, full 5-stage finale, stacked levels | Playtest list cleared | Regression suite | Two outside playtesters |
 
-Status: M0–M3 built and merged, theme-neutral (M3 report:
+Status: M0–M4 built (M4 report: `production/milestones/m4-report.md`); M0–M3 merged, M3 theme-neutral (M3 report:
 `production/milestones/m3-report.md`; real-window playtest pending). The M3 kill
 condition (is building fun on its own?) is judged before M4.5 starts and must not
 wait for combat.
