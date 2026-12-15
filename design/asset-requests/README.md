@@ -35,6 +35,11 @@ don't need a request; requests are for art that replaces them.
 | AR-033 | Cartographer's Crypt set | M5 | queued (see priority) |
 | AR-034 | Watchers' Nook set | M5 | queued (see priority) |
 | AR-035 | The Long Table set | M7 | queued (see priority) |
+| AR-040 | Gilt-Hands spy; downed, bound and carried states (burglar is AR-029) | M4.5 | requested |
+| AR-041 | Watchman and Watch sergeant | M4.5 | requested |
+| AR-042 | Lookout and order/capture poses (Runner rig is AR-028) | M4.5 | requested |
+| AR-043 | Selection ring and in-world order markers (icons are AR-031) | M4.5 | requested |
+| AR-044 | Prisoner portrait frames, silhouettes, outcome icons | M4.5 | requested |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 
