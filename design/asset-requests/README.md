@@ -91,3 +91,5 @@ Unit art here is **static pose files** (one .glb per pose, swap in code; walk_a/
 | AR-044 | `assets/ui/prisoners/` frames (healthy, hurt, downed, bound), `card_bg`, portraits (burglar, spy, watchman), outcome icons (execute, ransom, recruit, release), `atlas.png` |
 
 All poses rest on Y = 0, origin at the feet, facing -Z; every piece is under 1.5k triangles.
+| AR-046 | Door tiers: wood, reinforced, vault, double, hidden (built, open, foundation) | M4.5 | requested |
+| AR-047 | Wall tiers: timber, rough stone, mortared stone, vault stone (built and foundation) | M4.5 | requested |
