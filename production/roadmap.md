@@ -18,6 +18,8 @@ next task) in `production/milestones/m<N>-report.md`, and screenshots in
 | 8 | Save/load (JSON, versioned), autosave, settings (audio, video, keys), Windows export | Save, quit, load = identical base; `.exe` runs on a clean PC | Save→load round-trip equality; version migration | Fresh-PC install and play |
 | 9 | Final art from Codex, sound, UI polish, tutorial Directives, usability | Playtest list cleared | Regression suite | Two outside playtesters |
 
+Status: M0–M3 built (M3 report: `production/milestones/m3-report.md`; real-window playtest pending).
+
 Risks to watch: 3D wall cut-away readability (M1–M2), pathfinding cost with many
 staff (M3), scope growth in M6–M7 (keep them abstract).
 
