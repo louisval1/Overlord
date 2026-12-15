@@ -1,3 +1,5 @@
+> **Status note (2026-12-15):** Read `dungeon-builder-pass.md` and `live-defence-pass.md` first. They override this file: building is the main game, heists are supply-run cards, and raids are live on the map with no abstract strip or after-action. Roles are Runner, Tinker, Lookout, Cutpurse.
+
 # The Undercroft: Systems and Loops (expansion draft v0.1)
 
 Audience: Louis. Status: proposal for your review, not merged into the design bible. Nothing in the existing files has been edited. Section 15 lists what would need to change if you adopt this.
