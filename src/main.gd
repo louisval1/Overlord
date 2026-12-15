@@ -12,7 +12,8 @@ var _map: MapData
 var _map_view: MapView
 var _camera_rig: CameraRig
 var _hud: Hud
-var _selected := GridMath.INVALID_CELL
+var _wallet: Wallet
+var _tools: ToolController
 
 
 func _ready() -> void:
@@ -41,6 +42,12 @@ func _ready() -> void:
 	_hud.name = "Hud"
 	add_child(_hud)
 	_hud.setup(DataFile.load_dict(HUD_PATH))
+	_wallet = Wallet.new(EconomyConfig.load_file().start_funds)
+	_hud.bind_wallet(_wallet)
+	_tools = ToolController.new(_map, _catalog)
+	_tools.hover_changed.connect(_map_view.show_hover)
+	_tools.cell_selected.connect(_on_cell_selected)
+	_tools.selection_cleared.connect(_on_selection_cleared)
 	_apply_evidence_args(OS.get_cmdline_user_args())
 
 
@@ -48,26 +55,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _map == null:
 		return
 	if event is InputEventMouseMotion:
-		_map_view.show_hover(_cell_under_mouse((event as InputEventMouseMotion).position))
+		_tools.hover(_cell_under_mouse((event as InputEventMouseMotion).position))
 	elif event.is_action_pressed(&"select") and event is InputEventMouseButton:
-		_select(_cell_under_mouse((event as InputEventMouseButton).position))
+		_tools.click(_cell_under_mouse((event as InputEventMouseButton).position))
 	elif event.is_action_pressed(&"cancel"):
-		_select(GridMath.INVALID_CELL)
+		_tools.cancel()
 
 
-func _select(cell: Vector2i) -> void:
-	_selected = cell
-	_map_view.show_selection(cell)
-	if cell == GridMath.INVALID_CELL:
-		_hud.clear_selection()
-		return
-	var kind: StringName = _map.get_kind(cell)
-	_hud.show_cell({
-		"cell": cell,
-		"name": _catalog.display_name(kind),
-		"solid": _catalog.is_solid(kind),
-		"diggable": _catalog.is_diggable(kind),
-	})
+func _on_cell_selected(info: CellInfo) -> void:
+	_map_view.show_selection(info.cell)
+	_hud.show_cell(info)
+
+
+func _on_selection_cleared() -> void:
+	_map_view.show_selection(GridMath.INVALID_CELL)
+	_hud.clear_selection()
 
 
 func _cell_under_mouse(screen_position: Vector2) -> Vector2i:
@@ -128,5 +130,5 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			var parts: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if parts.size() == 2:
 				var cell := Vector2i(int(parts[0]), int(parts[1]))
-				_select(cell)
-				_map_view.show_hover(cell)
+				_tools.click(cell)
+				_tools.hover(cell)

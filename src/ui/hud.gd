@@ -5,6 +5,7 @@ extends CanvasLayer
 
 var _info_title: Label
 var _info_body: Label
+var _wallet: Wallet
 var _resource_labels: Dictionary = {}
 
 
@@ -21,15 +22,23 @@ func setup(values: Dictionary) -> void:
 	clear_selection()
 
 
-## Shows a selected cell. info keys: cell (Vector2i), name (String),
-## solid (bool), diggable (bool).
-func show_cell(info: Dictionary) -> void:
-	var cell: Vector2i = info.get("cell", Vector2i.ZERO)
-	_info_title.text = String(info.get("name", "?"))
+## Shows the funds of a wallet and keeps them current via funds_changed.
+## Call after setup().
+func bind_wallet(wallet: Wallet) -> void:
+	if _wallet != null and _wallet.funds_changed.is_connected(_on_funds_changed):
+		_wallet.funds_changed.disconnect(_on_funds_changed)
+	_wallet = wallet
+	_wallet.funds_changed.connect(_on_funds_changed)
+	_on_funds_changed(_wallet.funds)
+
+
+## Shows a selected cell.
+func show_cell(info: CellInfo) -> void:
+	_info_title.text = info.display_name
 	var lines: PackedStringArray = [
-		"Position: %d, %d" % [cell.x, cell.y],
-		"Walkable: %s" % ("no" if info.get("solid", true) else "yes"),
-		"Diggable: %s" % ("yes" if info.get("diggable", false) else "no"),
+		"Position: %d, %d" % [info.cell.x, info.cell.y],
+		"Walkable: %s" % ("no" if info.solid else "yes"),
+		"Diggable: %s" % ("yes" if info.diggable else "no"),
 	]
 	_info_body.text = "\n".join(lines)
 
@@ -38,6 +47,11 @@ func show_cell(info: Dictionary) -> void:
 func clear_selection() -> void:
 	_info_title.text = "Nothing selected"
 	_info_body.text = "Click a tile to inspect it."
+
+
+func _on_funds_changed(funds: int) -> void:
+	if _resource_labels.has("funds"):
+		(_resource_labels["funds"] as Label).text = "Funds  %d" % funds
 
 
 func _build_top_bar(values: Dictionary) -> Control:
@@ -50,7 +64,7 @@ func _build_top_bar(values: Dictionary) -> Control:
 	row.add_theme_constant_override("separation", 28)
 	bar.add_child(row)
 	var entries: Array = [
-		["funds", "Funds", "%d" % int(values.get("start_funds", 0))],
+		["funds", "Funds", "0"],
 		["power", "Power", "%d / %d" % [int(values.get("start_power_used", 0)), int(values.get("start_power_capacity", 0))]],
 		["supplies", "Supplies", "%d" % int(values.get("start_supplies", 0))],
 		["intel", "Intel", "%d" % int(values.get("start_intel", 0))],

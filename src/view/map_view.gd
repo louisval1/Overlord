@@ -11,6 +11,8 @@ const ROCK_INSET: float = 0.03
 ## Lift of markers above a block's top face to avoid z-fighting (metres).
 const MARKER_LIFT: float = 0.02
 
+## Kind id -> its MultiMeshInstance3D layer (absent when no cell has the kind).
+var _layers: Dictionary = {}
 var _map: MapData
 var _catalog: TileCatalog
 var _hover_marker: MeshInstance3D
@@ -19,16 +21,33 @@ var _hover_cell := GridMath.INVALID_CELL
 var _selected_cell := GridMath.INVALID_CELL
 
 
-## Builds the meshes for a map. Call again to rebuild after map changes.
+## Builds the meshes for a map and follows its cell_changed signal so later
+## edits redraw only the layers of the two kinds involved.
 func build(map: MapData, catalog: TileCatalog, hover_color: Color, select_color: Color) -> void:
+	if _map != null and _map.cell_changed.is_connected(_on_cell_changed):
+		_map.cell_changed.disconnect(_on_cell_changed)
 	_map = map
 	_catalog = catalog
 	for child: Node in get_children():
+		remove_child(child)
 		child.queue_free()
+	_layers.clear()
 	for kind: StringName in catalog.kind_ids():
-		_add_kind_layer(kind)
+		_rebuild_layer(kind)
 	_hover_marker = _make_marker(hover_color, 0.35)
 	_select_marker = _make_marker(select_color, 0.55)
+	_map.cell_changed.connect(_on_cell_changed)
+
+
+## Number of block instances currently drawn for a kind (0 if none).
+func layer_instance_count(kind: StringName) -> int:
+	var layer: MultiMeshInstance3D = _layers.get(kind)
+	return 0 if layer == null else layer.multimesh.instance_count
+
+
+## The MultiMeshInstance3D drawing a kind, or null (for tests).
+func layer_node(kind: StringName) -> MultiMeshInstance3D:
+	return _layers.get(kind)
 
 
 ## Moves the hover marker to a cell, or hides it for GridMath.INVALID_CELL.
@@ -43,6 +62,26 @@ func show_selection(cell: Vector2i) -> void:
 	_selected_cell = cell
 	_place_marker(_select_marker, cell)
 	show_hover(_hover_cell)
+
+
+func _on_cell_changed(cell: Vector2i, old_kind: StringName, new_kind: StringName) -> void:
+	_rebuild_layer(old_kind)
+	_rebuild_layer(new_kind)
+	if cell == _hover_cell:
+		_place_marker(_hover_marker, GridMath.INVALID_CELL if cell == _selected_cell else cell)
+	if cell == _selected_cell:
+		_place_marker(_select_marker, cell)
+
+
+## Replaces one kind's layer: the old node leaves the tree at once (so the
+## new one keeps the clean name) and is freed afterwards.
+func _rebuild_layer(kind: StringName) -> void:
+	var old: MultiMeshInstance3D = _layers.get(kind)
+	if old != null:
+		remove_child(old)
+		old.queue_free()
+		_layers.erase(kind)
+	_add_kind_layer(kind)
 
 
 func _add_kind_layer(kind: StringName) -> void:
@@ -71,6 +110,7 @@ func _add_kind_layer(kind: StringName) -> void:
 	instance.name = "Layer_%s" % kind
 	instance.multimesh = multimesh
 	add_child(instance)
+	_layers[kind] = instance
 
 
 func _make_marker(color: Color, alpha: float) -> MeshInstance3D:
