@@ -1,6 +1,6 @@
 # AR-001: Rock and floor tile set
 
-- **Status:** requested
+- **Status:** obsolete: to be re-specified for the Undercroft
 - **Intended use:** The base map's blocks (Milestone 1). Rock kinds must be told apart at a glance at max zoom-out.
 - **Dimensions:** Each block 1 × 1 m footprint; rock blocks 1.5 m tall; floor tile 0.1 m thick. Also a cut-away rock stub 0.3 m tall.
 - **Grid footprint:** 1 × 1
