@@ -4,6 +4,5 @@
   "start_power_capacity": 0,
   "start_supplies": 0,
   "start_intel": 0,
-  "start_heat": 0,
-  "start_clock": "Day 1  08:00"
+  "start_heat": 0
 }

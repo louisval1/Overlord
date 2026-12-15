@@ -17,6 +17,8 @@ var _tools: ToolController
 var _construction: ConstructionConfig
 var _registry: RoomRegistry
 var _service: ConstructionService
+var _clock: SimClock
+var _roster_service: RosterService
 
 
 func _ready() -> void:
@@ -52,6 +54,10 @@ func _ready() -> void:
 	var room_catalog: RoomCatalog = RoomCatalog.load_file()
 	_service = ConstructionService.new(_map, _catalog, room_catalog, _registry, _wallet, EconomyConfig.load_file().refund_rate)
 	_map_view.bind_rooms(_registry, room_catalog)
+	var sim_config: SimConfig = SimConfig.load_file()
+	_clock = SimClock.new(sim_config)
+	_hud.bind_clock(_clock, sim_config.speed_labels)
+	_roster_service = RosterService.new(StaffConfig.load_file(), _wallet, _clock, _construction.spawn_cell)
 	_tools = ToolController.new(_map, _catalog, _construction, _service)
 	_hud.bind_tools(_tools, _construction.status_seconds)
 	_hud.bind_construction(_service)
@@ -63,6 +69,13 @@ func _ready() -> void:
 	_tools.cell_selected.connect(_on_cell_selected)
 	_tools.selection_cleared.connect(_on_selection_cleared)
 	_apply_evidence_args(OS.get_cmdline_user_args())
+
+
+## Drives the sim clock; ticks go out as the clock's `tick` signal.
+func _process(delta: float) -> void:
+	if _clock != null:
+		_clock.advance(delta)
+		_hud.refresh_clock()
 
 
 ## Runs before the GUI so a drag released over a HUD panel still ends.
@@ -82,6 +95,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tools.drag_to(cell)
 	elif event.is_action_pressed(&"select") and event is InputEventMouseButton:
 		_tools.press(_cell_under_mouse((event as InputEventMouseButton).position))
+	elif event.is_action_pressed(&"sim_pause"):
+		_clock.toggle_pause()
+	elif event.is_action_pressed(&"sim_speed_1"):
+		_clock.set_speed(1)
+	elif event.is_action_pressed(&"sim_speed_2"):
+		_clock.set_speed(2)
+	elif event.is_action_pressed(&"sim_speed_3"):
+		_clock.set_speed(3)
 	elif event.is_action_pressed(&"cancel"):
 		_tools.cancel()
 	elif event.is_action_pressed(&"tool_select"):

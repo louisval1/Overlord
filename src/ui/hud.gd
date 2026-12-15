@@ -16,6 +16,10 @@ var _root: Control
 var _place_line: Label
 var _service: ConstructionService
 var _room_buttons: Dictionary = {}
+var _clock: SimClock
+var _clock_label: Label
+var _speed_buttons: Array[Button] = []
+var _speed_row: HBoxContainer
 
 ## Cost / reason line colours while previewing a placement.
 const PLACE_OK_COLOR := UiPalette.TEAL
@@ -47,6 +51,41 @@ func setup(values: Dictionary) -> void:
 	_status_timer.timeout.connect(_on_status_timeout)
 	add_child(_status_timer)
 	clear_selection()
+
+
+## Shows the sim clock as "Day N HH:MM" and builds the speed buttons
+## (labels from sim.json) with the active one highlighted. Call after setup().
+func bind_clock(clock: SimClock, speed_labels: Array[String]) -> void:
+	_clock = clock
+	_clock.speed_changed.connect(_on_speed_changed)
+	for speed: int in speed_labels.size():
+		var button := Button.new()
+		button.name = "Speed_%d" % speed
+		button.text = speed_labels[speed]
+		button.focus_mode = Control.FOCUS_NONE
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
+		button.pressed.connect(_clock.set_speed.bind(speed))
+		_speed_buttons.append(button)
+		_speed_row.add_child(button)
+	_on_speed_changed(_clock.speed())
+	refresh_clock()
+
+
+## Updates the top-bar clock text from the sim clock.
+func refresh_clock() -> void:
+	if _clock != null:
+		_clock_label.text = _clock.clock_text()
+
+
+func _on_speed_changed(speed: int) -> void:
+	for i: int in _speed_buttons.size():
+		var active: bool = i == speed
+		var button: Button = _speed_buttons[i]
+		button.add_theme_stylebox_override("normal", _button_style(active))
+		button.add_theme_stylebox_override("hover", _button_style(active))
+		button.add_theme_stylebox_override("pressed", _button_style(true))
+		button.add_theme_color_override("font_color", UiPalette.CHARCOAL if active else UiPalette.TEXT)
+		button.add_theme_color_override("font_hover_color", UiPalette.CHARCOAL if active else UiPalette.TEXT)
 
 
 ## Shows the funds of a wallet and keeps them current via funds_changed.
@@ -286,7 +325,15 @@ func _build_top_bar(values: Dictionary) -> Control:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
-	row.add_child(_label(String(values.get("start_clock", "")), UiPalette.AMBER))
+	_clock_label = _label("", UiPalette.AMBER)
+	_clock_label.name = "ClockLabel"
+	row.add_child(_clock_label)
+	var speeds := HBoxContainer.new()
+	speeds.name = "SpeedButtons"
+	speeds.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	speeds.add_theme_constant_override("separation", 4)
+	row.add_child(speeds)
+	_speed_row = speeds
 	return bar
 
 
@@ -311,7 +358,7 @@ func _build_info_panel() -> Control:
 
 
 func _build_hint() -> Control:
-	var hint := _label("WASD / edge / middle-drag: pan   Wheel: zoom   Q/E: rotate   1-4: select, dig, place, remove   Esc / right-click: cancel", UiPalette.TEXT_DIM)
+	var hint := _label("WASD / edge / middle-drag: pan   Wheel: zoom   Q/E: rotate   1-4: select, dig, place, remove   Space: pause   F1-F3: speed   Esc / right-click: cancel", UiPalette.TEXT_DIM)
 	hint.name = "ControlsHint"
 	hint.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	hint.offset_left = 12.0
