@@ -20,6 +20,7 @@ var _clock: SimClock
 var _clock_label: Label
 var _speed_buttons: Array[Button] = []
 var _speed_row: HBoxContainer
+var _toolbar_row: HBoxContainer
 var _texts: Dictionary = {} # player-facing strings from hud.json "texts"
 
 ## Cost / reason line colours while previewing a placement.
@@ -127,6 +128,23 @@ func bind_construction(service: ConstructionService) -> void:
 	service.room_removed.connect(_on_room_removed)
 	if _tools.room_type() != &"":
 		_on_room_type_selected(_tools.room_type())
+
+
+## Adds a button at the end of the bottom toolbar and returns it (for panels
+## opened from the toolbar). Call after setup().
+func add_toolbar_button(button_name: String, text: String) -> Button:
+	var button := Button.new()
+	button.name = button_name
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	_toolbar_row.add_child(button)
+	return button
+
+
+## Adds a panel on top of the HUD layer. Call after setup().
+func add_overlay(control: Control) -> void:
+	_root.add_child(control)
 
 
 ## Shows a short status line that clears itself after the configured time.
@@ -297,6 +315,7 @@ func _build_toolbar() -> Control:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 8)
 	panel.add_child(row)
+	_toolbar_row = row
 	for entry: Array in TOOLBAR:
 		var id: ToolController.Tool = entry[0]
 		var button := Button.new()

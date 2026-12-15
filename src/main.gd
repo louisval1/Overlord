@@ -24,6 +24,7 @@ var _board: JobBoard
 var _priorities: JobPriorities
 var _jobs_config: JobsConfig
 var _staff: StaffController
+var _staff_panel: StaffPanel
 var _staff_view: StaffView
 var _overlay: DesignationOverlay
 var _selected_worker: int = -1 # worker whose info the panel shows, or -1
@@ -88,6 +89,12 @@ func _ready() -> void:
 	_tools = ToolController.new(_map, _catalog, _construction, _service)
 	_hud.bind_tools(_tools, _construction.status_seconds)
 	_hud.bind_construction(_service)
+	_staff_panel = StaffPanel.new()
+	_hud.add_overlay(_staff_panel)
+	var panel_values: Dictionary = DataFile.load_dict(StaffPanel.PATH)
+	_staff_panel.bind(panel_values, _roster_service.roster, _roster_service.pool, staff_config,
+		_jobs_config, _priorities, _wallet)
+	_staff_panel.attach_button(_hud.add_toolbar_button("StaffButton", String((panel_values.get("texts", {}) as Dictionary).get("toolbar_button", "Staff"))))
 	_tools.designated.connect(_on_designated)
 	_tools.clear_requested.connect(_on_clear_requested)
 	_tools.clear_drag_changed.connect(_map_view.show_clear_preview)
@@ -183,6 +190,14 @@ func debug_roster_service() -> RosterService:
 ## TEMPORARY, tests only: the staff controller and job board.
 func debug_staff() -> StaffController:
 	return _staff
+
+
+func debug_staff_panel() -> StaffPanel:
+	return _staff_panel
+
+
+func debug_wallet() -> Wallet:
+	return _wallet
 
 
 func debug_board() -> JobBoard:
@@ -291,7 +306,9 @@ func _add_environment() -> void:
 ## --evidence-hire=N hires N workers; --evidence-designate=x1,y1,x2,y2 marks
 ## that rectangle for digging; --evidence-pocket=x,y makes an isolated floor
 ## cell and marks the rock beside it (an unreachable job); --evidence-ticks=N
-## advances the staff N sim ticks; --evidence-select-worker=ID selects that
+## advances the staff N sim ticks; --evidence-staff-panel=recruit|jobs opens
+## the staff panel on that tab; --evidence-funds=N sets Funds to N (spends the
+## difference, so it only lowers); --evidence-priority=type,level sets a level; --evidence-select-worker=ID selects that
 ## worker. Applied in order. Ignored in normal play.
 func _apply_evidence_args(args: PackedStringArray) -> void:
 	for arg: String in args:
@@ -318,6 +335,16 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 				or arg.begins_with("--evidence-pocket=") or arg.begins_with("--evidence-ticks=") \
 				or arg.begins_with("--evidence-select-worker="):
 			_evidence_staff(arg)
+		elif arg.begins_with("--evidence-staff-panel="):
+			if not _staff_panel.is_open():
+				_staff_panel.toggle()
+			_staff_panel.show_tab(StaffPanel.JOBS if arg.get_slice("=", 1) == "jobs" else StaffPanel.RECRUITMENT)
+		elif arg.begins_with("--evidence-funds="):
+			_wallet.spend(maxi(_wallet.funds - int(arg.get_slice("=", 1)), 0))
+		elif arg.begins_with("--evidence-priority="):
+			var pp: PackedStringArray = arg.get_slice("=", 1).split(",")
+			if pp.size() == 2:
+				_priorities.set_level(StringName(pp[0]), StringName(pp[1]))
 		elif arg.begins_with("--evidence-remove="):
 			var cell_parts: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if cell_parts.size() == 2:

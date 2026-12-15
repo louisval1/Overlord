@@ -1,0 +1,30 @@
+{
+  "_doc": "Staff panel (M3-S09). texts = every player-facing string (%s / %d / %.2f are filled in by the panel). sizes = layout numbers in pixels. Level names (High, Normal, Low, Off) come from jobs.json; block reasons come from staff.json.",
+  "texts": {
+    "toolbar_button": "Staff",
+    "title": "Staff",
+    "tab_recruitment": "Recruitment",
+    "tab_jobs": "Jobs",
+    "hire": "Hire",
+    "candidate_line": "%s    Skill %.2f    Fee %d",
+    "jobs_hint": "Higher priority work is picked up first. Off means nobody takes it.",
+    "roster_title": "Roster (%d / %d)",
+    "roster_empty": "No staff hired yet",
+    "roster_line": "%s    %s",
+    "state_idle": "Idle",
+    "state_walking": "Walking",
+    "state_working": "Working"
+  },
+  "sizes": {
+    "panel_width": 540,
+    "page_height": 150,
+    "roster_height": 110,
+    "bottom_offset": 84,
+    "separation": 6,
+    "title_font": 18,
+    "body_font": 15,
+    "reason_font": 13,
+    "label_width": 90,
+    "button_width": 80
+  }
+}

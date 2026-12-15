@@ -1,0 +1,326 @@
+class_name StaffPanel
+extends PanelContainer
+## Staff panel (M3-S09): Recruitment tab (candidates + Hire), Jobs tab
+## (priority per job type) and a roster list. Shows state only; hiring goes
+## through StaffRoster and priorities through JobPriorities. All text and
+## sizes come from assets/data/staff_panel.json.
+
+const PATH := "res://assets/data/staff_panel.json"
+const RECRUITMENT := &"recruitment"
+const JOBS := &"jobs"
+
+var _texts: Dictionary = {}
+var _sizes: Dictionary = {}
+var _roster: StaffRoster
+var _pool: CandidatePool
+var _staff_config: StaffConfig
+var _jobs_config: JobsConfig
+var _priorities: JobPriorities
+var _tab: StringName = RECRUITMENT
+var _recruit_page: VBoxContainer
+var _jobs_page: VBoxContainer
+var _roster_box: VBoxContainer
+var _roster_title: Label
+var _tab_buttons: Dictionary = {}
+var _toggle_button: Button
+var _roster_signature: String = ""
+var _reason_labels: Dictionary = {} # candidate id -> Label
+
+
+## Builds the panel (hidden). `wallet` is only watched so reasons stay current.
+func bind(
+	values: Dictionary, roster: StaffRoster, pool: CandidatePool, staff_config: StaffConfig,
+	jobs_config: JobsConfig, priorities: JobPriorities, wallet: Wallet
+) -> void:
+	_texts = values.get("texts", {})
+	_sizes = values.get("sizes", {})
+	_roster = roster
+	_pool = pool
+	_staff_config = staff_config
+	_jobs_config = jobs_config
+	_priorities = priorities
+	name = "StaffPanel"
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	custom_minimum_size = Vector2(_size("panel_width"), 0)
+	add_theme_stylebox_override("panel", _panel_style())
+	_build()
+	visible = false
+	pool.pool_changed.connect(_refresh_recruitment)
+	roster.member_hired.connect(_on_member_hired)
+	wallet.funds_changed.connect(_on_funds_changed)
+	priorities.level_changed.connect(_on_level_changed)
+
+
+## Puts a toolbar button in charge of opening and closing the panel.
+func attach_button(button: Button) -> void:
+	_toggle_button = button
+	button.pressed.connect(toggle)
+	_style_toggle()
+
+
+## Opens the panel if closed, closes it if open.
+func toggle() -> void:
+	visible = not visible
+	if visible:
+		_place()
+		_refresh_all()
+	_style_toggle()
+
+
+## True while the panel is shown.
+func is_open() -> bool:
+	return visible
+
+
+## Switches tab: RECRUITMENT or JOBS.
+func show_tab(tab: StringName) -> void:
+	_tab = tab
+	_recruit_page.visible = tab == RECRUITMENT
+	_jobs_page.visible = tab == JOBS
+	for id: StringName in _tab_buttons:
+		_style_tab(_tab_buttons[id] as Button, id == tab)
+
+
+## Current tab id.
+func current_tab() -> StringName:
+	return _tab
+
+
+## Hire button of a candidate (null if not shown).
+func hire_button(candidate_id: int) -> Button:
+	return _recruit_page.find_child("Hire_%d" % candidate_id, true, false) as Button
+
+
+## Visible reason text under a candidate's Hire button ("" if none).
+func reason_text(candidate_id: int) -> String:
+	var label: Label = _reason_labels.get(candidate_id, null)
+	return label.text if label != null and is_instance_valid(label) else ""
+
+
+## Priority button for a job type and level (null if unknown).
+func priority_button(type_id: StringName, level: StringName) -> Button:
+	return _jobs_page.find_child("Priority_%s_%s" % [type_id, level], true, false) as Button
+
+
+## Roster lines as shown (for tests).
+func roster_lines() -> PackedStringArray:
+	var lines := PackedStringArray()
+	for row: Dictionary in StaffPanelModel.roster_rows(_roster, _texts):
+		lines.append(row["text"])
+	return lines
+
+
+## Re-anchors to the bottom centre against the parent's current size (a hidden
+## control does not follow parent resizes), lifted above the toolbar.
+func _place() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
+	offset_top -= _size("bottom_offset")
+	offset_bottom -= _size("bottom_offset")
+
+
+func _process(_delta: float) -> void:
+	if visible:
+		_refresh_roster()
+
+
+func _build() -> void:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", _size("separation"))
+	add_child(column)
+	column.add_child(_label(_text("title"), UiPalette.AMBER, _size("title_font")))
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", _size("separation"))
+	column.add_child(tabs)
+	for entry: Array in [[RECRUITMENT, "tab_recruitment"], [JOBS, "tab_jobs"]]:
+		var button := _button(_text(entry[1]), 0)
+		button.name = "Tab_%s" % entry[0]
+		button.pressed.connect(show_tab.bind(entry[0]))
+		_tab_buttons[entry[0]] = button
+		tabs.add_child(button)
+	_recruit_page = _page()
+	_jobs_page = _page()
+	column.add_child(_recruit_page)
+	column.add_child(_jobs_page)
+	_roster_title = _label("", UiPalette.AMBER, _size("body_font"))
+	column.add_child(_roster_title)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, _size("roster_height"))
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(scroll)
+	_roster_box = VBoxContainer.new()
+	_roster_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_roster_box)
+	show_tab(RECRUITMENT)
+
+
+func _page() -> VBoxContainer:
+	var page := VBoxContainer.new()
+	page.custom_minimum_size = Vector2(0, _size("page_height"))
+	page.add_theme_constant_override("separation", _size("separation"))
+	return page
+
+
+func _refresh_all() -> void:
+	_refresh_recruitment()
+	_refresh_jobs()
+	_roster_signature = ""
+	_refresh_roster()
+
+
+func _refresh_recruitment() -> void:
+	_clear(_recruit_page)
+	_reason_labels.clear()
+	var rows: Array[Dictionary] = StaffPanelModel.candidate_rows(_pool, _roster, _staff_config, _texts)
+	if rows.is_empty():
+		_recruit_page.add_child(_label(_pool.empty_text(), UiPalette.TEXT_DIM, _size("body_font")))
+		return
+	for row: Dictionary in rows:
+		var candidate: Candidate = row["candidate"]
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", _size("separation"))
+		var info := _label(row["label"], UiPalette.TEXT, _size("body_font"))
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(info)
+		var hire := _button(_text("hire"), _size("button_width"))
+		hire.name = "Hire_%d" % candidate.id
+		hire.disabled = not bool(row["enabled"])
+		hire.pressed.connect(_on_hire_pressed.bind(candidate))
+		line.add_child(hire)
+		_recruit_page.add_child(line)
+		if hire.disabled:
+			var reason := _label(row["reason_text"], UiPalette.SIGNAL_RED, _size("reason_font"))
+			reason.name = "Reason_%d" % candidate.id
+			_reason_labels[candidate.id] = reason
+			_recruit_page.add_child(reason)
+
+
+func _refresh_jobs() -> void:
+	_clear(_jobs_page)
+	for row: Dictionary in StaffPanelModel.job_rows(_jobs_config, _priorities):
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", _size("separation"))
+		var label := _label(row["label"], UiPalette.TEXT, _size("body_font"))
+		label.custom_minimum_size = Vector2(_size("label_width"), 0)
+		line.add_child(label)
+		for entry: Dictionary in row["buttons"]:
+			var button := _button(String(entry["level"]), _size("button_width"))
+			button.name = "Priority_%s_%s" % [row["type_id"], entry["level"]]
+			_style_active(button, bool(entry["active"]))
+			button.pressed.connect(_on_priority_pressed.bind(row["type_id"], entry["level"]))
+			line.add_child(button)
+		_jobs_page.add_child(line)
+	var hint := _label(_text("jobs_hint"), UiPalette.TEXT_DIM, _size("reason_font"))
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_jobs_page.add_child(hint)
+
+
+func _refresh_roster() -> void:
+	var rows: Array[Dictionary] = StaffPanelModel.roster_rows(_roster, _texts)
+	_roster_title.text = _text("roster_title") % [_roster.count(), _staff_config.roster_cap]
+	var lines := PackedStringArray()
+	for row: Dictionary in rows:
+		lines.append(row["text"])
+	var signature: String = "\n".join(lines)
+	if signature == _roster_signature:
+		return
+	_roster_signature = signature
+	_clear(_roster_box)
+	if rows.is_empty():
+		_roster_box.add_child(_label(_text("roster_empty"), UiPalette.TEXT_DIM, _size("reason_font")))
+	for row: Dictionary in rows:
+		var color: Color = UiPalette.TEAL if row["state"] != StaffMember.IDLE else UiPalette.TEXT
+		_roster_box.add_child(_label(row["text"], color, _size("reason_font")))
+
+
+func _on_hire_pressed(candidate: Candidate) -> void:
+	_roster.hire(candidate) # signals refresh the rows; a failed hire leaves them as they are
+
+
+func _on_priority_pressed(type_id: StringName, level: StringName) -> void:
+	_priorities.set_level(type_id, level)
+
+
+func _on_member_hired(_member: StaffMember) -> void:
+	_refresh_recruitment()
+	_roster_signature = ""
+
+
+func _on_funds_changed(_funds: int) -> void:
+	_refresh_recruitment()
+
+
+func _on_level_changed(_type_id: StringName, _level: StringName) -> void:
+	_refresh_jobs()
+
+
+func _clear(box: Control) -> void:
+	for child: Node in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+
+
+func _text(key: String) -> String:
+	return String(_texts.get(key, key))
+
+
+func _size(key: String) -> int:
+	return int(_sizes.get(key, 0))
+
+
+func _label(text: String, color: Color, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+func _button(text: String, min_width: int) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	button.custom_minimum_size = Vector2(min_width, 0)
+	button.add_theme_color_override("font_disabled_color", UiPalette.TEXT_DIM)
+	_style_active(button, false)
+	return button
+
+
+func _style_tab(button: Button, active: bool) -> void:
+	_style_active(button, active)
+
+
+func _style_toggle() -> void:
+	if _toggle_button != null:
+		_style_active(_toggle_button, visible)
+
+
+func _style_active(button: Button, active: bool) -> void:
+	for state: String in ["normal", "hover", "pressed"]:
+		button.add_theme_stylebox_override(state, _button_style(active or state == "pressed"))
+	var color: Color = UiPalette.CHARCOAL if active else UiPalette.TEXT
+	button.add_theme_color_override("font_color", color)
+	button.add_theme_color_override("font_hover_color", color)
+
+
+func _button_style(active: bool) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = UiPalette.AMBER if active else UiPalette.NAVY
+	style.border_color = UiPalette.AMBER if active else UiPalette.TEAL
+	style.set_border_width_all(1)
+	style.set_content_margin_all(8)
+	style.set_corner_radius_all(3)
+	return style
+
+
+func _panel_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(UiPalette.NAVY, 0.95)
+	style.border_color = UiPalette.TEAL
+	style.set_border_width_all(1)
+	style.set_content_margin_all(10)
+	style.set_corner_radius_all(3)
+	return style
