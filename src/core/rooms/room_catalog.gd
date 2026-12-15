@@ -102,7 +102,7 @@ func is_walkable(id: StringName) -> bool:
 	return bool(_def(id).get("walkable", true))
 
 
-## Id of the Command Center type.
+## Id of the Guildmaster's Table type.
 func command_center_id() -> StringName:
 	return _command_center_id
 

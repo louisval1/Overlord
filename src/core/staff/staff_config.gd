@@ -2,11 +2,12 @@ class_name StaffConfig
 extends RefCounted
 ## Typed view of assets/data/staff.json (M3 spec 4.1, 4.2, 7). Pure data.
 ## Bad or missing data logs an error and yields a safe config: one live
-## worker role, a one-name list and the default numbers below.
+## default (live) role, a one-name list and the default numbers below.
 
 const PATH := "res://assets/data/staff.json"
-const WORKER: StringName = &"worker"
 
+## Role given to new hires (data: staff.default_role).
+var default_role: StringName = &"runner"
 ## Max staff.
 var roster_cap: int = 30
 ## Funds charged when hiring.
@@ -42,7 +43,7 @@ static func from_dict(data: Dictionary, source: String = "dict") -> StaffConfig:
 	var config := StaffConfig.new()
 	if data.is_empty():
 		push_error("StaffConfig: %s is empty; using safe defaults" % source)
-		config._roles = {WORKER: {"display_name": "Worker", "live": true}}
+		config._roles = {config.default_role: {"display_name": "Runner", "live": true}}
 		return config
 	config.roster_cap = _number(data, "roster_cap", config.roster_cap, 1, source) as int
 	config.hire_fee = _number(data, "hire_fee", config.hire_fee, 0, source) as int
@@ -65,6 +66,11 @@ static func from_dict(data: Dictionary, source: String = "dict") -> StaffConfig:
 		push_error("StaffConfig: %s has no usable 'names'; using a placeholder" % source)
 	else:
 		config.names = parsed_names
+	var raw_default: String = String(data.get("default_role", ""))
+	if raw_default.is_empty():
+		push_error("StaffConfig: %s has no 'default_role'; using %s" % [source, config.default_role])
+	else:
+		config.default_role = StringName(raw_default)
 	var roles: Variant = data.get("roles", null)
 	if roles is Dictionary:
 		for id: Variant in roles:
@@ -74,9 +80,9 @@ static func from_dict(data: Dictionary, source: String = "dict") -> StaffConfig:
 					"display_name": String((def as Dictionary).get("display_name", String(id))),
 					"live": bool((def as Dictionary).get("live", false)),
 				}
-	if not config.is_live(WORKER):
-		push_error("StaffConfig: %s needs a live 'worker' role; forcing it" % source)
-		config._roles[WORKER] = {"display_name": "Worker", "live": true}
+	if not config.is_live(config.default_role):
+		push_error("StaffConfig: %s needs the default role '%s' to be live; forcing it" % [source, config.default_role])
+		config._roles[config.default_role] = {"display_name": String(config.default_role).capitalize(), "live": true}
 	var texts: Variant = data.get("texts", null)
 	if texts is Dictionary:
 		for key: Variant in texts:

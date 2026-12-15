@@ -156,7 +156,7 @@ func test_place_drag_applies_once_on_release() -> void:
 	var tools := _room_tools()
 	var placed: Array[PlacedRoom] = []
 	tools._service.room_placed.connect(func(r: PlacedRoom) -> void: placed.append(r))
-	tools.select_room_type(&"command_center")
+	tools.select_room_type(&"guildmasters_table")
 	assert_int(tools.current_tool()).is_equal(ToolController.Tool.PLACE_ROOM)
 	tools.press(Vector2i(1, 1))
 	tools.drag_to(Vector2i(2, 2))
@@ -172,7 +172,7 @@ func test_place_drag_applies_once_on_release() -> void:
 func test_place_cancel_does_nothing() -> void:
 	var tools := _room_tools()
 	var wallet: Wallet = tools._service._wallet
-	tools.select_room_type(&"command_center")
+	tools.select_room_type(&"guildmasters_table")
 	tools.press(Vector2i(1, 1))
 	tools.drag_to(Vector2i(3, 3))
 	tools.cancel()
@@ -185,7 +185,7 @@ func test_place_preview_carries_ok_and_reason() -> void:
 	var tools := _room_tools()
 	var previews: Array = []
 	tools.place_preview.connect(func(r: Rect2i, res: PlacementResult) -> void: previews.append([r, res]))
-	tools.select_room_type(&"command_center")
+	tools.select_room_type(&"guildmasters_table")
 	tools.press(Vector2i(1, 1))
 	tools.drag_to(Vector2i(3, 3))
 	assert_bool(previews[previews.size() - 1][1].ok).is_true()
@@ -202,10 +202,10 @@ func test_failed_release_reports_reason_and_keeps_no_state() -> void:
 	var tools := _room_tools(100)
 	var failures: Array[String] = []
 	tools.action_failed.connect(func(t: String) -> void: failures.append(t))
-	tools.select_room_type(&"command_center")
+	tools.select_room_type(&"guildmasters_table")
 	tools.press(Vector2i(1, 1))
 	tools.release(Vector2i(3, 3))
-	assert_array(failures).is_equal(["Not enough funds: costs 270."])
+	assert_array(failures).is_equal(["Not enough coin: costs 270."])
 	assert_bool(tools.is_dragging()).is_false()
 	assert_int(tools._service._wallet.funds).is_equal(100)
 	assert_int(tools._service._registry.rooms().size()).is_equal(0)
@@ -214,7 +214,7 @@ func test_failed_release_reports_reason_and_keeps_no_state() -> void:
 func test_place_tool_defaults_to_first_unlocked_type() -> void:
 	var tools := _room_tools()
 	tools.set_tool(ToolController.Tool.PLACE_ROOM)
-	assert_str(String(tools.room_type())).is_equal("command_center")
+	assert_str(String(tools.room_type())).is_equal("guildmasters_table")
 
 
 func test_remove_tool_on_empty_cell_is_noop() -> void:
@@ -233,8 +233,8 @@ func test_remove_tool_on_empty_cell_is_noop() -> void:
 func test_remove_tool_removes_room_and_command_center_reports_reason() -> void:
 	var tools := _room_tools()
 	var service: ConstructionService = tools._service
-	service.try_place(&"command_center", Rect2i(1, 1, 3, 3))
-	service.try_place(&"storage", Rect2i(4, 1, 2, 2)) # 4 tiles, 40
+	service.try_place(&"guildmasters_table", Rect2i(1, 1, 3, 3))
+	service.try_place(&"fences_hoard", Rect2i(4, 1, 2, 2)) # 4 tiles, 40
 	var failures: Array[String] = []
 	tools.action_failed.connect(func(t: String) -> void: failures.append(t))
 	tools.set_tool(ToolController.Tool.REMOVE)

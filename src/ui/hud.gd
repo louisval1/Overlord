@@ -347,7 +347,7 @@ func _button_style(active: bool) -> StyleBoxFlat:
 
 func _on_funds_changed(funds: int) -> void:
 	if _resource_labels.has("funds"):
-		(_resource_labels["funds"] as Label).text = "Funds  %d" % funds
+		(_resource_labels["funds"] as Label).text = "Coin  %d" % funds
 
 
 func _build_top_bar(values: Dictionary) -> Control:
@@ -360,7 +360,7 @@ func _build_top_bar(values: Dictionary) -> Control:
 	row.add_theme_constant_override("separation", 28)
 	bar.add_child(row)
 	var entries: Array = [
-		["funds", "Funds", "0"],
+		["funds", "Coin", "0"],
 		["power", "Power", "%d / %d" % [int(values.get("start_power_used", 0)), int(values.get("start_power_capacity", 0))]],
 		["supplies", "Supplies", "%d" % int(values.get("start_supplies", 0))],
 		["intel", "Intel", "%d" % int(values.get("start_intel", 0))],

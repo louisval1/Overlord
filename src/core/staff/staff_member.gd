@@ -10,7 +10,7 @@ const NO_JOB: int = -1
 
 var id: int = 0
 var name: String = ""
-var role: StringName = StaffConfig.WORKER
+var role: StringName = &""
 var cell: Vector2i = Vector2i.ZERO
 ## Multiplies work speed.
 var skill: float = 1.0

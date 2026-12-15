@@ -4,7 +4,7 @@ extends RefCounted
 
 
 ## Returns {"ok": bool, "reason": StringName}. Reasons: &"unknown_room",
-## &"not_removable" (e.g. the Command Center); &"" when ok.
+## &"not_removable" (e.g. the Guildmaster's Table); &"" when ok.
 static func can_remove(room_id: int, registry: RoomRegistry, catalog: RoomCatalog) -> Dictionary:
 	var room: PlacedRoom = registry.get_room(room_id)
 	if room == null:

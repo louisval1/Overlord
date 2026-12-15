@@ -72,7 +72,7 @@ func current_tool() -> Tool:
 
 
 ## Switches tool. Entering PLACE_ROOM with no room type chosen picks the
-## first unlocked type (the Command Center in the shipped data).
+## first unlocked type (the Guildmaster's Table in the shipped data).
 func set_tool(tool: Tool) -> void:
 	if tool == _tool:
 		return

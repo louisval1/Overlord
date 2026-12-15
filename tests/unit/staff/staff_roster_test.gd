@@ -55,7 +55,7 @@ func test_hired_worker_spawns_on_the_spawn_cell_with_candidate_data() -> void:
 	var member: StaffMember = roster.hire(candidate)["member"]
 	assert_object(member).is_not_null()
 	assert_vector(member.cell).is_equal(StaffFixtures.SPAWN)
-	assert_str(String(member.role)).is_equal("worker")
+	assert_str(String(member.role)).is_equal("runner")
 	assert_str(String(member.state)).is_equal("idle")
 	assert_int(member.job_id).is_equal(StaffMember.NO_JOB)
 	assert_str(member.name).is_equal(candidate.name)
@@ -72,12 +72,12 @@ func test_member_hired_signal_and_unique_ids() -> void:
 	assert_array(ids).is_equal([1, 2])
 
 
-func test_staff_config_declares_four_roles_only_worker_live() -> void:
+func test_staff_config_declares_five_roles_only_runner_live() -> void:
 	var config := StaffConfig.load_file()
-	assert_int(config.role_ids().size()).is_equal(4)
-	assert_bool(config.is_live(&"worker")).is_true()
+	assert_int(config.role_ids().size()).is_equal(5)
+	assert_bool(config.is_live(&"runner")).is_true()
 	for role: StringName in config.role_ids():
-		if role != &"worker":
+		if role != &"runner":
 			assert_bool(config.is_live(role)).is_false()
 	assert_int(config.roster_cap).is_equal(30)
 	assert_int(config.hire_fee).is_equal(100)
@@ -90,10 +90,10 @@ func test_staff_config_declares_four_roles_only_worker_live() -> void:
 
 func test_bad_staff_data_logs_error_and_falls_back() -> void:
 	var config := StaffConfig.from_json_text("[1, 2")
-	assert_bool(config.is_live(&"worker")).is_true()
+	assert_bool(config.is_live(&"runner")).is_true()
 	assert_int(config.roster_cap).is_equal(30)
 	assert_int(config.names.size()).is_greater(0)
 	var partial := StaffConfig.from_dict({"roster_cap": "many", "hire_fee": -5, "names": []})
 	assert_int(partial.roster_cap).is_equal(30)
 	assert_int(partial.hire_fee).is_equal(100)
-	assert_bool(partial.is_live(&"worker")).is_true()
+	assert_bool(partial.is_live(&"runner")).is_true()

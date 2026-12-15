@@ -4,7 +4,8 @@ extends RefCounted
 ## controller built directly (no scene). Workers are hired at `spawn`.
 
 const STAFF_JSON := """{
-	"roles": {"worker": {"display_name": "Worker", "live": true}},
+	"default_role": "runner",
+	"roles": {"runner": {"display_name": "Runner", "live": true}},
 	"roster_cap": 30, "hire_fee": 0, "move_speed": 2.0, "candidate_count": 30,
 	"skill_min": 1.0, "skill_max": 1.0, "rng_seed": 7,
 	"names": ["A", "B", "C"],

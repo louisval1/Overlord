@@ -6,29 +6,29 @@ func test_shipped_file_has_five_unlocked_types() -> void:
 	var catalog := RoomsFixtures.rooms()
 	var ids: Array[StringName] = catalog.unlocked_ids()
 	assert_int(ids.size()).is_equal(5)
-	for id: StringName in [&"command_center", &"barracks", &"mess_hall", &"generator_room", &"storage"]:
+	for id: StringName in [&"guildmasters_table", &"bone_bunks", &"cellar_kitchen", &"lamp_cistern", &"fences_hoard"]:
 		assert_bool(catalog.is_unlocked(id)).is_true()
 
 
 func test_locked_types_are_reported_locked_with_tier() -> void:
 	var catalog := RoomsFixtures.rooms()
-	for id: StringName in [&"laboratory", &"security_office", &"operations_room", &"training_room"]:
+	for id: StringName in [&"cartographers_crypt", &"watchers_nook", &"long_table"]:
 		assert_bool(catalog.has_type(id)).is_true()
 		assert_bool(catalog.is_unlocked(id)).is_false()
 		assert_int(catalog.tier_of(id)).is_greater(0)
-	assert_int(catalog.type_ids().size()).is_equal(9)
+	assert_int(catalog.type_ids().size()).is_equal(8)
 
 
 func test_shipped_values() -> void:
 	var catalog := RoomsFixtures.rooms()
-	assert_vector(catalog.min_size(&"barracks")).is_equal(Vector2i(2, 3))
-	assert_int(catalog.cost_per_tile(&"barracks")).is_equal(15)
-	assert_int(catalog.cost_per_tile(&"generator_room")).is_equal(40)
-	assert_str(catalog.display_name(&"mess_hall")).is_equal("Mess Hall")
-	assert_bool(catalog.is_unique(&"command_center")).is_true()
-	assert_bool(catalog.is_unique(&"storage")).is_false()
-	assert_bool(catalog.is_removable(&"command_center")).is_false()
-	assert_bool(catalog.is_removable(&"storage")).is_true()
+	assert_vector(catalog.min_size(&"bone_bunks")).is_equal(Vector2i(2, 3))
+	assert_int(catalog.cost_per_tile(&"bone_bunks")).is_equal(15)
+	assert_int(catalog.cost_per_tile(&"lamp_cistern")).is_equal(40)
+	assert_str(catalog.display_name(&"cellar_kitchen")).is_equal("Cellar Kitchen")
+	assert_bool(catalog.is_unique(&"guildmasters_table")).is_true()
+	assert_bool(catalog.is_unique(&"fences_hoard")).is_false()
+	assert_bool(catalog.is_removable(&"guildmasters_table")).is_false()
+	assert_bool(catalog.is_removable(&"fences_hoard")).is_true()
 
 
 func test_unknown_id_has_safe_fallbacks() -> void:
@@ -45,8 +45,17 @@ func test_reason_texts_come_from_data() -> void:
 	var catalog := RoomsFixtures.rooms()
 	assert_str(catalog.reason_text(&"not_dug")).is_equal("All tiles must be dug floor.")
 	assert_str(catalog.reason_text(&"too_small", [2, 3])).is_equal("Too small: needs at least 2 x 3.")
-	assert_str(catalog.reason_text(&"cannot_afford", [90])).is_equal("Not enough funds: costs 90.")
+	assert_str(catalog.reason_text(&"cannot_afford", [90])).is_equal("Not enough coin: costs 90.")
 
 
 func test_invalid_json_returns_null() -> void:
 	assert_object(RoomCatalog.from_json_text("[]")).is_null()
+
+
+func test_catalog_has_eight_room_types_and_five_roles() -> void:
+	assert_int(RoomsFixtures.rooms().type_ids().size()).is_equal(8)
+	var staff := StaffConfig.load_file()
+	assert_int(staff.role_ids().size()).is_equal(5)
+	assert_str(String(staff.default_role)).is_equal("runner")
+	assert_bool(staff.is_live(&"runner")).is_true()
+	assert_bool(staff.is_live(&"fixer")).is_false()

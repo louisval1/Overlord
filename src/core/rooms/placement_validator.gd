@@ -3,7 +3,7 @@ extends RefCounted
 ## Room placement rules (design-bible section 4). First failure wins, in this
 ## order: unknown_type, locked, out_of_bounds, not_dug, overlap,
 ## blocked_by_worker, too_small,
-## command_center_exists, no_command_center, not_connected, cannot_afford.
+## table_exists, no_table, not_connected, cannot_afford.
 
 
 ## Validates placing a room of type_id on rect. "Dug floor" means any
@@ -52,11 +52,11 @@ static func validate(type_id: StringName, rect: Rect2i, map: MapData, tile_catal
 		return _fail(result, room_catalog, &"too_small", [min_size.x, min_size.y])
 	var cc_id: StringName = room_catalog.command_center_id()
 	if room_catalog.is_unique(type_id) and registry.count_of_type(type_id) > 0:
-		return _fail(result, room_catalog, &"command_center_exists")
+		return _fail(result, room_catalog, &"table_exists")
 	if type_id != cc_id:
 		var centers: Array[PlacedRoom] = registry.rooms_of_type(cc_id)
 		if centers.is_empty():
-			return _fail(result, room_catalog, &"no_command_center")
+			return _fail(result, room_catalog, &"no_table")
 		var seeds: Array[Vector2i] = []
 		for center: PlacedRoom in centers:
 			seeds.append_array(center.cells())

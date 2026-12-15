@@ -1,10 +1,12 @@
 {
-  "_doc": "Staff tuning (M3 spec 4.1, 4.2). roles.<id>.live = hireable now (only worker in M3); display_name is player text. roster_cap = max staff. hire_fee = Funds paid when hiring. move_speed = cells per second. candidate_count = candidates offered at once. skill_min/skill_max = skill roll range (multiplies work speed). rng_seed = seed for candidate rolls. names = placeholder given names, swap freely. texts = player-facing messages.",
+  "_doc": "Staff tuning (M3 spec 4.1, 4.2). roles.<id>.live = hireable now (only runner live); display_name is player text. roster_cap = max staff. hire_fee = Coin paid when hiring. move_speed = cells per second. candidate_count = candidates offered at once. skill_min/skill_max = skill roll range (multiplies work speed). rng_seed = seed for candidate rolls. names = placeholder given names, swap freely. texts = player-facing messages.",
+  "default_role": "runner",
   "roles": {
-    "worker": { "display_name": "Worker", "live": true },
-    "researcher": { "display_name": "Researcher", "live": false },
-    "guard": { "display_name": "Guard", "live": false },
-    "envoy": { "display_name": "Envoy", "live": false }
+    "runner": { "display_name": "Runner", "live": true },
+    "tinker": { "display_name": "Tinker", "live": false },
+    "lookout": { "display_name": "Lookout", "live": false },
+    "cutpurse": { "display_name": "Cutpurse", "live": false },
+    "fixer": { "display_name": "Fixer", "live": false }
   },
   "roster_cap": 30,
   "hire_fee": 100,
@@ -16,7 +18,7 @@
   "names": ["Alex", "Bryn", "Casey", "Drew", "Eden", "Finley", "Gray", "Harper", "Indy", "Jules", "Kit", "Lane", "Morgan", "Nico", "Oakley", "Parker", "Quinn", "Riley", "Sam", "Tatum"],
   "texts": {
     "roster_full": "Roster is full",
-    "cannot_afford": "Not enough Funds",
+    "cannot_afford": "Not enough Coin",
     "no_such_candidate": "That candidate is no longer available",
     "no_candidates": "No candidates until tomorrow"
   }

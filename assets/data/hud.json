@@ -1,5 +1,5 @@
 {
-  "_doc": "Milestone 1 HUD stub values. Funds now come from economy.json; real resource values arrive in Milestone 4. texts = player-facing strings: worker info lines (%s / %d are filled in by the HUD) and the controls hint, which must fit left of the info panel.",
+  "_doc": "Milestone 1 HUD stub values. Coin now come from economy.json; real resource values arrive in Milestone 4. texts = player-facing strings: runner info lines (%s / %d are filled in by the HUD) and the controls hint, which must fit left of the info panel.",
   "start_power_used": 0,
   "start_power_capacity": 0,
   "start_supplies": 0,

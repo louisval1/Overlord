@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## M3-S09: pure row building for the staff panel (no nodes).
 
 const STAFF_JSON := """{
-	"roles": {"worker": {"display_name": "Worker", "live": true}},
+	"default_role": "runner",
+	"roles": {"runner": {"display_name": "Runner", "live": true}},
 	"roster_cap": 1, "hire_fee": 100, "move_speed": 2.0, "candidate_count": 3,
 	"skill_min": 1.0, "skill_max": 1.0, "rng_seed": 7, "names": ["A", "B", "C"],
 	"texts": {"roster_full": "Full", "cannot_afford": "Poor", "no_such_candidate": "Gone", "no_candidates": "None"}

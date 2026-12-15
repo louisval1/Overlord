@@ -39,7 +39,7 @@ func hire(candidate: Candidate) -> Dictionary:
 	member.id = _next_id
 	_next_id += 1
 	member.name = candidate.name
-	member.role = StaffConfig.WORKER
+	member.role = _config.default_role
 	member.skill = candidate.skill
 	member.cell = _spawn_cell
 	_members.append(member)
