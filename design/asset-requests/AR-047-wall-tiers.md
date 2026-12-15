@@ -1,6 +1,6 @@
 # AR-047: Wall tiers (built and foundation)
 
-- **Status:** on hold 2026-12-15 (Louis: game designer defines every wall and door variation first, including per-door control states; this list will be revised). Do not start.
+- **Status:** superseded by AR-048 (2026-12-15; final list in `design/walls-and-doors.md` section 7). Do not start.
 - **Priority:** P1, high. Louis's wall tiers; the game thread is building them as data now with placeholders.
 - **Intended use:** Four wall tiers by material, each as a built wall and a foundation (the unbuilt ghost). They are separate from the zone walls in AR-025: these are the player-built walls and barriers between areas. They must be told apart at a glance at far zoom by colour and texture, and must read as stronger tier by tier.
 - **Dimensions:** One 1 m segment, 0.12 m thick (timber 0.1 m), 2.6 m tall. Corners 1.12 m per leg like AR-025. Foundation: a footing 1 m x 0.12 m x 0.15 m tall with 3 short stubs or stones up to 0.5 m

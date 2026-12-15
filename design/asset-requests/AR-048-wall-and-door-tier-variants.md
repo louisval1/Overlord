@@ -1,8 +1,8 @@
-# AR-048: Wall and door tier variants (extends AR-030 and AR-025)
+# AR-048: Wall and door tier variants (extends AR-030 and AR-025; supersedes AR-046 and AR-047)
 
-- **Status:** draft (waiting on Louis approving the variant list)
-- **Priority:** P1. Needed by M4.5 (spec section 5a, stories M45-S03 to S03c and S14). Placeholders (coloured slabs by tier) until it lands.
-- **Intended use:** The player hand-places walls and doors on cell edges in tiers. Each tier must be told apart at a glance from the isometric camera (cheap and weak to expensive and strong), and each state (closed, open, sealed, broken) must read clearly. Louis's decision: normal, secure, vault and double doors, hidden door, and several wall types.
+- **Status:** draft, final list per `design/walls-and-doors.md` section 7 (waiting on Louis approving the open decisions in that file; none change the list except decision 4)
+- **Priority:** P1. Needed by M4.5 (stories M45-S03 to S03f and S14). Placeholders (coloured slabs by tier) until it lands.
+- **Intended use:** The player hand-places walls and doors on cell edges in tiers. Each tier must be told apart at a glance from the isometric camera (cheap and weak to expensive and strong), and each state (closed, open, sealed, broken) must read clearly. Door modes (Auto, Open, Locked, Sealed) are shown with badges, not new models.
 - **Dimensions:** Door leaf 1 m wide, 2.6 m tall including frame, 0.15 m thick (secure 0.2 m, vault 0.35 m); wall pieces 1 m span, 2.6 m tall; thickness by tier below
 - **Grid footprint:** 1 x 0 (edge). Double door is 2 x 0 (two leaves, one per edge).
 - **Perspective:** 3D model, orthographic camera at isometric angle (about 35 degrees down, 45 degrees around); must read at all 4 rotations
@@ -12,37 +12,38 @@
 - **Deliver to:** doors in `assets/models/doors/` (script: extend `tools/asset-pipeline/blender/doors.py`); walls in `assets/models/walls/` (new script `walls.py`); icons in `assets/ui/icons/barriers/` (64 px PNG plus `atlas_barriers.png`)
 - **Variants / states:** see Pieces
 - **References (original only):** damp brick catacombs, tallow candles, rope and rough timber, iron-banded cellar doors, bank-vault bolts, plank partitions, mortared brick, dressed stone. No other games' assets.
-- **Notes:** No text or lettering. Original designs only. Branch `codex/ar-045-wall-and-door-tiers`. Set Status to `delivered` when done and note the file list. **Do not redo what AR-030 already delivered.**
+- **Notes:** No text or lettering. Original designs only. Branch `codex/ar-048-wall-and-door-tiers`. Set Status to `delivered` when done and note the file list. **Do not redo what AR-030 already delivered.** This request replaces AR-046 (door tiers) and AR-047 (wall tiers); do not start those.
 
 ## What AR-030 already covers (do not duplicate)
 
-- `door_closed`, `door_open`, `door_sealed` are the **normal door** (tier `normal`); keep them, keep the names. Extend their set with a broken state only.
-- `hidden_door_frame_closed` and `hidden_door_frame_open` are the **hidden door** pieces; extend with a Found state only.
+- `door_closed`, `door_open`, `door_sealed` are the **normal door** (tier `normal`); keep them, keep the names.
+- `hidden_door_frame_closed` and `hidden_door_frame_open` are the **hidden door** pieces.
 - `merrow_door` is the fixed entrance; no change.
-- The AR-025 zone `wall_straight`, `wall_corner_outer` and `wall_corner_inner` stay as zone decoration. They are **not** one of the tiers below, except that the `brick_wall` tier may reuse the AR-025 straight wall look so a placed brick wall matches room art (state which in the delivery note).
+- The AR-025 zone `wall_straight`, `wall_corner_outer` and `wall_corner_inner` stay as zone decoration. `wall_brick_straight` may reuse the AR-025 straight look; state which in the delivery note.
 
-## Pieces
+## Pieces (27 models, 17 icons plus atlas)
 
-**Doors, new (extend AR-030 in `assets/models/doors/`):**
+**Doors (`assets/models/doors/`), new:**
 - `door_normal_broken` (splintered leaf hanging, gap open)
 - `door_secure_closed`, `door_secure_open`, `door_secure_sealed` (heavy bar across), `door_secure_broken`
 - `door_vault_closed`, `door_vault_open` (thick slab swung back), `door_vault_broken` (torn from bolts, bent, still heavy). No sealed state: a vault door cannot be sealed.
-- `door_double_leaf_closed`, `door_double_leaf_open`, `door_double_leaf_sealed`, `door_double_leaf_broken`: **one 1 m leaf each**, built so the right leaf is the mirror of the left (Godot mirrors it). Plus `door_double_frame` (2 m wide, 2.6 m tall, shared lintel and centre post). Each leaf breaks on its own.
+- `door_double_frame` (2 m wide, shared lintel and centre post) and one **1 m leaf** each of `door_double_leaf_closed`, `_open`, `_sealed`, `_broken`; the right leaf is the mirror of the left (Godot mirrors it); each leaf breaks on its own.
 - `hidden_door_frame_found` (the same seamless panel, now with a visible seam, scratch marks and a small lever; closed)
+- `barrier_foundation_1m`: one shared low threshold slab (0.15 m tall) with two short stubs (0.5 m tall), 1 m wide. Godot tints it by tier and scales it with build progress; the double door uses two.
 
-**Walls, new in `assets/models/walls/` (1 m span, 2.6 m tall; thickness in brackets):**
+**Walls (`assets/models/walls/`), 1 m span, 2.6 m tall (thickness in brackets). Each tier has three files:**
 - `wall_timber_straight` (0.10 m, plank partition with rope lashings), `wall_timber_post`, `wall_timber_rubble`
-- `wall_brick_straight` (0.12 m, may reuse AR-025 straight), `wall_brick_post`, `wall_brick_rubble`
+- `wall_brick_straight` (0.12 m), `wall_brick_post`, `wall_brick_rubble`
 - `wall_reinforced_straight` (0.20 m, dressed stone with iron ties), `wall_reinforced_post`, `wall_reinforced_rubble`
 - `wall_vault_straight` (0.30 m, thick stone with iron plating), `wall_vault_post`, `wall_vault_rubble`
-- A **post** is one small pillar piece (about 0.3 m square, 2.6 m tall) that covers any junction (corner, T, end) so no per-corner pieces are needed.
+- A **post** is one small pillar (about 0.3 m square, 2.6 m tall) that covers any junction (corner, T, end).
 - Natural rough rock needs nothing new: it is the AR-026 rock blocks.
 
-**Door-in-wall frames:** each door piece carries its own frame at the matching wall thickness so it can sit between any two wall tiers (the game sets the edge; a vault door in a timber wall is allowed on purpose).
+**Door-in-wall frames:** each door piece carries its own frame at the matching wall thickness so it can sit between any two wall tiers (a vault door in a timber wall is allowed on purpose).
 
-**UI icons (new, `assets/ui/icons/barriers/`, 64 x 64 PNG, transparent):** door tiers `door_normal`, `door_secure`, `door_vault`, `door_double`, `door_hidden`; wall tiers `wall_timber`, `wall_brick`, `wall_reinforced`, `wall_vault`; state badges `badge_sealed`, `badge_broken`, `badge_damaged`, `badge_hidden_found`.
+**UI icons (`assets/ui/icons/barriers/`, 64 x 64 PNG, transparent):** door tiers `door_normal`, `door_secure`, `door_vault`, `door_double`, `door_hidden`; wall tiers `wall_timber`, `wall_brick`, `wall_reinforced`, `wall_vault`; badges `badge_sealed`, `badge_locked`, `badge_auto`, `badge_open`, `badge_damaged`, `badge_broken`, `badge_found`, `badge_crew_only`; plus `atlas_barriers.png`. Badges are simple pictograms (padlock, swinging arrow, open frame, crack, split, eye, two-figure) readable at 24 px.
 
-**Not requested (done in Godot):** damaged state (a crack-and-darken tint over the intact piece), ghost red and green tints, repair progress. Fire is not in M4.5, so no burned variants.
+**Not requested (done in Godot or later):** damaged tint, ghost red and green tints, repair progress, the Locked state (closed mesh plus `badge_locked`). Later or cut, no art: jammed, portcullis, grate or arrow-slit panel, wide gate, hatch, burned or flooded. Per-tier foundation models and `wall_end` caps from AR-046 and AR-047 are dropped.
 
 ## Delivery
 (to be filled when delivered: file list, triangle counts, note whether `wall_brick_straight` reuses AR-025.)
