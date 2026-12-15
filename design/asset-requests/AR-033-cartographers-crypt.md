@@ -1,6 +1,6 @@
 # AR-033: Cartographer's Crypt set
 
-- **Status:** queued (see priority)
+- **Status:** delivered
 - **Priority:** P2 (queued; run after the P1 jobs). Needed by M5. Forecast art: made ahead of the code, so only stable designs; wiring into Godot is Claude's job.
 - **Intended use:** P2. Where Tinkers make research. A cartographer's workroom in a crypt.
 - **Dimensions:** Drafting desk 2 x 1; map chest 1 x 1; instrument shelf 1 x 1; globe or orrery 1 x 1
@@ -16,3 +16,20 @@
 
 ## Pieces
 Pieces: `drafting_desk`, `map_chest`, `instrument_shelf`, `orrery`, `floor_tile`, `wall_straight`, `wall_corner_outer`, `wall_corner_inner` (match AR-025 dimensions).
+
+## Delivery — 2026-12-15
+
+Built with Blender 5.3 using `tools/asset-pipeline/blender/cartographers_crypt.py` on `codex/cartographers-crypt`. Git could not create the requested branch in the shared worktree. Verified exported bounds and triangle counts, including the separate candle flames.
+
+`assets/models/rooms/cartographers_crypt/` contains `model-preview.png` and the following models.
+
+| File | Triangles |
+|---|---:|
+| drafting_desk.glb | 1,248 |
+| map_chest.glb | 1,484 |
+| instrument_shelf.glb | 1,508 |
+| orrery.glb | 1,676 |
+| floor_tile.glb | 126 |
+| wall_straight.glb | 676 |
+| wall_corner_outer.glb | 1,364 |
+| wall_corner_inner.glb | 1,364 |
