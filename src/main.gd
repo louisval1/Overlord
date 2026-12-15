@@ -14,6 +14,7 @@ var _camera_rig: CameraRig
 var _hud: Hud
 var _wallet: Wallet
 var _tools: ToolController
+var _construction: ConstructionConfig
 
 
 func _ready() -> void:
@@ -44,22 +45,44 @@ func _ready() -> void:
 	_hud.setup(DataFile.load_dict(HUD_PATH))
 	_wallet = Wallet.new(EconomyConfig.load_file().start_funds)
 	_hud.bind_wallet(_wallet)
-	_tools = ToolController.new(_map, _catalog)
+	_construction = ConstructionConfig.load_file()
+	_tools = ToolController.new(_map, _catalog, _construction)
+	_hud.bind_tools(_tools, _construction.status_seconds)
+	_tools.drag_changed.connect(_on_drag_changed)
+	_tools.drag_ended.connect(_map_view.hide_drag_preview)
 	_tools.hover_changed.connect(_map_view.show_hover)
 	_tools.cell_selected.connect(_on_cell_selected)
 	_tools.selection_cleared.connect(_on_selection_cleared)
 	_apply_evidence_args(OS.get_cmdline_user_args())
 
 
+## Runs before the GUI so a drag released over a HUD panel still ends.
+func _input(event: InputEvent) -> void:
+	if _map == null or not event is InputEventMouseButton:
+		return
+	if event.is_action_released(&"select"):
+		_tools.release(_cell_under_mouse((event as InputEventMouseButton).position))
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _map == null:
 		return
 	if event is InputEventMouseMotion:
-		_tools.hover(_cell_under_mouse((event as InputEventMouseMotion).position))
+		var cell: Vector2i = _cell_under_mouse((event as InputEventMouseMotion).position)
+		_tools.hover(cell)
+		_tools.drag_to(cell)
 	elif event.is_action_pressed(&"select") and event is InputEventMouseButton:
-		_tools.click(_cell_under_mouse((event as InputEventMouseButton).position))
+		_tools.press(_cell_under_mouse((event as InputEventMouseButton).position))
 	elif event.is_action_pressed(&"cancel"):
 		_tools.cancel()
+	elif event.is_action_pressed(&"tool_select"):
+		_tools.set_tool(ToolController.Tool.SELECT)
+	elif event.is_action_pressed(&"tool_dig"):
+		_tools.set_tool(ToolController.Tool.DIG)
+
+
+func _on_drag_changed(rect: Rect2i, diggable_count: int) -> void:
+	_map_view.show_drag_preview(rect, diggable_count > 0)
 
 
 func _on_cell_selected(info: CellInfo) -> void:
@@ -120,7 +143,9 @@ func _add_environment() -> void:
 
 ## Screenshot helpers for QA evidence runs (args after `--`):
 ## --evidence-rotate=N turns the view N steps; --evidence-select=X,Y selects
-## and hovers that cell. Ignored in normal play.
+## and hovers that cell; --evidence-tool=select|dig picks the tool;
+## --evidence-drag=x1,y1,x2,y2 leaves a dig drag in progress (preview shown);
+## --evidence-dig=x1,y1,x2,y2 digs that rectangle. Ignored in normal play.
 func _apply_evidence_args(args: PackedStringArray) -> void:
 	for arg: String in args:
 		if arg.begins_with("--evidence-rotate="):
@@ -132,3 +157,21 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 				var cell := Vector2i(int(parts[0]), int(parts[1]))
 				_tools.click(cell)
 				_tools.hover(cell)
+		elif arg.begins_with("--evidence-tool="):
+			_tools.set_tool(ToolController.Tool.DIG if arg.get_slice("=", 1) == "dig" else ToolController.Tool.SELECT)
+		elif arg.begins_with("--evidence-drag="):
+			_evidence_drag(arg.get_slice("=", 1), false)
+		elif arg.begins_with("--evidence-dig="):
+			_evidence_drag(arg.get_slice("=", 1), true)
+
+
+func _evidence_drag(spec: String, apply: bool) -> void:
+	var p: PackedStringArray = spec.split(",")
+	if p.size() != 4:
+		return
+	_tools.set_tool(ToolController.Tool.DIG)
+	var end := Vector2i(int(p[2]), int(p[3]))
+	_tools.press(Vector2i(int(p[0]), int(p[1])))
+	_tools.drag_to(end)
+	if apply:
+		_tools.release(end)

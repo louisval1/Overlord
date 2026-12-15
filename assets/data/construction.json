@@ -1,0 +1,5 @@
+{
+  "_doc": "Construction tuning. dug_kind = tile kind a dug cell becomes (must exist in tiles.json). status_seconds = how long the HUD status line (e.g. 'Dug 5 tiles') stays visible.",
+  "dug_kind": "floor",
+  "status_seconds": 3.0
+}

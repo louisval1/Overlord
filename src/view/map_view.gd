@@ -10,6 +10,8 @@ const FLOOR_INSET: float = 0.04
 const ROCK_INSET: float = 0.03
 ## Lift of markers above a block's top face to avoid z-fighting (metres).
 const MARKER_LIFT: float = 0.02
+## Opacity of the drag rectangle preview.
+const DRAG_ALPHA: float = 0.4
 
 ## Kind id -> its MultiMeshInstance3D layer (absent when no cell has the kind).
 var _layers: Dictionary = {}
@@ -17,6 +19,7 @@ var _map: MapData
 var _catalog: TileCatalog
 var _hover_marker: MeshInstance3D
 var _select_marker: MeshInstance3D
+var _drag_preview: MeshInstance3D
 var _hover_cell := GridMath.INVALID_CELL
 var _selected_cell := GridMath.INVALID_CELL
 
@@ -36,6 +39,7 @@ func build(map: MapData, catalog: TileCatalog, hover_color: Color, select_color:
 		_rebuild_layer(kind)
 	_hover_marker = _make_marker(hover_color, 0.35)
 	_select_marker = _make_marker(select_color, 0.55)
+	_drag_preview = _make_marker(UiPalette.AMBER, DRAG_ALPHA)
 	_map.cell_changed.connect(_on_cell_changed)
 
 
@@ -62,6 +66,44 @@ func show_selection(cell: Vector2i) -> void:
 	_selected_cell = cell
 	_place_marker(_select_marker, cell)
 	show_hover(_hover_cell)
+
+
+## Shows the translucent drag rectangle at rock-top height: amber when at
+## least one cell can be dug, red when none can. Never takes mouse input.
+func show_drag_preview(rect: Rect2i, has_diggable: bool) -> void:
+	if _drag_preview == null or rect.size.x <= 0 or rect.size.y <= 0:
+		hide_drag_preview()
+		return
+	var mesh := _drag_preview.mesh as BoxMesh
+	mesh.size = Vector3(rect.size.x, 0.04, rect.size.y)
+	(mesh.material as StandardMaterial3D).albedo_color = Color(UiPalette.AMBER if has_diggable else UiPalette.SIGNAL_RED, DRAG_ALPHA)
+	_drag_preview.position = Vector3(rect.position.x + rect.size.x * 0.5, _rock_top() + MARKER_LIFT * 2.0, rect.position.y + rect.size.y * 0.5)
+	_drag_preview.visible = true
+
+
+## Hides the drag rectangle.
+func hide_drag_preview() -> void:
+	if _drag_preview != null:
+		_drag_preview.visible = false
+
+
+## Whether the drag preview is showing (for tests).
+func is_drag_preview_visible() -> bool:
+	return _drag_preview != null and _drag_preview.visible
+
+
+## The drag preview node (for tests).
+func drag_preview_node() -> MeshInstance3D:
+	return _drag_preview
+
+
+## Height of the tallest solid block in the catalog.
+func _rock_top() -> float:
+	var top: float = 0.0
+	for kind: StringName in _catalog.kind_ids():
+		if _catalog.is_solid(kind):
+			top = maxf(top, _catalog.height_of(kind))
+	return top
 
 
 func _on_cell_changed(cell: Vector2i, old_kind: StringName, new_kind: StringName) -> void:
