@@ -1,6 +1,6 @@
 # AR-032: Alert icons and research marks
 
-- **Status:** queued (see priority)
+- **Status:** delivered
 - **Priority:** P1/P2 (after AR-031 approved). Needed by M4.5 and M5. Forecast art: made ahead of the code, so only stable designs; wiring into Godot is Claude's job.
 - **Intended use:** P1/P2. Event feed and map overlay: alerts must pop against dark rock; research marks label the three research branches.
 - **Dimensions:** 64 x 64 px each (markers 128 x 128)
@@ -16,3 +16,10 @@
 
 ## Pieces
 2D, transparent PNG, same style as AR-031. Alerts: intruder sighted, trap fired, captive escaping, door breached, raid warning (Watch light blue-white allowed here only for the Watch). Research: Arcane Lore, Alchemy, Craft.
+
+## Delivery
+Transparent sRGB PNGs. Each single-row atlas follows the file order below. Triangle count for every listed piece is N/A (2D).
+
+- `assets/ui/icons/alerts/` (64 × 64) — intruder_sighted.png, trap_fired.png, captive_escaping.png, door_breached.png, raid_warning.png, atlas_alerts.png
+- `assets/ui/icons/alerts/` (128 × 128) — marker_intruder_sighted.png, marker_trap_fired.png, marker_captive_escaping.png, marker_door_breached.png, marker_raid_warning.png, atlas_markers.png
+- `assets/ui/research/` (64 × 64) — arcane_lore.png, alchemy.png, craft.png, atlas_research.png
