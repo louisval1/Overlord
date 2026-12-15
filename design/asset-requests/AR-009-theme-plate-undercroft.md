@@ -1,6 +1,7 @@
 # AR-009: Theme concept plate, The Undercroft
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** Generated with the built-in image tool and verified as an opaque 1254 × 1254 PNG at the requested path.
 - **Intended use:** One hero illustration for the theme-options document (design/theme-options.md). Louis uses it to choose the game's theme. Not a game asset.
 - **Dimensions:** 1254 px square PNG
 - **Grid footprint:** n/a
