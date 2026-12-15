@@ -79,6 +79,12 @@ func supplies_per_tile(id: StringName) -> int:
 
 
 ## Minimum size as an orientation-free pair (0, 0 for unknown types).
+## Largest allowed [w, d] (orientation-free), or Vector2i.ZERO when unlimited.
+func max_size(id: StringName) -> Vector2i:
+	var pair: Array = _def(id).get("max_size", [0, 0])
+	return Vector2i(int(pair[0]), int(pair[1]))
+
+
 func min_size(id: StringName) -> Vector2i:
 	var pair: Array = _def(id).get("min_size", [0, 0])
 	if pair.size() != 2:
@@ -134,6 +140,13 @@ func tiles_per_slot(id: StringName) -> int:
 ## One plain-English line saying what the room does and needs ("" if none).
 func purpose(id: StringName) -> String:
 	return String(_def(id).get("purpose", ""))
+
+
+## Raw size-rule template of the type ("" if none): what a bigger room gives.
+## Tokens {slot_tiles} {station_tiles} {oil_cap} {supplies_cap} {crew} are
+## filled by RoomInfoText.size_rule.
+func size_rule(id: StringName) -> String:
+	return String(_def(id).get("size_rule", ""))
 
 
 ## Station block of the type (rooms.json "station"): {job_type, resource,

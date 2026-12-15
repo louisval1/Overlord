@@ -135,6 +135,10 @@ func bind_room_info(room_catalog: RoomCatalog, economy: EconomyConfig, seeker: N
 		var label := _resource_labels[key] as Label
 		label.mouse_filter = Control.MOUSE_FILTER_STOP
 		label.tooltip_text = RoomInfoText.resource_tooltip(key, economy, _texts, ctx)
+	for id: StringName in _room_buttons:
+		var rule: String = RoomInfoText.size_rule(id, room_catalog, economy, ctx)
+		if rule != "" and _texts.has("room_size_tip"):
+			(_room_buttons[id] as Button).tooltip_text = _text("room_size_tip") % [rule, String.num(economy.oil_burn_per_lit_tile_per_day)]
 
 
 ## Tooltip of a top-bar resource label: funds, oil or supplies (for tests).
@@ -305,10 +309,20 @@ func _on_place_preview(rect: Rect2i, result: PlacementResult) -> void:
 	var catalog: RoomCatalog = _service.room_catalog()
 	if result.ok:
 		_place_line.text = _text("place_ok") % [catalog.display_name(_tools.room_type()), rect.size.x * rect.size.y, result.cost, result.supplies_cost]
+		var rule: String = _size_rule_text(_tools.room_type())
+		if rule != "":
+			_place_line.text += "\n" + rule
 	else:
 		_place_line.text = result.text
 	_place_line.add_theme_color_override("font_color", PLACE_OK_COLOR if result.ok else PLACE_BAD_COLOR)
 	_place_line.visible = true
+
+
+func _size_rule_text(type_id: StringName) -> String:
+	if _economy == null or _room_catalog == null or not _texts.has("place_size_rule"):
+		return ""
+	var rule: String = RoomInfoText.size_rule(type_id, _room_catalog, _economy, _room_ctx)
+	return "" if rule == "" else _text("place_size_rule") % rule
 
 
 func _on_drag_ended() -> void:
@@ -316,7 +330,9 @@ func _on_drag_ended() -> void:
 
 
 func _on_room_placed(room: PlacedRoom) -> void:
-	show_status(_text("placed_status") % [_service.room_catalog().display_name(room.type_id), room.price_paid, room.supplies_paid])
+	var placed: String = _text("placed_status") % [_service.room_catalog().display_name(room.type_id), room.price_paid, room.supplies_paid]
+	var rule: String = _size_rule_text(room.type_id)
+	show_status(placed if rule == "" else placed + "\n" + rule)
 
 
 func _on_room_removed(room: PlacedRoom, refund: int) -> void:

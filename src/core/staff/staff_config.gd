@@ -8,8 +8,13 @@ const PATH := "res://assets/data/staff.json"
 
 ## Role given to new hires (data: staff.default_role).
 var default_role: StringName = &"runner"
-## Max staff.
-var roster_cap: int = 30
+## Hard max staff.
+var roster_cap: int = 60
+## Runner roster cap per tile of the complete Guildmaster's Table; 0 = feature
+## off (roster_cap alone applies). Data: staff.crew_per_table_tile.
+var crew_per_table_tile: int = 0
+## Runners allowed before any Table is built (data: staff.crew_base).
+var crew_base: int = 6
 ## Funds charged when hiring.
 var hire_fee: int = 100
 ## Walk speed in cells per second.
@@ -78,6 +83,10 @@ static func from_dict(data: Dictionary, source: String = "dict") -> StaffConfig:
 		config._roles = {config.default_role: {"display_name": "Runner", "live": true}}
 		return config
 	config.roster_cap = _number(data, "roster_cap", config.roster_cap, 1, source) as int
+	if data.has("crew_base"):
+		config.crew_base = _number(data, "crew_base", config.crew_base, 0, source) as int
+	if data.has("crew_per_table_tile"): # optional: absent = Table rule off
+		config.crew_per_table_tile = _number(data, "crew_per_table_tile", config.crew_per_table_tile, 0, source) as int
 	config.hire_fee = _number(data, "hire_fee", config.hire_fee, 0, source) as int
 	config.candidate_count = _number(data, "candidate_count", config.candidate_count, 0, source) as int
 	config.move_speed = float(_number(data, "move_speed", config.move_speed, 0.01, source))

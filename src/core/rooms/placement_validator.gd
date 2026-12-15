@@ -51,6 +51,12 @@ static func validate(type_id: StringName, rect: Rect2i, map: MapData, tile_catal
 		or (area.size.x >= min_size.y and area.size.y >= min_size.x)
 	if not fits:
 		return _fail(result, room_catalog, &"too_small", [min_size.x, min_size.y])
+	var max_size: Vector2i = room_catalog.max_size(type_id)
+	if max_size != Vector2i.ZERO:
+		var within: bool = (area.size.x <= max_size.x and area.size.y <= max_size.y) \
+			or (area.size.x <= max_size.y and area.size.y <= max_size.x)
+		if not within:
+			return _fail(result, room_catalog, &"too_big", [max_size.x, max_size.y])
 	var cc_id: StringName = room_catalog.command_center_id()
 	if room_catalog.is_unique(type_id) and registry.count_of_type(type_id) > 0:
 		return _fail(result, room_catalog, &"table_exists")

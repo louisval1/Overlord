@@ -140,3 +140,9 @@ func test_same_rect_valid_for_every_drag_direction() -> void:
 		var result := RoomsFixtures.validate(&"cellar_kitchen", rect, map, registry)
 		assert_bool(result.ok).is_true()
 		assert_int(result.cost).is_equal(180)
+
+
+func test_guildmasters_table_cannot_be_bigger_than_3x3() -> void:
+	var catalog: RoomCatalog = RoomCatalog.load_file()
+	assert_int(catalog.max_size(&"guildmasters_table").x).is_equal(3)
+	assert_int(catalog.max_size(&"bone_bunks").x).is_equal(0)

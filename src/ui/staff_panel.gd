@@ -23,6 +23,7 @@ var _roster_box: VBoxContainer
 var _roster_title: Label
 var _tab_buttons: Dictionary = {}
 var _toggle_button: Button
+var _last_cap: int = -1
 var _roster_signature: String = ""
 var _reason_labels: Dictionary = {} # candidate id -> Label
 
@@ -122,6 +123,8 @@ func _place() -> void:
 
 func _process(_delta: float) -> void:
 	if visible:
+		if _roster.cap() != _last_cap: # Table grew or completed: Hire reasons change
+			_refresh_recruitment()
 		_refresh_roster()
 
 
@@ -217,8 +220,9 @@ func _refresh_jobs() -> void:
 
 
 func _refresh_roster() -> void:
+	_last_cap = _roster.cap()
 	var rows: Array[Dictionary] = StaffPanelModel.roster_rows(_roster, _texts, _staff_config.loyalty_warn_below)
-	_roster_title.text = _text("roster_title") % [_roster.count(), _staff_config.roster_cap]
+	_roster_title.text = _text("roster_title") % [_roster.count(), _roster.cap()]
 	var lines := PackedStringArray()
 	for row: Dictionary in rows:
 		lines.append(row["text"])

@@ -78,6 +78,7 @@ func _ready() -> void:
 	_hud.bind_clock(_clock, sim_config.speed_labels)
 	var staff_config: StaffConfig = StaffConfig.load_file()
 	_roster_service = RosterService.new(staff_config, _wallet, _clock, _construction.spawn_cell)
+	_roster_service.roster.table_tiles_source = _complete_table_tiles
 	_nav = NavGrid.new(_map, Walkability.new(_map, _catalog, _registry, room_catalog))
 	_jobs_config = JobsConfig.load_file()
 	_board = JobBoard.new()
@@ -105,6 +106,7 @@ func _ready() -> void:
 		"mine_supplies": _jobs_config.supplies_yield(&"mine"),
 		"oil_shift_yield": int(room_catalog.station_of(economy_config.cistern_room).get("yield_per_shift", 0)),
 		"kitchen_room": staff_config.kitchen_room,
+		"crew_per_table_tile": staff_config.crew_per_table_tile,
 	})
 	_map_view.bind_dark(_lamp_oil, float(hud_values.get("dark_tint", 0.85)))
 	_overlay = DesignationOverlay.new()
@@ -139,6 +141,12 @@ func _ready() -> void:
 	_tools.cell_selected.connect(_on_cell_selected)
 	_tools.selection_cleared.connect(_on_selection_cleared)
 	_apply_evidence_args(OS.get_cmdline_user_args())
+
+
+## Tiles of the complete Guildmaster's Table (0 when none) for the roster cap.
+func _complete_table_tiles() -> int:
+	var tables: Array[PlacedRoom] = _registry.complete_rooms_of_type(_service.room_catalog().command_center_id())
+	return 0 if tables.is_empty() else tables[0].total_tiles()
 
 
 ## Drives the sim clock; ticks go out as the clock's `tick` signal.

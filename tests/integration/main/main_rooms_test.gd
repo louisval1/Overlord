@@ -48,7 +48,7 @@ func test_place_table_then_bunks_then_remove_it() -> void:
 	assert_int(main._registry.count_of_type(&"guildmasters_table")).is_equal(1)
 	assert_int(main._map_view.room_node_count()).is_equal(1)
 	var status: Label = main.get_node("Hud/Root/ToolbarArea/StatusLine")
-	assert_str(status.text).is_equal("Placed Guildmaster's Table for 270 Coin + 9 Supplies")
+	assert_str(status.text).starts_with("Placed Guildmaster's Table for 270 Coin + 9 Supplies")
 	# Barracks 2x3 right next to it.
 	var barracks_button: Button = picker.find_child("Room_bone_bunks", true, false)
 	barracks_button.pressed.emit()

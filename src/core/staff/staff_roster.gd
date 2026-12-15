@@ -8,7 +8,13 @@ signal member_hired(member: StaffMember)
 
 const REASON_FULL: StringName = &"roster_full"
 const REASON_BROKE: StringName = &"cannot_afford"
+const REASON_NO_TABLE: StringName = &"no_table"
 const REASON_NO_CANDIDATE: StringName = &"no_such_candidate"
+
+## Returns the tile count of the complete Guildmaster's Table (0 when none).
+## Unset = no Table rule (the hard roster_cap alone applies). Remove this and
+## cap() to drop the Table size benefit.
+var table_tiles_source: Callable = Callable()
 
 var _config: StaffConfig
 var _wallet: Wallet
@@ -64,7 +70,16 @@ func reason_text(reason: StringName) -> String:
 
 ## True when the roster is at its cap.
 func is_full() -> bool:
-	return _members.size() >= _config.roster_cap
+	return _members.size() >= cap()
+
+
+## Current roster cap: crew_base + crew_per_table_tile x tiles of the complete
+## Table, never above the hard roster_cap.
+func cap() -> int:
+	if not table_tiles_source.is_valid() or _config.crew_per_table_tile <= 0:
+		return _config.roster_cap
+	var tiles: int = maxi(int(table_tiles_source.call()), 0)
+	return mini(_config.crew_base + _config.crew_per_table_tile * tiles, _config.roster_cap)
 
 
 ## Members in hire order (a copy).
