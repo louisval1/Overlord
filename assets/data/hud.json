@@ -1,0 +1,10 @@
+{
+  "_doc": "Milestone 1 HUD stub values. Real resource values arrive in Milestone 4.",
+  "start_funds": 5000,
+  "start_power_used": 0,
+  "start_power_capacity": 0,
+  "start_supplies": 0,
+  "start_intel": 0,
+  "start_heat": 0,
+  "start_clock": "Day 1  08:00"
+}

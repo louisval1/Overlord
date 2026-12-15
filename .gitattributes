@@ -30,3 +30,13 @@
 # .gitattributes governs the INDEX. It does not retro-fix a working tree that
 # predates the rule -- run `git add --renormalize .` for that.
 .claude/**/*.md text eol=lf
+
+# Godot writes its own files with LF. With core.autocrlf=true on Windows, a
+# CRLF checkout makes every editor/import run show these as modified.
+*.gd text eol=lf
+*.tscn text eol=lf
+*.tres text eol=lf
+*.import text eol=lf
+*.cfg text eol=lf
+*.uid text eol=lf
+project.godot text eol=lf

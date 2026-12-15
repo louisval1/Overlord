@@ -55,7 +55,7 @@ Early trouble is economic: funds run low and power demand outgrows the generator
 - Lose: the base is exposed (Heat hits 100 and a raid reaches the Command Center) or funds stay negative for too long. *(provisional)*
 
 ## Features
-- [ ] Isometric map with camera and grid selection (M1)
+- [x] Isometric map with camera and grid selection (M1)
 - [ ] Dig, place, validate and remove rooms with costs (M2)
 - [ ] Employees with navigation and jobs (M3)
 - [ ] Funds, power, supplies and staff needs (M4)

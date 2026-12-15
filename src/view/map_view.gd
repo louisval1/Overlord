@@ -1,0 +1,99 @@
+class_name MapView
+extends Node3D
+## Draws a MapData as placeholder blocks: one MultiMesh per tile kind, so the
+## whole 64x64 map costs one draw call per kind. Also owns the hover and
+## selection markers.
+
+## Gap left between floor tiles so the grid reads (metres).
+const FLOOR_INSET: float = 0.04
+## Smaller gap between rock blocks: dark seams show individual tiles.
+const ROCK_INSET: float = 0.03
+## Lift of markers above a block's top face to avoid z-fighting (metres).
+const MARKER_LIFT: float = 0.02
+
+var _map: MapData
+var _catalog: TileCatalog
+var _hover_marker: MeshInstance3D
+var _select_marker: MeshInstance3D
+var _hover_cell := GridMath.INVALID_CELL
+var _selected_cell := GridMath.INVALID_CELL
+
+
+## Builds the meshes for a map. Call again to rebuild after map changes.
+func build(map: MapData, catalog: TileCatalog, hover_color: Color, select_color: Color) -> void:
+	_map = map
+	_catalog = catalog
+	for child: Node in get_children():
+		child.queue_free()
+	for kind: StringName in catalog.kind_ids():
+		_add_kind_layer(kind)
+	_hover_marker = _make_marker(hover_color, 0.35)
+	_select_marker = _make_marker(select_color, 0.55)
+
+
+## Moves the hover marker to a cell, or hides it for GridMath.INVALID_CELL.
+## The hover marker hides over the selected cell so the selection colour reads.
+func show_hover(cell: Vector2i) -> void:
+	_hover_cell = cell
+	_place_marker(_hover_marker, GridMath.INVALID_CELL if cell == _selected_cell else cell)
+
+
+## Moves the selection marker to a cell, or hides it for GridMath.INVALID_CELL.
+func show_selection(cell: Vector2i) -> void:
+	_selected_cell = cell
+	_place_marker(_select_marker, cell)
+	show_hover(_hover_cell)
+
+
+func _add_kind_layer(kind: StringName) -> void:
+	var cells: Array[Vector2i] = []
+	for y: int in _map.height:
+		for x: int in _map.width:
+			if _map.get_kind(Vector2i(x, y)) == kind:
+				cells.append(Vector2i(x, y))
+	if cells.is_empty():
+		return
+	var block_height: float = _catalog.height_of(kind)
+	var footprint: float = 1.0 - (ROCK_INSET if _catalog.is_solid(kind) else FLOOR_INSET)
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(footprint, block_height, footprint)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = _catalog.color_of(kind)
+	material.roughness = 0.9
+	mesh.material = material
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = mesh
+	multimesh.instance_count = cells.size()
+	for i: int in cells.size():
+		multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, GridMath.cell_to_world(cells[i], block_height * 0.5)))
+	var instance := MultiMeshInstance3D.new()
+	instance.name = "Layer_%s" % kind
+	instance.multimesh = multimesh
+	add_child(instance)
+
+
+func _make_marker(color: Color, alpha: float) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(1.02, 0.04, 1.02)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(color, alpha)
+	mesh.material = material
+	var marker := MeshInstance3D.new()
+	marker.mesh = mesh
+	marker.visible = false
+	add_child(marker)
+	return marker
+
+
+func _place_marker(marker: MeshInstance3D, cell: Vector2i) -> void:
+	if marker == null:
+		return
+	if cell == GridMath.INVALID_CELL or not _map.in_bounds(cell):
+		marker.visible = false
+		return
+	var top: float = _catalog.height_of(_map.get_kind(cell))
+	marker.position = GridMath.cell_to_world(cell, top + MARKER_LIFT)
+	marker.visible = true
