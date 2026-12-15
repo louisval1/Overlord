@@ -145,5 +145,5 @@ func test_cap_is_the_hard_roster_cap() -> void:
 
 func test_shipped_staff_data_has_no_crew_rule_and_a_no_table_text() -> void:
 	var config := StaffConfig.load_file()
-	assert_str(config.text("no_table")).is_equal("Build the Guildmaster's Table and place the map table to hire")
+	assert_str(config.text("no_table")).is_equal("Place the Guildmaster's Table to hire")
 	assert_bool("crew_base" in DataFile.load_dict(StaffConfig.PATH)).is_false()

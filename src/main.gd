@@ -158,13 +158,10 @@ func _ready() -> void:
 	_apply_evidence_args(OS.get_cmdline_user_args())
 
 
-## True when a complete Table zone has its required map table built (hiring rule).
+## Hiring rule: a Guildmaster's Table zone exists (a foundation counts, because
+## Runners must be hired to build it; requiring a finished Table would deadlock).
 func _table_ready() -> bool:
-	var catalog: RoomCatalog = _service.room_catalog()
-	for room: PlacedRoom in _registry.complete_rooms_of_type(catalog.command_center_id()):
-		if catalog.is_working(room):
-			return true
-	return false
+	return _registry.count_of_type(_service.room_catalog().command_center_id()) > 0
 
 
 ## Drives the sim clock; ticks go out as the clock's `tick` signal.
