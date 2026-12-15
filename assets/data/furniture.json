@@ -1,0 +1,317 @@
+{
+  "_doc": "Furniture pieces per zone type. Spec: design/zones-and-furniture.md section 2. size [w,d] tiles; adds = what a BUILT piece contributes; needs = piece id that must already exist in the same zone; decor = looks only. reason_texts use %s for the first argument where present.",
+  "zone_types": {
+    "guildmasters_table": {
+      "pieces": [
+        {
+          "id": "map_table",
+          "display_name": "Map Table",
+          "glb": "res://assets/models/rooms/guildmasters_table/map_table.glb",
+          "size": [
+            2,
+            1
+          ],
+          "coin": 0,
+          "supplies": 0,
+          "adds": {
+            "hiring": 1
+          },
+          "required": true,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
+        },
+        {
+          "id": "chair",
+          "display_name": "Chair",
+          "glb": "res://assets/models/rooms/guildmasters_table/chair.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 5,
+          "supplies": 0,
+          "adds": {},
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": true
+        },
+        {
+          "id": "wall_map",
+          "display_name": "Wall Map",
+          "glb": "res://assets/models/rooms/guildmasters_table/wall_map.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 5,
+          "supplies": 0,
+          "adds": {},
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": true
+        },
+        {
+          "id": "portrait",
+          "display_name": "Portrait",
+          "glb": "res://assets/models/rooms/guildmasters_table/portrait.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 5,
+          "supplies": 0,
+          "adds": {},
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": true
+        }
+      ]
+    },
+    "bone_bunks": {
+      "pieces": [
+        {
+          "id": "bunk",
+          "display_name": "Bunk",
+          "glb": "res://assets/models/rooms/bone_bunks/bunk.glb",
+          "size": [
+            1,
+            2
+          ],
+          "coin": 20,
+          "supplies": 2,
+          "adds": {
+            "beds": 1
+          },
+          "required": true,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
+        },
+        {
+          "id": "footlocker",
+          "display_name": "Footlocker",
+          "glb": "res://assets/models/rooms/bone_bunks/footlocker.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 5,
+          "supplies": 0,
+          "adds": {},
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": true
+        },
+        {
+          "id": "candle_shelf",
+          "display_name": "Candle Shelf",
+          "glb": "res://assets/models/rooms/bone_bunks/candle_shelf.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 5,
+          "supplies": 0,
+          "adds": {},
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": true
+        }
+      ]
+    },
+    "cellar_kitchen": {
+      "pieces": [
+        {
+          "id": "hearth",
+          "display_name": "Hearth",
+          "glb": "res://assets/models/rooms/cellar_kitchen/hearth.glb",
+          "size": [
+            2,
+            1
+          ],
+          "coin": 30,
+          "supplies": 3,
+          "adds": {
+            "meals": 1
+          },
+          "required": true,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
+        },
+        {
+          "id": "trestle_table",
+          "display_name": "Trestle Table",
+          "glb": "res://assets/models/rooms/cellar_kitchen/trestle_table.glb",
+          "size": [
+            2,
+            1
+          ],
+          "coin": 15,
+          "supplies": 2,
+          "adds": {
+            "seats": 2
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
+        },
+        {
+          "id": "bench",
+          "display_name": "Bench",
+          "glb": "res://assets/models/rooms/cellar_kitchen/bench.glb",
+          "size": [
+            2,
+            1
+          ],
+          "coin": 10,
+          "supplies": 1,
+          "adds": {
+            "seats": 2
+          },
+          "required": false,
+          "needs": "trestle_table",
+          "build_seconds": 6,
+          "decor": false
+        }
+      ]
+    },
+    "lamp_cistern": {
+      "pieces": [
+        {
+          "id": "oil_tank",
+          "display_name": "Oil Tank",
+          "glb": "res://assets/models/rooms/lamp_cistern/oil_tank.glb",
+          "size": [
+            2,
+            2
+          ],
+          "coin": 60,
+          "supplies": 6,
+          "adds": {
+            "oil_cap": 200,
+            "stations": 1
+          },
+          "required": true,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
+        },
+        {
+          "id": "hand_pump",
+          "display_name": "Hand Pump",
+          "glb": "res://assets/models/rooms/lamp_cistern/hand_pump.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 25,
+          "supplies": 2,
+          "adds": {
+            "stations": 1
+          },
+          "required": false,
+          "needs": "oil_tank",
+          "build_seconds": 6,
+          "decor": false
+        },
+        {
+          "id": "oil_drum_rack",
+          "display_name": "Oil Drum Rack",
+          "glb": "res://assets/models/rooms/lamp_cistern/oil_drum_rack.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 15,
+          "supplies": 1,
+          "adds": {
+            "oil_cap": 50
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
+        }
+      ]
+    },
+    "fences_hoard": {
+      "pieces": [
+        {
+          "id": "chest_closed",
+          "display_name": "Closed Chest",
+          "glb": "res://assets/models/rooms/fences_hoard/chest_closed.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 15,
+          "supplies": 1,
+          "adds": {
+            "supplies_cap": 50,
+            "stations": 1
+          },
+          "required": true,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
+        },
+        {
+          "id": "crate_sacks",
+          "display_name": "Crate of Sacks",
+          "glb": "res://assets/models/rooms/fences_hoard/crate_sacks.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 10,
+          "supplies": 1,
+          "adds": {
+            "supplies_cap": 25
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
+        },
+        {
+          "id": "appraisal_cage",
+          "display_name": "Appraisal Cage",
+          "glb": "res://assets/models/rooms/fences_hoard/appraisal_cage.glb",
+          "size": [
+            2,
+            1
+          ],
+          "coin": 25,
+          "supplies": 2,
+          "adds": {
+            "stations": 1
+          },
+          "required": false,
+          "needs": "chest_closed",
+          "build_seconds": 6,
+          "decor": false
+        }
+      ]
+    }
+  },
+  "reason_texts": {
+    "unknown_piece": "Unknown furniture.",
+    "not_in_zone_type": "This piece does not belong in this zone.",
+    "zone_not_built": "Finish building the zone floor first.",
+    "out_of_zone": "Every part must be inside the zone.",
+    "overlap": "Something is already there.",
+    "needs_piece": "Needs a %s first.",
+    "cannot_afford": "Not enough Coin (%s).",
+    "cannot_afford_supplies": "Not enough Supplies (%s).",
+    "in_use": "In use: wait until the Runner leaves.",
+    "not_found": "No such furniture."
+  }
+}
