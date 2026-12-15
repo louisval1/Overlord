@@ -6,7 +6,8 @@ const TEXTS := {
 	"room_oil_stock": "Oil stored: %d / %d", "room_oil_cap": "Holds %d oil per tile",
 	"room_oil_inflow": "Refines %s oil per tile per day (%d Coin each)",
 	"room_supplies_stock": "Supplies: %d / %d", "room_supplies_cap": "Raises the cap by %d per tile (+%d here)",
-	"room_meal": "Each meal uses %d Supplies and takes %d s", "room_burn": "Burns %s oil per tile per day",
+	"room_meal": "Each meal uses %d Supplies and takes %d s", "room_station_oil": "Tended by Runners: +%d oil per shift (costs %d Coin)",
+	"room_station_supplies": "Sorted by Runners: +%d Supplies per shift (temporary)", "room_burn": "Burns %s oil per tile per day",
 	"income_header": "Income", "income_dig": "Coin +%d per dug cell", "income_hour": "Coin +%d per hour",
 	"income_wages": "Wages: %d per Runner at day change", "income_note": "note",
 	"tip_coin": "In: +%d dug, +%d hour. Out: wages %d, oil %d",
@@ -83,3 +84,10 @@ func test_tooltips_use_the_economy_numbers() -> void:
 	assert_str(RoomInfoText.resource_tooltip("supplies", economy, TEXTS, ctx)).is_equal("In: +10. Out: 1. Cap 50 + 25")
 	assert_str(RoomInfoText.resource_tooltip("oil", economy, TEXTS, ctx)).contains("Out: 0.5")
 	assert_str(RoomInfoText.resource_tooltip("bogus", economy, TEXTS, ctx)).is_equal("")
+
+
+func test_station_lines_come_from_station_data() -> void:
+	var cistern: Dictionary = _panel(&"lamp_cistern", Rect2i(0, 0, 2, 2), {})
+	assert_array(cistern["lines"]).contains(["Tended by Runners: +2 oil per shift (costs 1 Coin)"])
+	var hoard: Dictionary = _panel(&"fences_hoard", Rect2i(0, 0, 2, 2), {})
+	assert_array(hoard["lines"]).contains(["Sorted by Runners: +1 Supplies per shift (temporary)"])

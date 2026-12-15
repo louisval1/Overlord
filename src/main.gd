@@ -29,6 +29,7 @@ var _board: JobBoard
 var _priorities: JobPriorities
 var _jobs_config: JobsConfig
 var _staff: StaffController
+var _stations: StationService
 var _staff_panel: StaffPanel
 var _staff_view: StaffView
 var _overlay: DesignationOverlay
@@ -88,6 +89,8 @@ func _ready() -> void:
 	var economy_config: EconomyConfig = EconomyConfig.load_file()
 	var needs := Needs.new(staff_config, sim_config.ticks_per_day)
 	_staff.bind_needs(needs, _registry, room_catalog, staff_config, economy_config, sim_config)
+	_stations = StationService.new(_board, _registry, room_catalog, economy_config, _oil_store, _wallet)
+	_staff.bind_stations(_stations)
 	var lamp_oil := LampOil.new(economy_config, _registry, room_catalog, _oil_store, _wallet)
 	_economy = EconomyController.new(Payroll.new(staff_config, _wallet, _roster_service.roster),
 		lamp_oil,
@@ -100,6 +103,7 @@ func _ready() -> void:
 		"wage": staff_config.wage_of(&"runner"),
 		"eat_seconds": staff_config.eat_seconds,
 		"mine_supplies": _jobs_config.supplies_yield(&"mine"),
+		"oil_shift_yield": int(room_catalog.station_of(economy_config.cistern_room).get("yield_per_shift", 0)),
 		"kitchen_room": staff_config.kitchen_room,
 	})
 	_map_view.bind_dark(_lamp_oil, float(hud_values.get("dark_tint", 0.85)))
@@ -358,7 +362,8 @@ func _add_environment() -> void:
 ## difference, so it only lowers); --evidence-priority=type,level sets a level; --evidence-select-worker=ID selects that
 ## worker; --evidence-oil=N / --evidence-coin=N / --evidence-supplies=N set the
 ## stores (oil also runs one hourly lamp tick; set coin 0 first to stop inflow); --evidence-needs=food,rest,loyalty sets the selected Runner (use
-## after --evidence-select-worker). Applied in order. Ignored in normal play.
+## after --evidence-select-worker); --evidence-build=N builds N tiles of the
+## most recently placed room (never the last one, so it stays a foundation). Applied in order. Ignored in normal play.
 func _apply_evidence_args(args: PackedStringArray) -> void:
 	for arg: String in args:
 		if arg.begins_with("--evidence-rotate="):
@@ -423,6 +428,12 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			var pp: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if pp.size() == 2:
 				_priorities.set_level(StringName(pp[0]), StringName(pp[1]))
+		elif arg.begins_with("--evidence-build="):
+			var placed: Array[PlacedRoom] = _registry.rooms()
+			if not placed.is_empty():
+				var last: PlacedRoom = placed[placed.size() - 1]
+				for _i: int in mini(int(arg.get_slice("=", 1)), last.total_tiles() - 1):
+					last.build_tile()
 		elif arg.begins_with("--evidence-remove="):
 			var cell_parts: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if cell_parts.size() == 2:

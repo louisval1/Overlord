@@ -28,6 +28,8 @@ const MAP := "bbbbb\nsho.g\n"
 static func config_with_build() -> JobsConfig:
 	var data: Dictionary = JSON.parse_string(JOBS_JSON)
 	(data["types"] as Dictionary)["build"] = {"display_name": "Build", "kinds": {}, "supplies_yield": 0}
+	(data["types"] as Dictionary)["tend_cistern"] = {"display_name": "Tend Cistern", "default_level": "Low", "kinds": {}, "supplies_yield": 0}
+	(data["types"] as Dictionary)["sort_hoard"] = {"display_name": "Sort Hoard", "default_level": "Low", "kinds": {}, "supplies_yield": 0}
 	return JobsConfig.from_dict(data, "fixture")
 
 

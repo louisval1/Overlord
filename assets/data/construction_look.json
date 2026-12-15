@@ -1,0 +1,8 @@
+{
+  "_doc": "Foundation look (GT-05, design/gate-tuning.md D). An incomplete room is drawn as a translucent scaffold-tinted floor slab with a 'Building n/N' label. scaffold_tint = slab colour (hex); scaffold_alpha = opacity 0-1; label_format uses %d built and %d total; label_height = metres above the floor; label_color = hex.",
+  "scaffold_tint": "#C9A66B",
+  "scaffold_alpha": 0.4,
+  "label_format": "Building %d/%d",
+  "label_height": 0.9,
+  "label_color": "#F2E3B8"
+}

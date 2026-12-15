@@ -79,3 +79,46 @@ func test_dark_tint_applies_to_art_and_clears() -> void:
 	room.is_dark = false
 	lamp.room_relit.emit(room)
 	assert_bool(view.room_art_dark_overlay(room.id)).is_false()
+
+
+func test_foundation_has_no_prop_and_label_updates() -> void:
+	var view := _view(RoomCatalog.load_file())
+	var room := _registry.add_room(&"bone_bunks", Rect2i(0, 0, 2, 3), 0, false)
+	var node := view.room_node(room.id)
+	assert_bool(view.room_is_foundation(room.id)).is_true()
+	assert_bool(view.room_has_art(room.id)).is_false()
+	assert_bool(node.has_node("Art/Prop")).is_false()
+	assert_str(view.room_build_label(room.id)).is_equal("Building 0/6")
+	assert_float(view.foundation_alpha(room.id)).is_between(0.01, 0.99)
+	room.build_tile()
+	room.build_tile()
+	view._process(0.0)
+	assert_str(view.room_build_label(room.id)).is_equal("Building 2/6")
+
+
+func test_completion_swaps_in_floor_and_prop() -> void:
+	var view := _view(RoomCatalog.load_file())
+	var room := _registry.add_room(&"bone_bunks", Rect2i(0, 0, 2, 3), 0, false)
+	room.build_all()
+	assert_bool(view.room_is_foundation(room.id)).is_false()
+	assert_str(view.room_build_label(room.id)).is_equal("")
+	assert_bool(view.room_has_art(room.id)).is_true()
+	assert_object(view.room_node(room.id).get_node("Art/Prop")).is_not_null()
+	assert_object(view.room_node(room.id).get_node("Name")).is_not_null()
+
+
+func test_dark_tint_works_on_foundation_and_after_completion() -> void:
+	var catalog := RoomCatalog.load_file()
+	var view := _view(catalog)
+	var room := _registry.add_room(&"cellar_kitchen", Rect2i(0, 0, 3, 3), 0, false)
+	var config: EconomyConfig = EconomyConfig.load_file()
+	var lamp := LampOil.new(config, _registry, catalog, OilStore.new(config, _registry), Wallet.new(100, 5))
+	view.bind_dark(lamp, 0.85)
+	var lit: Color = ((view.room_node(room.id).get_node("Foundation") as MeshInstance3D).mesh as BoxMesh).material.albedo_color
+	room.is_dark = true
+	lamp.room_darkened.emit(room)
+	var dark: Color = ((view.room_node(room.id).get_node("Foundation") as MeshInstance3D).mesh as BoxMesh).material.albedo_color
+	assert_float(dark.r).is_less(lit.r)
+	assert_float(dark.a).is_equal_approx(lit.a, 0.001)
+	room.build_all()
+	assert_bool(view.room_art_dark_overlay(room.id)).is_true()

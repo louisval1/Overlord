@@ -18,7 +18,7 @@ func _init(config: JobsConfig) -> void:
 
 ## Level name of a type (default level if never set or type unknown).
 func level_of(type_id: StringName) -> StringName:
-	return _levels.get(type_id, _config.default_level())
+	return _levels.get(type_id, _config.default_level_of(type_id))
 
 
 ## Numeric order of a type's level (higher wins; 0 is Off).

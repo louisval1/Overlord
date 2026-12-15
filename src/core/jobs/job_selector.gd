@@ -69,7 +69,7 @@ static func _manhattan(a: Vector2i, b: Vector2i) -> int:
 ## walkable neighbour (dig, mine), or any walkable cell for a build job
 ## (room foundations are walkable floor, GT-04).
 static func _workable(job: Job, nav: NavGrid) -> bool:
-	if job.type_id == BuildJobs.TYPE_ID:
+	if job.is_floor_work():
 		return nav.is_walkable(job.cell)
 	return nav.is_frontier(job.cell)
 
@@ -78,6 +78,6 @@ static func _workable(job: Job, nav: NavGrid) -> bool:
 ## approach cell is the one before it). A build job whose cell the worker
 ## already stands on returns [from, from] so work starts at once.
 static func route_for(job: Job, nav: NavGrid, from: Vector2i) -> Array[Vector2i]:
-	if job.type_id == BuildJobs.TYPE_ID and from == job.cell and nav.is_walkable(from):
+	if job.is_floor_work() and from == job.cell and nav.is_walkable(from):
 		return [from, from] as Array[Vector2i]
 	return nav.route_to(job.cell, from)

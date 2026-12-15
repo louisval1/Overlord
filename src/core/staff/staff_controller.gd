@@ -46,6 +46,7 @@ var _announced: Dictionary = {} # job id -> true, those already sent as unreacha
 var _changed_cells: Array[Vector2i] = []
 var _map_dirty: bool = false
 var _seeker: NeedSeeking
+var _stations: StationService # shift yields (GT-07); null when not bound
 var _registry: RoomRegistry # build jobs raise built_tiles here (null until bind_needs)
 var _needs: Needs # work speed multiplier source (null until bind_needs)
 var _coin_per_dug_cell: int = 0 # TEMPORARY stub income (see economy.json)
@@ -81,6 +82,11 @@ func bind_needs(needs: Needs, registry: RoomRegistry, room_catalog: RoomCatalog,
 	_coin_per_dug_cell = economy.stub_coin_per_dug_cell
 	_seeker = NeedSeeking.new(needs, registry, room_catalog, _nav, _wallet, staff_config, economy,
 		sim_config.ticks_per_second, sim_config.ticks_per_day, _ticks_per_cell)
+
+
+## Binds the station service that applies a finished tend/sort shift (GT-07).
+func bind_stations(stations: StationService) -> void:
+	_stations = stations
 
 
 ## The need seeker (null until bind_needs).
@@ -235,7 +241,7 @@ func _handle_map_changes() -> void:
 	_changed_cells = []
 	for cell: Vector2i in cells:
 		var job: Job = _board.active_job_at(cell)
-		if job == null or job.type_id == BuildJobs.TYPE_ID or DigRules.can_dig(_map, _catalog, cell):
+		if job == null or job.is_floor_work() or DigRules.can_dig(_map, _catalog, cell):
 			continue
 		if job.status == Job.CLAIMED:
 			_free_worker(job.claimed_by)
@@ -349,6 +355,13 @@ func _finish(member: StaffMember, job: Job) -> void:
 		# Build job: one more tile of the room; the last one fires room_completed.
 		if _registry != null:
 			_registry.build_tile_at(job.cell)
+		_free_worker(member.id)
+		job_finished.emit(member.id, job)
+		return
+	if job.floor_work:
+		# Station shift (tend Cistern, sort Hoard): apply the yield, the service reposts.
+		if _stations != null:
+			_stations.apply_shift(job)
 		_free_worker(member.id)
 		job_finished.emit(member.id, job)
 		return

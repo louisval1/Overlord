@@ -29,6 +29,12 @@ static func room_panel(room: PlacedRoom, catalog: RoomCatalog, economy: EconomyC
 		lines.append(_t(texts, "room_supplies_cap") % [economy.supplies_cap_per_hoard_tile, economy.supplies_cap_per_hoard_tile * room.rect.get_area()])
 	elif id == StringName(ctx.get("kitchen_room", &"")):
 		lines.append(_t(texts, "room_meal") % [economy.meal_supplies, int(ctx.get("eat_seconds", 0))])
+	var station: Dictionary = catalog.station_of(id)
+	if not station.is_empty():
+		if station["resource"] == &"oil":
+			lines.append(_t(texts, "room_station_oil") % [int(station["yield_per_shift"]), economy.oil_price])
+		else:
+			lines.append(_t(texts, "room_station_supplies") % int(station["yield_per_shift"]))
 	lines.append(_t(texts, "room_burn") % String.num(economy.oil_burn_per_lit_tile_per_day))
 	if id == catalog.command_center_id():
 		lines.append("")
@@ -47,6 +53,9 @@ static func resource_tooltip(key: String, economy: EconomyConfig, texts: Diction
 			return _t(texts, "tip_coin") % [economy.stub_coin_per_dug_cell, economy.stub_coin_per_hour,
 				int(ctx.get("wage", 0)), economy.oil_price]
 		"oil":
+			if economy.oil_inflow_per_tile_per_day <= 0.0 and int(ctx.get("oil_shift_yield", 0)) > 0 and texts.has("tip_oil_tended"):
+				return _t(texts, "tip_oil_tended") % [int(ctx["oil_shift_yield"]), economy.oil_price,
+					String.num(economy.oil_burn_per_lit_tile_per_day)]
 			return _t(texts, "tip_oil") % [String.num(economy.oil_inflow_per_tile_per_day), economy.oil_price,
 				String.num(economy.oil_burn_per_lit_tile_per_day)]
 		"supplies":

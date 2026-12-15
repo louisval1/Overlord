@@ -15,7 +15,9 @@ var _events: Array[String] = []
 
 
 func before_test() -> void:
-	_config = EconomyConfig.load_file()
+	var data: Dictionary = DataFile.load_dict(EconomyConfig.PATH)
+	data["oil_inflow_per_tile_per_day"] = 20 # legacy refinery path (shipped value is 0 since GT-07)
+	_config = EconomyConfig.from_dict(data)
 	_registry = RoomRegistry.new()
 	_catalog = RoomCatalog.load_file()
 	_wallet = Wallet.new(0)

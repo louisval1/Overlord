@@ -100,7 +100,14 @@
         "prop": "res://assets/models/rooms/lamp_cistern/oil_tank.glb",
         "prop_scale": 1.0
       },
-      "purpose": "Stores lamp oil, which lights your rooms. Lit rooms burn it; dark rooms slow work."
+      "purpose": "Stores lamp oil, which lights your rooms. Lit rooms burn it; dark rooms slow work. Runners tend it to make oil.",
+      "station": {
+        "job_type": "tend_cistern",
+        "resource": "oil",
+        "tiles_per_station": 2,
+        "shift_seconds": 30,
+        "yield_per_shift": 2
+      }
     },
     "fences_hoard": {
       "color": "#5C6068",
@@ -124,7 +131,15 @@
         "prop": "res://assets/models/rooms/fences_hoard/chest_closed.glb",
         "prop_scale": 1.0
       },
-      "purpose": "Stores Supplies. Each tile raises how many Supplies you can hold."
+      "purpose": "Stores Supplies. Each tile raises how many Supplies you can hold. Runners sort it to make Supplies.",
+      "_station_doc": "TEMPORARY: Hoard sorting is a stand-in for M7 supply runs, like the stub Coin income.",
+      "station": {
+        "job_type": "sort_hoard",
+        "resource": "supplies",
+        "tiles_per_station": 2,
+        "shift_seconds": 30,
+        "yield_per_shift": 1
+      }
     },
     "cartographers_crypt": {
       "color": "#8FE3DA",
