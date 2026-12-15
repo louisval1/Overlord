@@ -33,7 +33,7 @@ Open `project.godot` in Godot 4.8 and press F5, or run the Godot console exe fro
 
 ## Tests performed
 - Automated: **150 gdUnit4 tests, all passing** (cloud, headless Godot 4.8, after
-  merging main). New in M2: 85, covering every placement rule and rule order, cost and
+  merging main). New in M2: 108 (42 at the end of M1), covering every placement rule and rule order, cost and
   refund rounding, dig rules per tile kind, drag directions, connectivity, wallet,
   place–remove cycles over 10 rooms, and real mouse-event flows in the main scene
   (dig a corridor, place Command Center for 270, barracks, remove with 45 refund,
