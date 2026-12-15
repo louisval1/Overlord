@@ -1,6 +1,6 @@
 # AR-048: Wall and door tier variants (extends AR-030 and AR-025; supersedes AR-046 and AR-047)
 
-- **Status:** draft, final list per `design/walls-and-doors.md` section 7 (waiting on Louis approving the open decisions in that file; none change the list except decision 4)
+- **Status:** in progress, final list per `design/walls-and-doors.md` section 7 (waiting on Louis approving the open decisions in that file; none change the list except decision 4)
 - **Priority:** P1. Needed by M4.5 (stories M45-S03 to S03f and S14). Placeholders (coloured slabs by tier) until it lands.
 - **Intended use:** The player hand-places walls and doors on cell edges in tiers. Each tier must be told apart at a glance from the isometric camera (cheap and weak to expensive and strong), and each state (closed, open, sealed, broken) must read clearly. Door modes (Auto, Open, Locked, Sealed) are shown with badges, not new models.
 - **Dimensions:** Door leaf 1 m wide, 2.6 m tall including frame, 0.15 m thick (secure 0.2 m, vault 0.35 m); wall pieces 1 m span, 2.6 m tall; thickness by tier below
@@ -46,4 +46,28 @@
 **Not requested (done in Godot or later):** damaged tint, ghost red and green tints, repair progress, the Locked state (closed mesh plus `badge_locked`). Later or cut, no art: jammed, portcullis, grate or arrow-slit panel, wide gate, hatch, burned or flooded. Per-tier foundation models and `wall_end` caps from AR-046 and AR-047 are dropped.
 
 ## Delivery
-(to be filled when delivered: file list, triangle counts, note whether `wall_brick_straight` reuses AR-025.)
+### Doors and shared foundation delivered
+
+Blender 5.3 exports and `model-preview.png` in `assets/models/doors/`.
+Run `tools/asset-pipeline/blender/doors.py` with factory startup for this set.
+The preview pairs each double leaf with its X mirror at ±0.5 m from the
+frame centre. The foundation stubs reach 0.5 m from floor level.
+AR-030 GLBs unchanged. Walls and icons remain pending.
+
+| File | Triangles |
+|---|---:|
+| barrier_foundation_1m.glb | 84 |
+| door_double_frame.glb | 452 |
+| door_double_leaf_broken.glb | 384 |
+| door_double_leaf_closed.glb | 576 |
+| door_double_leaf_open.glb | 632 |
+| door_double_leaf_sealed.glb | 1016 |
+| door_normal_broken.glb | 440 |
+| door_secure_broken.glb | 636 |
+| door_secure_closed.glb | 880 |
+| door_secure_open.glb | 936 |
+| door_secure_sealed.glb | 1320 |
+| door_vault_broken.glb | 1112 |
+| door_vault_closed.glb | 1032 |
+| door_vault_open.glb | 1088 |
+| hidden_door_frame_found.glb | 1344 |

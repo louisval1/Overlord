@@ -1,9 +1,10 @@
-"""AR-030. Run with Blender 5.3 -b --factory-startup -P doors.py."""
+"""AR-048 by default. Append -- legacy to rebuild AR-030 only. Run with Blender 5.3 -b --factory-startup -P doors.py."""
 import sys
 from math import pi, sin, cos, sqrt
 from pathlib import Path
 
 import bpy
+import bmesh
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -135,7 +136,7 @@ def merrow():
     box(0,0,.038,1.28,.48,.076,oxide)
 
 
-def preview():
+def preview(tiers=False):
     scene = bpy.context.scene
     scene.world = bpy.data.worlds.new("Cellar")
     scene.world.color = (.055,.049,.058)
@@ -147,6 +148,10 @@ def preview():
         bpy.ops.object.light_add(type='AREA',location=p)
         lamp = bpy.context.object
         lamp.data.energy,lamp.data.size,lamp.data.color = power,size,color
+        if tiers:
+            lamp.location *= 1.8
+            lamp.data.energy *= 4
+            lamp.data.size *= 1.6
         lamp.rotation_euler = (Vector((0,0,1))-lamp.location).to_track_quat('-Z','Y').to_euler()
     bpy.ops.object.camera_add(location=(8,8,9.25))
     scene.camera = bpy.context.object
@@ -157,6 +162,9 @@ def preview():
     scene.cycles.samples = 12
     scene.cycles.use_denoising = True
     scene.render.resolution_x,scene.render.resolution_y = 1344,1152
+    if tiers:
+        scene.camera.data.ortho_scale = 13.4
+        scene.render.resolution_x,scene.render.resolution_y = 1440,1680
     scene.render.resolution_percentage = 100
     scene.render.filepath = str(b.OUT/"model-preview.png")
     bpy.ops.render.render(write_still=True)
@@ -167,12 +175,250 @@ def place(name,column,row):
     b.export(name,((y-x)/sqrt(2),(y+x)/sqrt(2),0))
 
 
-for col,state in enumerate(("closed","open","sealed")):
-    door(state)
-    place("door_"+state,col-1,-1)
-for col,closed in enumerate((True,False)):
-    hidden(closed)
-    place("hidden_door_frame_"+("closed" if closed else "open"),col-1,1)
-merrow()
-place("merrow_door",1,1)
-preview()
+def legacy():
+    for col,state in enumerate(("closed","open","sealed")):
+        door(state)
+        place("door_"+state,col-1,-1)
+    for col,closed in enumerate((True,False)):
+        hidden(closed)
+        place("hidden_door_frame_"+("closed" if closed else "open"),col-1,1)
+    merrow()
+    place("merrow_door",1,1)
+    preview()
+
+
+# AR-048. The left hinge is +X when seen from Blender +Y.
+hemp = b.material("Frayed hemp", "B28C5D")
+steel = b.material("Worn iron", "626262")
+stone = b.material("Tintable stone", "999999")
+
+
+def frame(tier):
+    double = tier == "double"
+    vault = tier == "vault"
+    width = 2 if double else 1
+    depth = .3 if vault else .2 if not double else .15
+    trim = oxide if vault else wood if double else b.slate
+    box(0,0,2.4,width,depth,.4,trim)
+    box(0,0,2.51,width,depth+.032,.055,b.black)
+    for x in ([-.95,0,.95] if double else [-.45,.45]):
+        box(x,0,1.1,.1,depth,2.2,trim)
+        for z in (.12,2.08):
+            box(x,0,z,.1,depth+.04,.24,b.black)
+        b.panel(x,0,2.35,.1,.29,depth+.052,b.black,.024)
+        b.disc(x,0,2.36,.033,depth+.066,b.teal if vault else b.red,6)
+    for x in ([-.5,.5] if double else [0]):
+        b.panel(x,0,2.355,.58,.17,depth+.012,b.black,.06)
+        for j in (-1,0,1):
+            b.disc(x+j*.135,0,2.355,.049 if vault else .033,
+                   depth+.026,b.teal if vault else bronze if double else b.red,6)
+
+
+def timber(tier, state):
+    secure = tier == "secure"
+    broken = state == "broken"
+    d = .126 if secure else .086
+    for i in range(5):
+        x = .315-i*.15
+        if broken:
+            # Long grain tears leave a hanging hinge stile and jagged crown.
+            z = [.08,.52,1.51,1.89,2.04][i]
+            b.relief([(x-.071,z+.12),(x-.028,z),(x+.012,z+.19),
+                      (x+.052,z-.035),(x+.071,z+.06),(x+.071,2.18),
+                      (x-.071,2.18)],0,d,(wood,b.dark,b.oak)[i%3])
+        else:
+            b.panel(x,0,1.1,.144,2.16,d,(wood,b.dark,b.oak)[i%3],.009)
+        for f in signs:
+            if not broken or i < 2:
+                h = .71+i*.09
+                b.relief([(x-.04,h),(x-.015,h+.08),(x-.02,h+.56)],
+                         f*d/2,.003,wet)
+    for z in ((1.99,) if broken else (.26,1.08,1.94)):
+        w = .59 if broken else .77
+        x = .39-w/2
+        b.panel(x,0,z,w,.19 if secure else .109,d+.042,b.black,.035)
+        for j in range(4 if secure else 2):
+            u = .33-j*(w-.12)/(3 if secure else 1)
+            b.disc(u,0,z,.042 if secure else .026,d+.062,b.red if secure else bronze,6)
+    if secure:
+        for x in ([.295] if broken else [-.265,.295]):
+            b.panel(x,0,1.12 if broken else 1.1,.08,1.92 if broken else 2.14,.145,b.black,.02)
+    else:
+        for f in signs:
+            for j in range(3):
+                x = .19+j*.026
+                b.rod((x,f*.044,1.85),(x+.052,f*.044,2.105),.016,hemp)
+        if not broken:
+            b.panel(-.295,0,1.08,.106,.29,.137,b.black,.03)
+            b.disc(-.295,0,1.08,.045,.15,bronze,8)
+    if broken:
+        b.relief([(.155,1.07),(.385,1.21),(.385,1.4),(.155,1.23),
+                  (.085,1.04),(.035,.77)],0,d+.04,b.black)
+        b.disc(.3,0,1.25,.038,d+.063,b.red if secure else bronze,6)
+    if state == "sealed":
+        for f in signs:
+            box(0,f*.137,1.31,1,.074,.194,b.edge,.014)
+            for x in (-.31,.31):
+                b.panel(x,f*.143,1.31,.119,.36,.102,b.black,.028)
+                for z in (1.19,1.43):
+                    b.disc(x,f*.194,z,.032,.018,b.red,6)
+            b.panel(0,f*.18,1.31,.2,.197,.031,b.rust,.055)
+            b.disc(0,f*.2,1.31,.059,.02,b.red,8)
+
+
+def vault(broken):
+    b.panel(0,0,1.1,.78,2.16,.244,b.black,.062)
+    b.panel(0,0,1.1,.71,2.08,.27,oxide,.09)
+    b.panel(0,0,1.1,.455,1.8,.284,b.slate,.085)
+    for s in signs:
+        for i in range(7):
+            b.disc(s*.296,0,.25+i*.28,.036,.305,steel,6)
+        for z in (.39,1.81):
+            b.panel(s*.229,0,z,.32,.147,.303,b.edge,.032)
+            b.disc(s*.18,0,z,.048,.322,b.teal,6)
+    b.disc(0,0,1.1,.265,.304,b.black,12)
+    b.disc(0,0,1.1,.224,.319,b.teal,12)
+    b.disc(0,0,1.1,.17,.328,b.slate,12)
+    for i in range(3):
+        b.box(0,0,1.1,.44,.338,.034,steel,rot=b.Matrix.Rotation(i*pi/3,3,'Y'))
+    b.disc(0,0,1.1,.085,.35,oxide,8)
+    if broken:
+        for z in (.42,1.75):
+            b.rod((.31,0,z),(.46,.092,z+.06),.047,steel,6)
+
+
+def tier_door(tier,state):
+    if tier != "double":
+        frame(tier)
+    start = len(b.verts)
+    if tier == "vault":
+        vault(state == "broken")
+    else:
+        timber(tier,state)
+    if state in ("open","broken"):
+        for v in b.verts[start:]:
+            if state == "broken" and tier == "vault":
+                v.y -= .04*(2.18-v.z)
+                v.z -= .02
+            elif state == "broken":
+                v.z -= (.39-v.x)*.28
+            v.x,v.y = .21+v.y,.39-v.x
+            if state == "broken":
+                v.y += .14*(2.18-v.z) if tier == "vault" else .08
+            if tier != "vault":
+                v.x += .082 if tier == "secure" else .105
+        if state == "open":
+            for z in (.37,1.9):
+                box(.38,0,z,.12,.092,.166,b.edge,.015)
+        elif tier != "vault":
+            box(.387,.055,2.06,.108,.19,.167,b.edge,.015)
+
+
+    return start
+
+
+def found():
+    hidden(True)
+    for f in signs:
+        for x in (-.375,.375):
+            box(x,f*.093,.86,.028,.012,1.72,b.black)
+        for i in range(10):
+            def point(j):
+                return (.375*cos(j*pi/10),f*.094,1.71+.375*sin(j*pi/10))
+            b.rod(point(i),point(i+1),.014,b.black,4)
+        for i in range(3):
+            x = -.24+i*.064
+            b.relief([(x,1.22),(x+.034,1.27),(x+.093,1.53-i*.04)],
+                     f*.098,.009,hemp)
+        b.panel(-.253,f*.105,1.04,.142,.228,.04,b.black,.032)
+        b.rod((-.253,f*.122,1.02),(-.133,f*.17,1.18),.026,bronze)
+        b.disc(-.133,f*.17,1.18,.045,.058,b.teal,8)
+
+
+def foundation():
+    box(0,0,.075,1,.2,.15,stone,.022)
+    for x in (-.415,.415):
+        box(x,0,.325,.17,.18,.35,stone,.018)
+
+
+def deliver(name,col,row,slab_start=None):
+    # Preserve the grid pivot even for asymmetric, swung or detached leaves.
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(b.verts,[],b.faces)
+    mats = list(dict.fromkeys(b.colors))
+    for mat in mats:
+        mesh.materials.append(mat)
+    for poly,mat in zip(mesh.polygons,b.colors):
+        poly.material_index = mats.index(mat)
+    if name == "door_vault_broken":
+        # Cut the slab and its trim together so the bent surfaces stay aligned.
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        slab = set(list(bm.verts)[slab_start:])
+        edges = [e for e in bm.edges if all(v in slab for v in e.verts)]
+        faces = [f for f in bm.faces if all(v in slab for v in f.verts)]
+        bmesh.ops.bisect_plane(bm, geom=list(slab)+edges+faces, plane_co=(0,0,.78),
+                               plane_no=(0,0,1), dist=.00001)
+        for v in bm.verts:
+            if v.co.z < .78 and v in slab:
+                v.co.x -= .22*(.78-v.co.z)
+        bm.to_mesh(mesh)
+        bm.free()
+    mesh.update()
+    mesh.calc_loop_triangles()
+    print(name,len(mesh.loop_triangles),flush=True)
+    assert len(mesh.loop_triangles) < 1800
+    b.verts.clear()
+    b.faces.clear()
+    b.colors.clear()
+    bpy.ops.object.select_all(action='DESELECT')
+    obj = bpy.data.objects.new(name,mesh)
+    b.scene.collection.objects.link(obj)
+    obj.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=str(b.OUT/(name+".glb")),use_selection=True,
+                              export_yup=True,export_format='GLB',export_texcoords=False)
+    x,y = col*2.53,row*5.22
+    obj.location = ((y-x)/sqrt(2),(y+x)/sqrt(2),0)
+    return obj
+
+
+def tiers():
+    for row,tier in enumerate(("secure","vault","double")):
+        for col,state in enumerate(("closed","open","sealed","broken")):
+            if tier == "vault" and state == "sealed":
+                foundation()
+                deliver("barrier_foundation_1m",col-1.5,row-1.5)
+                continue
+            start = tier_door(tier,state)
+            prefix = "door_double_leaf_" if tier == "double" else "door_"+tier+"_"
+            obj = deliver(prefix+state,col-1.5,row-1.5,start)
+            if tier == "double":
+                if col == 0:
+                    frame("double")
+                    shared = deliver("door_double_frame",-1.15,1.5)
+                surround = shared.copy()
+                b.scene.collection.objects.link(surround)
+                surround.location = obj.location
+                other = obj.copy()
+                b.scene.collection.objects.link(other)
+                obj.location.x += .5
+                other.location.x -= .5
+                other.scale.x = -1
+    lintel()
+    start = len(b.verts)
+    timber("normal","broken")
+    for v in b.verts[start:]:
+        v.x,v.y = .425+v.y,.39-v.x
+        v.z -= v.y*.29
+        v.y += .14*(2.18-v.z)
+    box(.425,0,2.178,.1,.1,.12,b.black)
+    deliver("door_normal_broken",0,1.5)
+    found()
+    deliver("hidden_door_frame_found",1.15,1.5)
+    preview(True)
+
+
+if "legacy" in sys.argv:
+    legacy()
+else:
+    tiers()
