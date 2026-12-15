@@ -40,7 +40,7 @@ don't need a request; requests are for art that replaces them.
 | AR-042 | Lookout and order/capture poses (Runner rig is AR-028) | M4.5 | approved (delivered) |
 | AR-043 | Selection ring and in-world order markers (icons are AR-031) | M4.5 | approved (delivered) |
 | AR-044 | Prisoner portrait frames, silhouettes, outcome icons | M4.5 | approved (delivered) |
-| AR-048 | Wall and door tier variants and states (supersedes the AR-046/047 lists once Louis approves) | M4.5 | draft |
+| AR-048 | Wall and door tier variants and states (supersedes the AR-046/047 lists once Louis approves) | M4.5 | approved (delivered) |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 
@@ -106,3 +106,9 @@ All poses rest on Y = 0, origin at the feet, facing -Z; every piece is under 1.5
 | AR-035 | `assets/models/rooms/long_table/` long_table (3x1), chair_plain, lantern_stand, run_board (2 m wall board), floor_tile, wall pieces |
 
 Known: brick in all room and wall pieces reads slightly more orange than `#8A3B2E`; fix by tinting the brick material in-engine or in one later Blender pass for every script.
+
+## AR-048 walls and doors (approved 2026-12-15): where the files are
+
+- Doors: `assets/models/doors/` (new `door_secure_*`, `door_vault_*`, `door_normal_broken`, `door_double_frame` plus `door_double_leaf_*` per 1 m leaf, `hidden_door_frame_found`, and `barrier_foundation_1m`, a white untinted foundation slab 1 m x 0.5 m for the game to tint by tier). Older AR-030 doors stay (`door_closed/open/sealed` = normal tier). Open and broken states swing out to about 0.9 to 1.3 m depth, so their bounds are not centred; pivot is the hinge-side wall plane. The AR-030 `model-preview.png` was replaced by the door-set preview.
+- Walls: `assets/models/walls/` `wall_{timber,brick,reinforced,vault}_{straight,post,rubble}` (1 m span, 2.6 m tall; thickness 0.10, 0.12, 0.20, 0.30 m; posts about 0.3 m square; rubble 0.4 to 0.5 m tall).
+- Icons: `assets/ui/icons/barriers/` 5 door tiers, 4 wall tiers, 8 badges plus `atlas_barriers.png`.
