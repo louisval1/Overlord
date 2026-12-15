@@ -21,9 +21,11 @@ func test_locked_types_are_reported_locked_with_tier() -> void:
 
 func test_shipped_values() -> void:
 	var catalog := RoomsFixtures.rooms()
-	assert_vector(catalog.min_size(&"bone_bunks")).is_equal(Vector2i(2, 3))
-	assert_int(catalog.cost_per_tile(&"bone_bunks")).is_equal(15)
-	assert_int(catalog.cost_per_tile(&"lamp_cistern")).is_equal(40)
+	assert_vector(catalog.min_size(&"bone_bunks")).is_equal(Vector2i(2, 2))
+	assert_int(catalog.cost_per_tile(&"bone_bunks")).is_equal(5)
+	assert_int(catalog.cost_per_tile(&"lamp_cistern")).is_equal(5)
+	assert_int(catalog.cost_per_tile(&"guildmasters_table")).is_equal(10)
+	assert_int(catalog.supplies_per_tile(&"bone_bunks")).is_equal(0)
 	assert_str(catalog.display_name(&"cellar_kitchen")).is_equal("Cellar Kitchen")
 	assert_bool(catalog.is_unique(&"guildmasters_table")).is_true()
 	assert_bool(catalog.is_unique(&"fences_hoard")).is_false()

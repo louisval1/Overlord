@@ -23,7 +23,7 @@ func _rig() -> Rig:
 	rig.world.registry.add_room(&"guildmasters_table", Rect2i(1, 1, 3, 3), 0)
 	rig.service = ConstructionService.new(rig.world.map, rig.world.tiles, RoomCatalog.load_file(),
 		rig.world.registry, rig.world.wallet, 0.5, 1.0)
-	rig.oil = OilStore.new(rig.world.economy, rig.world.registry)
+	rig.oil = OilStore.new(rig.world.economy, rig.world.registry, rig.world.room_catalog)
 	rig.jobs = BuildJobs.new(rig.world.board, rig.world.registry, BUILD_SECONDS)
 	return rig
 
@@ -62,6 +62,8 @@ func test_two_runners_finish_2x2_cistern_and_oil_capacity_starts_at_completion()
 	# 4 tiles x 3 s / 2 Runners = 6 s of work, plus a short walk.
 	assert_int(ticks).is_greater_equal(6 * tps)
 	assert_int(ticks).is_less(10 * tps)
+	assert_float(rig.oil.capacity()).is_equal(0.0) # a zone gives nothing by itself
+	rig.world.place_furniture(room, &"oil_tank", CISTERN.position) # built furniture adds the capacity
 	assert_float(rig.oil.capacity()).is_equal(200.0)
 	assert_int(room.built_tiles).is_equal(4)
 	assert_int(_build_jobs(rig.world)).is_equal(0)

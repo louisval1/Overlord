@@ -1,5 +1,5 @@
 {
-  "_doc": "Furniture pieces per zone type. Spec: design/zones-and-furniture.md section 2. size [w,d] tiles; adds = what a BUILT piece contributes; needs = piece id that must already exist in the same zone; decor = looks only. reason_texts use %s for the first argument where present.",
+  "_doc": "Furniture pieces per zone type. Spec: design/zones-and-furniture.md section 2. size [w,d] tiles; adds = what a BUILT piece contributes; needs = piece id that must already exist in the same zone; decor = looks only. reason_texts use %s for the first argument where present. missing_text = red panel line while this required piece is not built. adds keys oil_cap, supplies_cap and stations feed the oil store, Supplies cap and tending/sorting job slots.",
   "zone_types": {
     "guildmasters_table": {
       "pieces": [
@@ -19,7 +19,8 @@
           "required": true,
           "needs": "",
           "build_seconds": 6,
-          "decor": false
+          "decor": false,
+          "missing_text": "No map table: place one"
         },
         {
           "id": "chair",
@@ -89,7 +90,8 @@
           "required": true,
           "needs": "",
           "build_seconds": 6,
-          "decor": false
+          "decor": false,
+          "missing_text": "No bunk: place one"
         },
         {
           "id": "footlocker",
@@ -143,7 +145,8 @@
           "required": true,
           "needs": "",
           "build_seconds": 6,
-          "decor": false
+          "decor": false,
+          "missing_text": "No hearth: place one"
         },
         {
           "id": "trestle_table",
@@ -202,7 +205,8 @@
           "required": true,
           "needs": "",
           "build_seconds": 6,
-          "decor": false
+          "decor": false,
+          "missing_text": "No oil tank: place one"
         },
         {
           "id": "hand_pump",
@@ -261,7 +265,8 @@
           "required": true,
           "needs": "",
           "build_seconds": 6,
-          "decor": false
+          "decor": false,
+          "missing_text": "No chest: place one"
         },
         {
           "id": "crate_sacks",

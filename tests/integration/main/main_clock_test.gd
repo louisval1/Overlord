@@ -94,6 +94,7 @@ func test_main_wires_roster_service_with_three_candidates() -> void:
 	var main: Node = runner.scene()
 	assert_int(main._roster_service.pool.count()).is_equal(3)
 	var spawn: Vector2i = main._construction.spawn_cell
+	MainTableHelper.place_table_and_map_table(main)
 	var result: Dictionary = main._roster_service.roster.hire(main._roster_service.pool.candidates()[0])
 	assert_bool(result["ok"]).is_true()
 	assert_vector((result["member"] as StaffMember).cell).is_equal(spawn)

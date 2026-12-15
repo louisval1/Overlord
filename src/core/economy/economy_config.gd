@@ -16,8 +16,6 @@ var unfinished_refund_rate: float = 1.0
 var start_supplies: int = 30
 ## Supplies cap with no Hoard.
 var supplies_cap_base: int = 50
-## Extra Supplies cap per Hoard tile.
-var supplies_cap_per_hoard_tile: int = 25
 ## Room type whose tiles raise the Supplies cap.
 var hoard_room: StringName = &"fences_hoard"
 ## Supplies one meal costs.
@@ -26,8 +24,6 @@ var meal_supplies: int = 1
 var cistern_room: StringName = &"lamp_cistern"
 ## Lamp oil stock at the start (clamped to capacity).
 var oil_start: float = 100.0
-## Oil capacity per Cistern tile.
-var oil_capacity_per_tile: float = 50.0
 ## Oil bought per Cistern tile per day.
 var oil_inflow_per_tile_per_day: float = 20.0
 ## Oil burned per lit room tile per day.
@@ -63,12 +59,10 @@ static func from_dict(data: Dictionary, source: String = PATH) -> EconomyConfig:
 		c.unfinished_refund_rate = clampf(float(unfinished), 0.0, 1.0)
 	c.start_supplies = _int(data, "start_supplies", c.start_supplies, 0, source)
 	c.supplies_cap_base = _int(data, "supplies_cap_base", c.supplies_cap_base, 0, source)
-	c.supplies_cap_per_hoard_tile = _int(data, "supplies_cap_per_hoard_tile", c.supplies_cap_per_hoard_tile, 0, source)
 	c.hoard_room = _id(data, "hoard_room", c.hoard_room, source)
 	c.meal_supplies = _int(data, "meal_supplies", c.meal_supplies, 0, source)
 	c.cistern_room = _id(data, "cistern_room", c.cistern_room, source)
 	c.oil_start = _num(data, "oil_start", c.oil_start, 0.0, source)
-	c.oil_capacity_per_tile = _num(data, "oil_capacity_per_tile", c.oil_capacity_per_tile, 0.0, source)
 	c.oil_inflow_per_tile_per_day = _num(data, "oil_inflow_per_tile_per_day", c.oil_inflow_per_tile_per_day, 0.0, source)
 	c.oil_burn_per_lit_tile_per_day = _num(data, "oil_burn_per_lit_tile_per_day", c.oil_burn_per_lit_tile_per_day, 0.0, source)
 	c.oil_price = _int(data, "oil_price", c.oil_price, 0, source)

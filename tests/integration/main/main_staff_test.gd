@@ -22,6 +22,7 @@ func test_hired_worker_digs_a_designated_drag() -> void:
 	await runner.simulate_frames(5)
 	var main: Node = runner.scene()
 	assert_str(String(main._construction.dig_mode)).is_equal("designate")
+	MainTableHelper.place_table_and_map_table(main)
 	var service: RosterService = main.debug_roster_service()
 	for _i: int in 3:
 		var result: Dictionary = service.roster.hire(service.pool.candidates()[0])

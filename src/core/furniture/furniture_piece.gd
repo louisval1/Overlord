@@ -17,6 +17,8 @@ var required: bool = false
 ## Piece id that must already exist in the same zone ("" = none).
 var needs: StringName = &""
 var build_seconds: float = 6.0
+## Panel text shown (red) while a required piece is not built, e.g. "No oil tank: place one".
+var missing_text: String = ""
 ## Looks only.
 var decor: bool = false
 
@@ -43,5 +45,6 @@ static func from_dict(zone: StringName, d: Dictionary) -> FurniturePiece:
 	piece.required = bool(d.get("required", false))
 	piece.needs = StringName(String(d.get("needs", "")))
 	piece.build_seconds = maxf(float(d.get("build_seconds", 6.0)), 0.0)
+	piece.missing_text = String(d.get("missing_text", ""))
 	piece.decor = bool(d.get("decor", false))
 	return piece

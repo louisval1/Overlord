@@ -5,6 +5,7 @@ extends CanvasLayer
 
 var _info_title: Label
 var _info_body: Label
+var _info_warning: Label # red "missing required piece" line above the room panel body
 var _wallet: Wallet
 var _resource_labels: Dictionary = {}
 var _tools: ToolController
@@ -230,7 +231,12 @@ func show_cell(info: CellInfo) -> void:
 	if info.room != null and info.worker == null and _economy != null:
 		var panel: Dictionary = RoomInfoText.room_panel(info.room, _room_catalog, _economy, _texts, _live_ctx(info.room))
 		_info_title.text = String(panel["title"])
-		_info_body.text = "\n".join(panel["lines"] as PackedStringArray)
+		var body: PackedStringArray = panel["lines"] as PackedStringArray
+		if _info_warning != null and String(panel["warning"]) != "":
+			body = body.slice(1) # the red warning label shows it first
+		_info_body.text = "\n".join(body)
+		_info_warning.text = String(panel["warning"])
+		_info_warning.visible = _info_warning.text != ""
 		return
 	if info.worker != null:
 		_info_title.text = info.worker.display_name
@@ -249,6 +255,7 @@ func show_cell(info: CellInfo) -> void:
 	lines.append("Walkable: %s" % ("no" if info.solid else "yes"))
 	lines.append("Diggable: %s" % ("yes" if info.diggable else "no"))
 	_info_body.text = "\n".join(lines)
+	_info_warning.visible = false
 
 
 func _live_ctx(room: PlacedRoom) -> Dictionary:
@@ -288,6 +295,7 @@ func _text(key: String) -> String:
 func clear_selection() -> void:
 	_info_title.text = "Nothing selected"
 	_info_body.text = "Click a tile to inspect it."
+	_info_warning.visible = false
 
 
 func _on_tool_changed(tool: ToolController.Tool) -> void:
@@ -514,6 +522,10 @@ func _build_info_panel() -> Control:
 	_info_title = _label("", UiPalette.AMBER)
 	_info_title.add_theme_font_size_override("font_size", 18)
 	column.add_child(_info_title)
+	_info_warning = _label("", PLACE_BAD_COLOR)
+	_info_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info_warning.visible = false
+	column.add_child(_info_warning)
 	_info_body = _label("", UiPalette.TEXT)
 	_info_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info_body.custom_minimum_size = Vector2(238, 0)
