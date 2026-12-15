@@ -8,7 +8,7 @@
     "hire": "Hire",
     "candidate_line": "%s    Skill %.2f    Fee %d",
     "jobs_hint": "Higher priority work is picked up first. Off means nobody takes it.",
-    "roster_title": "Roster (%d / %d)",
+    "roster_title": "Crew %d / %d",
     "roster_empty": "No staff hired yet",
     "roster_line": "%s    %s",
     "state_idle": "Idle",

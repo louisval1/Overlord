@@ -1,15 +1,17 @@
 {
-  "_doc": "Room types. min_size is an orientation-free [w, d] pair (2x3 also accepts 3x2). cost_per_tile in coin. tier/unlocked: locked types exist as a data hook for later milestones. color = placeholder slab colour (art palette tints). command_center_id names the unique, non-removable first room. reason_texts are the player-facing placement failure messages (%d placeholders: too_small = min width, min depth; cannot_afford = cost). art = glTF models: floor (stretched to the room rect, rotated 90 degrees for portrait), footprint [w,d] of that floor model, prop (one signature piece at the rect centre), prop_scale. Types without art, or whose models fail to load, draw the colour slab. purpose = one plain-English line for the room info panel; slot_label = what the room's slots are called (Beds, Seats).",
+  "_doc": "Room types. min_size / optional max_size are orientation-free [w, d] pairs (2x3 also accepts 3x2; max_size 0 or absent = unlimited). cost_per_tile in coin; supplies_per_tile = Supplies also paid per tile (up front; refunded like coin). tier/unlocked: locked types exist as a data hook for later milestones. color = placeholder slab colour (art palette tints). command_center_id names the unique, non-removable first room. reason_texts are the player-facing placement failure messages (%d placeholders: too_small = min width, min depth; cannot_afford = cost, cannot_afford_supplies = Supplies needed). art = glTF models: floor (stretched to the room rect, rotated 90 degrees for portrait), footprint [w,d] of that floor model, prop (one signature piece at the rect centre), prop_scale. Types without art, or whose models fail to load, draw the colour slab. purpose = one plain-English line for the room info panel; size_rule = one line on what a bigger room gives; {slot_tiles} {station_tiles} {oil_cap} {supplies_cap} {crew} are filled in from data. slot_label = what the room's slots are called (Beds, Seats).",
   "command_center_id": "guildmasters_table",
   "types": {
     "guildmasters_table": {
       "color": "#F2A541",
       "display_name": "Guildmaster's Table",
+      "max_size": [3, 3],
       "min_size": [
         3,
         3
       ],
       "cost_per_tile": 30,
+      "supplies_per_tile": 1,
       "unique": true,
       "tier": 0,
       "unlocked": true,
@@ -24,6 +26,7 @@
         "prop": "res://assets/models/rooms/guildmasters_table/map_table.glb",
         "prop_scale": 1.0
       },
+      "size_rule": "Fixed size: exactly 3 x 3.",
       "purpose": "Your command post. Runners are hired and paid from here. It cannot be removed."
     },
     "bone_bunks": {
@@ -35,6 +38,7 @@
         3
       ],
       "cost_per_tile": 15,
+      "supplies_per_tile": 1,
       "unique": false,
       "tier": 0,
       "unlocked": true,
@@ -47,8 +51,11 @@
           3
         ],
         "prop": "res://assets/models/rooms/bone_bunks/bunk.glb",
+        "prop_per_slot": true,
+        "prop_slot_yaw": 90,
         "prop_scale": 1.0
       },
+      "size_rule": "+1 bed per {slot_tiles} tiles",
       "purpose": "Tired Runners sleep here to refill Rest. Needs 2 tiles per bed.",
       "slot_label": "Beds"
     },
@@ -61,6 +68,7 @@
         3
       ],
       "cost_per_tile": 20,
+      "supplies_per_tile": 1,
       "unique": false,
       "tier": 0,
       "unlocked": true,
@@ -73,8 +81,10 @@
           3
         ],
         "prop": "res://assets/models/rooms/cellar_kitchen/trestle_table.glb",
+        "prop_per_slot": true,
         "prop_scale": 1.0
       },
+      "size_rule": "+1 seat per {slot_tiles} tiles",
       "purpose": "Hungry Runners eat here, using Supplies. Needs 2 tiles per seat.",
       "slot_label": "Seats"
     },
@@ -86,6 +96,7 @@
         2
       ],
       "cost_per_tile": 40,
+      "supplies_per_tile": 2,
       "unique": false,
       "tier": 0,
       "unlocked": true,
@@ -100,6 +111,7 @@
         "prop": "res://assets/models/rooms/lamp_cistern/oil_tank.glb",
         "prop_scale": 1.0
       },
+      "size_rule": "+{oil_cap} oil capacity per tile, +1 tending station per {station_tiles} tiles",
       "purpose": "Stores lamp oil, which lights your rooms. Lit rooms burn it; dark rooms slow work. Runners tend it to make oil.",
       "station": {
         "job_type": "tend_cistern",
@@ -117,6 +129,7 @@
         2
       ],
       "cost_per_tile": 10,
+      "supplies_per_tile": 1,
       "unique": false,
       "tier": 0,
       "unlocked": true,
@@ -131,6 +144,7 @@
         "prop": "res://assets/models/rooms/fences_hoard/chest_closed.glb",
         "prop_scale": 1.0
       },
+      "size_rule": "+{supplies_cap} Supplies cap per tile, +1 sorting station per {station_tiles} tiles",
       "purpose": "Stores Supplies. Each tile raises how many Supplies you can hold. Runners sort it to make Supplies.",
       "_station_doc": "TEMPORARY: Hoard sorting is a stand-in for M7 supply runs, like the stub Coin income.",
       "station": {
@@ -149,6 +163,7 @@
         3
       ],
       "cost_per_tile": 25,
+      "supplies_per_tile": 1,
       "unique": false,
       "tier": 1,
       "unlocked": false,
@@ -164,6 +179,7 @@
         3
       ],
       "cost_per_tile": 25,
+      "supplies_per_tile": 1,
       "unique": false,
       "tier": 1,
       "unlocked": false,
@@ -179,6 +195,7 @@
         3
       ],
       "cost_per_tile": 35,
+      "supplies_per_tile": 1,
       "unique": false,
       "tier": 1,
       "unlocked": false,
@@ -194,10 +211,12 @@
     "not_dug": "All tiles must be dug floor.",
     "overlap": "Tiles are already part of another room.",
     "too_small": "Too small: needs at least %d x %d.",
+    "too_big": "Too big: at most %d x %d.",
     "table_exists": "There is already a Guildmaster's Table.",
     "no_table": "Build the Guildmaster's Table first.",
     "not_connected": "Must connect to the Guildmaster's Table by floor.",
     "cannot_afford": "Not enough coin: costs %d.",
+    "cannot_afford_supplies": "Not enough Supplies: needs %d.",
     "not_removable": "This room cannot be removed.",
     "blocked_by_worker": "A Runner is standing there.",
     "unknown_room": "No such room."

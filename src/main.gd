@@ -78,6 +78,7 @@ func _ready() -> void:
 	_hud.bind_clock(_clock, sim_config.speed_labels)
 	var staff_config: StaffConfig = StaffConfig.load_file()
 	_roster_service = RosterService.new(staff_config, _wallet, _clock, _construction.spawn_cell)
+	_roster_service.roster.table_tiles_source = _complete_table_tiles
 	_nav = NavGrid.new(_map, Walkability.new(_map, _catalog, _registry, room_catalog))
 	_jobs_config = JobsConfig.load_file()
 	_board = JobBoard.new()
@@ -105,6 +106,7 @@ func _ready() -> void:
 		"mine_supplies": _jobs_config.supplies_yield(&"mine"),
 		"oil_shift_yield": int(room_catalog.station_of(economy_config.cistern_room).get("yield_per_shift", 0)),
 		"kitchen_room": staff_config.kitchen_room,
+		"crew_per_table_tile": staff_config.crew_per_table_tile,
 	})
 	_map_view.bind_dark(_lamp_oil, float(hud_values.get("dark_tint", 0.85)))
 	_overlay = DesignationOverlay.new()
@@ -139,6 +141,12 @@ func _ready() -> void:
 	_tools.cell_selected.connect(_on_cell_selected)
 	_tools.selection_cleared.connect(_on_selection_cleared)
 	_apply_evidence_args(OS.get_cmdline_user_args())
+
+
+## Tiles of the complete Guildmaster's Table (0 when none) for the roster cap.
+func _complete_table_tiles() -> int:
+	var tables: Array[PlacedRoom] = _registry.complete_rooms_of_type(_service.room_catalog().command_center_id())
+	return 0 if tables.is_empty() else tables[0].total_tiles()
 
 
 ## Drives the sim clock; ticks go out as the clock's `tick` signal.
@@ -362,7 +370,7 @@ func _add_environment() -> void:
 ## difference, so it only lowers); --evidence-priority=type,level sets a level; --evidence-select-worker=ID selects that
 ## worker; --evidence-oil=N / --evidence-coin=N / --evidence-supplies=N set the
 ## stores (oil also runs one hourly lamp tick; set coin 0 first to stop inflow); --evidence-needs=food,rest,loyalty sets the selected Runner (use
-## after --evidence-select-worker); --evidence-build=N builds N tiles of the
+## after --evidence-select-worker); --evidence-complete finishes every placed room; --evidence-build=N builds N tiles of the
 ## most recently placed room (never the last one, so it stays a foundation). Applied in order. Ignored in normal play.
 func _apply_evidence_args(args: PackedStringArray) -> void:
 	for arg: String in args:
@@ -436,6 +444,9 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 				var last: PlacedRoom = placed[placed.size() - 1]
 				for _i: int in mini(int(arg.get_slice("=", 1)), last.total_tiles() - 1):
 					last.build_tile()
+		elif arg == "--evidence-complete":
+			for done: PlacedRoom in _registry.rooms():
+				done.build_all()
 		elif arg.begins_with("--evidence-remove="):
 			var cell_parts: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if cell_parts.size() == 2:

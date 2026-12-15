@@ -73,7 +73,18 @@ func cost_per_tile(id: StringName) -> int:
 	return int(_def(id).get("cost_per_tile", 0))
 
 
+## Supplies per tile paid on placement (0 for unknown types or when absent).
+func supplies_per_tile(id: StringName) -> int:
+	return maxi(int(_def(id).get("supplies_per_tile", 0)), 0)
+
+
 ## Minimum size as an orientation-free pair (0, 0 for unknown types).
+## Largest allowed [w, d] (orientation-free), or Vector2i.ZERO when unlimited.
+func max_size(id: StringName) -> Vector2i:
+	var pair: Array = _def(id).get("max_size", [0, 0])
+	return Vector2i(int(pair[0]), int(pair[1]))
+
+
 func min_size(id: StringName) -> Vector2i:
 	var pair: Array = _def(id).get("min_size", [0, 0])
 	if pair.size() != 2:
@@ -131,6 +142,13 @@ func purpose(id: StringName) -> String:
 	return String(_def(id).get("purpose", ""))
 
 
+## Raw size-rule template of the type ("" if none): what a bigger room gives.
+## Tokens {slot_tiles} {station_tiles} {oil_cap} {supplies_cap} {crew} are
+## filled by RoomInfoText.size_rule.
+func size_rule(id: StringName) -> String:
+	return String(_def(id).get("size_rule", ""))
+
+
 ## Station block of the type (rooms.json "station"): {job_type, resource,
 ## tiles_per_station, shift_seconds, yield_per_shift}. Empty if the type has
 ## no valid station.
@@ -158,7 +176,7 @@ func slot_label(id: StringName) -> String:
 
 
 ## Art block of the type: {floor: String, footprint: Vector2, prop: String,
-## prop_scale: float}. Empty when the type has no valid art block.
+## prop_scale: float, prop_per_slot: bool, prop_slot_yaw: float (degrees)}. Empty when the type has no valid art block.
 func art_of(id: StringName) -> Dictionary:
 	var art: Variant = _def(id).get("art")
 	if typeof(art) != TYPE_DICTIONARY:
@@ -173,7 +191,21 @@ func art_of(id: StringName) -> Dictionary:
 		"footprint": Vector2(float(fp[0]), float(fp[1])),
 		"prop": String((art as Dictionary).get("prop", "")),
 		"prop_scale": float((art as Dictionary).get("prop_scale", 1.0)),
+		"prop_per_slot": bool((art as Dictionary).get("prop_per_slot", false)),
+		"prop_slot_yaw": float((art as Dictionary).get("prop_slot_yaw", 0.0)),
 	}
+
+
+## Bed/seat cells of a room: the first cell of each tiles_per_slot group, row
+## order. Shared by seat reservation and the per-slot props in the map view.
+func slot_cells(room: PlacedRoom) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var per: int = tiles_per_slot(room.type_id)
+	var width: int = room.rect.size.x
+	for i: int in room.rect.get_area() / per:
+		var idx: int = i * per
+		out.append(room.rect.position + Vector2i(idx % width, idx / width))
+	return out
 
 
 func _def(id: StringName) -> Dictionary:

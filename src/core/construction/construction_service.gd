@@ -65,11 +65,17 @@ func try_place(type_id: StringName, rect: Rect2i) -> PlacementResult:
 		result.reason = &"cannot_afford"
 		result.text = _room_catalog.reason_text(&"cannot_afford", [result.cost])
 		return result
-	room_placed.emit(_registry.add_room(type_id, rect, result.cost, false)) # starts as a foundation (GT-03)
+	if not _wallet.spend_supplies(result.supplies_cost):
+		_wallet.credit(result.cost) # roll back the Coin: placement is atomic
+		result.ok = false
+		result.reason = &"cannot_afford_supplies"
+		result.text = _room_catalog.reason_text(&"cannot_afford_supplies", [result.supplies_cost])
+		return result
+	room_placed.emit(_registry.add_room(type_id, rect, result.cost, false, result.supplies_cost)) # starts as a foundation (GT-03)
 	return result
 
 
-## Removes a room and credits floor(rate x price paid). Returns
+## Removes a room and credits floor(rate x price paid) Coin and floor(rate x Supplies paid) Supplies. Returns
 ## {ok, reason, refund, text}; text is the player-facing reason ("" when ok).
 func try_remove(room_id: int) -> Dictionary:
 	var check: Dictionary = RemovalRules.can_remove(room_id, _registry, _room_catalog)
@@ -77,8 +83,10 @@ func try_remove(room_id: int) -> Dictionary:
 		var reason: StringName = check["reason"]
 		return {"ok": false, "reason": reason, "refund": 0, "text": _room_catalog.reason_text(reason)}
 	var room: PlacedRoom = _registry.get_room(room_id)
-	var refund: int = RoomCost.refund_of(room.price_paid, _refund_rate if room.is_complete() else _unfinished_refund_rate)
+	var rate: float = _refund_rate if room.is_complete() else _unfinished_refund_rate
+	var refund: int = RoomCost.refund_of(room.price_paid, rate)
 	_registry.remove_room(room_id)
 	_wallet.credit(refund)
+	_wallet.credit_supplies(RoomCost.refund_of(room.supplies_paid, rate)) # clamped to the cap
 	room_removed.emit(room, refund)
 	return {"ok": true, "reason": &"", "refund": refund, "text": ""}

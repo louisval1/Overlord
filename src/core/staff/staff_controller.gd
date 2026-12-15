@@ -50,6 +50,7 @@ var _stations: StationService # shift yields (GT-07); null when not bound
 var _registry: RoomRegistry # build jobs raise built_tiles here (null until bind_needs)
 var _needs: Needs # work speed multiplier source (null until bind_needs)
 var _coin_per_dug_cell: int = 0 # TEMPORARY stub income (see economy.json)
+var _economy: EconomyConfig # rock Supplies (supplies_per_soft_rock / hard_rock); null until bind_needs
 var _tick_count: int = 0
 var _next_select_id: int = 0 # round-robin cursor: lowest worker id served next
 
@@ -80,6 +81,7 @@ func bind_needs(needs: Needs, registry: RoomRegistry, room_catalog: RoomCatalog,
 	_needs = needs
 	_registry = registry
 	_coin_per_dug_cell = economy.stub_coin_per_dug_cell
+	_economy = economy
 	_seeker = NeedSeeking.new(needs, registry, room_catalog, _nav, _wallet, staff_config, economy,
 		sim_config.ticks_per_second, sim_config.ticks_per_day, _ticks_per_cell)
 
@@ -378,7 +380,10 @@ func _finish(member: StaffMember, job: Job) -> void:
 		return
 	var kind: StringName = DigRules.result_kind(_map, _catalog, job.cell, _dug_kind)
 	if kind != &"":
+		var dug_from: StringName = _map.get_kind(job.cell)
 		_map.set_kind(job.cell, kind)
+		if _economy != null:
+			_wallet.credit_supplies(_economy.supplies_for_dug(dug_from)) # rock feeds room building
 		# TEMPORARY stub income until M7 supply runs land (economy.json stub_coin_per_dug_cell).
 		_wallet.credit(_coin_per_dug_cell)
 	_wallet.credit_supplies(_jobs_config.supplies_yield(job.type_id))

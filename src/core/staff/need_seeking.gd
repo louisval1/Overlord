@@ -63,14 +63,7 @@ func occupied(room_id: int) -> int:
 
 ## Bed/seat cells of a room: the first cell of each tiles_per_slot group, row order.
 func slot_cells(room: PlacedRoom) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	var per: int = _room_catalog.tiles_per_slot(room.type_id)
-	var n: int = slots(room)
-	var width: int = room.rect.size.x
-	for i: int in n:
-		var idx: int = i * per
-		out.append(room.rect.position + Vector2i(idx % width, idx / width))
-	return out
+	return _room_catalog.slot_cells(room)
 
 
 ## Cell reserved by a member in a room, or null-like (-1,-1) when none.

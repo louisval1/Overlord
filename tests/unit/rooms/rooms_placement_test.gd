@@ -98,6 +98,26 @@ func test_cannot_afford() -> void:
 	assert_bool(RoomsFixtures.validate(&"cellar_kitchen", RECT, _open(), RoomsFixtures.registry_with_cc(), 180).ok).is_true()
 
 
+func test_cannot_afford_supplies() -> void:
+	# cellar_kitchen 3x3 = 9 tiles x 1 Supplies/tile (rooms.json supplies_per_tile).
+	var registry := RoomsFixtures.registry_with_cc()
+	var short := RoomsFixtures.validate(&"cellar_kitchen", RECT, _open(), registry, 100000, 8)
+	assert_str(_reason(short)).is_equal("cannot_afford_supplies")
+	assert_str(short.text).is_equal("Not enough Supplies: needs 9.")
+	assert_int(short.supplies_cost).is_equal(9)
+	assert_bool(RoomsFixtures.validate(&"cellar_kitchen", RECT, _open(), registry, 100000, 9).ok).is_true()
+
+
+func test_order_cannot_afford_coin_beats_supplies() -> void:
+	var result := RoomsFixtures.validate(&"cellar_kitchen", RECT, _open(), RoomsFixtures.registry_with_cc(), 0, 0)
+	assert_str(_reason(result)).is_equal("cannot_afford")
+
+
+func test_order_overlap_beats_cannot_afford_supplies() -> void:
+	var result := RoomsFixtures.validate(&"fences_hoard", Rect2i(2, 2, 2, 2), _open(), RoomsFixtures.registry_with_cc(), 100000, 0)
+	assert_str(_reason(result)).is_equal("overlap")
+
+
 func test_order_not_dug_beats_too_small() -> void:
 	var map := RoomsFixtures.map_of(RoomsFixtures.SPLIT_MAP)
 	var result := RoomsFixtures.validate(&"cellar_kitchen", Rect2i(5, 0, 2, 1), map, RoomsFixtures.registry_with_cc())
@@ -120,3 +140,9 @@ func test_same_rect_valid_for_every_drag_direction() -> void:
 		var result := RoomsFixtures.validate(&"cellar_kitchen", rect, map, registry)
 		assert_bool(result.ok).is_true()
 		assert_int(result.cost).is_equal(180)
+
+
+func test_guildmasters_table_cannot_be_bigger_than_3x3() -> void:
+	var catalog: RoomCatalog = RoomCatalog.load_file()
+	assert_int(catalog.max_size(&"guildmasters_table").x).is_equal(3)
+	assert_int(catalog.max_size(&"bone_bunks").x).is_equal(0)

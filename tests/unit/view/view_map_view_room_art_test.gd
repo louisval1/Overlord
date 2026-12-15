@@ -122,3 +122,39 @@ func test_dark_tint_works_on_foundation_and_after_completion() -> void:
 	assert_float(dark.a).is_equal_approx(lit.a, 0.001)
 	room.build_all()
 	assert_bool(view.room_art_dark_overlay(room.id)).is_true()
+
+
+func _prop_count(node: Node3D) -> int:
+	var n: int = 0
+	for child: Node in node.get_node("Art").get_children():
+		if child.name.begins_with("Prop"):
+			n += 1
+	return n
+
+
+func test_bunks_show_one_prop_per_bed_for_2x3_and_3x4() -> void:
+	var catalog := RoomCatalog.load_file()
+	var view := _view(catalog)
+	var small := _registry.add_room(&"bone_bunks", Rect2i(0, 0, 2, 3), 0)
+	var big := _registry.add_room(&"bone_bunks", Rect2i(3, 0, 3, 4), 0)
+	assert_int(_prop_count(view.room_node(small.id))).is_equal(3)
+	assert_int(_prop_count(view.room_node(big.id))).is_equal(6)
+	assert_int(catalog.slot_cells(big).size()).is_equal(6)
+
+
+func test_per_slot_props_sit_on_slot_cells_and_foundation_has_none() -> void:
+	var catalog := RoomCatalog.load_file()
+	var view := _view(catalog)
+	var room := _registry.add_room(&"bone_bunks", Rect2i(0, 0, 2, 3), 0, false)
+	assert_bool(view.room_node(room.id).has_node("Art")).is_false()
+	room.build_all()
+	var art := view.room_node(room.id).get_node("Art") as Node3D
+	var cell: Vector2i = catalog.slot_cells(room)[1]
+	var prop := art.get_node("Prop_1") as Node3D
+	assert_float(prop.position.z + art.position.z).is_equal_approx(cell.y + 0.5, 0.001)
+
+
+func test_single_prop_rooms_keep_one_centre_prop() -> void:
+	var view := _view(RoomCatalog.load_file())
+	var room := _registry.add_room(&"lamp_cistern", Rect2i(0, 0, 2, 2), 0)
+	assert_int(_prop_count(view.room_node(room.id))).is_equal(1)

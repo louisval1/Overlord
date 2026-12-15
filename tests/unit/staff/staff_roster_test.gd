@@ -79,7 +79,7 @@ func test_staff_config_declares_five_roles_only_runner_live() -> void:
 	for role: StringName in config.role_ids():
 		if role != &"runner":
 			assert_bool(config.is_live(role)).is_false()
-	assert_int(config.roster_cap).is_equal(30)
+	assert_int(config.roster_cap).is_equal(60)
 	assert_int(config.hire_fee).is_equal(100)
 	assert_float(config.move_speed).is_equal(2.0)
 	assert_int(config.candidate_count).is_equal(3)
@@ -91,9 +91,58 @@ func test_staff_config_declares_five_roles_only_runner_live() -> void:
 func test_bad_staff_data_logs_error_and_falls_back() -> void:
 	var config := StaffConfig.from_json_text("[1, 2")
 	assert_bool(config.is_live(&"runner")).is_true()
-	assert_int(config.roster_cap).is_equal(30)
+	assert_int(config.roster_cap).is_equal(60)
 	assert_int(config.names.size()).is_greater(0)
 	var partial := StaffConfig.from_dict({"roster_cap": "many", "hire_fee": -5, "names": []})
-	assert_int(partial.roster_cap).is_equal(30)
+	assert_int(partial.roster_cap).is_equal(60)
 	assert_int(partial.hire_fee).is_equal(100)
 	assert_bool(partial.is_live(&"runner")).is_true()
+
+
+# --- Table size benefit: cap = crew_per_table_tile x tiles of the complete Table ---
+
+const TABLE_JSON := '"roster_cap": 2,'
+
+
+func _table_roster(tiles_ref: Array, per_tile: int = 3, hard_cap: int = 60, base: int = 0) -> StaffRoster:
+	var json: String = StaffFixtures.STAFF_JSON.replace(TABLE_JSON, '"roster_cap": %d, "crew_base": %d, "crew_per_table_tile": %d, "texts_unused": 1,' % [hard_cap, base, per_tile])
+	json = json.replace('"roster_full": "Full",', '"roster_full": "Full", "no_table": "Build the Table",')
+	var roster := StaffFixtures.roster(Wallet.new(5000), StaffConfig.from_json_text(json))
+	roster.table_tiles_source = func() -> int: return tiles_ref[0]
+	return roster
+
+
+func test_cap_scales_with_table_tiles() -> void:
+	var tiles: Array = [9]
+	var roster := _table_roster(tiles)
+	assert_int(roster.cap()).is_equal(27)
+	tiles[0] = 12
+	assert_int(roster.cap()).is_equal(36)
+
+
+func test_without_a_complete_table_the_base_crew_can_still_be_hired() -> void:
+	var roster := _table_roster([0], 3, 60, 6)
+	assert_int(roster.cap()).is_equal(6) # crew_base
+	var result: Dictionary = roster.hire(StaffFixtures.pool_of(roster).candidates()[0])
+	assert_bool(result["ok"]).is_true()
+
+
+func test_hiring_blocked_at_table_cap_with_reason() -> void:
+	var roster := _table_roster([1], 2) # cap 2
+	var pool := StaffFixtures.pool_of(roster)
+	assert_bool(roster.hire(pool.candidates()[0])["ok"]).is_true()
+	assert_bool(roster.hire(pool.candidates()[0])["ok"]).is_true()
+	var result: Dictionary = roster.hire(pool.candidates()[0])
+	assert_bool(result["ok"]).is_false()
+	assert_str(String(result["reason"])).is_equal("roster_full")
+	assert_str(result["text"]).is_equal("Full")
+
+
+func test_hard_roster_cap_still_limits_table_cap() -> void:
+	assert_int(_table_roster([100], 3, 60).cap()).is_equal(60)
+
+
+func test_shipped_staff_data_has_table_rule_off() -> void:
+	var config := StaffConfig.load_file()
+	# Louis chose a fixed-size Table: the crew-per-tile rule ships switched off.
+	assert_int(config.crew_per_table_tile).is_equal(0)

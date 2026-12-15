@@ -481,10 +481,25 @@ func _add_art(node: Node3D, room: PlacedRoom, centre: Vector3, floor_top: float)
 		floor_node.basis = Basis.from_scale(Vector3(area.size.x / fp.x, 1.0, area.size.y / fp.y))
 	art_root.add_child(floor_node)
 	if prop_scene != null:
-		var prop: Node3D = prop_scene.instantiate()
-		prop.name = "Prop"
-		prop.scale = Vector3.ONE * float(art["prop_scale"])
-		art_root.add_child(prop)
+		if bool(art["prop_per_slot"]):
+			# One prop per bed/seat, on the cell a Runner reserves; the bed runs
+			# along +X (or +Z in a portrait room) across its tiles_per_slot cells.
+			var per: int = _room_catalog.tiles_per_slot(room.type_id)
+			var n: int = 0
+			for cell: Vector2i in _room_catalog.slot_cells(room):
+				var slot_prop: Node3D = prop_scene.instantiate()
+				slot_prop.name = "Prop" if n == 0 else "Prop_%d" % n
+				slot_prop.scale = Vector3.ONE * float(art["prop_scale"])
+				slot_prop.rotation.y = deg_to_rad(float(art["prop_slot_yaw"]))
+				var span: float = float(mini(per, area.size.x - (cell.x - area.position.x)))
+				slot_prop.position = Vector3(cell.x + span * 0.5, 0.0, cell.y + 0.5) - centre
+				art_root.add_child(slot_prop)
+				n += 1
+		else:
+			var prop: Node3D = prop_scene.instantiate()
+			prop.name = "Prop"
+			prop.scale = Vector3.ONE * float(art["prop_scale"])
+			art_root.add_child(prop)
 	return true
 
 

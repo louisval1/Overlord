@@ -147,7 +147,7 @@ const PLACE_MAP := "bbbbbbbb\nb......b\nb......b\nb......b\nb.ssss.b\nbbbbbbbb\n
 func _room_tools(funds: int = 5000) -> ToolController:
 	var tiles: TileCatalog = GridFixtures.catalog()
 	var map: MapData = MapLoader.parse(PLACE_MAP, tiles)["map"]
-	var wallet := Wallet.new(funds)
+	var wallet := Wallet.new(funds, 100000)
 	var service := ConstructionService.new(map, tiles, RoomsFixtures.rooms(), RoomRegistry.new(), wallet, 0.5)
 	return ToolController.new(map, tiles, null, service)
 
