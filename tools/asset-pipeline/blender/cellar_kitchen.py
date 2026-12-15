@@ -119,6 +119,14 @@ def export(name, location, angle=0):
     part(name)
     points = [v for _,vs,_,_ in parts for v in vs]
     low, high = [Vector(f(v[i] for v in points) for i in range(3)) for f in (min,max)]
+    # Grid footprint includes every hideable part. Preserve vertical scale.
+    if name == "hearth":
+        for axis, length in enumerate((2,1)):
+            factor = length / (high[axis] - low[axis])
+            for v in points:
+                v[axis] *= factor
+            low[axis] *= factor
+            high[axis] *= factor
     origin = Vector(((low.x+high.x)/2,(low.y+high.y)/2,low.z))
     bpy.ops.object.select_all(action='DESELECT')
     root = None
@@ -233,11 +241,11 @@ export("hearth",(1.08,-.45,.1),pi/2)
 
 
 def trestle(bench=False):
-    length,width,height = (1.8,.35,.45) if bench else (2,.8,.85)
-    count = 2 if bench else 4
+    length,width,height = (2,1,.45) if bench else (2,1,.85)
+    count = 4
     for i in range(count):
         box(0,(i-(count-1)/2)*(width+.004)/count,height-.05,length,(width+.004)/count-.004,.1,
-            [oak,grain,oak,dark][i],.012)
+            [oak,grain,oak,dark][i])
     span = length/2-.22
     box(0,0,height*.34,length-.2,.084,.084,dark)
     for s in (-1,1):
@@ -264,7 +272,7 @@ part("Bowls")
 trestle()
 export("trestle_table",(-.47,.64,.1))
 trestle(True)
-export("bench",(-.47,1.29,.1))
+export("bench",(-.47,1.64,.1))
 other = scene.objects["bench"].copy()
 scene.collection.objects.link(other)
 other.location.y = -.01
