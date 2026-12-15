@@ -121,5 +121,10 @@ func reason_text(reason: StringName, params: Array = []) -> String:
 	return template % params
 
 
+## Tiles per seat or bed (rooms.json "tiles_per_slot", default 2; M4 spec 6).
+func tiles_per_slot(id: StringName) -> int:
+	return maxi(int(_def(id).get("tiles_per_slot", 2)), 1)
+
+
 func _def(id: StringName) -> Dictionary:
 	return _types.get(id, {})

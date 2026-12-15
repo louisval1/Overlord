@@ -3,8 +3,8 @@
   "command_center_id": "guildmasters_table",
   "types": {
     "guildmasters_table": {"color": "#F2A541", "display_name": "Guildmaster's Table", "min_size": [3, 3], "cost_per_tile": 30, "unique": true, "tier": 0, "unlocked": true, "removable": false, "dark_order": 99},
-    "bone_bunks": {"color": "#2EC4B6", "display_name": "Bone Bunks", "min_size": [2, 3], "cost_per_tile": 15, "unique": false, "tier": 0, "unlocked": true, "removable": true, "dark_order": 6},
-    "cellar_kitchen": {"color": "#B8742A", "display_name": "Cellar Kitchen", "min_size": [3, 3], "cost_per_tile": 20, "unique": false, "tier": 0, "unlocked": true, "removable": true, "dark_order": 5},
+    "bone_bunks": {"tiles_per_slot": 2, "color": "#2EC4B6", "display_name": "Bone Bunks", "min_size": [2, 3], "cost_per_tile": 15, "unique": false, "tier": 0, "unlocked": true, "removable": true, "dark_order": 6},
+    "cellar_kitchen": {"tiles_per_slot": 2, "color": "#B8742A", "display_name": "Cellar Kitchen", "min_size": [3, 3], "cost_per_tile": 20, "unique": false, "tier": 0, "unlocked": true, "removable": true, "dark_order": 5},
     "lamp_cistern": {"color": "#F7CF8A", "display_name": "Lamp Cistern", "min_size": [2, 2], "cost_per_tile": 40, "unique": false, "tier": 0, "unlocked": true, "removable": true, "dark_order": 7},
     "fences_hoard": {"color": "#5C6068", "display_name": "Fence's Hoard", "min_size": [2, 2], "cost_per_tile": 10, "unique": false, "tier": 0, "unlocked": true, "removable": true, "dark_order": 4},
     "cartographers_crypt": {"color": "#8FE3DA", "display_name": "Cartographer's Crypt", "min_size": [3, 3], "cost_per_tile": 25, "unique": false, "tier": 1, "unlocked": false, "removable": true, "dark_order": 3},

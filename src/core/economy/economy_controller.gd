@@ -10,10 +10,12 @@ var _roster: StaffRoster
 var _hour_ticks: int
 var _last_hour: int = 0
 var _clock: SimClock
+var _loyalty: Loyalty
 
 
 ## Binds the parts; hour length is ticks_per_day / 24.
-func _init(payroll: Payroll, lamp_oil: LampOil, needs: Needs, roster: StaffRoster, clock: SimClock, ticks_per_day: int) -> void:
+func _init(payroll: Payroll, lamp_oil: LampOil, needs: Needs, roster: StaffRoster, clock: SimClock, ticks_per_day: int, loyalty: Loyalty = null) -> void:
+	_loyalty = loyalty
 	_payroll = payroll
 	_lamp_oil = lamp_oil
 	_needs = needs
@@ -37,3 +39,5 @@ func _on_tick(count: int) -> void:
 
 func _on_day_changed(_day: int) -> void:
 	_payroll.pay_day()
+	if _loyalty != null:
+		_loyalty.apply_day_all(_roster.members()) # after wages (spec 8)

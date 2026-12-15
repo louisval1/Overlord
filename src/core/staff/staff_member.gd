@@ -6,6 +6,10 @@ const IDLE: StringName = &"idle"
 const WALKING: StringName = &"walking"
 const WORKING: StringName = &"working"
 ## job_id value when no job is held (matches Job ids starting at 1).
+## Walking to a Kitchen or Bunks (M4-S08), eating, or sleeping.
+const SEEKING: StringName = &"seeking"
+const EATING: StringName = &"eating"
+const SLEEPING: StringName = &"sleeping"
 const NO_JOB: int = -1
 
 var id: int = 0
@@ -27,3 +31,7 @@ var food: float = 100.0
 var rest: float = 100.0
 ## True while sleeping (Rest does not decay).
 var asleep: bool = false
+## Loyalty 0..100 (M4 spec 7).
+var loyalty: int = 50
+## Sticky flag set when Loyalty fell below the informer threshold.
+var informer: bool = false

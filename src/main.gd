@@ -81,9 +81,11 @@ func _ready() -> void:
 		_jobs_config, _wallet, staff_config, sim_config, _construction.dug_kind)
 	_staff.bind_clock(_clock)
 	var economy_config: EconomyConfig = EconomyConfig.load_file()
+	var needs := Needs.new(staff_config, sim_config.ticks_per_day)
+	_staff.bind_needs(needs, _registry, room_catalog, staff_config, economy_config, sim_config)
 	_economy = EconomyController.new(Payroll.new(staff_config, _wallet, _roster_service.roster),
 		LampOil.new(economy_config, _registry, room_catalog, _oil_store, _wallet),
-		Needs.new(staff_config, sim_config.ticks_per_day), _roster_service.roster, _clock, sim_config.ticks_per_day)
+		needs, _roster_service.roster, _clock, sim_config.ticks_per_day, Loyalty.new(staff_config))
 	_overlay = DesignationOverlay.new()
 	_overlay.name = "DesignationOverlay"
 	add_child(_overlay)

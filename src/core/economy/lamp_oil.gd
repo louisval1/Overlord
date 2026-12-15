@@ -83,9 +83,11 @@ func hourly_tick() -> void:
 		var now_dark: bool = not lit_ids.has(room.id)
 		if now_dark and not was_dark:
 			_dark[room.id] = true
+			room.is_dark = true
 			room_darkened.emit(room)
 		elif was_dark and not now_dark:
 			_dark.erase(room.id)
+			room.is_dark = false
 			room_relit.emit(room)
 	_store.drain(total)
 

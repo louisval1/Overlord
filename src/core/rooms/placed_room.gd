@@ -19,3 +19,6 @@ func cells() -> Array[Vector2i]:
 const NO_OVERRIDE: int = -1
 ## Per-room dark order override (plain data, no UI in M4); NO_OVERRIDE uses the type's.
 var dark_order_override: int = NO_OVERRIDE
+## True while the room has no lamp oil (set by LampOil; M4 spec 5). Work in it
+## runs at economy.dark_work_mult.
+var is_dark: bool = false

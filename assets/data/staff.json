@@ -13,7 +13,14 @@
     "food_decay_per_day": 66, "rest_decay_per_awake_day": 100, "rest_recover_per_day": 400,
     "food_seek_below": 40, "rest_seek_below": 30,
     "rest_low_below": 30, "rest_low_mult": 0.8, "rest_critical_below": 10, "rest_critical_mult": 0.5,
-    "food_empty_mult": 0.5
+    "food_empty_mult": 0.5,
+    "eat_seconds": 10, "kitchen_room": "cellar_kitchen", "bunks_room": "bone_bunks",
+    "sleep_in_place_mult": 0.5, "retry_hours": 1
+  },
+  "loyalty": {
+    "start": 50, "min": 0, "max": 100, "informer_below": 15,
+    "paid": 1, "late_1": -2, "late_2": -4, "late_3_plus": -6,
+    "care_ok": 1, "hungry": -2, "tired": -1
   },
   "roster_cap": 30,
   "hire_fee": 100,

@@ -33,6 +33,23 @@ var rest_low_mult: float = 0.8
 var rest_critical_below: float = 10.0
 var rest_critical_mult: float = 0.5
 var food_empty_mult: float = 0.5
+var eat_seconds: float = 10.0
+var kitchen_room: StringName = &"cellar_kitchen"
+var bunks_room: StringName = &"bone_bunks"
+var sleep_in_place_mult: float = 0.5
+var retry_hours: float = 1.0
+## Loyalty numbers (staff.json "loyalty"; M4 spec 7).
+var loyalty_start: int = 50
+var loyalty_min: int = 0
+var loyalty_max: int = 100
+var informer_below: int = 15
+var loyalty_paid: int = 1
+var loyalty_late_1: int = -2
+var loyalty_late_2: int = -4
+var loyalty_late_3_plus: int = -6
+var loyalty_care_ok: int = 1
+var loyalty_hungry: int = -2
+var loyalty_tired: int = -1
 var _roles: Dictionary = {} # StringName -> {display_name, live}
 var _texts: Dictionary = {} # String -> String
 
@@ -95,6 +112,7 @@ static func from_dict(data: Dictionary, source: String = "dict") -> StaffConfig:
 					"wage": maxi(int((def as Dictionary).get("wage", 0)), 0),
 				}
 	config._read_needs(data.get("needs", null), source)
+	config._read_loyalty(data.get("loyalty", null), source)
 	if not config.is_live(config.default_role):
 		push_error("StaffConfig: %s needs the default role '%s' to be live; forcing it" % [source, config.default_role])
 		config._roles[config.default_role] = {"display_name": String(config.default_role).capitalize(), "live": true}
@@ -156,6 +174,32 @@ func _read_needs(raw: Variant, source: String) -> void:
 	rest_critical_below = float(_number(d, "rest_critical_below", rest_critical_below, 0.0, source))
 	rest_critical_mult = float(_number(d, "rest_critical_mult", rest_critical_mult, 0.0, source))
 	food_empty_mult = float(_number(d, "food_empty_mult", food_empty_mult, 0.0, source))
+	eat_seconds = float(_number(d, "eat_seconds", eat_seconds, 0.0, source))
+	sleep_in_place_mult = float(_number(d, "sleep_in_place_mult", sleep_in_place_mult, 0.01, source))
+	retry_hours = float(_number(d, "retry_hours", retry_hours, 0.01, source))
+	for key: String in ["kitchen_room", "bunks_room"]:
+		var value: Variant = d.get(key, null)
+		if typeof(value) == TYPE_STRING and not (value as String).is_empty():
+			set(key, StringName(value as String))
+		else:
+			push_error("StaffConfig: %s needs '%s'; using %s" % [source, key, get(key)])
+
+
+func _read_loyalty(raw: Variant, source: String) -> void:
+	if not raw is Dictionary:
+		return # optional block: the defaults above are the spec values
+	var d: Dictionary = raw
+	loyalty_start = _number(d, "start", loyalty_start, 0, source) as int
+	loyalty_min = _number(d, "min", loyalty_min, 0, source) as int
+	loyalty_max = _number(d, "max", loyalty_max, 1, source) as int
+	informer_below = _number(d, "informer_below", informer_below, 0, source) as int
+	loyalty_paid = int(d.get("paid", loyalty_paid))
+	loyalty_late_1 = int(d.get("late_1", loyalty_late_1))
+	loyalty_late_2 = int(d.get("late_2", loyalty_late_2))
+	loyalty_late_3_plus = int(d.get("late_3_plus", loyalty_late_3_plus))
+	loyalty_care_ok = int(d.get("care_ok", loyalty_care_ok))
+	loyalty_hungry = int(d.get("hungry", loyalty_hungry))
+	loyalty_tired = int(d.get("tired", loyalty_tired))
 
 
 static func _number(data: Dictionary, key: String, fallback: Variant, minimum: float, source: String) -> Variant:
