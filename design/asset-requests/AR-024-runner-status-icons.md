@@ -1,6 +1,7 @@
 # AR-024: Runner status icons
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery:** `assets/ui/status_icons/atlas.png` (512 × 64) contains, left to right, `sleeping.png`, `eating.png`, `hungry.png`, `building.png`, `mining.png`, `tending.png`, `walking.png`, and `idle.png` (64 × 64 each). All are sRGB PNGs with alpha. Triangle counts are N/A for each 2D icon and the atlas.
 - **Intended use:** A small billboard icon above each Runner showing what they are doing right now. Must read at the game's widest zoom-out. Placeholders (coloured shape plus letter) are in use until this lands; keep the same eight meanings.
 - **Dimensions:** 64 × 64 px each, one atlas of 8 icons in a row (512 × 64), plus the eight as separate files
 - **Grid footprint:** n/a
