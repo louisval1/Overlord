@@ -1,11 +1,19 @@
 {
   "_doc": "Job tuning (M3 spec 4.3, 4.4). levels = priority level name -> numeric order (higher is chosen first, 0 means never). default_level = level every job type starts at. types.<id>.kinds = tile kind id -> base work seconds at skill 1.0 (the kind decides the type). supplies_yield = Supplies credited when the job completes. default_level (optional) = level a type starts at instead of the global default; station job types (rooms.json station) are Low. Kinds must exist in tiles.json.",
-  "levels": { "High": 3, "Normal": 2, "Low": 1, "Off": 0 },
+  "levels": {
+    "High": 3,
+    "Normal": 2,
+    "Low": 1,
+    "Off": 0
+  },
   "default_level": "Normal",
   "types": {
     "dig": {
       "display_name": "Dig",
-      "kinds": { "soft_rock": 4.0, "hard_rock": 12.0 },
+      "kinds": {
+        "soft_rock": 4.0,
+        "hard_rock": 12.0
+      },
       "supplies_yield": 0
     },
     "build": {
@@ -15,7 +23,9 @@
     },
     "mine": {
       "display_name": "Mine",
-      "kinds": { "ore_vein": 6.0 },
+      "kinds": {
+        "ore_vein": 6.0
+      },
       "supplies_yield": 10
     },
     "repair_barrier": {
@@ -26,6 +36,12 @@
     },
     "reset_trap": {
       "display_name": "Reset trap",
+      "default_level": "Low",
+      "kinds": {},
+      "supplies_yield": 0
+    },
+    "repaint_floor": {
+      "display_name": "Repaint floor",
       "default_level": "Low",
       "kinds": {},
       "supplies_yield": 0

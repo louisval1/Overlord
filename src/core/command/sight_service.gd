@@ -10,6 +10,10 @@ extends RefCounted
 var _config: CommandConfig
 var _crew_source: Callable
 var _is_lit: Callable
+## Optional (cell) -> int step noise 0 to 3 of the floor under a cell; with `hear_cells_per_point` it lets awake
+## crew HEAR an intruder on a noisy floor from farther than they can see (floors-and-hallways.md 1.2).
+var noise_source: Callable = Callable()
+var hear_cells_per_point: int = 2
 var _revealed: Dictionary = {} # intruder id -> seconds left
 
 
@@ -41,6 +45,8 @@ func is_cell_seen(cell: Vector2i) -> bool:
 		if not bool(crew.get("awake", true)):
 			continue
 		var radius: int = _config.sight_lookout_radius if StringName(crew.get("role", &"")) == &"lookout" else _config.sight_crew_radius
+		if noise_source.is_valid():
+			radius = maxi(radius, int(noise_source.call(cell)) * hear_cells_per_point)
 		var c: Vector2i = crew["cell"]
 		if maxi(absi(c.x - cell.x), absi(c.y - cell.y)) <= radius:
 			return true

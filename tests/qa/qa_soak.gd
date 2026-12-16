@@ -37,7 +37,7 @@ static func run(bot: QaBot, days: int) -> void:
 		if room != null:
 			_furnish(main, room, ZONES[i][2])
 	await bot.fast_forward(120.0)
-	_paint_floors(main, bot, placed)
+	await _paint_floors(main, bot, placed)
 
 	# One Tinker works the Survey Desk; the bot keeps a project running (research feature check).
 	var tinker: StaffMember = main._roster_service.roster.members()[0]
@@ -224,6 +224,9 @@ static func _paint_floors(main: Node, bot: QaBot, placed: Array[PlacedRoom]) -> 
 	main._tools.drag_to(b)
 	main._tools.release(b)
 	main._tools.set_tool(ToolController.Tool.SELECT)
-	bot.expect(target.floors.size() == target.total_tiles(), "paint a plank floor over the whole Bunks zone",
-		"%d of %d tiles painted" % [target.floors.size(), target.total_tiles()])
+	bot.expect(target.pending_floors.size() + target.floors.size() == target.total_tiles(), "paint a plank floor over the whole Bunks zone",
+		"%d of %d tiles ordered" % [target.pending_floors.size() + target.floors.size(), target.total_tiles()])
 	bot.expect(main._wallet.funds < funds, "painting a floor costs Coin")
+	await bot.fast_forward(150.0)
+	bot.expect(target.floors.size() == target.total_tiles(), "Runners repaint the whole Bunks zone",
+		"%d of %d tiles painted, %d still waiting" % [target.floors.size(), target.total_tiles(), target.pending_floors.size()])

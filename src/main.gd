@@ -41,6 +41,7 @@ var _staff: StaffController
 var _stations: StationService
 var _research: ResearchService
 var _floor_painter: FloorPainter
+var _repaint_jobs: RepaintJobs
 var _research_panel: ResearchPanel
 var _staff_panel: StaffPanel
 var _furniture_catalog: FurnitureCatalog
@@ -175,6 +176,7 @@ func _ready() -> void:
 	_staff.bind_stations(_stations)
 	_floor_painter = FloorPainter.new(FloorCatalog.load_file(), room_catalog, _registry, _wallet)
 	_staff.seeker().floor_painter = _floor_painter
+	_repaint_jobs = RepaintJobs.new(_board, _floor_painter, _registry, func(c: Vector2i) -> bool: return _nav.is_walkable(c))
 	_map_view.bind_floors(_floor_painter)
 	_research = ResearchService.load_file(room_catalog)
 	ResearchService.shared = _research
@@ -1090,6 +1092,10 @@ func _wire_sight_and_alerts(sim_config: SimConfig) -> void:
 			out.append({"id": m.id, "cell": m.cell, "role": m.role, "awake": not m.asleep})
 		return out
 	_sight = SightService.new(cfg, crew, Callable(LightQuery.new(_registry, _service.room_catalog()), "is_lit"))
+	_sight.hear_cells_per_point = _floor_painter.catalog().hear_cells_per_point()
+	_sight.noise_source = func(cell: Vector2i) -> int:
+		var zone: PlacedRoom = _registry.room_at(cell)
+		return _floor_painter.catalog().step_noise(_floor_painter.floor_of(zone, cell) if zone != null and zone.is_complete() else &"dug_flagstone")
 	_feed = EventFeed.new(cfg.feed_max_kept)
 	_door_feed = DoorFeed.new(_barriers, cfg, _feed, func() -> int: return _clock.total_ticks())
 	_alerts = AlertService.new(cfg, _feed, func() -> int: return _clock.total_ticks(), sim_config.ticks_per_second)
@@ -1499,14 +1505,21 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 				for _i: int in mini(int(arg.get_slice("=", 1)), last.total_tiles() - 1):
 					last.build_tile()
 		elif arg.begins_with("--evidence-floor="):
-			# floor_id,x1,y1,x2,y2: paints that rectangle through the Floor tool (zone must be complete)
+			# floor_id,x1,y1,x2,y2[,done]: paints that rectangle through the Floor tool a moment after start-up
+			# (the zone must be complete: use with --evidence-complete); `done` skips the Runner work.
 			var fp: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if fp.size() >= 5:
-				_tools.select_floor(StringName(fp[0]))
-				_tools.press(Vector2i(int(fp[1]), int(fp[2])))
-				_tools.drag_to(Vector2i(int(fp[3]), int(fp[4])))
-				_tools.release(Vector2i(int(fp[3]), int(fp[4])))
-				_tools.set_tool(ToolController.Tool.SELECT)
+				get_tree().create_timer(0.5).timeout.connect(func() -> void:
+					_tools.select_floor(StringName(fp[0]))
+					_tools.press(Vector2i(int(fp[1]), int(fp[2])))
+					_tools.drag_to(Vector2i(int(fp[3]), int(fp[4])))
+					_tools.release(Vector2i(int(fp[3]), int(fp[4])))
+					_tools.set_tool(ToolController.Tool.SELECT)
+					if fp.size() >= 6 and fp[5] == "done":
+						for painted: PlacedRoom in _registry.rooms():
+							var left: Array[Vector2i] = []
+							left.assign(painted.pending_floors.keys())
+							_floor_painter.apply_pending(painted, left))
 		elif arg == "--evidence-complete":
 			for done: PlacedRoom in _registry.rooms():
 				done.build_all()

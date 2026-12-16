@@ -17,6 +17,8 @@ var supplies_paid: int = 0
 var built_tiles: int = 0
 ## Painted floors: cell -> floor id. A cell not listed has the zone type's default floor.
 var floors: Dictionary = {}
+## Paid but not yet painted tiles (a Runner is on the way): cell -> floor id. They show as a ghost.
+var pending_floors: Dictionary = {}
 ## Emitted once, when the last tile is built.
 signal completed(room: PlacedRoom)
 
