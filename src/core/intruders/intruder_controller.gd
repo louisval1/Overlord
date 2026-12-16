@@ -144,6 +144,11 @@ func bind_goals(goals: IntruderGoals) -> void:
 	_goals = goals
 
 
+## Goal cells for a goal id, best first (empty before goals are bound). For previews and the barrier palette.
+func goal_candidates(goal_id: StringName, from: Vector2i) -> Array[Vector2i]:
+	return _goals.candidates(goal_id, from) if _goals != null else ([] as Array[Vector2i])
+
+
 ## Follows the sim clock: ticks the intruders and fires the schedule.
 func bind_clock(clock: SimClock) -> void:
 	_clock = clock
