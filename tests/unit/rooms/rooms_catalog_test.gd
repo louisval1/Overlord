@@ -16,7 +16,10 @@ func test_locked_types_are_reported_locked_with_tier() -> void:
 		assert_bool(catalog.has_type(id)).is_true()
 		assert_bool(catalog.is_unlocked(id)).is_false()
 		assert_int(catalog.tier_of(id)).is_greater(0)
-	assert_int(catalog.type_ids().size()).is_equal(7)
+	# The Crown and Rat (GT-12) is locked at tier 0 until the gate says KEEP.
+	assert_bool(catalog.has_type(&"crown_and_rat")).is_true()
+	assert_bool(catalog.is_unlocked(&"crown_and_rat")).is_false()
+	assert_int(catalog.type_ids().size()).is_equal(8)
 
 
 func test_shipped_values() -> void:
@@ -53,8 +56,8 @@ func test_invalid_json_returns_null() -> void:
 	assert_object(RoomCatalog.from_json_text("[]")).is_null()
 
 
-func test_catalog_has_seven_room_types_and_five_roles() -> void:
-	assert_int(RoomsFixtures.rooms().type_ids().size()).is_equal(7)
+func test_catalog_has_eight_room_types_and_five_roles() -> void:
+	assert_int(RoomsFixtures.rooms().type_ids().size()).is_equal(8)
 	var staff := StaffConfig.load_file()
 	assert_int(staff.role_ids().size()).is_equal(5)
 	assert_str(String(staff.default_role)).is_equal("runner")

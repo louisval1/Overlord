@@ -152,6 +152,37 @@
       "unlocked": false,
       "removable": true,
       "purpose": "Not yet in use."
+    },
+    "crown_and_rat": {
+      "tiles_per_slot": 1,
+      "slot_key": "recreation_slots",
+      "color": "#8C5A3C",
+      "display_name": "The Crown and Rat",
+      "min_size": [
+        3,
+        3
+      ],
+      "cost_per_tile": 5,
+      "supplies_per_tile": 0,
+      "unique": false,
+      "tier": 0,
+      "unlocked": false,
+      "removable": true,
+      "default_floor": "barge_plank",
+      "blocked_floors": [
+        "wet_slate"
+      ],
+      "art": {
+        "floor": "res://assets/models/rooms/long_table/floor_tile.glb",
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "size_rule": "Place a Crowns and Rats table, then games and drinks: each piece gives places.",
+      "purpose": "Runners take a break here to refill Recreation, so they stay loyal. Locked until the Recreation rules are switched on.",
+      "slot_label": "Places",
+      "required_piece": "dice_table"
     }
   },
   "reason_texts": {

@@ -285,6 +285,9 @@ func show_cell(info: CellInfo) -> void:
 		lines.append(_text("worker_rest") % roundi(info.worker.rest))
 		if info.worker.loyalty < _loyalty_warn_below:
 			lines.append(_text("worker_loyalty") % info.worker.loyalty)
+		for note: String in info.worker.notes:
+			if not note.is_empty():
+				lines.append(note)
 		lines.append(_text("worker_debug") % _text("debug_yes" if info.worker.informer else "debug_no"))
 	lines.append("Position: %d, %d" % [info.cell.x, info.cell.y])
 	lines.append("Walkable: %s" % ("no" if info.solid else "yes"))
@@ -429,7 +432,7 @@ func _build_room_picker(catalog: RoomCatalog) -> Control:
 			button.text = text
 			button.pressed.connect(_on_room_button.bind(id))
 		else:
-			button.text = "%s  (tier %d)" % [text, catalog.tier_of(id)]
+			button.text = ("%s  (tier %d)" % [text, catalog.tier_of(id)]) if catalog.tier_of(id) > 0 else ("%s  (locked)" % text)
 			button.disabled = true
 			button.tooltip_text = "Unlocks at tier %d" % catalog.tier_of(id)
 			button.add_theme_color_override("font_disabled_color", UiPalette.TEXT_DIM)

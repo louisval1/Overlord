@@ -52,6 +52,27 @@ var loyalty_late_3_plus: int = -6
 var loyalty_care_ok: int = 1
 var loyalty_hungry: int = -2
 var loyalty_tired: int = -1
+## Unmet-need terms (design/gate-tuning.md F) and the per-day floor of care_term
+## (-8 per design/recreation.md section 2).
+var loyalty_no_bed: int = -2
+var loyalty_no_meal: int = -2
+var loyalty_care_floor: int = -8
+## Recreation Loyalty terms (design/recreation.md section 2).
+var loyalty_bored: int = -1
+var loyalty_no_unwind: int = -1
+var loyalty_social: int = 1
+## Recreation need (staff.json "needs"; design/recreation.md section 1). Master
+## switch: false (default) leaves every Recreation rule inert.
+var recreation_enabled: bool = false
+var recreation_decay_per_awake_day: float = 40.0
+var recreation_seek_below: float = 35.0
+var recreation_idle_seek_below: float = 70.0
+var recreation_break_until: float = 90.0
+var recreation_max_break_seconds: float = 90.0
+var recreation_low_below: float = 20.0
+var recreation_low_mult: float = 0.9
+var recreation_grace_days: int = 3
+var recreation_room: StringName = &"crown_and_rat"
 var _roles: Dictionary = {} # StringName -> {display_name, live}
 var _texts: Dictionary = {} # String -> String
 
@@ -179,6 +200,18 @@ func _read_needs(raw: Variant, source: String) -> void:
 	eat_seconds = float(_number(d, "eat_seconds", eat_seconds, 0.0, source))
 	sleep_in_place_mult = float(_number(d, "sleep_in_place_mult", sleep_in_place_mult, 0.01, source))
 	retry_hours = float(_number(d, "retry_hours", retry_hours, 0.01, source))
+	recreation_enabled = bool(d.get("recreation_enabled", recreation_enabled))
+	recreation_decay_per_awake_day = float(_number(d, "recreation_decay_per_awake_day", recreation_decay_per_awake_day, 0.0, source))
+	recreation_seek_below = float(_number(d, "recreation_seek_below", recreation_seek_below, 0.0, source))
+	recreation_idle_seek_below = float(_number(d, "recreation_idle_seek_below", recreation_idle_seek_below, 0.0, source))
+	recreation_break_until = float(_number(d, "recreation_break_until", recreation_break_until, 0.0, source))
+	recreation_max_break_seconds = float(_number(d, "recreation_max_break_seconds", recreation_max_break_seconds, 0.0, source))
+	recreation_low_below = float(_number(d, "recreation_low_below", recreation_low_below, 0.0, source))
+	recreation_low_mult = float(_number(d, "recreation_low_mult", recreation_low_mult, 0.0, source))
+	recreation_grace_days = _number(d, "recreation_grace_days", recreation_grace_days, 0, source) as int
+	var rec_room: Variant = d.get("recreation_room", null)
+	if typeof(rec_room) == TYPE_STRING and not (rec_room as String).is_empty():
+		recreation_room = StringName(rec_room as String)
 	for key: String in ["kitchen_room", "bunks_room"]:
 		var value: Variant = d.get(key, null)
 		if typeof(value) == TYPE_STRING and not (value as String).is_empty():
@@ -203,6 +236,12 @@ func _read_loyalty(raw: Variant, source: String) -> void:
 	loyalty_care_ok = int(d.get("care_ok", loyalty_care_ok))
 	loyalty_hungry = int(d.get("hungry", loyalty_hungry))
 	loyalty_tired = int(d.get("tired", loyalty_tired))
+	loyalty_no_bed = int(d.get("no_bed", loyalty_no_bed))
+	loyalty_no_meal = int(d.get("no_meal", loyalty_no_meal))
+	loyalty_care_floor = int(d.get("care_floor", loyalty_care_floor))
+	loyalty_bored = int(d.get("bored", loyalty_bored))
+	loyalty_no_unwind = int(d.get("no_unwind", loyalty_no_unwind))
+	loyalty_social = int(d.get("social", loyalty_social))
 
 
 static func _number(data: Dictionary, key: String, fallback: Variant, minimum: float, source: String) -> Variant:

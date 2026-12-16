@@ -129,6 +129,7 @@ func begin(member: StaffMember, tick: int) -> bool:
 		if _start_food(member):
 			return true
 		_retry_food[member.id] = tick + _retry_ticks
+		member.meal_failed_today = true # costs Loyalty at day change (gate-tuning F)
 	if _needs.is_tired(member) and tick >= int(_retry_rest.get(member.id, 0)):
 		if _start_rest(member):
 			return true
@@ -229,6 +230,7 @@ func _start_rest(member: StaffMember) -> bool:
 		s.path.assign(found["path"])
 	else:
 		s.path.assign([member.cell]) # sleep in place
+		member.slept_in_place_today = true # costs Loyalty at day change (gate-tuning F)
 	_open(member, s)
 	return true
 
@@ -260,6 +262,8 @@ func _release(s: _Session, member_id: int) -> void:
 
 func _abort(member: StaffMember, tick: int, s: _Session) -> bool:
 	_end(member, s)
+	if s.kind == &"food":
+		member.meal_failed_today = true
 	var retry: Dictionary = _retry_food if s.kind == &"food" else _retry_rest
 	retry[member.id] = tick + _retry_ticks
 	return false

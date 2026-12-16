@@ -35,3 +35,12 @@ var asleep: bool = false
 var loyalty: int = 50
 ## Sticky flag set when Loyalty fell below the informer threshold.
 var informer: bool = false
+## Recreation need, 0..max (design/recreation.md section 1). Stays at max while
+## needs.recreation_enabled is false.
+var recreation: float = 100.0
+## Daily Loyalty flags (design/gate-tuning.md F, recreation.md section 2).
+## Set by NeedSeeking, read and cleared by Loyalty at the day change.
+var slept_in_place_today: bool = false
+var meal_failed_today: bool = false
+var no_unwind_today: bool = false
+var social_today: bool = false

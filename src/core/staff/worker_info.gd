@@ -23,3 +23,5 @@ var rest: float = 100.0
 var loyalty: int = 50
 ## Informer flag (debug line only).
 var informer: bool = false
+## Extra info lines (data texts), e.g. "Slept on the floor", "Went hungry".
+var notes: Array[String] = []
