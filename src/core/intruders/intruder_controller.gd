@@ -35,6 +35,8 @@ signal cell_entered(id: int, cell: Vector2i)
 ## An intruder became Netted for `seconds` / is free again.
 signal netted(id: int, cell: Vector2i, seconds: float)
 signal net_freed(id: int)
+## A Watch search found hidden door `barrier_id` (cell = the searcher's cell); the patrol now leaves.
+signal hidden_found(id: int, barrier_id: int, cell: Vector2i)
 
 const ENTERING := &"entering"
 const EXPLORING := &"exploring"
@@ -84,6 +86,8 @@ var _config: IntruderConfig
 var _combat: CombatConfig
 var _rng: CombatRng
 var _runner: BreachRunner
+var _hidden: HiddenSearch
+var _groups: Array[PatrolGroup] = []
 var _goals: IntruderGoals
 var _schedule: IntruderSchedule
 var _clock: SimClock
@@ -106,6 +110,7 @@ func _init(nav: NavGrid, registry: BarrierRegistry, resolver: BreachResolver, ca
 	_rng = rng
 	_dt = 1.0 / float(maxi(ticks_per_second, 1))
 	_runner = BreachRunner.new(resolver, registry, rng)
+	_hidden = HiddenSearch.new(config, rng)
 	_runner.noise.connect(func(cell: Vector2i, radius: int) -> void: breach_noise.emit(cell, radius))
 	set_omniscient(config.omniscient)
 	registry.edge_changed.connect(func(_a: Vector2i, _b: Vector2i) -> void: _world_version += 1)
@@ -137,10 +142,7 @@ func poll_schedule() -> Array[Intruder]:
 	if _clock == null:
 		return out
 	for row: Dictionary in _schedule.poll(_clock.day(), _clock.hour_of_day()):
-		for _i: int in int(row["count"]):
-			var it: Intruder = spawn(row["type"])
-			if it != null:
-				out.append(it)
+		out.append_array(spawn_group(row["type"], int(row["count"])))
 	return out
 
 
@@ -175,6 +177,28 @@ func spawn(type_id: StringName) -> Intruder:
 	it.born_tick = _tick_count
 	intruder_spawned.emit(it.id)
 	return it
+
+
+## Spawns `count` intruders together; more than one move as a PatrolGroup (M45-S05d).
+func spawn_group(type_id: StringName, count: int) -> Array[Intruder]:
+	var out: Array[Intruder] = []
+	var ids: Array[int] = []
+	for _i: int in count:
+		var it: Intruder = spawn(type_id)
+		if it != null:
+			out.append(it)
+			ids.append(it.id)
+	if ids.size() > 1:
+		_groups.append(PatrolGroup.new(ids, _config.follow_cells()))
+	return out
+
+
+## The patrol group an intruder belongs to, or null.
+func group_of(id: int) -> PatrolGroup:
+	for g: PatrolGroup in _groups:
+		if g.has_member(id):
+			return g
+	return null
 
 
 ## Runs `count` ticks of `dt` seconds each.
@@ -339,6 +363,10 @@ func _step(it: Intruder, dt: float) -> void:
 		return # Netted: holds position (Engagement still fights it)
 	if engagement != null and engagement.holds(it):
 		return
+	var max_s: float = float(_config.type_def(it.type_id)["max_seconds"])
+	if max_s > 0.0 and it.mode in [EXPLORING, BREACHING, AT_GOAL] and float(_tick_count - it.born_tick) * _dt >= max_s:
+		_leave_together(it, &"timeout")
+		return
 	if it.mode != FLEEING and it.combatant.is_fleeing(flee_threshold()):
 		it.breach = {}
 		it.reason = &"fled"
@@ -352,6 +380,9 @@ func _step(it: Intruder, dt: float) -> void:
 		BREACHING:
 			_breach(it, dt)
 		AT_GOAL:
+			if _goal_id(it) == &"hidden_door":
+				_search(it, dt)
+				return
 			it.goal_left -= dt
 			if it.goal_left <= 0.0:
 				it.has_loot = true
@@ -362,6 +393,54 @@ func _step(it: Intruder, dt: float) -> void:
 
 
 ## Picks the goal and plans to it (or explores); otherwise gives up.
+func _goal_id(it: Intruder) -> StringName:
+	return StringName(String(_config.type_def(it.type_id)["goal"]))
+
+
+## Watch at a candidate hidden-door cell (only the patrol leader searches): attempts every
+## search_seconds; a find marks the door Found and the whole patrol leaves (found_door).
+func _search(it: Intruder, dt: float) -> void:
+	var g: PatrolGroup = group_of(it.id)
+	if g != null and g.leader(roster).id != it.id:
+		return
+	if it.search.is_empty():
+		var rec: BarrierRecord = _adjacent_hidden(it.cell)
+		if rec == null:
+			_give_up(it)
+			return
+		it.search = _hidden.begin(rec.id)
+	if _hidden.step(it.search, dt) != HiddenSearch.FOUND:
+		return
+	var id: int = int(it.search["barrier_id"])
+	it.search = {}
+	_registry.set_found(id)
+	hidden_found.emit(it.id, id, it.cell)
+	_leave_together(it, &"found_door")
+
+
+func _adjacent_hidden(cell: Vector2i) -> BarrierRecord:
+	for rec: BarrierRecord in _registry.all():
+		if rec.is_door() and rec.tier == &"hidden" and not rec.found and rec.state != BarrierRecord.STATE_FOUNDATION \
+				and (rec.cell_a == cell or rec.cell_b == cell):
+			return rec
+	return null
+
+
+## The whole patrol (or the lone intruder) heads for the entrance with `reason`.
+func _leave_together(it: Intruder, reason: StringName) -> void:
+	var g: PatrolGroup = group_of(it.id)
+	var members: Array[Intruder] = g.active(roster) if g != null else ([it] as Array[Intruder])
+	for m: Intruder in members:
+		if m.mode == FLEEING or not (TRANSITIONS[m.mode] as Array).has(LEAVING) and m.mode != LEAVING:
+			continue
+		m.breach = {}
+		m.search = {}
+		m.reason = reason
+		_set_mode(m, LEAVING)
+		m.exit_planned = false
+		_plan_exit(m)
+
+
 func _begin(it: Intruder) -> void:
 	_pick_goal(it)
 
@@ -373,11 +452,12 @@ func _pick_goal(it: Intruder) -> void:
 	var cands: Array[Vector2i] = _goals.candidates(goal_id, it.cell) if _goals != null else ([] as Array[Vector2i])
 	var hinted: Vector2i = GridMath.INVALID_CELL
 	for goal: Vector2i in cands:
-		if not knowledge.knows_goal(it, goal_id, goal):
+		# The Watch has the hint from the Table (candidates are already limited to it).
+		if goal_id != &"hidden_door" and not knowledge.knows_goal(it, goal_id, goal):
 			continue
 		if hinted == GridMath.INVALID_CELL:
 			hinted = goal
-		for target: Vector2i in _reachable_targets(goal):
+		for target: Vector2i in (([goal] as Array[Vector2i]) if goal_id == &"hidden_door" else _reachable_targets(goal)):
 			var plan: Dictionary = knowledge.plan(it, it.cell, target)
 			if bool(plan["found"]):
 				it.goal = goal
@@ -456,6 +536,9 @@ func _walk(it: Intruder, dt: float) -> void:
 			return
 		if it.mode != EXPLORING and it.cell == entrance:
 			_leave(it)
+			return
+		var grp: PatrolGroup = group_of(it.id)
+		if grp != null and it.mode == EXPLORING and grp.should_wait(it, roster):
 			return
 		var due: bool = _tick_count - it.last_plan_tick >= maxi(_config.repath_ticks, 1)
 		if it.mode != EXPLORING and not it.exit_planned and due:
@@ -538,7 +621,14 @@ func _may_cross(it: Intruder, a: Vector2i, b: Vector2i) -> bool:
 		it.tailgate_ok.erase(rec.id)
 		it.cleared[BarrierRegistry.edge_key(a, b)] = true
 		return true
-	var attempt: Dictionary = _runner.begin(it.type_id, rec)
+	var grp: PatrolGroup = group_of(it.id)
+	var units: int = -1
+	if grp != null:
+		var lead: Intruder = grp.leader(roster)
+		if lead != null and lead.id != it.id and maxi(absi(lead.cell.x - a.x), absi(lead.cell.y - a.y)) <= grp.follow_cells + 1:
+			return false # a follower waits while the leader works the barrier
+		units = grp.units_near(it, roster)
+	var attempt: Dictionary = _runner.begin(it.type_id, rec, units)
 	if attempt.is_empty():
 		_replan(it)
 		return false
@@ -574,7 +664,12 @@ func _breach(it: Intruder, dt: float) -> void:
 		var id: int = int(attempt["barrier_id"])
 		var rec: BarrierRecord = _registry.get_record(id)
 		if rec != null and it.route_i + 1 < it.route.size():
-			it.cleared[BarrierRegistry.edge_key(it.cell, it.route[it.route_i + 1])] = true
+			var key: Vector4i = BarrierRegistry.edge_key(it.cell, it.route[it.route_i + 1])
+			it.cleared[key] = true
+			var grp: PatrolGroup = group_of(it.id)
+			if grp != null:
+				for m: Intruder in grp.active(roster):
+					m.cleared[key] = true
 		breach_finished.emit(it.id, id, attempt["method"])
 	else:
 		_replan(it)

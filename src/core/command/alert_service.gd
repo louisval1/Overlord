@@ -9,7 +9,7 @@ extends RefCounted
 
 const AMBER := &"amber"
 const RED := &"red"
-const LEVELS := {&"seen": AMBER, &"heard": AMBER, &"bell": AMBER, &"table": RED, &"escape": RED, &"no_slot": RED, &"trapped": RED}
+const LEVELS := {&"seen": AMBER, &"heard": AMBER, &"bell": AMBER, &"table": RED, &"escape": RED, &"no_slot": RED, &"trapped": RED, &"found_door": RED}
 
 var _config: CommandConfig
 var _feed: EventFeed

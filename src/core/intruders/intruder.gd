@@ -44,3 +44,6 @@ var partial: bool = false
 ## M45-S04: seconds left Netted (cannot move; 0 = free) and the cells where it saw a net fire (it avoids them).
 var netted_left: float = 0.0
 var avoid_cells: Dictionary = {}
+
+## M45-S05d: running hidden-door search attempt (HiddenSearch.begin), {} when none.
+var search: Dictionary = {}

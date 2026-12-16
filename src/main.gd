@@ -273,6 +273,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_spawn_f5") and _intruders != null:
 		_intruders.spawn(_intruder_config.debug_spawn_type(&"F5"))
 		return
+	if event.is_action_pressed(&"debug_spawn_f6") and _intruders != null:
+		_intruders.spawn_group(_intruder_config.debug_spawn_type(&"F6"), _intruder_config.debug_spawn_count(&"F6"))
+		return
+	if event.is_action_pressed(&"debug_spawn_f7") and _intruders != null:
+		_intruders.spawn_group(_intruder_config.debug_spawn_type(&"F7"), _intruder_config.debug_spawn_count(&"F7"))
+		return
 	if event is InputEventKey and _handle_command_key(event as InputEventKey):
 		return
 	if event is InputEventKey and _handle_barrier_key(event as InputEventKey):
@@ -653,7 +659,9 @@ func _wire_intruders(resolver: BreachResolver, barrier_catalog: BarrierCatalog, 
 	var combat: CombatConfig = CombatConfig.load_file()
 	_intruders = IntruderController.new(_nav, _barriers, resolver, barrier_catalog, _intruder_config, combat,
 		CombatRng.new(combat.rng_seed), sim_config.ticks_per_second)
-	_intruders.bind_goals(IntruderGoals.new(_registry, _furniture_registry, economy_config.hoard_room, room_catalog.command_center_id()))
+	var goals := IntruderGoals.new(_registry, _furniture_registry, economy_config.hoard_room, room_catalog.command_center_id())
+	goals.bind_barriers(_barriers, _intruder_config.hidden_range())
+	_intruders.bind_goals(goals)
 	var entrance: Vector2i = _construction.entrance_cell
 	if entrance == GridMath.INVALID_CELL or not _nav.is_walkable(entrance):
 		entrance = IntruderController.farthest_walkable(_nav, _map.size(), _construction.spawn_cell)
@@ -736,6 +744,7 @@ func _wire_sight_and_alerts(sim_config: SimConfig) -> void:
 		for m: StaffMember in _roster_service.roster.members():
 			cells.append(m.cell)
 		_alerts.on_noise(cell, radius, cells))
+	_intruders.hidden_found.connect(func(_id: int, _barrier: int, cell: Vector2i) -> void: _alerts.red(&"found_door", cell))
 	_holding.captive_escaped.connect(func(c: Captive) -> void: _alerts.red(&"escape", c.cell))
 	_holding.red_alert.connect(func(c: Captive) -> void: _alerts.red(&"no_slot", c.cell))
 	for source: Object in [_barriers, _engagement, _staff]:

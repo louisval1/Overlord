@@ -24,12 +24,16 @@ const DEFAULTS := {
 		"intruder_radius": 5, "hint_range_hoard": 8},
 	"omniscient": false,
 	"vault_hint": {"tiers": ["vault"], "goals": ["hoard"], "range": 8},
+	"hidden_hint": {"range": 8, "search_seconds": 8.0, "p_found": 60.0, "follow_cells": 2},
+	"debug_spawn_count": {"F7": 3},
 }
 
 var repath_ticks: int
 ## True: intruders know the whole map (old behaviour, tests); false: fog of knowledge (M45-S05b).
 var omniscient: bool = false
 var _vault: Dictionary = {}
+var _hidden: Dictionary = {}
+var _debug_count: Dictionary = {}
 var _types: Dictionary
 var _schedule: Array
 var _debug: Dictionary
@@ -51,6 +55,8 @@ func _init(data: Dictionary = DEFAULTS) -> void:
 	_sight = data["sight"]
 	repath_ticks = int(data["repath_ticks"])
 	omniscient = bool(data.get("omniscient", false))
+	_hidden = data["hidden_hint"] if data.get("hidden_hint") is Dictionary else (DEFAULTS["hidden_hint"] as Dictionary)
+	_debug_count = data["debug_spawn_count"] if data.get("debug_spawn_count") is Dictionary else (DEFAULTS["debug_spawn_count"] as Dictionary)
 	_vault = data["vault_hint"] if data.get("vault_hint") is Dictionary else (DEFAULTS["vault_hint"] as Dictionary)
 
 
@@ -133,3 +139,28 @@ func vault_hint_goals() -> Array[StringName]:
 ## Manhattan distance from the room behind a vault door within which a goal counts as probable.
 func vault_hint_range() -> int:
 	return int(_vault.get("range", 8))
+
+
+## M45-S05d: Manhattan range from the Table within which a hidden door counts as a Watch goal.
+func hidden_range() -> int:
+	return int(_hidden.get("range", 8))
+
+
+## Seconds of one hidden-door search attempt.
+func search_seconds() -> float:
+	return float(_hidden.get("search_seconds", 8.0))
+
+
+## Percent chance one search attempt finds the door.
+func search_percent() -> float:
+	return float(_hidden.get("p_found", 60.0))
+
+
+## Chebyshev distance within which patrol followers stay near their leader.
+func follow_cells() -> int:
+	return int(_hidden.get("follow_cells", 2))
+
+
+## Intruders a debug key spawns (1 unless debug_spawn_count has it).
+func debug_spawn_count(key: StringName) -> int:
+	return maxi(int(_debug_count.get(String(key), 1)), 1)
