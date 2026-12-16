@@ -97,3 +97,33 @@ func test_pit_fight_adds_to_a_defenders_fight() -> void:
 	member.pit_fight = 5
 	engagement.refresh_role(member)
 	assert_int(engagement.combatant_of(member).fight).is_equal(base + 5)
+
+
+func test_rat_pit_training_toughens_the_new_thug() -> void:
+	_training.site_source = func(_role: StringName) -> Dictionary:
+		return {"ok": true, "mult": 1.0, "reason": &"", "via": &"rat_pit"}
+	_training.start(_runner().id, &"lookout")
+	_training.advance(100000)
+	assert_str(String(_runner().role)).is_equal("lookout")
+	assert_int(_runner().pit_fight).is_equal(int(_config.training_of(&"lookout")["pit_fight_on_finish"]))
+
+
+func test_guard_post_training_gives_no_pit_fight() -> void:
+	_training.start(_runner().id, &"lookout")
+	_training.advance(100000)
+	assert_int(_runner().pit_fight).is_equal(0)
+
+
+func test_two_trainees_learn_faster_together() -> void:
+	_roster.hire(StaffFixtures.pool_of(_roster).candidates()[0])
+	var a: StaffMember = _roster.members()[0]
+	var b: StaffMember = _roster.members()[1]
+	_training.start(a.id, &"lookout")
+	var alone: int = int(_training.progress_of(a.id)["left"])
+	_training.advance(100)
+	var after_alone: int = int(_training.progress_of(a.id)["left"])
+	assert_int(alone - after_alone).is_equal(100)
+	_training.start(b.id, &"lookout")
+	var before: int = int(_training.progress_of(a.id)["left"])
+	_training.advance(100)
+	assert_int(before - int(_training.progress_of(a.id)["left"])).is_equal(150)
