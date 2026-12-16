@@ -49,7 +49,7 @@ don't need a request; requests are for art that replaces them.
 | AR-062 | Runner work poses and Thug poses (Lookout rename) | M4.5 | approved (delivered) |
 | AR-063 | Specialist crew: Tinker, Cutpurse, Fixer | M5 to M7 | requested |
 | AR-064 | Visitors and larger Watch raid units | M6 | requested |
-| AR-065 | Remaining 10 traps and 6 guardians | M6 | requested |
+| AR-065 | Remaining 10 traps and 6 guardians | M6 | approved (delivered) |
 | AR-066 | Faction crests, loot, Suspicion and Ledger icons | M6 to M7 | requested |
 | AR-067 | Supply run and district card art | M7 | requested |
 | AR-068 | UI chrome (9-slice panels, buttons, cursors, view toggle icons) | M4.5 polish | approved (delivered) |
