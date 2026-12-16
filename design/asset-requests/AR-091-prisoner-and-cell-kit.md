@@ -1,6 +1,7 @@
 # AR-091: Prisoners, holding cells and interrogation props
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery:** 9 fittings with thumbnails, 9 static prisoner poses, 8 status icons and a room icon. Zone floor and 3 shared Bone Bunks wall modules in `assets/models/zones/holding_cells/`. Peak 1,764 triangles. See `assets/models/rooms/holding_cells/preview-sheet.png`. Run Blender 5.3 with `-b --factory-startup -P tools/asset-pipeline/blender/prisoner_kit.py -- first`, then repeat with `-- second`. Interrogated poses sit on the separate chair. Mount shackle_wall above floor level.
 - **Priority:** P2
 - **Intended use:** GDD capture and prisoners: holding cells, ransom, interrogate, recruit, double agents. Needs the cell furniture, prisoner states and status icons.
 - **Dimensions:** Furniture 1 m grid; units 1.8 m
