@@ -4,8 +4,8 @@ extends Node3D
 ## is the type's animated rig (intruders.json `model.rig`, the same rig as the
 ## Runner, scaled to `model.target_height`) driven by its AnimationPlayer;
 ## downed / bound / carried may use static pose files (`model.poses`), and a
-## capsule stands in when the model is missing. All intruders are drawn for
-## now (fog of view is a later story). A teal-ringed disc marks the entrance.
+## capsule stands in when the model is missing. Intruders no crew can see are hidden
+## (sight_check). A teal-ringed disc marks the entrance.
 
 const FALLBACK_HEIGHT := 1.7
 const CAPSULE_RADIUS := 0.3
@@ -18,6 +18,9 @@ var _units: Dictionary = {} # intruder id -> {node, player, rig, poses, last, ya
 var _scenes: Dictionary = {}
 var _scale: Dictionary = {} # type -> float
 var _marker: MeshInstance3D
+## Optional Callable(Intruder) -> bool: true when crew can see it (M45-S06). Unset = all drawn.
+## Downed, bound, carried and captive intruders are always drawn.
+var sight_check: Callable
 
 
 func bind(controller: IntruderController, config: IntruderConfig, floor_top: float) -> void:
@@ -186,9 +189,19 @@ func _height_of(model: Node3D, root: Node3D) -> float:
 	return hi - lo if hi > lo else 0.0
 
 
+func _is_drawn(it: Intruder) -> bool:
+	if not sight_check.is_valid():
+		return true
+	match it.mode:
+		IntruderController.DOWNED, IntruderController.BOUND, IntruderController.CARRIED, IntruderController.CAPTIVE:
+			return true
+	return bool(sight_check.call(it))
+
+
 func _place(it: Intruder, delta: float) -> void:
 	var data: Dictionary = _units[it.id]
 	var unit: Node3D = data["node"]
+	unit.visible = _is_drawn(it)
 	var target := Vector3(it.pos.x + 0.5, _floor_top, it.pos.y + 0.5)
 	if delta < 0.0:
 		unit.position = target
