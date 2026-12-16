@@ -7,8 +7,8 @@
 - **Perspective:** flat texture, lit neutrally (no baked shadows)
 - **Color palette:** design-bible §14 roles, muted and weathered; read design/art-direction-style-d.md first
 - **Transparency:** none
-- **File format:** .png sRGB (albedo), linear (normal, roughness)
-- **Deliver to:** `assets/textures/style_d/<material>_<variant>_<albedo|normal|rough>.png`
+- **File format:** .png sRGB (albedo), linear (normal, optional)
+- **Deliver to:** `assets/textures/style_d/<material>_<variant>_<albedo|normal>.png` (no roughness or metal maps: constant roughness in engine)
 - **Variants / states:** 2 variants each of: wet slate flagstone, dark rough rock, mossy mortar and brick, weathered timber, stained canvas and cloth, scuffed leather, tarnished iron and brass, moss and damp, wax drips
 - **References (original only):** design/art-style-d/style-d-in-game-mockup.png and style-d-detailed.png; damp catacomb stone, candle-lit
 - **Notes:** Style D wave 1, must land first: AR-101 to AR-104 reuse these.
