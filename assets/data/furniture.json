@@ -1,10 +1,11 @@
 {
-  "_doc": "Furniture pieces per zone type. Spec: design/zones-and-furniture.md section 2. size [w,d] tiles; adds = what a BUILT piece contributes; needs = piece id that must already exist in the same zone; decor = looks only. reason_texts use %s for the first argument where present. missing_text = red panel line while this required piece is not built. adds keys supplies_cap and stations feed the Supplies cap and sorting job slots; adds.lamps feeds the zone's lit speed bonus (economy.json lamp_bonus_per_piece, capped).",
+  "_doc": "Furniture pieces per zone type. Spec: design/zones-and-furniture.md section 2. size [w,d] tiles; adds = what a BUILT piece contributes; needs = piece id that must already exist in the same zone; decor = looks only. solid = blocks walking once built (tables, chests); beds, benches and chairs are usable and stay walkable. reason_texts use %s for the first argument where present. missing_text = red panel line while this required piece is not built. adds keys supplies_cap and stations feed the Supplies cap and sorting job slots; adds.lamps feeds the zone's lit speed bonus (economy.json lamp_bonus_per_piece, capped).",
   "zone_types": {
     "guildmasters_table": {
       "pieces": [
         {
           "id": "map_table",
+          "solid": true,
           "display_name": "Map Table",
           "glb": "res://assets/models/rooms/guildmasters_table/map_table.glb",
           "size": [
@@ -131,6 +132,7 @@
         },
         {
           "id": "footlocker",
+          "solid": true,
           "display_name": "Footlocker",
           "glb": "res://assets/models/rooms/bone_bunks/footlocker.glb",
           "size": [
@@ -147,6 +149,7 @@
         },
         {
           "id": "candle_shelf",
+          "solid": true,
           "display_name": "Candle Shelf",
           "glb": "res://assets/models/rooms/bone_bunks/candle_shelf.glb",
           "size": [
@@ -203,6 +206,7 @@
       "pieces": [
         {
           "id": "hearth",
+          "solid": true,
           "display_name": "Hearth",
           "glb": "res://assets/models/rooms/cellar_kitchen/hearth.glb",
           "size": [
@@ -222,6 +226,7 @@
         },
         {
           "id": "trestle_table",
+          "solid": true,
           "display_name": "Trestle Table",
           "glb": "res://assets/models/rooms/cellar_kitchen/trestle_table.glb",
           "size": [
@@ -258,6 +263,7 @@
         },
         {
           "id": "lamp_rack",
+          "solid": true,
           "display_name": "Lamp Rack",
           "glb": "res://assets/models/rooms/cellar_kitchen/lamp_rack.glb",
           "size": [
@@ -298,6 +304,7 @@
       "pieces": [
         {
           "id": "chest_closed",
+          "solid": true,
           "display_name": "Closed Chest",
           "glb": "res://assets/models/rooms/fences_hoard/chest_closed.glb",
           "size": [
@@ -318,6 +325,7 @@
         },
         {
           "id": "crate_sacks",
+          "solid": true,
           "display_name": "Crate of Sacks",
           "glb": "res://assets/models/rooms/fences_hoard/crate_sacks.glb",
           "size": [
@@ -336,6 +344,7 @@
         },
         {
           "id": "appraisal_cage",
+          "solid": true,
           "display_name": "Appraisal Cage",
           "glb": "res://assets/models/rooms/fences_hoard/appraisal_cage.glb",
           "size": [
@@ -372,6 +381,7 @@
         },
         {
           "id": "lamp_rack_fences",
+          "solid": true,
           "display_name": "Lamp Rack",
           "glb": "res://assets/models/rooms/fences_hoard/lamp_rack.glb",
           "size": [
@@ -429,6 +439,7 @@
       "pieces": [
         {
           "id": "dice_table",
+          "solid": true,
           "display_name": "Crowns and Rats Table",
           "glb": "res://assets/models/rooms/long_table/long_table.glb",
           "size": [
@@ -505,6 +516,7 @@
         },
         {
           "id": "ale_barrel",
+          "solid": true,
           "display_name": "Ale Barrel",
           "glb": "res://assets/models/rooms/bone_bunks/footlocker.glb",
           "size": [
@@ -528,6 +540,7 @@
         },
         {
           "id": "puppet_booth",
+          "solid": true,
           "display_name": "Dumb-Show Booth",
           "glb": "res://assets/models/rooms/watchers_nook/rally_flag.glb",
           "size": [
@@ -571,6 +584,7 @@
         },
         {
           "id": "mending_bench",
+          "solid": true,
           "display_name": "Mending Bench",
           "glb": "res://assets/models/rooms/long_table/chair_plain.glb",
           "size": [

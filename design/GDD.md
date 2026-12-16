@@ -156,6 +156,8 @@ Seven floor types (dug flagstone, packed earth, barge plank, herringbone brick, 
 
 **Getting roles.** Everyone starts as a Runner. You **retrain** a Runner into a Thug (built; a few minutes off the job and a small fee), or **hire a specialist** from the candidate list at a higher wage. Money buys speed; training is the slow, cheap path. **Runners train into Thugs in the Rat Pit** (Louis). The earlier guard-post retraining stays until the Crown and Rat is built.
 
+**Furniture and walking (Louis, 2026-12-16).** Each furniture piece is **solid** or **usable** (`solid` in `furniture.json`). Built solid pieces (tables, chests, crates, the hearth) block movement and crew route around them; a crew member standing on a piece when it finishes steps to the nearest free tile. Usable pieces (bunks, cots, benches, chairs) stay walkable so crew can lie down or sit. An unbuilt foundation can be stood on, so builders can work it.
+
 **Work is automatic.** Crew take the nearest, highest-priority open job for their role. You set **priorities per job type** (High, Normal, Low, Off), not per person. Idle Runners tend the Hoard so they are never just standing. Thugs patrol rooms and man guard posts on their own. Crew on a supply run are off the map and not working.
 
 **Hiring.** The Table's map table must be built. Three candidates at a time, refreshed each in-game day; each has a name and a skill from 0.8 to 1.2. Roster cap 30. Wage per day per role: Runner 4, Tinker 6, Thug 6, Cutpurse 8, Fixer 10.

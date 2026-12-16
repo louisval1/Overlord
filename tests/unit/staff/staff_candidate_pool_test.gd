@@ -84,3 +84,12 @@ func test_pool_offers_every_live_role_to_every_candidate() -> void:
 	assert_array(pool.offered_roles()).contains_exactly([&"runner", &"lookout"])
 	for c: Candidate in pool.candidates():
 		assert_array(c.roles).contains_exactly([&"runner", &"lookout"])
+
+
+func test_candidate_names_do_not_repeat_until_all_are_used() -> void:
+	var config := StaffFixtures.config()
+	var pool := CandidatePool.new(config)
+	var seen: Dictionary = {}
+	for c: Candidate in pool.candidates():
+		assert_bool(seen.has(c.name)).is_false()
+		seen[c.name] = true
