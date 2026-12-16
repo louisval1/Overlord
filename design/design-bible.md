@@ -124,14 +124,20 @@ rooms. Zones are quick to build and read clearly.
 Four roles (A8): **Runner** (dig, build, haul, clean, reset traps), **Tinker**
 (research, craft), **Lookout** (watch, guard doors, defend), **Cutpurse** (leads
 supply runs). A fifth, the **Fixer** (visitors, vetting, interrogation), is
-declared in data and switched on later. Hired from candidates or recruit
-visitors; each has a daily wage.
+declared in data and switched on later. Everyone can start as a Runner and
+**retrain** in a job room (Lookout at a guard post or drill area, Tinker in the
+Cartographer's Crypt, Cutpurse at the Long Table, Fixer at the Guildmaster's Table):
+a few minutes of game time, a Coin and Supplies fee, off their job meanwhile. You can
+also **hire a specialist** straight from the candidate list or a recruit visitor at a
+higher wage, so money buys speed and training is the slow, cheap path (Louis,
+2026-12-16). Each has a daily wage.
 
 - **Work is automated:** crew pick the nearest, highest-priority job for their
   role. Priorities are set per job type, not per person (A9). Crew on a supply
   run are off the map.
-- Needs: **Rest**, **Food**, **Loyalty**. Loyalty is the Morale need renamed,
-  with one extra rule: very low Loyalty means a person may **inform on you**
+- Needs: **Rest**, **Food**, **Loyalty**. **Loyalty is the single happiness stat**
+  (Louis, 2026-12-16): there is no separate morale or mood. Pay, food, rest, comfort
+  and hallway decor all feed Loyalty. It is the old Morale need renamed, with one extra rule: very low Loyalty means a person may **inform on you**
   (become a turncoat), not only quit. Shown only when low.
 - Navigation: grid pathfinding (`AStarGrid2D`), shared with intruders later
   (door states, known-cell sets, per-agent costs).
@@ -319,6 +325,8 @@ plates are reference only; final art comes from requests in
   its job after; stances; simple real-time rolls; capture needs a Holding cell;
   no after-action report.
 - 2026-12-15 (Louis): Watch Suspicion replaces Heat; Loyalty replaces Morale.
+- 2026-12-16 (Louis): Loyalty is the one happiness stat (no separate morale or mood).
+- 2026-12-16 (Louis): crew roles come from retraining Runners in job rooms or hiring specialists at a higher wage.
 - 2026-12-15 (Louis): one plane with depth bands now; stacked floors later.
 
 **Superseded text (for the record):** v0.1 had a retro-futuristic HQ under a

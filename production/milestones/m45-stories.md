@@ -265,3 +265,14 @@ All cuts remove only post-slice work except (c) and (d), which shrink slice stor
 - After a bashed door, do you notice it is broken, and can a Runner repair it?
 - Seal a door with a Runner inside: does the Trapped alert appear, and does one click free them?
 - Do F1 to F3 plus pause still work, and do orders given while paused run on unpause?
+
+
+## Addendum (2026-12-16): crew training and Loyalty naming
+
+Louis chose to mix training and hiring (design bible section 5). Not in the first playable slice; blocked until gate KEEP.
+
+| ID | Batch | Story | Type | Size | Depends on | Acceptance |
+|---|---|---|---|---|---|---|
+| M45-T1 | B6 | **Retrain job.** A Runner can be assigned a `retrain` job in the matching job room: role changes after `training.minutes` (data), costs Coin and Supplies, trainee is off duty meanwhile, cancel refunds half. Keys in `staff.json.training` per role (room, minutes, coin, supplies). | Logic + Integration | M | S01b | Unit: role changes only after the timer, only in the right room; cost paid up front; cancel refunds half; wage switches to the new role at once. Integration: a trained Lookout takes Guard orders. |
+| M45-T2 | B9 | **Specialist hiring premium and panel buttons.** Candidates can be specialists at `wage_premium` (data); staff panel gets a Train button per Runner with cost and time. | UI | S | M45-T1 | Screenshots in `production/qa/evidence/m45-training/`: candidate list with specialist wage; Train button with cost and time; trainee shown off duty. |
+| M45-T3 | B1 | **Loyalty naming sweep.** Loyalty is the single happiness stat; rename any `morale` key or label in data and UI to Loyalty (code has none today; hallway keys already renamed in `floors-and-hallways.md`). | Config/Data | XS | none | grep finds no `morale` in `src/` or `assets/data/`. |
