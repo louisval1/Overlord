@@ -104,7 +104,7 @@ func _pan_by(offset: Vector3) -> void:
 
 
 func _pan_speed() -> float:
-	return float(_config.get("pan_speed_at_zoom_20", 18.0)) * camera.size / 20.0
+	return float(_config.get("pan_speed_at_zoom_20", 18.0)) * camera.size / 20.0 * GameSettings.pan_speed_mult
 
 
 func _window_has_mouse() -> bool:

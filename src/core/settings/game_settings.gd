@@ -1,0 +1,54 @@
+class_name GameSettings
+extends RefCounted
+## Player settings (master volume, camera pan speed, fullscreen), persisted to
+## user:// with ConfigFile. Static so any scene can read the current values
+## without an autoload. Presentation/accessibility values, not gameplay data.
+
+const DEFAULT_PATH := "user://settings.cfg"
+const SECTION := "settings"
+const VOLUME_MIN := 0.0
+const VOLUME_MAX := 1.0
+const PAN_MIN := 0.5
+const PAN_MAX := 2.0
+
+static var master_volume: float = 1.0
+static var pan_speed_mult: float = 1.0
+static var fullscreen: bool = false
+
+
+## Restores the built-in defaults (does not save or apply).
+static func reset_defaults() -> void:
+	master_volume = 1.0
+	pan_speed_mult = 1.0
+	fullscreen = false
+
+
+## Loads settings from `path`. A missing or unreadable file leaves defaults.
+## Returns true when a file was read. Values are clamped to their ranges.
+static func load_from(path: String = DEFAULT_PATH) -> bool:
+	reset_defaults()
+	var cfg := ConfigFile.new()
+	if cfg.load(path) != OK:
+		return false
+	master_volume = clampf(float(cfg.get_value(SECTION, "master_volume", 1.0)), VOLUME_MIN, VOLUME_MAX)
+	pan_speed_mult = clampf(float(cfg.get_value(SECTION, "pan_speed_mult", 1.0)), PAN_MIN, PAN_MAX)
+	fullscreen = bool(cfg.get_value(SECTION, "fullscreen", false))
+	return true
+
+
+## Writes the current settings to `path`. Returns true on success.
+static func save_to(path: String = DEFAULT_PATH) -> bool:
+	var cfg := ConfigFile.new()
+	cfg.set_value(SECTION, "master_volume", master_volume)
+	cfg.set_value(SECTION, "pan_speed_mult", pan_speed_mult)
+	cfg.set_value(SECTION, "fullscreen", fullscreen)
+	return cfg.save(path) == OK
+
+
+## Pushes the current values to the engine (audio bus and window mode).
+static func apply() -> void:
+	AudioServer.set_bus_mute(0, master_volume <= 0.0)
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(master_volume, 0.0001)))
+	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+	if DisplayServer.window_get_mode() != mode:
+		DisplayServer.window_set_mode(mode)
