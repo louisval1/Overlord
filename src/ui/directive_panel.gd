@@ -8,6 +8,8 @@ var _body: Label
 var _done: Label
 var _tracker: DirectiveTracker
 var _clock: float = 0.0
+## Set by the HUD while the furniture palette needs the room (a tall panel beside it).
+var suppressed: bool = false
 var _label: String = "Directive"
 
 
@@ -50,7 +52,7 @@ func refresh() -> void:
 		return
 	var current: Dictionary = _tracker.current()
 	var recent: Dictionary = _tracker.recent_done(_clock)
-	visible = not current.is_empty() or not recent.is_empty()
+	visible = (not current.is_empty() or not recent.is_empty()) and not suppressed
 	_title.visible = not current.is_empty()
 	_body.visible = not current.is_empty()
 	if not current.is_empty():
