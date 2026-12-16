@@ -16,6 +16,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 FEED = os.path.join(ROOT, "production", "session-state", "agent-events.jsonl")
 AGENTS_DIR = os.path.join(ROOT, ".claude", "agents")
+CLOUD = os.path.join(ROOT, "production", "session-state", "cloud-threads.json")
+CLOUD_STALE = 15 * 60   # seconds before the cloud snapshot is flagged as old
 AR_README = os.path.join(ROOT, "design", "asset-requests", "README.md")
 HOT, RECENT, DONE_SHOW = 25, 90, 120   # seconds
 DEMO = "--demo" in sys.argv
@@ -55,6 +57,28 @@ def codex_counts():
     except OSError:
         pass
     return counts
+
+def cloud_threads(now):
+    """Cloud project threads, from a snapshot file that the project's Claude writes
+    (production/session-state/cloud-threads.json). Observation only."""
+    try:
+        with open(CLOUD, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return {"present": False, "threads": [], "age": None}
+    upd = int(d.get("updated", 0))
+    out = []
+    for t in d.get("threads", []):
+        st = t.get("state", "done")
+        last = int(t.get("last", 0))
+        if st == "done" and now - last > 3600:
+            continue    # finished over an hour ago: leave it off the board
+        out.append({"name": str(t.get("title", "thread"))[:80], "kind": "cloud",
+                    "state": {"working": "working", "blocked": "waiting"}.get(st, "done"),
+                    "doing": str(t.get("detail", ""))[:120], "tools": 0, "elapsed": None,
+                    "age": max(0, int(now - last)) if last else None})
+    return {"present": True, "threads": out, "age": int(now - upd) if upd else None,
+            "stale": bool(upd) and now - upd > CLOUD_STALE}
 
 def describe(ev):
     tool, file_ = ev.get("tool", ""), ev.get("file", "")
@@ -119,7 +143,7 @@ def build_state(now=None):
         out.append(a)
     order = {"working": 0, "waiting": 1, "thinking": 2, "done": 3, "idle": 4}
     out.sort(key=lambda a: (order[a["state"]], a["kind"] != "main", a["name"]))
-    return {"now": int(now), "entities": out, "codex": codex_counts(), "demo": DEMO,
+    return {"now": int(now), "cloud": cloud_threads(now), "entities": out, "codex": codex_counts(), "demo": DEMO,
             "feed": os.path.exists(FEED)}
 
 def demo_loop():
