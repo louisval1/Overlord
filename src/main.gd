@@ -58,6 +58,9 @@ var _post_assigner: PostAssigner
 var _command_mode: CommandMode # the armed command of the bottom command bar
 var _post_ticks: int = 0
 var _ticks_per_second_for_posts: int = 10
+var _sight: SightService # who is seen (M45-S06)
+var _alerts: AlertService
+var _feed: EventFeed
 var _holding: HoldingService # captive slots and escape rolls (M45-S10)
 var _engagement: Engagement # crew fights (M45-S08)
 var _capture_flow: CaptureFlow # bind and carry (M45-S08b)
@@ -224,6 +227,7 @@ func _ready() -> void:
 	_wire_intruders(breach_resolver, barrier_catalog, sim_config, economy_config, room_catalog, hud_values)
 	_holding = HoldingService.new(HoldingConfig.load_file(), _registry, _furniture_registry, CombatRng.new())
 	_hud.bind_holding(_holding.captives_in_room)
+	_wire_sight_and_alerts(sim_config)
 	_wire_capture(sim_config)
 	_apply_evidence_args(OS.get_cmdline_user_args())
 
@@ -670,6 +674,7 @@ func _wire_intruders(resolver: BreachResolver, barrier_catalog: BarrierCatalog, 
 	_intruder_view.name = "IntruderView"
 	add_child(_intruder_view)
 	_intruder_view.bind(_intruders, _intruder_config, _floor_top)
+	_intruder_view.sight_check = func(it: Intruder) -> bool: return _sight == null or _sight.is_seen(it.id, it.cell)
 
 
 ## M45-S08b and S11: bind and carry flow, prisoner decisions, hourly holding time.
@@ -687,6 +692,64 @@ func _wire_capture(sim_config: SimConfig) -> void:
 			_holding.advance_hours(1.0))
 	if _prisoners != null:
 		_hud.bind_prisoners(_prisoners, Callable(_holding, "captives"), Callable(self, "_captive_info"))
+
+
+## M45-S06: sight, alerts and the event feed, fed by the intruder, engagement,
+## breach and holding signals. The feed has no UI yet.
+func _wire_sight_and_alerts(sim_config: SimConfig) -> void:
+	var cfg: CommandConfig = CommandConfig.load_file()
+	var crew := func() -> Array:
+		var out: Array = []
+		for m: StaffMember in _roster_service.roster.members():
+			out.append({"id": m.id, "cell": m.cell, "role": m.role, "awake": not m.asleep})
+		return out
+	_sight = SightService.new(cfg, crew, Callable(LightQuery.new(_registry, _service.room_catalog()), "is_lit"))
+	_feed = EventFeed.new(cfg.feed_max_kept)
+	_alerts = AlertService.new(cfg, _feed, func() -> int: return _clock.total_ticks(), sim_config.ticks_per_second)
+	var tps: float = float(maxi(sim_config.ticks_per_second, 1))
+	_clock.tick.connect(func(count: int) -> void:
+		_sight.advance(float(count) / tps)
+		_scan_sight())
+	_intruders.roster.intruder_removed.connect(Callable(_alerts, "forget"))
+	_intruders.breach_noise.connect(func(cell: Vector2i, radius: int) -> void:
+		var cells: Array[Vector2i] = []
+		for m: StaffMember in _roster_service.roster.members():
+			cells.append(m.cell)
+		_alerts.on_noise(cell, radius, cells))
+	_holding.captive_escaped.connect(func(c: Captive) -> void: _alerts.red(&"escape", c.cell))
+	_holding.red_alert.connect(func(c: Captive) -> void: _alerts.red(&"no_slot", c.cell))
+	for source: Object in [_barriers, _engagement, _staff]:
+		if source.has_signal(&"crew_trapped"):
+			source.connect(&"crew_trapped", func(cell: Vector2i) -> void: _alerts.red(&"trapped", cell))
+
+
+## Per tick: first sights raise amber, intruders near the Table raise red.
+func _scan_sight() -> void:
+	var near_table: Array[Vector2i] = []
+	for it: Intruder in _intruders.roster.all():
+		if it.mode == IntruderController.DEAD:
+			continue
+		if _sight.is_seen(it.id, it.cell):
+			_alerts.on_seen(it.id, it.cell)
+		if it.mode != IntruderController.CAPTIVE and it.mode != IntruderController.BOUND and it.mode != IntruderController.DOWNED:
+			near_table.append(it.cell)
+	if near_table.is_empty():
+		return
+	for room: PlacedRoom in _registry.rooms_of_type(_service.room_catalog().command_center_id()):
+		_alerts.scan_table(room.rect, near_table)
+
+
+## TEMPORARY, tests only: sight, alerts and the event feed.
+func debug_sight() -> SightService:
+	return _sight
+
+
+func debug_alerts() -> AlertService:
+	return _alerts
+
+
+func debug_feed() -> EventFeed:
+	return _feed
 
 
 func debug_prisoners() -> PrisonerService:

@@ -9,7 +9,11 @@ const DEFAULTS := {
 	"stances": ["capture", "kill", "hold"], "default_stance": "hold",
 	"engage_radius": 4, "leash": 8,
 	"orders": ["move", "attack", "capture", "seal", "unseal", "guard", "patrol"],
-	"feed": {"max_visible": 6, "fade_seconds": 12.0},
+	"feed": {"max_visible": 6, "fade_seconds": 12.0, "max_kept": 50},
+	"sight": {"lookout_radius": 6, "crew_radius": 3, "lit_room_seen": true, "trap_reveal_seconds": 4.0},
+	"alerts": {"heard_repeat_seconds": 5.0, "red_repeat_seconds": 10.0, "table_threat_radius": 2,
+		"texts": {"seen": "Intruder spotted", "heard": "Noise heard", "table": "The Guildmaster's Table is threatened",
+			"escape": "A captive is escaping", "no_slot": "No free cell for a captive", "trapped": "Crew trapped"}},
 	"pings": {"amber": "#ffb000", "red": "#e02020"},
 	"suspicion_deltas": {"watch_killed": 8, "watch_held_per_day": 2, "burglar_killed": 2,
 		"spy_killed": 2, "ransom": 4, "release_watchman": -4},
@@ -28,6 +32,16 @@ var engage_radius: int
 var leash: int
 var feed_max_visible: int
 var feed_fade_seconds: float
+var feed_max_kept: int = 50
+## Sight (command.json sight) and alerts (command.json alerts), M45-S06.
+var sight_lookout_radius: int = 6
+var sight_crew_radius: int = 3
+var sight_lit_room_seen: bool = true
+var sight_trap_reveal_seconds: float = 4.0
+var alert_heard_repeat_seconds: float = 5.0
+var alert_red_repeat_seconds: float = 10.0
+var alert_table_threat_radius: int = 2
+var _alert_texts: Dictionary = {}
 var kill_witness_radius: int
 var kill_witness_loyalty: int
 ## Idle guard autopilot (command.json patrol).
@@ -60,6 +74,17 @@ func _init(data: Dictionary = DEFAULTS) -> void:
 	leash = int(data["leash"])
 	feed_max_visible = int(data["feed"].get("max_visible", 6))
 	feed_fade_seconds = float(data["feed"].get("fade_seconds", 12.0))
+	feed_max_kept = maxi(int(data["feed"].get("max_kept", 50)), 1)
+	var sight: Dictionary = data["sight"] if data["sight"] is Dictionary else DEFAULTS["sight"]
+	sight_lookout_radius = int(sight.get("lookout_radius", 6))
+	sight_crew_radius = int(sight.get("crew_radius", 3))
+	sight_lit_room_seen = bool(sight.get("lit_room_seen", true))
+	sight_trap_reveal_seconds = float(sight.get("trap_reveal_seconds", 4.0))
+	var alerts: Dictionary = data["alerts"] if data["alerts"] is Dictionary else DEFAULTS["alerts"]
+	alert_heard_repeat_seconds = float(alerts.get("heard_repeat_seconds", 5.0))
+	alert_red_repeat_seconds = float(alerts.get("red_repeat_seconds", 10.0))
+	alert_table_threat_radius = int(alerts.get("table_threat_radius", 2))
+	_alert_texts = alerts.get("texts", {}) if alerts.get("texts", {}) is Dictionary else {}
 	kill_witness_radius = int(data["kill_witness_radius"])
 	kill_witness_loyalty = int(data["kill_witness_loyalty"])
 	var patrol: Dictionary = data["patrol"] if data["patrol"] is Dictionary else DEFAULTS["patrol"]
@@ -95,3 +120,8 @@ func ping_color(level: StringName) -> String:
 ## Intended Suspicion change for an event kind (0 if unknown).
 func suspicion_delta(kind: StringName) -> int:
 	return int(_suspicion.get(String(kind), 0))
+
+
+## Feed line for an alert kind (seen, heard, table, escape, no_slot, trapped); the kind itself if unknown.
+func alert_text(kind: StringName) -> String:
+	return String(_alert_texts.get(String(kind), String(kind)))
