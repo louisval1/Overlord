@@ -50,11 +50,9 @@ func test_idle_worker_shows_no_job() -> void:
 	assert_str(hud.info_body_text()).contains("Job: none")
 
 
-func test_controls_hint_comes_from_data_and_stays_left_of_info_panel() -> void:
+func test_the_grey_hotkey_line_is_gone() -> void:
 	var hud := _hud()
-	assert_str(hud.hint_text()).is_equal("hint")
-	var hint: Control = hud.get_node("Root/ControlsHint")
-	assert_float(hint.offset_right).is_less_equal(-270.0)
+	assert_object(hud.get_node_or_null("Root/ControlsHint")).is_null()
 
 
 func test_loyalty_line_only_below_threshold_and_informer_only_in_debug_line() -> void:

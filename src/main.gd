@@ -47,6 +47,7 @@ var _door_panel: DoorPanel
 var _intruders: IntruderController
 var _barrier_palette: BarrierPalette
 var _training: TrainingService
+var _clarity: ClarityOverlay
 var _intruder_config: IntruderConfig
 var _intruder_view: IntruderView
 var _repair_jobs: RepairJobs
@@ -239,6 +240,7 @@ func _ready() -> void:
 	_wire_intruders(breach_resolver, barrier_catalog, sim_config, economy_config, room_catalog, hud_values)
 	_wire_barrier_palette(breach_resolver, barrier_catalog)
 	_wire_training(staff_config, sim_config)
+	_wire_clarity(hud_values, room_catalog)
 	_holding = HoldingService.new(HoldingConfig.load_file(), _registry, _furniture_registry, CombatRng.new())
 	_hud.bind_holding(_holding.captives_in_room)
 	_wire_sight_and_alerts(sim_config)
@@ -678,6 +680,24 @@ func debug_repair_jobs() -> RepairJobs:
 ## The barrier palette panel, for tests.
 func debug_barrier_palette() -> BarrierPalette:
 	return _barrier_palette
+
+
+## Design review clarity pass: PAUSED banner, first-three-steps checklist and the help panel.
+func _wire_clarity(hud_values: Dictionary, room_catalog: RoomCatalog) -> void:
+	var floors_at_start: int = _map.count_kind(StringName(_construction.dug_kind))
+	var tests: Array[Callable] = [
+		func() -> bool: return _map.count_kind(StringName(_construction.dug_kind)) > floors_at_start,
+		func() -> bool: return _registry.count_of_type(room_catalog.command_center_id()) > 0,
+		func() -> bool: return _roster_service.roster.count() > 0,
+	]
+	_clarity = ClarityOverlay.new()
+	_clarity.setup(hud_values, _clock, tests)
+	_hud.add_overlay(_clarity)
+
+
+## The clarity overlay, for tests.
+func debug_clarity() -> ClarityOverlay:
+	return _clarity
 
 
 ## M45-T1: retraining. The job site is a finished zone of the role's room type; a Lookout may
@@ -1175,6 +1195,10 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			if not _staff_panel.is_open():
 				_staff_panel.toggle()
 			_staff_panel.show_tab(StaffPanel.JOBS if arg.get_slice("=", 1) == "jobs" else StaffPanel.RECRUITMENT)
+		elif arg == "--evidence-help":
+			_clarity.toggle_help()
+		elif arg == "--evidence-pause":
+			_clock.set_speed(0)
 		elif arg.begins_with("--evidence-guard-post="):
 			var gp: PackedStringArray = arg.get_slice("=", 1).split(",")
 			_posts.add_guard(Vector2i(int(gp[0]), int(gp[1])))

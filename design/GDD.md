@@ -309,25 +309,25 @@ About 18 projects in three branches: **Arcane Lore** (omens, sealed doors, the S
 
 ## 13. Pacing: one timeline for the first session
 
-One new system about every 10 minutes, and **the first instance of anything is safe** (a burglar who cannot win). Times are targets measured in a first session, never timers; each Directive waits for the one before it. **Louis settled the first burglar at about minute 25.**
+Early systems arrive about every 4 to 5 minutes (digging, zones, hiring, doors, net), slowing to 8 to 10 minutes later, and **the first instance of anything is safe** (a burglar who cannot win). Times are targets measured in a first session, never timers; each Directive waits for the one before it. **Louis settled the first burglar at about minute 25.**
 
 | Minute | Directive | What the player learns | Notes |
 |---|---|---|---|
 | 0 | D01 The Silt | Dig an area; the cache gives the first coin and a hidden-door blueprint | New system |
-| 5 | D02 A Bed Is a Promise | Paint a Bone Bunks zone, place a bunk | New system (zones, furniture) |
-| 9 | D03 The Hearth | Kitchen zone and hearth | Reuses D02 |
-| 12 | D04 The Chest | Hoard zone and chest | Reuses D02 |
-| 15 | D05 A Hand at the Table | Hire a Runner and a Lookout | New system |
-| 18 | D06 One Door, One Mouth | Walls, one door, door modes | New system |
+| 4 | D02 A Bed Is a Promise | Paint a Bone Bunks zone, place a bunk | New system (zones, furniture) |
+| 8 | D03 The Hearth | Kitchen zone and hearth | Reuses D02 |
+| 11 | D04 The Chest | Hoard zone and chest | Reuses D02 |
+| 14 | D05 A Hand at the Table | Hire a Runner and a Lookout | New system |
+| 17 | D06 One Door, One Mouth | Walls, one door, door modes | New system |
 | 21 | D07 The Net | Place a net trap on the burglar's only route | New system |
 | **25** | **D08 The Greedy Hand** | **First burglar**: one unarmed thief walks your layout into the net. The Table is never at risk; if he slips the net he flees empty-handed. | Arrives only after the net is armed and a Runner is free to reset it |
-| 31 | D09 Say the Word | Select, move, guard, patrol | New system |
-| 38 | D10 Light the Way Home | Holding Cells, then choose his fate | New system |
-| 45 and later | Open play | Recreation (if kept), floors and hallways, then M5 research | One new system per 10 minutes |
+| 33 | D09 Say the Word | Select, move, guard, patrol | New system |
+| 42 | D10 Light the Way Home | Holding Cells, then choose his fate | New system |
+| 50 and later | Open play | Recreation (if kept), floors and hallways, then M5 research | One new system per 10 minutes |
 
 Wages and the first payday land at the end of the first in-game day (about minute 10 at 1x). Loyalty icons show only when someone is under 40.
 
-**What this changes.** The earlier Directive sheet put the burglar at minute 47 and the brief put a Watch probe at minute 20 to 26. This table is now the one timeline. The Directive sheet's times were moved to match (see `design/theme-undercroft/opening-directives.md`). Two consequences to watch in playtests: D06 and D07 now come close together, and D05 hires a Lookout before the player has seen why it matters. If the pace feels rushed, the fix is to hire the Lookout in D09 instead, not to push the burglar later.
+**What this changes.** The earlier Directive sheet put the burglar at minute 47 and the brief put a Watch probe at minute 20 to 26. This table is now the one timeline. The Directive sheet carries the same times (`design/theme-undercroft/opening-directives.md`). Two consequences to watch in playtests: the early systems come fast (a new one every 3 to 4 minutes up to the net), and D05 hires a Lookout before the player has seen why it matters. If the pace feels rushed, the fix is to hire the Lookout in D09 instead, not to push the burglar later.
 
 **Later content in time order.** Visitors and Suspicion (first fence about minute 45 in a longer session, M6), research (M5), the first supply run (M7), the first search party and a small raid with a safe margin (about minute 60 and after), then debts, factions, the mole hunt, events and the finale.
 
@@ -406,7 +406,7 @@ Fantasy catacombs: damp vaulted brick, bone niches, dripping wax, rope, canvas, 
 
 1. **Recreation on or off?** It is designed and wired behind a switch. Louis decides after the retest.
 2. **Separate Guard role, or Lookouts as the defenders?** Lookouts are the defenders in the slice. Keep unless the retest says otherwise.
-3. **Pacing check at minute 18 to 25.** Doors, a net and the first burglar come within seven minutes. Playtest it before moving anything.
+3. **Pacing check at minute 18 to 25.** Doors, a net and the first burglar come within eight minutes. Playtest it before moving anything.
 4. **Name clash:** the lore bible's "Corin Teague" and "Teague Ashby" share a surname part. Narrative director to settle.
 5. **Lookout training place:** hallway guard post (built) or Rat Pit (designed). Both are described; the guard post is canon until recreation is on.
 6. **Does the Hallway zone block or help the weakest-link line?** Not decided.

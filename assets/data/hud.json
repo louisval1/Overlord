@@ -1,6 +1,12 @@
 {
   "_doc": "HUD strings. Zone panel: room_title_size, room_slots_*, room_stations, room_supplies_cap, room_space. Furniture palette: palette_*, piece_*. texts = player-facing strings (%s / %d are filled in by the HUD); the controls hint must fit left of the info panel. Resource bar: label_coin, label_supplies.",
   "texts": {
+    "paused_banner": "PAUSED  (Space to resume)",
+    "first_steps_title": "First steps",
+    "help_title": "Controls",
+    "legend_title": "Bubbles over crew",
+    "ring_legend": "Teal ring: your crew.  Red ring: an intruder.",
+    "help_close": "Press / or Esc to close.",
     "prisoner_title": "Holding Cells: Prisoners",
     "prisoner_none": "No prisoners held.",
     "prisoner_grit": "Grit %s",
@@ -210,6 +216,15 @@
     "badge_sealed": "X"
   },
   "loyalty_icon": "!",
+  "first_steps": [
+    "Dig out some space (X, then drag over the rock)",
+    "Place the Guildmaster's Table zone (Rooms tab, or T)",
+    "Hire a Runner (Crew tab, Staff)"
+  ],
+  "legend": {
+    "sleeping": "asleep", "eating": "eating", "hungry": "hungry, going to eat", "building": "building a room or wall",
+    "mining": "digging or mining", "tending": "sorting the hoard", "walking": "walking", "idle": "nothing to do"
+  },
   "status_icons": {
     "_doc": "Runner status icons (GT-08). zoom_ref = camera size at which icons are 1x (they grow with larger sizes so they stay readable zoomed out), size = diameter in metres (readable at max zoom-out), height = metres above the capsule top, font_size = letter size. Per state: letter, color (hex), optional texture (res:// path; used instead of the placeholder when it loads).",
     "size": 1.0,
