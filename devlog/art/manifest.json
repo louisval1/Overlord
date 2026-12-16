@@ -564,6 +564,30 @@
   "h": 960
  },
  {
+  "id": "assets-models-units-crew-cutpurse-moods",
+  "title": "Cutpurse moods",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/crew/cutpurse_moods.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2000,
+  "h": 960
+ },
+ {
+  "id": "assets-models-units-crew-fixer-moods",
+  "title": "Fixer moods",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/crew/fixer_moods.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2000,
+  "h": 960
+ },
+ {
   "id": "assets-models-units-crew-model-preview",
   "title": "Crew",
   "category": "Characters",
@@ -576,6 +600,18 @@
   "h": 1600
  },
  {
+  "id": "assets-models-units-crew-runner-moods",
+  "title": "Runner moods",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/crew/runner_moods.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2000,
+  "h": 960
+ },
+ {
   "id": "assets-models-units-crew-specialist-lineup",
   "title": "Specialist lineup",
   "category": "Characters",
@@ -584,6 +620,30 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T05:18:47-05:00",
+  "w": 2000,
+  "h": 960
+ },
+ {
+  "id": "assets-models-units-crew-thug-moods",
+  "title": "Thug moods",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/crew/thug_moods.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2000,
+  "h": 960
+ },
+ {
+  "id": "assets-models-units-crew-tinker-moods",
+  "title": "Tinker moods",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/crew/tinker_moods.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
   "w": 2000,
   "h": 960
  },
@@ -1027,7 +1087,7 @@
   "src": "assets/ui/furniture_thumbs/banner_candle.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -1039,7 +1099,7 @@
   "src": "assets/ui/furniture_thumbs/banner_cracked_crown.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -1051,7 +1111,7 @@
   "src": "assets/ui/furniture_thumbs/banner_drowned_bell.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -1063,7 +1123,7 @@
   "src": "assets/ui/furniture_thumbs/banner_hand.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -1075,7 +1135,7 @@
   "src": "assets/ui/furniture_thumbs/banner_key.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -1087,7 +1147,7 @@
   "src": "assets/ui/furniture_thumbs/banner_lantern.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -1099,7 +1159,7 @@
   "src": "assets/ui/furniture_thumbs/banner_rat.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -1111,7 +1171,7 @@
   "src": "assets/ui/furniture_thumbs/banner_rope_knot.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -1183,7 +1243,7 @@
   "src": "assets/ui/furniture_thumbs/bone_wreath.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -1615,7 +1675,7 @@
   "src": "assets/ui/furniture_thumbs/lantern_string.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -1759,7 +1819,7 @@
   "src": "assets/ui/furniture_thumbs/rat_skull_mobile.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -1819,7 +1879,7 @@
   "src": "assets/ui/furniture_thumbs/rug_canal_blue.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -1831,7 +1891,7 @@
   "src": "assets/ui/furniture_thumbs/rug_patched.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -1843,7 +1903,7 @@
   "src": "assets/ui/furniture_thumbs/rug_red_wool.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -1855,7 +1915,7 @@
   "src": "assets/ui/furniture_thumbs/rug_threadbare.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -1903,7 +1963,7 @@
   "src": "assets/ui/furniture_thumbs/shrine_candle_shelf.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -2035,7 +2095,7 @@
   "src": "assets/ui/furniture_thumbs/trophy_hook.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 128,
   "h": 128
  },
@@ -3367,7 +3427,7 @@
   "src": "assets/ui/icons/sigils/candle.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 64,
   "h": 64
  },
@@ -3379,7 +3439,7 @@
   "src": "assets/ui/icons/sigils/cracked_crown.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 64,
   "h": 64
  },
@@ -3391,7 +3451,7 @@
   "src": "assets/ui/icons/sigils/drowned_bell.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 64,
   "h": 64
  },
@@ -3403,7 +3463,7 @@
   "src": "assets/ui/icons/sigils/hand.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 64,
   "h": 64
  },
@@ -3415,7 +3475,7 @@
   "src": "assets/ui/icons/sigils/key.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 64,
   "h": 64
  },
@@ -3427,7 +3487,7 @@
   "src": "assets/ui/icons/sigils/lantern.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 64,
   "h": 64
  },
@@ -3439,7 +3499,7 @@
   "src": "assets/ui/icons/sigils/rat.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 64,
   "h": 64
  },
@@ -3451,7 +3511,7 @@
   "src": "assets/ui/icons/sigils/rope_knot.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T07:01:27-05:00",
   "w": 64,
   "h": 64
  },
