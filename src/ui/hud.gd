@@ -98,6 +98,8 @@ func setup(values: Dictionary) -> void:
 
 
 ## Width reserved for the right dock (panels, the event feed sits just left of it).
+## Height kept clear above the toolbar for the two status lines.
+const STATUS_RESERVE := 44.0
 const RIGHT_DOCK_WIDTH := 332.0
 
 
@@ -297,7 +299,7 @@ func _free_height_below(control: Control) -> float:
 	var area: Control = find_child("ToolbarArea", true, false)
 	if area == null:
 		return 9999.0
-	return area.get_global_rect().position.y - control.get_global_rect().position.y - 14.0 - 16.0 # gap + the panel frame below it
+	return area.get_global_rect().position.y - control.get_global_rect().position.y - 14.0 - 16.0 - STATUS_RESERVE # gap, the panel frame, the status lines above the toolbar
 
 
 ## Keeps the tall panels above the toolbar: each takes the height that is free and scrolls beyond it.
@@ -323,6 +325,9 @@ func _sync_room_picker() -> void:
 		return
 	var furnishing: bool = (_tools != null and _tools.current_tool() == ToolController.Tool.FURNITURE) or (_palette_panel != null and _palette_panel.is_open())
 	_room_picker.visible = _tab == &"rooms" and not furnishing
+	var directive: Node = _left_dock.get_node_or_null("DirectivePanel")
+	if directive != null:
+		directive.set("suppressed", furnishing)
 
 
 func _sync_palette() -> void:
