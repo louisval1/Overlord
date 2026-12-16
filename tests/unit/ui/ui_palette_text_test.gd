@@ -33,12 +33,12 @@ func test_row_text_omits_supplies_when_zero() -> void:
 
 
 func test_row_text_has_supplies_and_required_marker() -> void:
-	var text: String = PaletteText.row_text(_row(&"lamp_cistern", &"oil_tank"), _hud_texts)
-	assert_str(text).contains("Oil Tank").contains("60 Coin + 6 Supplies").contains("[required]")
+	var text: String = PaletteText.row_text(_row(&"bone_bunks", &"bunk"), _hud_texts)
+	assert_str(text).contains("Bunk").contains("20 Coin + 2 Supplies").contains("[required]")
 
 
 func test_disabled_row_text_carries_reason() -> void:
-	var text: String = PaletteText.row_text(_row(&"lamp_cistern", &"oil_tank", 0, 0), _hud_texts)
+	var text: String = PaletteText.row_text(_row(&"bone_bunks", &"bunk", 0, 0), _hud_texts)
 	assert_str(text).contains("\n")
 	assert_str(text.get_slice("\n", 1)).is_not_empty()
 
@@ -65,11 +65,11 @@ func test_bunks_lines_beds_and_space() -> void:
 	assert_array(lines).not_contains(["No bunk: place one"])
 
 
-func test_cistern_oil_and_stations_lines() -> void:
-	var room: PlacedRoom = _rooms.add_room(&"lamp_cistern", Rect2i(0, 0, 4, 4), 0)
-	_kit.place(room, &"oil_tank", Vector2i(0, 0))
-	var lines: PackedStringArray = _panel(room, {"oil_stock": 40.0, "oil_capacity": 200.0})["lines"]
-	assert_array(lines).contains(["Oil: 40 / 200 (1 tanks)", "Stations: 1"])
+func test_hoard_stations_line() -> void:
+	var room: PlacedRoom = _rooms.add_room(&"fences_hoard", Rect2i(0, 0, 4, 4), 0)
+	_kit.place(room, &"chest_closed", Vector2i(0, 0))
+	var lines: PackedStringArray = _panel(room, {})["lines"]
+	assert_array(lines).contains(["Stations: 1"])
 
 
 func test_hoard_supplies_cap_line() -> void:

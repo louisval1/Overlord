@@ -11,8 +11,7 @@ static func size_rule(id: StringName, catalog: RoomCatalog, _economy: EconomyCon
 
 
 ## Builds the room panel: {"title": String, "lines": PackedStringArray}.
-## ctx keys (all optional, 0 when missing): occupied, slots, oil_stock,
-## oil_capacity, supplies, supplies_cap, eat_seconds, wage, mine_supplies,
+## ctx keys (all optional, 0 when missing): occupied, slots, supplies, supplies_cap, eat_seconds, wage, mine_supplies,
 ## kitchen_room, bunks_room. "warning" (the red missing-required-piece text,
 ## "" when none) is returned separately and is also the first entry of "lines".
 static func room_panel(room: PlacedRoom, catalog: RoomCatalog, economy: EconomyConfig,
@@ -25,7 +24,6 @@ static func room_panel(room: PlacedRoom, catalog: RoomCatalog, economy: EconomyC
 	var purpose: String = catalog.purpose(id)
 	if purpose != "":
 		lines.append(purpose)
-	lines.append(_t(texts, "room_state_dark" if room.is_dark else "room_state_lit"))
 	if catalog.supplies_per_tile(id) <= 0 and texts.has("room_cost_coin"):
 		lines.append(_t(texts, "room_cost_coin") % catalog.cost_per_tile(id))
 	else:
@@ -36,16 +34,7 @@ static func room_panel(room: PlacedRoom, catalog: RoomCatalog, economy: EconomyC
 	var label: String = catalog.slot_label(id)
 	if label != "":
 		lines.append(_slots_line(room, catalog, texts, ctx, label))
-	if id == economy.cistern_room:
-		var stock: int = roundi(float(ctx.get("oil_stock", 0.0)))
-		var cap: int = roundi(float(ctx.get("oil_capacity", 0.0)))
-		if texts.has("room_oil_tanks"):
-			lines.append(_t(texts, "room_oil_tanks") % [stock, cap, catalog.furniture_count(room, "oil_cap")])
-		else:
-			lines.append(_t(texts, "room_oil_stock") % [stock, cap])
-		if economy.oil_inflow_per_tile_per_day > 0.0:
-			lines.append(_t(texts, "room_oil_inflow") % [String.num(economy.oil_inflow_per_tile_per_day), economy.oil_price])
-	elif id == economy.hoard_room:
+	if id == economy.hoard_room:
 		lines.append(_t(texts, "room_supplies_stock") % [int(ctx.get("supplies", 0)), int(ctx.get("supplies_cap", 0))])
 		var cap_added: int = catalog.furniture_sum(room, "supplies_cap")
 		if cap_added > 0 and texts.has("room_supplies_cap"):
@@ -54,16 +43,13 @@ static func room_panel(room: PlacedRoom, catalog: RoomCatalog, economy: EconomyC
 		lines.append(_t(texts, "room_meal") % [economy.meal_supplies, int(ctx.get("eat_seconds", 0))])
 	var station: Dictionary = catalog.station_of(id)
 	if not station.is_empty():
-		if station["resource"] == &"oil":
-			lines.append(_t(texts, "room_station_oil") % [int(station["yield_per_shift"]), economy.oil_price])
-		else:
-			lines.append(_t(texts, "room_station_supplies") % int(station["yield_per_shift"]))
+		lines.append(_t(texts, "room_station_supplies") % int(station["yield_per_shift"]))
 	var stations: int = catalog.furniture_sum(room, "stations")
 	if stations > 0 and texts.has("room_stations"):
 		lines.append(_t(texts, "room_stations") % stations)
 	if texts.has("room_space"):
 		lines.append(_t(texts, "room_space") % [catalog.furniture_tiles(room), room.total_tiles()])
-	lines.append(_t(texts, "room_burn") % String.num(economy.oil_burn_per_lit_tile_per_day))
+	lines.append_array(breakdown_lines(room, catalog, economy, texts))
 	if id == catalog.command_center_id():
 		lines.append("")
 		lines.append(_t(texts, "income_header"))
@@ -75,6 +61,43 @@ static func room_panel(room: PlacedRoom, catalog: RoomCatalog, economy: EconomyC
 	if texts.has("room_title_size"):
 		title = _t(texts, "room_title_size") % [title, room.rect.size.x, room.rect.size.y]
 	return {"title": title, "lines": lines, "warning": warning}
+
+
+## Zone breakdown: one line per built piece type ("Bone Bunk x3: +3 beds") and a
+## totals line. Adds keys are named by hud.json "bd_add_<key>" (%d units); lamps
+## show the lit bonus percent. Empty when nothing is built.
+static func breakdown_lines(room: PlacedRoom, catalog: RoomCatalog, economy: EconomyConfig, texts: Dictionary) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var groups: Array[Dictionary] = catalog.furniture_breakdown(room)
+	if groups.is_empty():
+		return lines
+	lines.append(_t(texts, "bd_header"))
+	var totals: Dictionary = {}
+	for g: Dictionary in groups:
+		var parts := PackedStringArray()
+		var adds: Dictionary = g["adds"]
+		for key: String in adds:
+			var units: int = int(adds[key]) * int(g["count"])
+			if units <= 0:
+				continue
+			totals[key] = int(totals.get(key, 0)) + units
+			parts.append(_add_text(key, units, economy, texts))
+		var effect: String = ", ".join(parts) if not parts.is_empty() else _t(texts, "bd_decor")
+		lines.append(_t(texts, "bd_piece") % [g["name"], g["count"], effect])
+	var sums := PackedStringArray()
+	for key: String in totals:
+		sums.append(_add_text(key, int(totals[key]), economy, texts))
+	if not sums.is_empty():
+		lines.append(_t(texts, "bd_total") % ", ".join(sums))
+	return lines
+
+
+static func _add_text(key: String, units: int, economy: EconomyConfig, texts: Dictionary) -> String:
+	if key == "lamps":
+		var pct: int = roundi(LampLight.bonus_for_units(units, economy.lamp_bonus_per_piece, economy.lamp_bonus_cap) * 100.0)
+		return _t(texts, "bd_add_lamps") % pct
+	var fmt: String = String(texts.get("bd_add_" + key, "+%d " + key))
+	return fmt % units
 
 
 ## "Beds: 2 of 5 in use (5 bunks)" or the older "Beds 2/5 in use" when the new texts are absent.
@@ -97,18 +120,12 @@ static func missing_piece_text(room: PlacedRoom, catalog: RoomCatalog) -> String
 	return "" if piece == null else piece.missing_text
 
 
-## Tooltip for a top-bar resource: key is "funds", "oil" or "supplies".
+## Tooltip for a top-bar resource: key is "funds" or "supplies".
 static func resource_tooltip(key: String, economy: EconomyConfig, texts: Dictionary, ctx: Dictionary) -> String:
 	match key:
 		"funds":
 			return _t(texts, "tip_coin") % [economy.stub_coin_per_dug_cell, economy.stub_coin_per_hour,
-				int(ctx.get("wage", 0)), economy.oil_price]
-		"oil":
-			if economy.oil_inflow_per_tile_per_day <= 0.0 and int(ctx.get("oil_shift_yield", 0)) > 0 and texts.has("tip_oil_tended"):
-				return _t(texts, "tip_oil_tended") % [int(ctx["oil_shift_yield"]), economy.oil_price,
-					String.num(economy.oil_burn_per_lit_tile_per_day)]
-			return _t(texts, "tip_oil") % [String.num(economy.oil_inflow_per_tile_per_day), economy.oil_price,
-				String.num(economy.oil_burn_per_lit_tile_per_day)]
+				int(ctx.get("wage", 0))]
 		"supplies":
 			var tip: String = _t(texts, "tip_supplies") % [int(ctx.get("mine_supplies", 0)), economy.meal_supplies,
 				economy.supplies_cap_base]

@@ -25,7 +25,7 @@ func _place(service: ConstructionService, type_id: StringName, rect: Rect2i) -> 
 
 func test_placed_room_is_a_foundation_and_completes_once() -> void:
 	var service := _service()
-	var room: PlacedRoom = _place(service, &"lamp_cistern", Rect2i(4, 0, 2, 2))
+	var room: PlacedRoom = _place(service, &"fences_hoard", Rect2i(4, 0, 2, 2))
 	assert_int(room.built_tiles).is_equal(0)
 	assert_int(room.total_tiles()).is_equal(4)
 	assert_bool(room.is_complete()).is_false()
@@ -40,17 +40,6 @@ func test_placed_room_is_a_foundation_and_completes_once() -> void:
 	assert_int(room.built_tiles).is_equal(4)
 
 
-func test_foundation_adds_no_oil_capacity_and_completion_adds_it_once() -> void:
-	var store := OilStore.new(_config, _registry, _kit.rooms)
-	var room: PlacedRoom = _place(_service(), &"lamp_cistern", Rect2i(4, 0, 2, 2))
-	_kit.place(room, &"oil_tank", Vector2i(4, 0)) # built tank, but the floor is a foundation
-	assert_float(store.capacity()).is_equal(0.0)
-	RoomsFixtures.complete(room)
-	assert_float(store.capacity()).is_equal(200.0)
-	room.build_all()
-	assert_float(store.capacity()).is_equal(200.0)
-
-
 func test_foundation_adds_no_supplies_cap() -> void:
 	var wallet := Wallet.new(5000, 100000)
 	var cap := SuppliesCap.new(_config, _registry, wallet, _kit.rooms)
@@ -63,20 +52,14 @@ func test_foundation_adds_no_supplies_cap() -> void:
 	assert_int(cap.compute()).is_equal(_config.supplies_cap_base + 50)
 
 
-func test_foundation_burns_no_oil_and_is_never_dark() -> void:
-	var store := OilStore.new(_config, _registry, _kit.rooms)
-	var catalog := RoomsFixtures.rooms()
-	var wallet := Wallet.new(0)
-	var lamp := LampOil.new(_config, _registry, catalog, store, wallet)
+func test_foundation_gives_no_lamp_bonus_until_completed() -> void:
+	var light := LampLight.new(_config, _registry, _kit.rooms)
 	var room: PlacedRoom = _place(_service(), &"bone_bunks", Rect2i(3, 0, 2, 3))
-	RoomsFixtures.complete(_registry.room_at(Vector2i(0, 0))) # table already complete
-	assert_float(lamp.demand(room)).is_greater(0.0)
-	lamp.hourly_tick()
-	assert_bool(lamp.is_dark(room.id)).is_false() # foundation ignored, not darkened
-	assert_float(store.stock).is_equal(0.0)
+	_kit.place(room, &"bunk", Vector2i(3, 1)) # required piece: the zone works once complete
+	_kit.place(room, &"candle_stand", Vector2i(3, 0)) # built lamp, but the floor is a foundation
+	assert_float(light.multiplier(room.id)).is_equal(1.0)
 	RoomsFixtures.complete(room)
-	lamp.hourly_tick()
-	assert_bool(lamp.is_dark(room.id)).is_true() # no oil: now it counts
+	assert_float(light.multiplier(room.id)).is_greater(1.0)
 
 
 func test_unfinished_removal_refunds_full_price_finished_keeps_half() -> void:

@@ -170,9 +170,9 @@ func test_table_zone_accepts_any_size_from_3x3_and_zone_costs_come_from_data() -
 	assert_vector(catalog.min_size(&"guildmasters_table")).is_equal(Vector2i(3, 3))
 	assert_vector(catalog.min_size(&"cellar_kitchen")).is_equal(Vector2i(3, 3))
 	assert_int(catalog.cost_per_tile(&"guildmasters_table")).is_equal(10)
-	for id: StringName in [&"bone_bunks", &"lamp_cistern", &"fences_hoard", &"cellar_kitchen"]:
+	for id: StringName in [&"bone_bunks", &"fences_hoard", &"cellar_kitchen"]:
 		assert_int(catalog.cost_per_tile(id)).is_equal(5)
-	for id: StringName in [&"bone_bunks", &"lamp_cistern", &"fences_hoard"]:
+	for id: StringName in [&"bone_bunks", &"fences_hoard"]:
 		assert_vector(catalog.min_size(id)).is_equal(Vector2i(2, 2))
 	for id: StringName in catalog.type_ids():
 		assert_int(catalog.supplies_per_tile(id)).is_equal(0)

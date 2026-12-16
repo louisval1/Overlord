@@ -1,7 +1,7 @@
 {
-  "_doc": "HUD strings. Zone panel: room_title_size, room_slots_*, room_oil_tanks, room_stations, room_supplies_cap, room_space. Furniture palette: palette_*, piece_*. texts = player-facing strings (%s / %d are filled in by the HUD); the controls hint must fit left of the info panel. Resource bar: label_coin, label_oil, label_dark, label_supplies. dark_tint = how far dark rooms fade to soot (0-1).",
+  "_doc": "HUD strings. Zone panel: room_title_size, room_slots_*, room_stations, room_supplies_cap, room_space. Furniture palette: palette_*, piece_*. texts = player-facing strings (%s / %d are filled in by the HUD); the controls hint must fit left of the info panel. Resource bar: label_coin, label_supplies.",
   "texts": {
-    "controls_hint": "WASD/edge: pan  Wheel: zoom  Q/E: rotate  1-4: tools  F: furniture  R: rotate piece  Space: pause  F1-F3: speed  Dig tool: left-drag marks, right-drag clears  Esc: cancel",
+    "controls_hint": "WASD/edge: pan  Wheel: zoom  Q/E: rotate  1-4: tools  F: furniture  B: wall  N: door  (wall/door tool: 1-5 tier, [ ] cycle)  U: door to Auto  R: rotate piece  Space: pause  F1-F3: speed  Dig tool: left-drag marks, right-drag clears  Esc: cancel",
     "worker_skill": "Skill: %.2f",
     "worker_state": "State: %s",
     "worker_job": "Job: %s",
@@ -11,8 +11,6 @@
     "state_walking": "Walking",
     "state_working": "Working",
     "label_coin": "Coin  %d",
-    "label_oil": "Lamp oil  %d / %d",
-    "label_dark": "%d dark",
     "label_supplies": "Supplies  %d / %d",
     "worker_food": "Food: %d",
     "worker_rest": "Rest: %d",
@@ -21,27 +19,19 @@
     "debug_yes": "yes",
     "debug_no": "no",
     "room_state_lit": "State: Lit",
-    "room_state_dark": "State: Dark (no oil)",
     "room_slots": "%s %d/%d in use",
-    "room_oil_stock": "Oil stored: %d / %d",
-    "room_oil_inflow": "Refines %s oil per tile per day (%d Coin each)",
     "room_supplies_stock": "Supplies: %d / %d",
     "room_meal": "Each meal uses %d Supplies and takes %d s",
-    "room_station_oil": "Tended by Runners: +%d oil per shift (costs %d Coin)",
     "room_station_supplies": "Sorted by Runners: +%d Supplies per shift (temporary)",
-    "room_burn": "Burns %s oil per tile per day",
     "income_header": "Income",
     "income_dig": "Coin +%d for each cell a Runner digs (temporary)",
     "income_hour": "Coin +%d every hour, guild tithe (temporary)",
     "income_wages": "Wages: %d Coin per Runner, paid when the day changes",
-    "income_note": "Lamp oil costs Coin too.",
-    "tip_coin": "Coin pays for rooms, wages and lamp oil.\nIn (temporary): +%d per cell dug, +%d per hour guild tithe.\nOut: wages %d per Runner at day change, oil %d per unit, new rooms.",
-    "tip_oil": "Lamp oil lights your rooms; dark rooms slow work.\nIn: Cistern refines %s per tile per day, costing %d Coin per oil.\nOut: lit rooms burn %s per tile per day.",
-    "tip_oil_tended": "Lamp oil lights your rooms; dark rooms slow work.\nIn: Runners tend the Cistern, +%d oil per shift, costing %d Coin per oil.\nOut: lit rooms burn %s per tile per day.",
+    "income_note": "Lamps cost nothing to run.",
+    "tip_coin": "Coin pays for rooms, furniture and wages.\nIn (temporary): +%d per cell dug, +%d per hour guild tithe.\nOut: wages %d per Runner at day change, new rooms and furniture.",
     "room_title_size": "%s %dx%d",
     "room_slots_of": "%s: %d of %d in use",
     "room_slots_pieces": "%s: %d of %d in use (%d %s)",
-    "room_oil_tanks": "Oil: %d / %d (%d tanks)",
     "room_stations": "Stations: %d",
     "room_supplies_cap": "Supplies cap: +%d",
     "room_space": "Space: %d of %d tiles used",
@@ -59,14 +49,56 @@
     "room_cost": "Cost: %d Coin + %d Supplies per tile",
     "room_size_rule": "%s",
     "place_size_rule": "%s",
-    "room_size_tip": "%s\nEvery room burns %s oil per tile per day.",
+    "room_size_tip": "%s\nLamps (furniture) light a zone for a speed bonus.",
     "room_list_cost": "%s  %dx%d+  %d/tile + %d Supp/tile",
     "place_ok": "%s: %d tiles, %d Coin + %d Supplies",
     "placed_status": "Placed %s for %d Coin + %d Supplies",
     "tip_supplies_rock": "Digging also gives Supplies: +%d soft rock, +%d hard rock.",
-    "tip_supplies": "Supplies feed your Runners.\nIn: +%d per ore vein mined.\nOut: %d per meal eaten.\nCap: %d, plus what Hoard furniture holds."
+    "bd_header": "Furniture:",
+    "bd_piece": "%s x%d: %s",
+    "bd_decor": "decor",
+    "bd_total": "Totals: %s",
+    "bd_add_beds": "+%d beds",
+    "bd_add_seats": "+%d seats",
+    "bd_add_stations": "+%d stations",
+    "bd_add_supplies_cap": "+%d Supplies cap",
+    "bd_add_hiring": "+%d hiring",
+    "bd_add_lamps": "lit +%d%%",
+    "tip_supplies": "Supplies feed your Runners.\nIn: +%d per ore vein mined.\nOut: %d per meal eaten.\nCap: %d, plus what Hoard furniture holds.",
+    "barrier_refuse_out_of_map": "Out of the map",
+    "barrier_refuse_rock": "Already rock",
+    "barrier_refuse_occupied": "That edge is occupied",
+    "barrier_refuse_no_route": "No route for a builder",
+    "barrier_refuse_no_funds": "Not enough funds",
+    "barrier_refuse_unknown_tier": "Unknown tier",
+    "barrier_refuse_double_needs_two": "A double door needs two free parallel edges",
+    "barrier_refuse_no_barrier": "Nothing to remove there",
+    "door_tier_normal": "Normal door",
+    "door_tier_secure": "Secure door",
+    "door_tier_vault": "Vault door",
+    "door_tier_double": "Double door",
+    "door_tier_hidden": "Hidden door",
+    "door_hp": "HP %d / %d",
+    "door_state": "State: %s",
+    "door_state_closed": "Closed",
+    "door_state_open": "Open",
+    "door_state_broken": "Broken",
+    "door_state_foundation": "Being built",
+    "door_mode_auto": "Auto",
+    "door_mode_open": "Open",
+    "door_mode_locked": "Locked",
+    "door_mode_sealed": "Sealed",
+    "door_roles": "Who may pass",
+    "door_unbar": "Crew may unbar",
+    "door_remove": "Remove",
+    "door_role_runner": "Runner",
+    "door_role_tinker": "Tinker",
+    "door_role_lookout": "Lookout",
+    "door_role_cutpurse": "Cutpurse",
+    "door_role_fixer": "Fixer",
+    "badge_locked": "L",
+    "badge_sealed": "X"
   },
-  "dark_tint": 0.85,
   "loyalty_icon": "!",
   "status_icons": {
     "_doc": "Runner status icons (GT-08). zoom_ref = camera size at which icons are 1x (they grow with larger sizes so they stay readable zoomed out), size = diameter in metres (readable at max zoom-out), height = metres above the capsule top, font_size = letter size. Per state: letter, color (hex), optional texture (res:// path; used instead of the placeholder when it loads).",
@@ -76,14 +108,38 @@
     "loyalty_gap": 0.25,
     "zoom_ref": 22.0,
     "states": {
-      "sleeping": { "letter": "Z", "color": "#4A6FD8" },
-      "eating": { "letter": "E", "color": "#3FA66B" },
-      "hungry": { "letter": "!", "color": "#D7263D" },
-      "building": { "letter": "B", "color": "#F2A541" },
-      "mining": { "letter": "M", "color": "#8C6A4A" },
-      "tending": { "letter": "T", "color": "#B8892E" },
-      "walking": { "letter": ">", "color": "#8A93A6" },
-      "idle": { "letter": "?", "color": "#5A5F6B" }
+      "sleeping": {
+        "letter": "Z",
+        "color": "#4A6FD8"
+      },
+      "eating": {
+        "letter": "E",
+        "color": "#3FA66B"
+      },
+      "hungry": {
+        "letter": "!",
+        "color": "#D7263D"
+      },
+      "building": {
+        "letter": "B",
+        "color": "#F2A541"
+      },
+      "mining": {
+        "letter": "M",
+        "color": "#8C6A4A"
+      },
+      "tending": {
+        "letter": "T",
+        "color": "#B8892E"
+      },
+      "walking": {
+        "letter": ">",
+        "color": "#8A93A6"
+      },
+      "idle": {
+        "letter": "?",
+        "color": "#5A5F6B"
+      }
     }
   }
 }

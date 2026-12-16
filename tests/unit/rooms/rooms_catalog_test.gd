@@ -2,11 +2,11 @@ extends GdUnitTestSuite
 ## RoomCatalog and the shipped rooms.json.
 
 
-func test_shipped_file_has_five_unlocked_types() -> void:
+func test_shipped_file_has_four_unlocked_types() -> void:
 	var catalog := RoomsFixtures.rooms()
 	var ids: Array[StringName] = catalog.unlocked_ids()
-	assert_int(ids.size()).is_equal(5)
-	for id: StringName in [&"guildmasters_table", &"bone_bunks", &"cellar_kitchen", &"lamp_cistern", &"fences_hoard"]:
+	assert_int(ids.size()).is_equal(4)
+	for id: StringName in [&"guildmasters_table", &"bone_bunks", &"cellar_kitchen", &"fences_hoard"]:
 		assert_bool(catalog.is_unlocked(id)).is_true()
 
 
@@ -16,14 +16,13 @@ func test_locked_types_are_reported_locked_with_tier() -> void:
 		assert_bool(catalog.has_type(id)).is_true()
 		assert_bool(catalog.is_unlocked(id)).is_false()
 		assert_int(catalog.tier_of(id)).is_greater(0)
-	assert_int(catalog.type_ids().size()).is_equal(8)
+	assert_int(catalog.type_ids().size()).is_equal(7)
 
 
 func test_shipped_values() -> void:
 	var catalog := RoomsFixtures.rooms()
 	assert_vector(catalog.min_size(&"bone_bunks")).is_equal(Vector2i(2, 2))
 	assert_int(catalog.cost_per_tile(&"bone_bunks")).is_equal(5)
-	assert_int(catalog.cost_per_tile(&"lamp_cistern")).is_equal(5)
 	assert_int(catalog.cost_per_tile(&"guildmasters_table")).is_equal(10)
 	assert_int(catalog.supplies_per_tile(&"bone_bunks")).is_equal(0)
 	assert_str(catalog.display_name(&"cellar_kitchen")).is_equal("Cellar Kitchen")
@@ -54,8 +53,8 @@ func test_invalid_json_returns_null() -> void:
 	assert_object(RoomCatalog.from_json_text("[]")).is_null()
 
 
-func test_catalog_has_eight_room_types_and_five_roles() -> void:
-	assert_int(RoomsFixtures.rooms().type_ids().size()).is_equal(8)
+func test_catalog_has_seven_room_types_and_five_roles() -> void:
+	assert_int(RoomsFixtures.rooms().type_ids().size()).is_equal(7)
 	var staff := StaffConfig.load_file()
 	assert_int(staff.role_ids().size()).is_equal(5)
 	assert_str(String(staff.default_role)).is_equal("runner")

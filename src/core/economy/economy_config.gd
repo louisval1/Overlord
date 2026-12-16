@@ -20,18 +20,10 @@ var supplies_cap_base: int = 50
 var hoard_room: StringName = &"fences_hoard"
 ## Supplies one meal costs.
 var meal_supplies: int = 1
-## Room type whose tiles hold lamp oil.
-var cistern_room: StringName = &"lamp_cistern"
-## Lamp oil stock at the start (clamped to capacity).
-var oil_start: float = 100.0
-## Oil bought per Cistern tile per day.
-var oil_inflow_per_tile_per_day: float = 20.0
-## Oil burned per lit room tile per day.
-var oil_burn_per_lit_tile_per_day: float = 0.5
-## Coin per oil bought.
-var oil_price: int = 1
-## Work speed multiplier in a dark room.
-var dark_work_mult: float = 0.5
+## Speed bonus (fraction) each lamp unit (furniture `adds.lamps`) gives its zone.
+var lamp_bonus_per_piece: float = 0.05
+## Largest total lamp bonus of one zone (0.25 = "lit +25%").
+var lamp_bonus_cap: float = 0.25
 
 ## Supplies credited when a Runner finishes digging soft rock.
 var supplies_per_soft_rock: int = 1
@@ -61,12 +53,8 @@ static func from_dict(data: Dictionary, source: String = PATH) -> EconomyConfig:
 	c.supplies_cap_base = _int(data, "supplies_cap_base", c.supplies_cap_base, 0, source)
 	c.hoard_room = _id(data, "hoard_room", c.hoard_room, source)
 	c.meal_supplies = _int(data, "meal_supplies", c.meal_supplies, 0, source)
-	c.cistern_room = _id(data, "cistern_room", c.cistern_room, source)
-	c.oil_start = _num(data, "oil_start", c.oil_start, 0.0, source)
-	c.oil_inflow_per_tile_per_day = _num(data, "oil_inflow_per_tile_per_day", c.oil_inflow_per_tile_per_day, 0.0, source)
-	c.oil_burn_per_lit_tile_per_day = _num(data, "oil_burn_per_lit_tile_per_day", c.oil_burn_per_lit_tile_per_day, 0.0, source)
-	c.oil_price = _int(data, "oil_price", c.oil_price, 0, source)
-	c.dark_work_mult = _num(data, "dark_work_mult", c.dark_work_mult, 0.0, source)
+	c.lamp_bonus_per_piece = _num(data, "lamp_bonus_per_piece", c.lamp_bonus_per_piece, 0.0, source)
+	c.lamp_bonus_cap = _num(data, "lamp_bonus_cap", c.lamp_bonus_cap, 0.0, source)
 	c.supplies_per_soft_rock = _int(data, "supplies_per_soft_rock", c.supplies_per_soft_rock, 0, source)
 	c.supplies_per_hard_rock = _int(data, "supplies_per_hard_rock", c.supplies_per_hard_rock, 0, source)
 	c.stub_coin_per_dug_cell = _int(data, "stub_coin_per_dug_cell", c.stub_coin_per_dug_cell, 0, source)

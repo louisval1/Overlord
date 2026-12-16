@@ -73,7 +73,7 @@ func count_of_type(type_id: StringName) -> int:
 
 
 ## Finished rooms of one type; foundations are ignored by every consumer
-## (oil capacity, Supplies cap, lamp oil, need seeking, stations).
+## (Supplies cap, need seeking, stations).
 func complete_rooms_of_type(type_id: StringName) -> Array[PlacedRoom]:
 	var result: Array[PlacedRoom] = []
 	for room: PlacedRoom in rooms_of_type(type_id):

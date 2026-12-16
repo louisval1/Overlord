@@ -9,6 +9,6 @@ const TEAL := Color("#2EC4B6")
 const AMBER := Color("#F2A541")
 const SIGNAL_RED := Color("#D7263D")
 const TEXT := Color("#D8DEE9")
-## Dark-room tint target (placeholder art, M9 replaces).
+## Near-black used by the title screen background.
 const SOOT := Color("#0E0C0B")
 const TEXT_DIM := Color("#8A93A6")

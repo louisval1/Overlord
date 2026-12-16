@@ -6,8 +6,8 @@ extends RefCounted
 ## (Rest < rest_seek_below) sleeps in the nearest Bunks with a free bed, else
 ## in place at sleep_in_place_mult. Food before Rest. A failed attempt (no
 ## Kitchen, no free seat, no route, no Supplies) retries after retry_hours
-## and the Runner keeps working. Dark rooms slow eating and sleeping by
-## dark_work_mult. Pure logic, driven by StaffController: it never touches
+## and the Runner keeps working. Lamps in the Kitchen or Bunks speed eating
+## and sleeping (LampLight). Pure logic, driven by StaffController: it never touches
 ## jobs; the controller releases the job when begin() returns true.
 
 class _Session:
@@ -16,7 +16,7 @@ class _Session:
 	var path: Array[Vector2i] = []
 	var path_index: int = 0
 	var step_ticks: int = 0
-	var progress: float = 0.0 # eating progress in lit-ticks
+	var progress: float = 0.0 # eating progress in ticks, scaled by the lamp bonus
 	var slot_cell: Vector2i = Vector2i.ZERO # reserved bed/seat cell (room_id != -1)
 
 var _needs: Needs
@@ -26,6 +26,7 @@ var _nav: NavGrid
 var _wallet: Wallet
 var _staff: StaffConfig
 var _economy: EconomyConfig
+var _light: LampLight
 var _ticks_per_cell: int
 var _eat_ticks: int
 var _retry_ticks: int
@@ -45,6 +46,7 @@ func _init(needs: Needs, registry: RoomRegistry, room_catalog: RoomCatalog, nav:
 	_wallet = wallet
 	_staff = staff
 	_economy = economy
+	_light = LampLight.new(economy, registry, room_catalog)
 	_ticks_per_cell = maxi(ticks_per_cell, 1)
 	_eat_ticks = maxi(ceili(staff.eat_seconds * float(ticks_per_second) - 1e-6), 1)
 	_retry_ticks = maxi(roundi(staff.retry_hours * float(ticks_per_day) / 24.0), 1)
@@ -283,5 +285,4 @@ func _nearest(from: Vector2i, type_id: StringName) -> Dictionary:
 
 
 func _mult(room_id: int) -> float:
-	var room: PlacedRoom = _registry.get_room(room_id)
-	return _economy.dark_work_mult if room != null and room.is_dark else 1.0
+	return _light.multiplier(room_id)

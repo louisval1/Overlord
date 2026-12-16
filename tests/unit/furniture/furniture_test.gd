@@ -4,7 +4,6 @@ extends GdUnitTestSuite
 
 const BUNKS := &"bone_bunks"
 const KITCHEN := &"cellar_kitchen"
-const CISTERN := &"lamp_cistern"
 const HOARD := &"fences_hoard"
 
 var _catalog: FurnitureCatalog
@@ -29,30 +28,31 @@ func _room(type_id: StringName, rect: Rect2i, built: bool = true) -> PlacedRoom:
 # --- catalog ---
 
 func test_catalog_has_all_pieces_per_zone() -> void:
-	var counts := {&"guildmasters_table": 4, BUNKS: 3, KITCHEN: 3, CISTERN: 3, HOARD: 3}
+	var counts := {&"guildmasters_table": 6, BUNKS: 5, KITCHEN: 5, HOARD: 5}
 	for zone: StringName in counts:
 		assert_int(_catalog.pieces_for_zone(zone).size()).is_equal(counts[zone])
 	assert_int(_catalog.pieces_for_zone(&"nope").size()).is_equal(0)
 
 
 func test_catalog_piece_fields() -> void:
-	var tank: FurniturePiece = _catalog.get_piece(&"oil_tank")
-	assert_vector(tank.size).is_equal(Vector2i(2, 2))
-	assert_int(tank.coin).is_equal(60)
-	assert_int(tank.supplies).is_equal(6)
-	assert_int(int(tank.adds["oil_cap"])).is_equal(200)
-	assert_int(int(tank.adds["stations"])).is_equal(1)
-	assert_bool(tank.required).is_true()
-	assert_float(tank.build_seconds).is_equal(6.0)
-	assert_str(tank.glb).is_equal("res://assets/models/rooms/lamp_cistern/oil_tank.glb")
-	assert_str(String(_catalog.get_piece(&"bench").needs)).is_equal("trestle_table")
-	assert_bool(_catalog.get_piece(&"chair").decor).is_true()
-	assert_int(int(_catalog.get_piece(&"bunk").adds["beds"])).is_equal(1)
-	assert_int(_catalog.required_for_zone(HOARD).size()).is_equal(1)
+	var chest: FurniturePiece = _catalog.get_piece(&"chest_closed")
+	assert_vector(chest.size).is_equal(Vector2i(1, 1))
+	assert_int(chest.coin).is_equal(15)
+	assert_int(chest.supplies).is_equal(1)
+	assert_int(int(chest.adds["supplies_cap"])).is_equal(50)
+	assert_int(int(chest.adds["stations"])).is_equal(1)
+	assert_bool(chest.required).is_true()
+	assert_float(chest.build_seconds).is_equal(6.0)
+	assert_str(chest.glb).is_equal("res://assets/models/rooms/fences_hoard/chest_closed.glb")
+	var lamp: FurniturePiece = _catalog.get_piece(&"lamp_rack")
+	assert_vector(lamp.size).is_equal(Vector2i(1, 2))
+	assert_int(int(lamp.adds["lamps"])).is_equal(2)
+	assert_bool(lamp.required).is_false()
+	assert_int(int(_catalog.get_piece(&"candle_stand").adds["lamps"])).is_equal(1)
 
 
 func test_catalog_glb_files_exist() -> void:
-	for zone: StringName in [&"guildmasters_table", BUNKS, KITCHEN, CISTERN, HOARD]:
+	for zone: StringName in [&"guildmasters_table", BUNKS, KITCHEN, HOARD]:
 		for p: FurniturePiece in _catalog.pieces_for_zone(zone):
 			assert_str(p.glb).starts_with("res://assets/models/rooms/%s/" % zone)
 
@@ -74,7 +74,7 @@ func test_catalog_skips_bad_and_duplicate_pieces() -> void:
 
 
 func test_reason_text_formats_argument() -> void:
-	assert_str(_catalog.reason_text(&"needs_piece", ["Oil Tank"])).is_equal("Needs a Oil Tank first.")
+	assert_str(_catalog.reason_text(&"needs_piece", ["Chest"])).is_equal("Needs a Chest first.")
 	assert_str(_catalog.reason_text(&"nonsense")).is_equal("")
 
 
@@ -178,9 +178,7 @@ func test_needs_piece_built_or_not() -> void:
 	assert_str(String(_check(&"bench", other, Vector2i(10, 0)).reason)).is_equal("needs_piece")
 
 
-func test_needs_rules_for_pump_and_cage() -> void:
-	var cistern: PlacedRoom = _room(CISTERN, Rect2i(0, 0, 4, 4))
-	assert_str(String(_check(&"hand_pump", cistern, Vector2i(3, 3)).reason)).is_equal("needs_piece")
+func test_needs_rule_for_cage() -> void:
 	var hoard: PlacedRoom = _room(HOARD, Rect2i(10, 10, 4, 4))
 	assert_str(String(_check(&"appraisal_cage", hoard, Vector2i(10, 10)).reason)).is_equal("needs_piece")
 
@@ -244,24 +242,24 @@ func test_failed_place_changes_nothing() -> void:
 
 
 func test_remove_refunds_unbuilt_full_built_half_floored() -> void:
-	var room: PlacedRoom = _room(CISTERN, Rect2i(0, 0, 6, 6))
-	var tank: PlacedFurniture = _service.try_place(&"oil_tank", room.id, Vector2i(0, 0), 0).item # 60 + 6
-	var pump: PlacedFurniture = _service.try_place(&"hand_pump", room.id, Vector2i(4, 4), 0).item # 25 + 2
+	var room: PlacedRoom = _room(BUNKS, Rect2i(0, 0, 6, 6))
+	var tank: PlacedFurniture = _service.try_place(&"bunk", room.id, Vector2i(0, 0), 0).item # 20 + 2
+	var pump: PlacedFurniture = _service.try_place(&"candle_stand_bone", room.id, Vector2i(4, 4), 0).item # 8 + 0
 	var funds_before: int = _wallet.funds
 	var sup_before: int = _wallet.supplies
 	var r: Dictionary = _service.try_remove(pump.id) # unbuilt: 100%
 	assert_bool(r["ok"]).is_true()
-	assert_int(r["coin_refund"]).is_equal(25)
-	assert_int(r["supplies_refund"]).is_equal(2)
-	assert_int(_wallet.funds).is_equal(funds_before + 25)
+	assert_int(r["coin_refund"]).is_equal(8)
+	assert_int(r["supplies_refund"]).is_equal(0)
+	assert_int(_wallet.funds).is_equal(funds_before + 8)
 	_reg.mark_built(tank.id)
 	funds_before = _wallet.funds
 	sup_before = _wallet.supplies
 	r = _service.try_remove(tank.id) # built: 50%
-	assert_int(r["coin_refund"]).is_equal(30)
-	assert_int(r["supplies_refund"]).is_equal(3)
-	assert_int(_wallet.funds).is_equal(funds_before + 30)
-	assert_int(_wallet.supplies).is_equal(sup_before + 3)
+	assert_int(r["coin_refund"]).is_equal(10)
+	assert_int(r["supplies_refund"]).is_equal(1)
+	assert_int(_wallet.funds).is_equal(funds_before + 10)
+	assert_int(_wallet.supplies).is_equal(sup_before + 1)
 	assert_int(_reg.all().size()).is_equal(0)
 
 

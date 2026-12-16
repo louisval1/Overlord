@@ -28,14 +28,14 @@ func test_catalog_supplies_per_tile_from_data() -> void:
 	for id: StringName in shipped.type_ids():
 		assert_int(shipped.supplies_per_tile(id)).is_equal(0) # shipped zones cost no Supplies
 	assert_int(shipped.supplies_per_tile(&"nonsense")).is_equal(0)
-	assert_int(RoomCost.supplies_of(shipped, &"lamp_cistern", Rect2i(0, 0, 2, 2))).is_equal(0)
+	assert_int(RoomCost.supplies_of(shipped, &"bone_bunks", Rect2i(0, 0, 2, 2))).is_equal(0)
 	# A custom catalog JSON proves the value is read from data.
 	var data: Dictionary = DataFile.load_dict(RoomCatalog.PATH)
-	data["types"]["lamp_cistern"]["supplies_per_tile"] = 2
+	data["types"]["bone_bunks"]["supplies_per_tile"] = 2
 	var custom: RoomCatalog = RoomCatalog.from_json_text(JSON.stringify(data))
-	assert_int(custom.supplies_per_tile(&"lamp_cistern")).is_equal(2)
+	assert_int(custom.supplies_per_tile(&"bone_bunks")).is_equal(2)
 	assert_int(custom.supplies_per_tile(&"guildmasters_table")).is_equal(0)
-	assert_int(RoomCost.supplies_of(custom, &"lamp_cistern", Rect2i(0, 0, 2, 2))).is_equal(8)
+	assert_int(RoomCost.supplies_of(custom, &"bone_bunks", Rect2i(0, 0, 2, 2))).is_equal(8)
 
 
 func test_placing_fails_when_supplies_short_and_changes_nothing() -> void:

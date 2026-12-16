@@ -46,8 +46,12 @@ var _announced: Dictionary = {} # job id -> true, those already sent as unreacha
 var _changed_cells: Array[Vector2i] = []
 var _map_dirty: bool = false
 var _seeker: NeedSeeking
+var _light: LampLight # lamp speed bonus on station shifts; null when not bound
 var _stations: StationService # shift yields (GT-07); null when not bound
 var _registry: RoomRegistry # build jobs raise built_tiles here (null until bind_needs)
+var _barriers: BarrierRegistry # doors notified when a Runner crosses them (null = none)
+var _door_control: DoorControl
+var _barrier_jobs: BarrierBuildJobs # barrier build jobs finish here (null = none)
 var _furniture: FurnitureRegistry # furniture build jobs mark pieces built here (null = none)
 var _needs: Needs # work speed multiplier source (null until bind_needs)
 var _coin_per_dug_cell: int = 0 # TEMPORARY stub income (see economy.json)
@@ -83,6 +87,7 @@ func bind_needs(needs: Needs, registry: RoomRegistry, room_catalog: RoomCatalog,
 	_registry = registry
 	_coin_per_dug_cell = economy.stub_coin_per_dug_cell
 	_economy = economy
+	_light = LampLight.new(economy, registry, room_catalog)
 	_seeker = NeedSeeking.new(needs, registry, room_catalog, _nav, _wallet, staff_config, economy,
 		sim_config.ticks_per_second, sim_config.ticks_per_day, _ticks_per_cell)
 
@@ -90,6 +95,26 @@ func bind_needs(needs: Needs, registry: RoomRegistry, room_catalog: RoomCatalog,
 ## Binds the station service that applies a finished tend/sort shift (GT-07).
 func bind_stations(stations: StationService) -> void:
 	_stations = stations
+
+
+## Binds walls and doors: crossing a door edge opens Auto doors (DoorControl) and
+## build jobs on a Foundation finish it (BarrierBuildJobs).
+func bind_barriers(barriers: BarrierRegistry, door_control: DoorControl, jobs: BarrierBuildJobs) -> void:
+	_barriers = barriers
+	_door_control = door_control
+	_barrier_jobs = jobs
+
+
+## Spec 3.3: a Runner about to step through a door edge opens it for the auto-close window.
+func _notify_crossing(member: StaffMember, from: Vector2i, to: Vector2i) -> void:
+	if _barriers == null or _door_control == null:
+		return
+	var rec: BarrierRecord = _barriers.at_edge(from, to)
+	if rec == null or not rec.is_door():
+		return
+	var role: StringName = member.role if member.role != &"" else NavGrid.DEFAULT_ROLE
+	for leaf: BarrierRecord in _barriers.members(rec):
+		_door_control.notify_passage(leaf.id, role)
 
 
 ## Binds the furniture registry so finished build jobs on a piece mark it built (Z3).
@@ -334,6 +359,8 @@ func _walk(member: StaffMember) -> void:
 		_lose_job(member) # lost approach cell or path (spec 6): release, re-select
 		return
 	run.step_ticks += 1
+	if run.step_ticks == 1:
+		_notify_crossing(member, member.cell, next)
 	if run.step_ticks < _ticks_per_cell:
 		return
 	run.step_ticks = 0
@@ -358,7 +385,10 @@ func _work(member: StaffMember) -> void:
 		_free_worker(member.id)
 		return
 	# Hungry or tired Runners dig slower (spec m4 section 6); walking is unaffected.
-	run.work_acc += _needs.work_multiplier(member) if _needs != null else 1.0
+	var speed: float = _needs.work_multiplier(member) if _needs != null else 1.0
+	if job.floor_work and _light != null:
+		speed *= _light.multiplier_at(job.cell) # lit zones work a little faster
+	run.work_acc += speed
 	if run.work_acc >= 1.0 - _EPSILON:
 		run.work_acc -= 1.0
 		run.work_left -= 1
@@ -373,7 +403,9 @@ func _finish(member: StaffMember, job: Job) -> void:
 	if job.type_id == BuildJobs.TYPE_ID:
 		# Build job: a furniture piece (Z3) or one more tile of the room (the last fires room_completed).
 		var piece: PlacedFurniture = _furniture.at_cell(job.cell) if _furniture != null else null
-		if piece != null and not piece.built:
+		if _barrier_jobs != null and _barrier_jobs.complete_at(job.cell):
+			pass # a wall or door Foundation was finished
+		elif piece != null and not piece.built:
 			_furniture.mark_built(piece.id)
 		elif _registry != null:
 			_registry.build_tile_at(job.cell)

@@ -68,3 +68,12 @@ rotates). Only furniture adds capacity or function.
 5. Is the palette clear about what each piece costs and what it does? Is the panel clear about what is missing?
 6. Does digging feel worth it (rock and ore give Supplies that furniture costs)?
 7. Keep or change?
+
+## 6. Retest 3 checklist (lamps, zone breakdown, walls and doors)
+
+1. Lamp oil is gone: no oil counter, no Cistern zone, no dark rooms. Place a candle stand, lamp rack or wall sconce in a zone: the zone panel shows "lit +N%". Nothing ever fails.
+2. Click a zone: the panel lists every placed item with what it adds (for example "Bone Bunk x3: +3 beds") and the zone totals.
+3. Press B (Wall), pick a tier with 1-4 (or [ and ]), drag along a floor edge. A ghost appears, Coin and Supplies are paid, a Runner builds it.
+4. Press N (Door), pick a tier with 1-5, click a wall edge. Click a built door: mode buttons Auto / Open / Locked, who may pass, Remove. U sets the selected door to Auto.
+5. Watch a Runner walk through an Auto door (it opens, then closes). Set a door to Locked and untick Runner: they route around or are stopped.
+Known gaps: breach and intruder behaviour is M4.5; Sealed sets instantly for now (the 3 s crew seal job comes with M4.5); door art uses the existing models and tinted placeholders until AR-048 lands.

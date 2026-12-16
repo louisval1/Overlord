@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Z7: the furniture palette panel in the real main scene.
 
 const MAIN_SCENE := "res://src/main.tscn"
-const ZONES: Array[StringName] = [&"guildmasters_table", &"bone_bunks", &"cellar_kitchen", &"lamp_cistern", &"fences_hoard"]
+const ZONES: Array[StringName] = [&"guildmasters_table", &"bone_bunks", &"cellar_kitchen", &"fences_hoard"]
 
 
 func _main() -> Node:
@@ -39,10 +39,10 @@ func test_clicking_a_row_activates_the_tool_with_that_piece() -> void:
 func test_disabled_row_shows_its_reason_and_cannot_be_clicked() -> void:
 	var main: Node = await _main()
 	var hud: Hud = main.debug_hud()
-	hud.open_palette_for(&"lamp_cistern", -1)
+	hud.open_palette_for(&"fences_hoard", -1)
 	var wallet: Wallet = main.debug_wallet()
 	wallet.spend(wallet.funds)
-	var button: Button = hud.palette_panel().row_button(&"oil_tank")
+	var button: Button = hud.palette_panel().row_button(&"chest_closed")
 	assert_bool(button.disabled).is_true()
 	assert_str(button.text).contains("\n")
 	assert_str(button.tooltip_text).is_not_empty()

@@ -1,0 +1,417 @@
+{
+ "_doc": "Walls and doors (design/walls-and-doors.md sections 2, 3, 6). doors.<tier> and walls.<tier>: costs in Coin/Supplies, build_seconds, hp (per leaf for double), lock_rating, crew_speed_mult (door must swing: Auto/Locked), default_mode / allowed_modes / default_roles (roles are staff.json role ids; a role off the list sees the door as a wall). controls: seconds; auto_lock_fraction is the share of lock_rating an Auto door applies. seal: seconds and bonus hp. states.rubble_speed_mult 0.5 means rubble costs 1/0.5 = 2.0 to cross. refunds: share of cost returned on removal or replace. Breach/search keys belong to M4.5 batch 2. view_wall_height: wall and door height in the 3D view, metres (models are 2.6 m).",
+ "doors": {
+  "normal": {
+   "cost_coin": 12,
+   "cost_supplies": 1,
+   "build_seconds": 4,
+   "hp": 12,
+   "lock_rating": 10,
+   "pickable": true,
+   "noise_pick_radius": 1,
+   "noise_bash_radius": 6,
+   "noise_open_radius": 1,
+   "visible_to_intruders": true,
+   "sealable": true,
+   "crew_speed_mult": 1.0,
+   "lanes": 1,
+   "leaves": 1,
+   "blocks": [
+    "move",
+    "sight",
+    "light"
+   ],
+   "repair_seconds": 6,
+   "repair_cost_fraction": 0.4,
+   "default_mode": "auto",
+   "allowed_modes": [
+    "auto",
+    "open",
+    "locked",
+    "sealed"
+   ],
+   "default_roles": [
+    "runner",
+    "tinker",
+    "lookout",
+    "cutpurse",
+    "fixer"
+   ],
+   "model_path": {
+    "closed": "res://assets/models/barriers/door_normal_closed.glb",
+    "open": "res://assets/models/barriers/door_normal_open.glb",
+    "sealed": "res://assets/models/barriers/door_normal_sealed.glb",
+    "broken": "res://assets/models/barriers/door_normal_broken.glb",
+    "found": "res://assets/models/barriers/door_normal_found.glb",
+    "foundation": "res://assets/models/barriers/door_normal_foundation.glb"
+   }
+  },
+  "secure": {
+   "cost_coin": 30,
+   "cost_supplies": 3,
+   "build_seconds": 8,
+   "hp": 30,
+   "lock_rating": 40,
+   "pickable": true,
+   "noise_pick_radius": 2,
+   "noise_bash_radius": 8,
+   "noise_open_radius": 1,
+   "visible_to_intruders": true,
+   "sealable": true,
+   "crew_speed_mult": 0.8,
+   "lanes": 1,
+   "leaves": 1,
+   "blocks": [
+    "move",
+    "sight",
+    "light"
+   ],
+   "repair_seconds": 8,
+   "repair_cost_fraction": 0.4,
+   "default_mode": "locked",
+   "allowed_modes": [
+    "auto",
+    "open",
+    "locked",
+    "sealed"
+   ],
+   "default_roles": [
+    "runner",
+    "tinker",
+    "lookout",
+    "cutpurse",
+    "fixer"
+   ],
+   "model_path": {
+    "closed": "res://assets/models/barriers/door_secure_closed.glb",
+    "open": "res://assets/models/barriers/door_secure_open.glb",
+    "sealed": "res://assets/models/barriers/door_secure_sealed.glb",
+    "broken": "res://assets/models/barriers/door_secure_broken.glb",
+    "found": "res://assets/models/barriers/door_secure_found.glb",
+    "foundation": "res://assets/models/barriers/door_secure_foundation.glb"
+   }
+  },
+  "vault": {
+   "cost_coin": 90,
+   "cost_supplies": 8,
+   "build_seconds": 16,
+   "hp": 90,
+   "lock_rating": 100,
+   "pickable": false,
+   "noise_pick_radius": 0,
+   "noise_bash_radius": 12,
+   "noise_open_radius": 3,
+   "visible_to_intruders": true,
+   "sealable": false,
+   "crew_speed_mult": 0.5,
+   "lanes": 1,
+   "leaves": 1,
+   "blocks": [
+    "move",
+    "sight",
+    "light",
+    "noise"
+   ],
+   "repair_seconds": 12,
+   "repair_cost_fraction": 0.4,
+   "default_mode": "locked",
+   "allowed_modes": [
+    "auto",
+    "open",
+    "locked"
+   ],
+   "default_roles": [
+    "runner",
+    "tinker",
+    "lookout",
+    "cutpurse",
+    "fixer"
+   ],
+   "model_path": {
+    "closed": "res://assets/models/barriers/door_vault_closed.glb",
+    "open": "res://assets/models/barriers/door_vault_open.glb",
+    "sealed": "res://assets/models/barriers/door_vault_sealed.glb",
+    "broken": "res://assets/models/barriers/door_vault_broken.glb",
+    "found": "res://assets/models/barriers/door_vault_found.glb",
+    "foundation": "res://assets/models/barriers/door_vault_foundation.glb"
+   }
+  },
+  "double": {
+   "cost_coin": 40,
+   "cost_supplies": 4,
+   "build_seconds": 8,
+   "hp": 20,
+   "lock_rating": 30,
+   "pickable": true,
+   "noise_pick_radius": 1,
+   "noise_bash_radius": 7,
+   "noise_open_radius": 2,
+   "visible_to_intruders": true,
+   "sealable": true,
+   "crew_speed_mult": 1.0,
+   "lanes": 2,
+   "leaves": 2,
+   "blocks": [
+    "move",
+    "sight",
+    "light"
+   ],
+   "repair_seconds": 8,
+   "repair_cost_fraction": 0.4,
+   "default_mode": "auto",
+   "allowed_modes": [
+    "auto",
+    "open",
+    "locked",
+    "sealed"
+   ],
+   "default_roles": [
+    "runner",
+    "tinker",
+    "lookout",
+    "cutpurse",
+    "fixer"
+   ],
+   "model_path": {
+    "closed": "res://assets/models/barriers/door_double_closed.glb",
+    "open": "res://assets/models/barriers/door_double_open.glb",
+    "sealed": "res://assets/models/barriers/door_double_sealed.glb",
+    "broken": "res://assets/models/barriers/door_double_broken.glb",
+    "found": "res://assets/models/barriers/door_double_found.glb",
+    "foundation": "res://assets/models/barriers/door_double_foundation.glb"
+   }
+  },
+  "hidden": {
+   "cost_coin": 40,
+   "cost_supplies": 3,
+   "build_seconds": 6,
+   "hp": 25,
+   "lock_rating": 20,
+   "pickable": true,
+   "noise_pick_radius": 1,
+   "noise_bash_radius": 6,
+   "noise_open_radius": 0,
+   "visible_to_intruders": false,
+   "sealable": false,
+   "crew_speed_mult": 0.7,
+   "lanes": 1,
+   "leaves": 1,
+   "blocks": [
+    "move",
+    "sight",
+    "light"
+   ],
+   "repair_seconds": 8,
+   "repair_cost_fraction": 0.4,
+   "default_mode": "auto",
+   "allowed_modes": [
+    "auto",
+    "open",
+    "locked"
+   ],
+   "default_roles": [
+    "runner",
+    "tinker",
+    "lookout",
+    "cutpurse",
+    "fixer"
+   ],
+   "model_path": {
+    "closed": "res://assets/models/barriers/door_hidden_closed.glb",
+    "open": "res://assets/models/barriers/door_hidden_open.glb",
+    "sealed": "res://assets/models/barriers/door_hidden_sealed.glb",
+    "broken": "res://assets/models/barriers/door_hidden_broken.glb",
+    "found": "res://assets/models/barriers/door_hidden_found.glb",
+    "foundation": "res://assets/models/barriers/door_hidden_foundation.glb"
+   }
+  }
+ },
+ "walls": {
+  "timber_partition": {
+   "cost_coin": 4,
+   "cost_supplies": 1,
+   "build_seconds": 2,
+   "hp": 15,
+   "noise_bash_radius": 7,
+   "breachable_by": [
+    "bash"
+   ],
+   "blocks": [
+    "move",
+    "sight",
+    "light"
+   ],
+   "repair_seconds": 4,
+   "repair_cost_fraction": 0.4,
+   "sealable": false,
+   "crew_speed_mult": 1.0,
+   "leaves": 1,
+   "lanes": 1,
+   "model_path": {
+    "closed": "res://assets/models/barriers/wall_timber_partition_closed.glb",
+    "foundation": "res://assets/models/barriers/wall_timber_partition_foundation.glb",
+    "broken": "res://assets/models/barriers/wall_timber_partition_broken.glb",
+    "rubble": "res://assets/models/barriers/wall_timber_partition_rubble.glb"
+   }
+  },
+  "brick_wall": {
+   "cost_coin": 10,
+   "cost_supplies": 1,
+   "build_seconds": 4,
+   "hp": 40,
+   "noise_bash_radius": 9,
+   "breachable_by": [
+    "bash"
+   ],
+   "blocks": [
+    "move",
+    "sight",
+    "light"
+   ],
+   "repair_seconds": 8,
+   "repair_cost_fraction": 0.4,
+   "sealable": false,
+   "crew_speed_mult": 1.0,
+   "leaves": 1,
+   "lanes": 1,
+   "model_path": {
+    "closed": "res://assets/models/barriers/wall_brick_wall_closed.glb",
+    "foundation": "res://assets/models/barriers/wall_brick_wall_foundation.glb",
+    "broken": "res://assets/models/barriers/wall_brick_wall_broken.glb",
+    "rubble": "res://assets/models/barriers/wall_brick_wall_rubble.glb"
+   }
+  },
+  "reinforced_stone": {
+   "cost_coin": 25,
+   "cost_supplies": 3,
+   "build_seconds": 8,
+   "hp": 100,
+   "noise_bash_radius": 11,
+   "breachable_by": [
+    "bash",
+    "ram"
+   ],
+   "blocks": [
+    "move",
+    "sight",
+    "light",
+    "noise"
+   ],
+   "repair_seconds": 12,
+   "repair_cost_fraction": 0.4,
+   "sealable": false,
+   "crew_speed_mult": 1.0,
+   "leaves": 1,
+   "lanes": 1,
+   "model_path": {
+    "closed": "res://assets/models/barriers/wall_reinforced_stone_closed.glb",
+    "foundation": "res://assets/models/barriers/wall_reinforced_stone_foundation.glb",
+    "broken": "res://assets/models/barriers/wall_reinforced_stone_broken.glb",
+    "rubble": "res://assets/models/barriers/wall_reinforced_stone_rubble.glb"
+   }
+  },
+  "vault_wall": {
+   "cost_coin": 60,
+   "cost_supplies": 6,
+   "build_seconds": 14,
+   "hp": 250,
+   "noise_bash_radius": 14,
+   "breachable_by": [
+    "ram"
+   ],
+   "blocks": [
+    "move",
+    "sight",
+    "light",
+    "noise"
+   ],
+   "repair_seconds": 18,
+   "repair_cost_fraction": 0.4,
+   "sealable": false,
+   "crew_speed_mult": 1.0,
+   "leaves": 1,
+   "lanes": 1,
+   "model_path": {
+    "closed": "res://assets/models/barriers/wall_vault_wall_closed.glb",
+    "foundation": "res://assets/models/barriers/wall_vault_wall_foundation.glb",
+    "broken": "res://assets/models/barriers/wall_vault_wall_broken.glb",
+    "rubble": "res://assets/models/barriers/wall_vault_wall_rubble.glb"
+   }
+  }
+ },
+ "controls": {
+  "auto_close_seconds": 2.0,
+  "auto_lock_fraction": 0.5,
+  "unlock_seconds": 1.0,
+  "door_swing_delay_seconds": 0.3,
+  "locked_open_window_seconds": 1.5,
+  "tailgate_grace_seconds": 0.5,
+  "trap_stuck_seconds": 10.0
+ },
+ "control_defaults": {
+  "normal": {
+   "mode": "auto",
+   "roles": [
+    "runner",
+    "tinker",
+    "lookout",
+    "cutpurse",
+    "fixer"
+   ]
+  },
+  "secure": {
+   "mode": "locked",
+   "roles": [
+    "runner",
+    "tinker",
+    "lookout",
+    "cutpurse",
+    "fixer"
+   ]
+  },
+  "vault": {
+   "mode": "locked",
+   "roles": [
+    "runner",
+    "tinker",
+    "lookout",
+    "cutpurse",
+    "fixer"
+   ]
+  },
+  "double": {
+   "mode": "auto",
+   "roles": [
+    "runner",
+    "tinker",
+    "lookout",
+    "cutpurse",
+    "fixer"
+   ]
+  },
+  "hidden": {
+   "mode": "auto",
+   "roles": [
+    "runner",
+    "tinker",
+    "lookout",
+    "cutpurse",
+    "fixer"
+   ]
+  }
+ },
+ "seal": {
+  "seconds": 3.0,
+  "unseal_seconds": 1.0,
+  "bonus_hp": 10
+ },
+ "states": {
+  "damaged_fraction": 0.5,
+  "rubble_speed_mult": 0.5
+ },
+ "refunds": {
+  "built": 0.5,
+  "unbuilt": 1.0
+ },
+ "view_wall_height": 1.4
+}

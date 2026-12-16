@@ -13,8 +13,6 @@ extends Node3D
 var _registry: FurnitureRegistry
 var _catalog: FurnitureCatalog
 var _floor_top: float = 0.0
-## Callable(room_id: int) -> Material (soot overlay) or null.
-var _overlay_for: Callable
 var _look: Dictionary = {}
 ## Item id -> its Node3D.
 var _nodes: Dictionary = {}
@@ -24,11 +22,10 @@ var _preview_ok: bool = true
 
 
 ## Binds the registry and starts drawing: existing items now, later ones by signal.
-func bind(registry: FurnitureRegistry, catalog: FurnitureCatalog, floor_top: float, overlay_for: Callable) -> void:
+func bind(registry: FurnitureRegistry, catalog: FurnitureCatalog, floor_top: float) -> void:
 	_registry = registry
 	_catalog = catalog
 	_floor_top = floor_top
-	_overlay_for = overlay_for
 	registry.furniture_added.connect(_on_added)
 	registry.furniture_removed.connect(_on_removed)
 	registry.furniture_built.connect(_on_built)
@@ -64,18 +61,6 @@ func item_count() -> int:
 func item_is_ghost(item_id: int) -> bool:
 	var node: Node3D = _nodes.get(item_id)
 	return node != null and bool(node.get_meta("ghost", false))
-
-
-## Whether every mesh of an item carries the dark overlay (for tests).
-func item_has_dark_overlay(item_id: int) -> bool:
-	var node: Node3D = _nodes.get(item_id)
-	if node == null:
-		return false
-	var meshes: Array[MeshInstance3D] = _meshes_under(node)
-	for m: MeshInstance3D in meshes:
-		if m.material_overlay == null:
-			return false
-	return not meshes.is_empty()
 
 
 ## Shows the placement ghost; green when ok, red when not.
@@ -138,15 +123,6 @@ func preview_color() -> Color:
 	return Color(0, 0, 0, 0)
 
 
-## Sets (or clears, with null) the soot overlay on every piece in a room.
-func set_room_overlay(room_id: int, overlay: Material) -> void:
-	for id: int in _nodes:
-		var item: PlacedFurniture = _registry.get_item(id)
-		if item != null and item.room_id == room_id:
-			for m: MeshInstance3D in _meshes_under(_nodes[id]):
-				m.material_overlay = overlay
-
-
 static func _yaw(rotation: int) -> float:
 	return -float(FurnitureFootprint.norm(rotation)) * PI * 0.5
 
@@ -173,11 +149,6 @@ func _on_added(item: PlacedFurniture) -> void:
 	add_child(node)
 	_nodes[item.id] = node
 	_apply_state(node, item.built)
-	if _overlay_for.is_valid():
-		var overlay: Material = _overlay_for.call(item.room_id)
-		if overlay != null:
-			for m: MeshInstance3D in _meshes_under(node):
-				m.material_overlay = overlay
 
 
 func _on_removed(item: PlacedFurniture) -> void:

@@ -34,7 +34,6 @@ func test_job_icons_while_working() -> void:
 	assert_str(_r(StaffMember.WORKING, &"build")).is_equal(StatusIcon.BUILDING)
 	assert_str(_r(StaffMember.WORKING, &"dig")).is_equal(StatusIcon.MINING)
 	assert_str(_r(StaffMember.WORKING, &"mine")).is_equal(StatusIcon.MINING)
-	assert_str(_r(StaffMember.WORKING, &"tend_cistern")).is_equal(StatusIcon.TENDING)
 	assert_str(_r(StaffMember.WORKING, &"sort_hoard")).is_equal(StatusIcon.TENDING)
 
 

@@ -17,7 +17,7 @@ func test_hourly_tithe_is_paid_on_the_hour_tick() -> void:
 	var roster: StaffRoster = StaffFixtures.roster(wallet)
 	var clock := SimClock.new(SimConfig.load_file())
 	var config: StaffConfig = StaffFixtures.config()
-	var economy := EconomyController.new(Payroll.new(config, wallet, roster), null, Needs.new(config, 6000),
+	var economy := EconomyController.new(Payroll.new(config, wallet, roster), Needs.new(config, 6000),
 		roster, clock, 6000, null, wallet, 4)
 	clock.advance(0.1)
 	assert_int(wallet.funds).is_equal(100)
