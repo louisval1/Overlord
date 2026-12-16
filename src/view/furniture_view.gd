@@ -15,6 +15,7 @@ var _catalog: FurnitureCatalog
 var _floor_top: float = 0.0
 var _look: Dictionary = {}
 ## Item id -> its Node3D.
+var _effects: Dictionary = {}
 var _nodes: Dictionary = {}
 var _preview: Node3D
 var _preview_piece: StringName = &""
@@ -34,6 +35,53 @@ func bind(registry: FurnitureRegistry, catalog: FurnitureCatalog, floor_top: flo
 
 
 ## Sets the ghost and preview look (keys of construction_look.json, parsed).
+## Animated effects per piece id (assets/data/furniture_fx.json); {} = none.
+func set_effects(effects: Dictionary) -> void:
+	_effects = effects
+
+
+func _process(_delta: float) -> void:
+	var now: float = Time.get_ticks_msec() / 1000.0
+	for node: Node3D in _nodes.values():
+		for child: Node in node.get_children():
+			if child is Sprite3D and child.has_meta("fps"):
+				var sprite := child as Sprite3D
+				sprite.frame = int(now * float(sprite.get_meta("fps")) + float(sprite.get_meta("phase", 0.0))) % maxi(sprite.hframes, 1)
+
+
+func _set_effects_on(node: Node3D, piece_id: String, built: bool) -> void:
+	for child: Node in node.get_children():
+		if child.name.begins_with("Fx"):
+			child.queue_free()
+			node.remove_child(child)
+	if not built:
+		return
+	var list: Variant = _effects.get(piece_id, [])
+	if not list is Array:
+		return
+	var i: int = 0
+	for entry: Variant in list:
+		var d: Dictionary = entry
+		var path: String = String(d.get("strip", ""))
+		if not ResourceLoader.exists(path):
+			continue
+		var sprite := Sprite3D.new()
+		sprite.name = "Fx%d" % i
+		sprite.texture = load(path) as Texture2D
+		sprite.hframes = int(d.get("frames", 1))
+		sprite.pixel_size = float(d.get("size", 1.0)) / (float(sprite.texture.get_width()) / float(sprite.hframes))
+		sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sprite.shaded = false
+		sprite.transparent = true
+		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+		sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		sprite.position = Vector3(float(d.get("dx", 0.0)), float(d.get("height", 0.5)), float(d.get("dz", 0.0)))
+		sprite.set_meta("fps", float(d.get("fps", 8.0)))
+		sprite.set_meta("phase", float(node.get_instance_id() % 8))
+		node.add_child(sprite)
+		i += 1
+
+
 func set_look(look: Dictionary) -> void:
 	_look = look
 	for id: int in _nodes:
@@ -171,6 +219,7 @@ func _on_built(item: PlacedFurniture) -> void:
 func _apply_state(node: Node3D, built: bool) -> void:
 	node.set_meta("ghost", not built)
 	_set_lamp_light(node, built)
+	_set_effects_on(node, String(node.get_meta("piece_id", "")), built)
 	if built:
 		for m: MeshInstance3D in _meshes_under(node):
 			m.material_override = null

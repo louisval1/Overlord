@@ -1,0 +1,21 @@
+{
+  "_doc": "Animated effects on built furniture. piece id -> list of {strip (res:// png, frames side by side), frames, fps, size (metres wide), height (metres above the piece origin), dx, dz (metres from the footprint centre)}. Strips come from assets/fx/strips.",
+  "hearth": [
+    {"strip": "res://assets/fx/strips/hearth_fire_8f.png", "frames": 8, "fps": 9, "size": 0.9, "height": 0.6, "dx": 0.8, "dz": 0.0}
+  ],
+  "candle_stand": [
+    {"strip": "res://assets/fx/strips/candle_flame_8f.png", "frames": 8, "fps": 10, "size": 0.45, "height": 1.25, "dx": 0.0, "dz": 0.0}
+  ],
+  "candle_stand_bone": [
+    {"strip": "res://assets/fx/strips/candle_flame_8f.png", "frames": 8, "fps": 10, "size": 0.45, "height": 1.25, "dx": 0.0, "dz": 0.0}
+  ],
+  "candle_stand_fences": [
+    {"strip": "res://assets/fx/strips/candle_flame_8f.png", "frames": 8, "fps": 10, "size": 0.45, "height": 1.25, "dx": 0.0, "dz": 0.0}
+  ],
+  "candle_cluster": [
+    {"strip": "res://assets/fx/strips/candle_flame_8f.png", "frames": 8, "fps": 10, "size": 0.5, "height": 0.7, "dx": 0.0, "dz": 0.0}
+  ],
+  "candle_shelf": [
+    {"strip": "res://assets/fx/strips/candle_flame_8f.png", "frames": 8, "fps": 10, "size": 0.4, "height": 1.1, "dx": 0.0, "dz": 0.0}
+  ]
+}

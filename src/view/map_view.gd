@@ -100,6 +100,8 @@ func bind_furniture(furniture: FurnitureRegistry, furniture_catalog: FurnitureCa
 	add_child(_furniture_view)
 	_furniture_view.bind(furniture, furniture_catalog, _floor_top())
 	_furniture_view.set_look(_look)
+	var fx: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/furniture_fx.json"))
+	_furniture_view.set_effects(fx if fx is Dictionary else {})
 
 
 ## The furniture view (for tests), or null.
