@@ -108,11 +108,11 @@ IDs `FH-*`. All blocked until gate KEEP like M4.5. None is in the SLICE, so the 
 | FH-F1 | B1 | `floors.json`, loader, `FloorCatalog`, rooms.json keys, tests | Config | S | S01 | New files only, parallel-safe |
 | FH-F2 | B3 | Per-cell floor in `PlacedRoom`, price, blocked floors, cost refund rules | Logic | M | FH-F1 | Edits `room_cost.gd`, `placed_room.gd` |
 | FH-H1 | B3 | Hallway zone type (min 1 wide), connect rule, default floor | Logic | S | FH-F2 | Data plus `rooms.json` |
-| FH-F3 | B6 | Draw floors by cell hash, ghost tint, far-zoom screenshots | Visual | M | FH-F2 | Placeholder tint until AR-049 lands |
+| FH-F3 | B6 | Draw floors by cell hash, ghost tint, far-zoom screenshots | Visual | M | FH-F2 | Placeholder tint until AR-050 lands |
 | FH-H2 | B6 | Hallway furniture data and mount rules (wall, overhead, door edge) | Logic | M | FH-H1, S03 | Uses edge occupancy from `BarrierRegistry` |
 | FH-H3 | B9 | Light via `LightQuery`, morale at day change, rug speed | Logic | S | FH-H2, S06 | |
 | FH-F4 | B9 | Floor brush tool, `repaint_floor` job, ghost | UI | M | FH-F3, S03j | Edits `tool_controller.gd` after S03j |
-| FH-H4 | B9 | Hallway palette, edge and overhead views, screenshots | UI | M | FH-H2, AR-049 | |
+| FH-H4 | B9 | Hallway palette, edge and overhead views, screenshots | UI | M | FH-H2, AR-050 | |
 | FH-F5 | B10 | Plank rest bonus (V1) | Logic | XS | FH-F2 | |
 | FH-H5 | B10 | Trap mounts (bell, net) | Logic | S | S04, FH-H2 | Also relaxes S04 "corridor not room" |
 | FH-H6 | B10 | Guard post (needs S08 Guard order), signal bell | Logic | S | S08, S06, FH-H2 | |
@@ -122,7 +122,7 @@ IDs `FH-*`. All blocked until gate KEEP like M4.5. None is in the SLICE, so the 
 Cut list for these stories, in order: FH-F6, FH-H6, FH-H5, FH-H3 (lights only), FH-F5.
 
 ## 5. Risks
-- `view_wall_height` is 1.4 m in `defences.json`, but the delivered sconce has its body at 1.42 to 1.77 m (AR-045) and room sconces in `furniture.json` are 1x1 cell pieces, not edge pieces. Check the sconce reads above a 1.4 m drawn wall during FH-H4 and cap overhead pieces at 1.4 m in AR-049.
+- `view_wall_height` is 1.4 m in `defences.json`, but the delivered sconce has its body at 1.42 to 1.77 m (AR-045) and room sconces in `furniture.json` are 1x1 cell pieces, not edge pieces. Check the sconce reads above a 1.4 m drawn wall during FH-H4 and cap overhead pieces at 1.4 m in AR-050.
 - FH-H2 and S03g both change edge occupancy; FH-H2 only reads it.
 
 ## 6. Open decisions for Louis
@@ -131,4 +131,4 @@ Cut list for these stories, in order: FH-F6, FH-H6, FH-H5, FH-H3 (lights only), 
 3. **Hallway morale gives Loyalty?** Options: (a) none, hallway pieces are decor and light; (b) +1 Loyalty per day at most, from banners, benches and the statue. Recommend **(b)**: a cheap non-pay way to hold crew, small enough not to hide wage problems.
 
 ## 7. Art
-One request: `design/asset-requests/AR-049-floors-and-hallway-furniture.md` (35 glb, 8 previews).
+One request: `design/asset-requests/AR-050-floors-and-hallway-furniture.md` (35 glb, 8 previews).

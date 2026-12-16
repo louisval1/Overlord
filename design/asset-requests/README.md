@@ -41,7 +41,7 @@ don't need a request; requests are for art that replaces them.
 | AR-043 | Selection ring and in-world order markers (icons are AR-031) | M4.5 | approved (delivered) |
 | AR-044 | Prisoner portrait frames, silhouettes, outcome icons | M4.5 | approved (delivered) |
 | AR-048 | Wall and door tier variants and states (supersedes the AR-046/047 lists once Louis approves) | M4.5 | approved (delivered) |
-| AR-049 | Floor types (7 floors x 3 variants, foundation ghost) and hallway furniture (10 pieces; sconce is AR-045) | M4.5 | requested |
+| AR-050 | Floor types (7 floors x 3 variants, foundation ghost) and hallway furniture (10 pieces; sconce is AR-045) | M4.5 | requested |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 
