@@ -353,7 +353,7 @@ There are nine factions. Each entry lists goals, methods, named leaders, what th
 
 **Leaders.**
 - **Envoy Ilyra Dassane.** An elegant woman in her forties who speaks four languages and has no friends. She is the player's richest potential patron.
-- **Attaché Corin Teague.** (Note: do not confuse with Teague Ashby; rename if confusing.) A nervous junior official who could be turned.
+- **Attaché Corin Mabry.** A nervous junior official who could be turned.
 
 **What they want from the player.** A copy of the Ledger, or the Ledger itself. They will pay generously and try to take the credit.
 
@@ -541,7 +541,7 @@ Truth: the list has thirteen entries in the original. One name was cut out. The 
 
 **M8. The Betrayer.**
 Clue: a fragment of a letter, "the door opens from within".
-Truth: someone in Osric's inner circle gave the Watch the guild's location. The betrayer is alive and holds a high place now. (Choose one in production: Lord-Marshal Strake's wife, Gaspar Linn under duress, or Lampwarden Ilsabet. Provisional: **Gaspar Linn**, who betrayed the guild to save his grandchild and has regretted it since.)
+Truth: someone in Osric's inner circle gave the Watch the guild's location. The betrayer is alive and holds a high place now. (Choose one in production: Lord-Marshal Strake's wife, Gaspar Linn under duress, or Lampwarden Ilsabet. Decided by Louis 2026-12-16: **Gaspar Linn**, who betrayed the guild to save his grandchild and has regretted it since.)
 
 **M9. The Three Keys.**
 Clue: three odd keys in different places (a Temple sacristy, a League barge, a Counting House clerk's drawer).
@@ -741,6 +741,6 @@ These are decisions the lore leaves open on purpose. Nothing here is final until
 2. **How many endings?** Four are suggested; two may be enough for scope.
 3. **Is Osric's daughter (M7) too much?** It ties Sabine to the player emotionally but adds a plot burden.
 4. **Do ghosts need a gameplay role?** If so, flag to game-designer before any system is written.
-5. **Embassy attaché name.** Corin Teague shares a surname with Teague Ashby. Rename one before the writer starts.
+5. **Embassy attaché name.** Resolved 2026-12-16: renamed to Corin Mabry (no clash with Teague Ashby).
 6. **Reputation as system or story?** See 3.5. A game-designer decision.
 7. **Corrupt captain scope.** Dree is currently a faction operation. Confirm that is wanted and not a visitor-only role.
