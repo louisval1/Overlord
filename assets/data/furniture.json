@@ -413,7 +413,7 @@
         },
         {
           "id": "interrogation_chair", "display_name": "Interrogation Chair",
-          "glb": "res://assets/models/rooms/holding_cells/shackles.glb",
+          "glb": "res://assets/models/rooms/holding_cells/interrogation_chair.glb",
           "size": [1, 1], "coin": 15, "supplies": 0, "adds": {},
           "required": false, "needs": "", "build_seconds": 6, "decor": false
         },
