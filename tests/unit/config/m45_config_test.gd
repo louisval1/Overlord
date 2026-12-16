@@ -78,8 +78,8 @@ func test_holding_values() -> void:
 func test_command_values() -> void:
 	var c := CommandConfig.load_file()
 	assert_int(c.selection_max).is_equal(40)
-	assert_int(c.engage_radius).is_equal(4)
-	assert_int(c.leash).is_equal(8)
+	assert_int(c.engage_radius).is_equal(8)
+	assert_int(c.leash).is_equal(14)
 	assert_array(c.stances()).contains_exactly([&"capture", &"kill", &"hold"])
 	assert_int(c.suspicion_delta(&"watch_killed")).is_equal(8)
 	assert_int(c.suspicion_delta(&"release_watchman")).is_equal(-4)

@@ -416,6 +416,12 @@
           "glb": "res://assets/models/rooms/holding_cells/shackles.glb",
           "size": [1, 1], "coin": 15, "supplies": 0, "adds": {},
           "required": false, "needs": "", "build_seconds": 6, "decor": false
+        },
+        {
+          "id": "slop_bucket", "display_name": "Slop Bucket",
+          "glb": "res://assets/models/rooms/holding_cells/bucket.glb",
+          "size": [1, 1], "coin": 5, "supplies": 0, "adds": {},
+          "required": false, "needs": "", "build_seconds": 3, "decor": true
         }
       ]
     },

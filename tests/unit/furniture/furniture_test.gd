@@ -28,7 +28,7 @@ func _room(type_id: StringName, rect: Rect2i, built: bool = true) -> PlacedRoom:
 # --- catalog ---
 
 func test_catalog_has_all_pieces_per_zone() -> void:
-	var counts := {&"guildmasters_table": 6, BUNKS: 5, KITCHEN: 5, HOARD: 5, &"crown_and_rat": 9, &"holding_cells": 4}
+	var counts := {&"guildmasters_table": 6, BUNKS: 5, KITCHEN: 5, HOARD: 5, &"crown_and_rat": 9, &"holding_cells": 5}
 	for zone: StringName in counts:
 		assert_int(_catalog.pieces_for_zone(zone).size()).is_equal(counts[zone])
 	assert_int(_catalog.pieces_for_zone(&"nope").size()).is_equal(0)
