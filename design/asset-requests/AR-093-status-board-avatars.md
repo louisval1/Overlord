@@ -1,6 +1,6 @@
 # AR-093: Agent status board avatars (hooded figures by department, five states)
 
-- **Status:** requested
+- **Status:** approved
 - **Priority:** P1 (Louis asked for these to replace the board's placeholder vector avatars)
 - **Intended use:** The local agent status board (`tools/status-board/index.html`) shows one avatar per studio agent role on a 56 x 64 px card slot, coloured by department. Today it draws a flat SVG hood. Replace with Undercroft-style illustrated avatars: a hooded guild figure (same family as the Runner and crew portraits, AR-061), one per department colour, in five states.
 - **Dimensions:** 112 x 128 px (2x of the 56 x 64 slot), PNG, centred figure with about 6 px padding. Also deliver each at 56 x 64 (`_1x`).
@@ -13,3 +13,5 @@
 - **Variants / states:** 9 sets (`leadership`, `art`, `qa`, `narrative`, `tech`, `design`, `default`, `main`, `codex`) x 5 states = 45 images (+45 at 1x). States: `idle` (eyes dim, hood slightly down, drained colour; the board already fades it), `working` (eyes bright gold, hands busy, a small tool or quill in hand), `thinking` (eyes bright, one hand to chin, small violet ellipsis-like glints allowed), `waiting` (alert, raised hand waving for attention, small red `#8A3B2E` exclamation mark nearby), `done` (relaxed, small verdigris check-mark glint). A contact sheet `contact-sheet.png` showing all 45 on the board's dark background.
 - **References (original only):** `assets/ui/portraits/` (AR-061), `assets/models/units/crew/` Runner look, `design/design-bible.md` §14.
 - **Notes:** The role glyph emoji stays drawn by the board on top at the bottom of the card, so leave the lower chest area calm. Eyes must stay readable at 56 x 64. Files only; I will wire them into the board with an automatic fall-back to the old SVG when a file is missing.
+
+Delivered 2026-12-16. All 45 avatars at 112 x 128 and 56 x 64, plus contact-sheet.png. Verified PNG dimensions and transparent corners. Board integration left to Louis.
