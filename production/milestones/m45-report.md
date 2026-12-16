@@ -56,3 +56,40 @@ Cells zone opens its furniture menu and the prisoner screen.
 
 Louis plays the retest 5 checklist (`design/playtest-gate.md` section 8). Then: capture the missing
 real-window evidence, Web export smoke check, and tune breach times and ransom values from his notes.
+
+
+## 7. Completion pass (2026-12-16): the post-slice stories
+
+All 35 stories are built. After the slice (sections 1 to 6) these landed, each as its own merged PR with tests:
+
+| Stories | What it gives the player | PR |
+|---|---|---|
+| S06 sight, alerts, S13 event feed | Pings and a feed of what happened; Tab jumps to the next alert | 73, 76 |
+| S04 traps, trap tool | Place, arm and reset traps (key I, `[ ]` cycle) | 74, 75 |
+| S05d Watch patrol | Groups of three that search for hidden doors | 77 |
+| S11b Recruit | Turn a captive into crew | 78 |
+| S05e spy and bribe | Gilt-Hands bribes a sealed door; seal and bribe odds from data | 79 |
+| S09b queue and groups | Shift+right-click queues orders; Ctrl+1..5 save groups, 1..5 recall, press twice to jump | 80 |
+| S03e, S03f door panel | Role presets, copy and paste, tier upgrade with cost, zone door modes, door lines in the feed | 81 |
+| S03c barrier palette | Wall and Door tiers in plain words (right side), weakest piece on the burglar's route | 82 |
+| T1, T1a, T2, T3 training | Runners retrain into Lookouts at a Guard post (or a finished job room); Train and Cancel buttons; `pit_fight` field; no `morale` keys exist | 83 |
+
+- Tests: 897 cases, 0 failures on the last full run.
+- Perf probe (headless, not an assertion): 20 crew, 30 barriers, 10 intruders spawned, mean sim tick about 0.3 ms
+  (budget 2 ms). One-off measurement, not tracked in CI.
+- Evidence retained under `production/qa/evidence/` (`m45-barriers`, `m45-groups`, `m45-training`, `traps`, and the earlier slice folders).
+
+### Known issues and gaps
+
+- The raid retest (`design/playtest-gate.md` section 8) is still waiting for Louis. No one has played the whole loop in a real window since the toolbar rework.
+- The 20-minute real-window playtest of S15 was not done: there is no display here. The automated slice test, the full suite and software-GL screenshots stand in for it.
+- The weakest-link line has unit tests but no screenshot: the evidence map has no barrier on the burglar's route.
+- `main_dig_test` (`test_key_2_then_drag_digs_rock_into_floor`) is flaky: it failed once in CI and once locally in a full run and passes alone. Root cause not found. CI re-run passed.
+- Door panel hotkeys (O, L, Shift+C, Shift+V) were not added; the buttons do the same. The extra door badges are not drawn yet.
+- Watch ram against a vault door is not covered by a test.
+- Only the Lookout can be trained today; Tinker, Cutpurse and Fixer are in data but their roles are not live. The Rat Pit and Crown and Rat belong to GT-13..18.
+- Save and load do not exist yet (M8), so `pit_fight` persistence is untested.
+
+## 8. Next task
+
+Louis plays the raid retest. Then Crown and Rat (GT-13..18), floors and hallways, and the polish backlog.
