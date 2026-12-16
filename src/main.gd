@@ -5,6 +5,8 @@ extends Node3D
 const TILES_PATH := "res://assets/data/tiles.json"
 const MAP_PATH := "res://assets/data/maps/start_map.txt"
 const CAMERA_PATH := "res://assets/data/camera.json"
+## Windows at least this wide keep the side panels beside the narrow Crew window.
+const CREW_KEEPS_DOCKS_PX := 1500.0
 const CREW_PICK_PX := 32.0 # screen pixels: a press this close to a crew member picks them under any tool
 const HUD_PATH := "res://assets/data/hud.json"
 ## How close (metres) a click must be to a cell edge to pick a door or barrier on it.
@@ -89,6 +91,7 @@ var _press_screen := Vector2.ZERO # where the primary button went down (box sele
 
 func _ready() -> void:
 	InputSetup.ensure_actions()
+	InputSetup.apply_overrides(GameSettings.key_overrides)
 	_catalog = TileCatalog.load_file(TILES_PATH)
 	if _catalog == null or not _catalog.has_kind(MapData.OUTSIDE_KIND):
 		push_error("Main: %s must load and define '%s'" % [TILES_PATH, MapData.OUTSIDE_KIND])
@@ -219,7 +222,7 @@ func _ready() -> void:
 	_hud.bind_furniture_palette(FurniturePalette.new(furniture_catalog, _furniture_registry, _wallet))
 	_staff_panel = StaffPanel.new()
 	_hud.add_overlay(_staff_panel)
-	_staff_panel.visibility_changed.connect(func() -> void: _hud.set_left_dock_visible(not _staff_panel.visible))
+	_staff_panel.visibility_changed.connect(func() -> void: _hud.set_left_dock_visible(not _staff_panel.visible or get_viewport().get_visible_rect().size.x >= CREW_KEEPS_DOCKS_PX))
 	var panel_values: Dictionary = DataFile.load_dict(StaffPanel.PATH)
 	_staff_panel.bind(panel_values, _roster_service.roster, _roster_service.pool, staff_config,
 		_jobs_config, _priorities, _wallet)
@@ -459,14 +462,20 @@ func _handle_command_key(key: InputEventKey) -> bool:
 	if not _hud.shows_unit_commands():
 		return false
 	var bar: CommandBar = _hud.command_bar()
-	match key.physical_keycode:
-		KEY_M: _command_mode.arm(CommandMode.Kind.MOVE)
-		KEY_K: _command_mode.arm(CommandMode.Kind.ATTACK)
-		KEY_G: _command_mode.arm(CommandMode.Kind.GUARD)
-		KEY_P: _command_mode.arm(CommandMode.Kind.PATROL)
-		KEY_H: bar.command_button(&"hold").pressed.emit()
-		KEY_C: bar.cycle_stance()
-		_: return false
+	if key.is_action_pressed(&"cmd_move"):
+		_command_mode.arm(CommandMode.Kind.MOVE)
+	elif key.is_action_pressed(&"cmd_attack"):
+		_command_mode.arm(CommandMode.Kind.ATTACK)
+	elif key.is_action_pressed(&"cmd_guard"):
+		_command_mode.arm(CommandMode.Kind.GUARD)
+	elif key.is_action_pressed(&"cmd_patrol"):
+		_command_mode.arm(CommandMode.Kind.PATROL)
+	elif key.is_action_pressed(&"cmd_hold"):
+		bar.command_button(&"hold").pressed.emit()
+	elif key.is_action_pressed(&"cmd_stance"):
+		bar.cycle_stance()
+	else:
+		return false
 	return true
 
 
@@ -1372,6 +1381,9 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 				_staff.give_order(int(mp[0]), Order.move(Vector2i(int(mp[1]), int(mp[2]))))
 		elif arg == "--evidence-menu":
 			_game_menu.open()
+		elif arg == "--evidence-settings":
+			_game_menu.open()
+			_game_menu.find_child("Menu_Settings", true, false).pressed.emit()
 		elif arg.begins_with("--evidence-order-group="): # smart group Move of the selection: x,y
 			var gp: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if gp.size() == 2:

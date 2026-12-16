@@ -9,6 +9,8 @@ signal load_requested
 var _clock: SimClock
 var _speed_before: int = 1
 var _first: Button
+var _settings: SettingsMenu
+var _main_items: Array = []
 
 
 ## Builds the menu over `clock` (paused while open). Starts closed.
@@ -36,6 +38,19 @@ func setup(clock: SimClock, panel_style: StyleBox, style_button: Callable) -> vo
 	_button(column, "Load", func() -> void:
 		close()
 		load_requested.emit(), style_button).name = "Menu_Load"
+	_settings = SettingsMenu.new()
+	_settings.visible = false
+	_settings.closed.connect(_show_main)
+	column.add_child(_settings)
+	_main_items = column.get_children()
+	_main_items.erase(_settings)
+	_button(column, "Settings", func() -> void:
+		for c: Node in _main_items:
+			(c as Control).visible = false
+		_settings.refresh()
+		_settings.visible = true
+		_settings.get_child(0).get_child(_settings.get_child(0).get_child_count() - 1).grab_focus(), style_button).name = "Menu_Settings"
+	_main_items.append(column.get_child(column.get_child_count() - 1))
 
 
 func _button(parent: Control, text: String, action: Callable, style_button: Callable) -> Button:
@@ -49,12 +64,20 @@ func _button(parent: Control, text: String, action: Callable, style_button: Call
 	return b
 
 
+func _show_main() -> void:
+	_settings.visible = false
+	for c: Node in _main_items:
+		(c as Control).visible = true
+	_first.grab_focus()
+
+
 ## Opens the menu, pauses, and puts keyboard focus on Resume.
 func open() -> void:
 	if visible:
 		return
 	_speed_before = _clock.speed()
 	_clock.set_speed(0)
+	_show_main()
 	visible = true
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 	_first.grab_focus()
