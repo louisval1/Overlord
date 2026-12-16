@@ -64,7 +64,8 @@ func test_place_table_then_bunks_then_remove_it() -> void:
 	var bone_bunks: PlacedRoom = main._registry.room_at(Vector2i(32, 5))
 	assert_object(bone_bunks).is_not_null()
 	RoomsFixtures.complete(bone_bunks)
-	# Remove tool via key 4, click the bone_bunks.
+	# A placed zone is selected on release; clear that, then the Delete key picks the Remove tool.
+	main._tools.cancel()
 	runner.simulate_key_pressed(KEY_DELETE)
 	await runner.await_input_processed()
 	assert_int(main._tools.current_tool()).is_equal(ToolController.Tool.REMOVE)

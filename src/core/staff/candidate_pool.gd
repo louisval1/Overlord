@@ -14,6 +14,8 @@ var _next_id: int = 1
 
 
 ## Creates the pool and fills every slot (day 1).
+var _used_names: Dictionary = {} # names already given to a candidate
+
 func _init(config: StaffConfig) -> void:
 	_config = config
 	_rng.seed = config.rng_seed
@@ -32,6 +34,20 @@ func offered_roles() -> Array[StringName]:
 		if _config.is_live(id):
 			out.append(id)
 	return out
+
+
+## A name nobody on offer or hired has used yet (names repeat only once all are used).
+func _fresh_name() -> String:
+	var unused: Array[String] = []
+	for n: String in _config.names:
+		if not _used_names.has(n):
+			unused.append(n)
+	if unused.is_empty():
+		_used_names.clear()
+		unused.assign(_config.names)
+	var name: String = unused[_rng.randi() % unused.size()]
+	_used_names[name] = true
+	return name
 
 
 ## One role for a new candidate, weighted by staff.json roles.<id>.offer_weight
@@ -88,7 +104,7 @@ func _fill_empty_slots() -> void:
 		var candidate := Candidate.new()
 		candidate.id = _next_id
 		_next_id += 1
-		candidate.name = _config.names[_rng.randi() % _config.names.size()]
+		candidate.name = _fresh_name()
 		candidate.skill = snappedf(lerpf(_config.skill_min, _config.skill_max, _rng.randf()), 0.01)
 		candidate.roles = [_roll_role()] # each candidate has one fixed role
 		_slots.append(candidate)

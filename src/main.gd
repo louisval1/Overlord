@@ -256,6 +256,7 @@ func _ready() -> void:
 	_staff.bind_orders(OrderRunner.new(_nav, _barriers, _door_control, command_config, sim_config.ticks_per_second, _staff.ticks_per_cell()))
 	_command = CommandController.new(_staff, _roster_service.roster, _nav, command_config)
 	_command.defender_roles = staff_config.defender_roles()
+	_map_view.has_builders = func() -> bool: return not _roster_service.roster.members().is_empty()
 	_command.selection.changed.connect(func() -> void:
 		if not _command.selection.is_empty():
 			_staff_panel.close()) # the unit command bar takes the bottom of the screen

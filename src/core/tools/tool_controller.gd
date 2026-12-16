@@ -301,6 +301,10 @@ func release(cell: Vector2i) -> void:
 			var result: PlacementResult = _service.try_place(_room_type, rect)
 			if not result.ok:
 				action_failed.emit(result.text)
+			else:
+				# A placed zone is selected at once, so its furniture menu opens with no tool hunting.
+				set_tool(Tool.SELECT)
+				_select(Vector2i(rect.position.x + rect.size.x / 2, rect.position.y + rect.size.y / 2))
 		return
 	if _config.dig_mode == ConstructionConfig.MODE_DESIGNATE:
 		var picked: Array[Vector2i] = DigRules.diggable_cells(_map, _catalog, rect)

@@ -166,6 +166,10 @@ func foundation_alpha(room_id: int) -> float:
 	return (((node.get_node("Foundation") as MeshInstance3D).mesh as BoxMesh).material as StandardMaterial3D).albedo_color.a
 
 
+## Optional hook: func() -> bool, true when any crew is hired (to hint "Hire a Runner").
+var has_builders: Callable = Callable()
+
+
 ## Keeps foundation labels in step with built_tiles (core has no per-tile signal).
 func _process(_delta: float) -> void:
 	if _registry == null:
@@ -549,6 +553,8 @@ func _make_foundation(room: PlacedRoom, centre: Vector3, floor_top: float, ghost
 func _update_build_label(node: Node3D, room: PlacedRoom) -> void:
 	var label := node.get_node("BuildLabel") as Label3D
 	var text: String = String(_look["format"]) % [room.built_tiles, room.total_tiles()]
+	if room.built_tiles == 0 and has_builders.is_valid() and not bool(has_builders.call()):
+		text += "\nHire a Runner to build it" # nobody can build until a Runner is hired
 	if label.text != text:
 		label.text = text
 
