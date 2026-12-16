@@ -136,7 +136,7 @@ func test_runner_uses_animated_rig_scaled_to_target_height() -> void:
 		var box: AABB = t * m.get_aabb()
 		lo = minf(lo, box.position.y)
 		hi = maxf(hi, box.end.y)
-	assert_float(hi - lo).is_equal_approx(1.7, 0.05)
+	assert_float(hi - lo).is_equal_approx(1.6, 0.05) # runner role target_height (AR-097)
 	assert_float(lo).is_equal_approx(0.0, 0.05)
 
 
