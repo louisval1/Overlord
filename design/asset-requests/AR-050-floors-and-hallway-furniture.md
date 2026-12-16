@@ -1,6 +1,7 @@
 # AR-050: Floor types (7 floors, 3 variants, foundation ghost) and hallway furniture (10 pieces)
 
-- **Status:** requested
+- **Status:** in progress
+- **Floor delivery:** 21 tiles plus foundation ghost, seven 3 x 3 previews and an overview in `assets/models/floors/`. Hallway furniture remains open. Triangle counts (a/b/c) are dug flagstone 94/110/122, packed earth 96/106/128, barge plank 159/163/172, herringbone brick 149/159/162, wet slate 74/128/177, chequer tile 124/140/142 and bone cobble 164/180/190. Ghost is 12 triangles.
 - **Intended use:** Floors paint zones (design/floors-and-hallways.md section 1; art direction in design/floor-types-art.md, which stays the style source). Hallway furniture furnishes the new Hallway zone (same doc, section 2). Hallways are 1 m wide or more, so every piece must read at far zoom and never look like it blocks the walkway.
 - **Dimensions:** Floors: 1 x 1 x 0.1 m tiles. Hallway pieces below, in metres (W x D x H).
 - **Grid footprint:** Floors 1 x 1. Pieces: floor pieces as listed; **wall pieces are 1 x 0 edge pieces** (origin on the wall plane at Y = 0, facing -Z away from the wall, like AR-045); the overhead piece is 1 x 1 and takes no floor space.
