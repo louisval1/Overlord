@@ -17,7 +17,7 @@ var required: bool = false
 ## Piece id that must already exist in the same zone ("" = none).
 var needs: StringName = &""
 var build_seconds: float = 6.0
-## Panel text shown (red) while a required piece is not built, e.g. "No oil tank: place one".
+## Panel text shown (red) while a required piece is not built, e.g. "No bunk: place one".
 var missing_text: String = ""
 ## Looks only.
 var decor: bool = false

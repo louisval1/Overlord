@@ -22,8 +22,6 @@ var _clock_label: Label
 var _speed_buttons: Array[Button] = []
 var _speed_row: HBoxContainer
 var _toolbar_row: HBoxContainer
-var _oil: OilStore
-var _lamp_oil: LampOil
 var _loyalty_warn_below: int = 0 # 0 = never show Loyalty
 var _room_catalog: RoomCatalog
 var _economy: EconomyConfig
@@ -117,17 +115,6 @@ func bind_wallet(wallet: Wallet) -> void:
 	_on_supplies_changed(_wallet.supplies)
 
 
-## Shows Lamp oil `stock / capacity` (red plus `N dark` while rooms are dark)
-## and keeps it current from the store and the lamp-oil signals. Call after setup().
-func bind_oil(store: OilStore, lamp_oil: LampOil) -> void:
-	_oil = store
-	_lamp_oil = lamp_oil
-	store.oil_changed.connect(_on_oil_changed)
-	lamp_oil.room_darkened.connect(_on_dark_changed)
-	lamp_oil.room_relit.connect(_on_dark_changed)
-	refresh_oil()
-
-
 ## Enables the room info panel and the top-bar tooltips. Call after setup()
 ## and bind_wallet(). `seeker` may be null (no slot counts). ctx carries
 ## wage, eat_seconds, mine_supplies, kitchen_room (see RoomInfoText).
@@ -143,10 +130,10 @@ func bind_room_info(room_catalog: RoomCatalog, economy: EconomyConfig, seeker: N
 	for id: StringName in _room_buttons:
 		var rule: String = RoomInfoText.size_rule(id, room_catalog, economy, ctx)
 		if rule != "" and _texts.has("room_size_tip"):
-			(_room_buttons[id] as Button).tooltip_text = _text("room_size_tip") % [rule, String.num(economy.oil_burn_per_lit_tile_per_day)]
+			(_room_buttons[id] as Button).tooltip_text = _text("room_size_tip") % rule
 
 
-## Tooltip of a top-bar resource label: funds, oil or supplies (for tests).
+## Tooltip of a top-bar resource label: funds or supplies (for tests).
 func resource_tooltip(key: String) -> String:
 	return (_resource_labels[key] as Label).tooltip_text
 
@@ -156,20 +143,7 @@ func bind_loyalty_warn(warn_below: int) -> void:
 	_loyalty_warn_below = warn_below
 
 
-## Redraws the oil label from the store and the dark count.
-func refresh_oil() -> void:
-	if _oil == null or not _resource_labels.has("oil"):
-		return
-	var dark: int = _lamp_oil.dark_count() if _lamp_oil != null else 0
-	var text: String = _text("label_oil") % [roundi(_oil.stock), roundi(_oil.capacity())]
-	if dark > 0:
-		text += "  " + _text("label_dark") % dark
-	var label := _resource_labels["oil"] as Label
-	label.text = text
-	label.add_theme_color_override("font_color", UiPalette.SIGNAL_RED if dark > 0 else UiPalette.TEXT)
-
-
-## Top-bar resource label text by key: funds, oil, supplies (for tests).
+## Top-bar resource label text by key: funds, supplies (for tests).
 func resource_text(key: String) -> String:
 	return (_resource_labels[key] as Label).text
 
@@ -322,9 +296,6 @@ func _live_ctx(room: PlacedRoom) -> Dictionary:
 	if _seeker != null:
 		ctx["occupied"] = _seeker.occupied(room.id)
 		ctx["slots"] = _seeker.slots(room)
-	if _oil != null:
-		ctx["oil_stock"] = _oil.stock
-		ctx["oil_capacity"] = _oil.capacity()
 	if _wallet != null:
 		ctx["supplies"] = _wallet.supplies
 		ctx["supplies_cap"] = maxi(_wallet.supplies_cap, 0)
@@ -538,14 +509,6 @@ func _on_supplies_changed(supplies: int) -> void:
 		(_resource_labels["supplies"] as Label).text = _text("label_supplies") % [supplies, cap]
 
 
-func _on_oil_changed(_stock: float, _capacity: float) -> void:
-	refresh_oil()
-
-
-func _on_dark_changed(_room: PlacedRoom) -> void:
-	refresh_oil()
-
-
 func _build_top_bar() -> Control:
 	var bar := PanelContainer.new()
 	bar.name = "TopBar"
@@ -555,13 +518,12 @@ func _build_top_bar() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 28)
 	bar.add_child(row)
-	for key: String in ["funds", "oil", "supplies"]:
+	for key: String in ["funds", "supplies"]:
 		var label := _label("", UiPalette.TEXT)
 		label.name = "Resource_%s" % key
 		_resource_labels[key] = label
 		row.add_child(label)
 	(_resource_labels["funds"] as Label).text = _text("label_coin") % 0
-	(_resource_labels["oil"] as Label).text = _text("label_oil") % [0, 0]
 	(_resource_labels["supplies"] as Label).text = _text("label_supplies") % [0, 0]
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL

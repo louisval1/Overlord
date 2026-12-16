@@ -1,5 +1,5 @@
 {
-  "_doc": "Furniture pieces per zone type. Spec: design/zones-and-furniture.md section 2. size [w,d] tiles; adds = what a BUILT piece contributes; needs = piece id that must already exist in the same zone; decor = looks only. reason_texts use %s for the first argument where present. missing_text = red panel line while this required piece is not built. adds keys oil_cap, supplies_cap and stations feed the oil store, Supplies cap and tending/sorting job slots.",
+  "_doc": "Furniture pieces per zone type. Spec: design/zones-and-furniture.md section 2. size [w,d] tiles; adds = what a BUILT piece contributes; needs = piece id that must already exist in the same zone; decor = looks only. reason_texts use %s for the first argument where present. missing_text = red panel line while this required piece is not built. adds keys supplies_cap and stations feed the Supplies cap and sorting job slots; adds.lamps feeds the zone's lit speed bonus (economy.json lamp_bonus_per_piece, capped).",
   "zone_types": {
     "guildmasters_table": {
       "pieces": [
@@ -69,6 +69,42 @@
           "needs": "",
           "build_seconds": 6,
           "decor": true
+        },
+        {
+          "id": "candle_stand",
+          "display_name": "Candle Stand",
+          "glb": "res://assets/models/rooms/guildmasters_table/candle_stand.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 8,
+          "supplies": 0,
+          "adds": {
+            "lamps": 1
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
+        },
+        {
+          "id": "candle_cluster",
+          "display_name": "Candle Cluster",
+          "glb": "res://assets/models/rooms/guildmasters_table/candle_cluster.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 6,
+          "supplies": 0,
+          "adds": {
+            "lamps": 1
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
         }
       ]
     },
@@ -124,6 +160,42 @@
           "needs": "",
           "build_seconds": 6,
           "decor": true
+        },
+        {
+          "id": "candle_stand_bone",
+          "display_name": "Candle Stand",
+          "glb": "res://assets/models/rooms/bone_bunks/candle_stand.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 8,
+          "supplies": 0,
+          "adds": {
+            "lamps": 1
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
+        },
+        {
+          "id": "wall_sconce",
+          "display_name": "Wall Sconce",
+          "glb": "res://assets/models/rooms/bone_bunks/wall_sconce.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 12,
+          "supplies": 0,
+          "adds": {
+            "lamps": 1
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
         }
       ]
     },
@@ -183,61 +255,37 @@
           "needs": "trestle_table",
           "build_seconds": 6,
           "decor": false
-        }
-      ]
-    },
-    "lamp_cistern": {
-      "pieces": [
-        {
-          "id": "oil_tank",
-          "display_name": "Oil Tank",
-          "glb": "res://assets/models/rooms/lamp_cistern/oil_tank.glb",
-          "size": [
-            2,
-            2
-          ],
-          "coin": 60,
-          "supplies": 6,
-          "adds": {
-            "oil_cap": 200,
-            "stations": 1
-          },
-          "required": true,
-          "needs": "",
-          "build_seconds": 6,
-          "decor": false,
-          "missing_text": "No oil tank: place one"
         },
         {
-          "id": "hand_pump",
-          "display_name": "Hand Pump",
-          "glb": "res://assets/models/rooms/lamp_cistern/hand_pump.glb",
+          "id": "lamp_rack",
+          "display_name": "Lamp Rack",
+          "glb": "res://assets/models/rooms/cellar_kitchen/lamp_rack.glb",
           "size": [
             1,
-            1
+            2
           ],
-          "coin": 25,
-          "supplies": 2,
+          "coin": 20,
+          "supplies": 1,
           "adds": {
-            "stations": 1
+            "lamps": 2
           },
           "required": false,
-          "needs": "oil_tank",
+          "needs": "",
           "build_seconds": 6,
           "decor": false
         },
         {
-          "id": "oil_drum_rack",
-          "display_name": "Oil Drum Rack",
-          "glb": "res://assets/models/rooms/lamp_cistern/oil_drum_rack.glb",
+          "id": "wall_sconce_cellar",
+          "display_name": "Wall Sconce",
+          "glb": "res://assets/models/rooms/cellar_kitchen/wall_sconce.glb",
           "size": [
             1,
             1
           ],
-          "coin": 15,
-          "supplies": 1,
+          "coin": 12,
+          "supplies": 0,
           "adds": {
-            "oil_cap": 50
+            "lamps": 1
           },
           "required": false,
           "needs": "",
@@ -301,6 +349,42 @@
           },
           "required": false,
           "needs": "chest_closed",
+          "build_seconds": 6,
+          "decor": false
+        },
+        {
+          "id": "candle_stand_fences",
+          "display_name": "Candle Stand",
+          "glb": "res://assets/models/rooms/fences_hoard/candle_stand.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 8,
+          "supplies": 0,
+          "adds": {
+            "lamps": 1
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
+        },
+        {
+          "id": "lamp_rack_fences",
+          "display_name": "Lamp Rack",
+          "glb": "res://assets/models/rooms/fences_hoard/lamp_rack.glb",
+          "size": [
+            1,
+            2
+          ],
+          "coin": 20,
+          "supplies": 1,
+          "adds": {
+            "lamps": 2
+          },
+          "required": false,
+          "needs": "",
           "build_seconds": 6,
           "decor": false
         }

@@ -46,6 +46,7 @@ var _announced: Dictionary = {} # job id -> true, those already sent as unreacha
 var _changed_cells: Array[Vector2i] = []
 var _map_dirty: bool = false
 var _seeker: NeedSeeking
+var _light: LampLight # lamp speed bonus on station shifts; null when not bound
 var _stations: StationService # shift yields (GT-07); null when not bound
 var _registry: RoomRegistry # build jobs raise built_tiles here (null until bind_needs)
 var _furniture: FurnitureRegistry # furniture build jobs mark pieces built here (null = none)
@@ -83,6 +84,7 @@ func bind_needs(needs: Needs, registry: RoomRegistry, room_catalog: RoomCatalog,
 	_registry = registry
 	_coin_per_dug_cell = economy.stub_coin_per_dug_cell
 	_economy = economy
+	_light = LampLight.new(economy, registry, room_catalog)
 	_seeker = NeedSeeking.new(needs, registry, room_catalog, _nav, _wallet, staff_config, economy,
 		sim_config.ticks_per_second, sim_config.ticks_per_day, _ticks_per_cell)
 
@@ -358,7 +360,10 @@ func _work(member: StaffMember) -> void:
 		_free_worker(member.id)
 		return
 	# Hungry or tired Runners dig slower (spec m4 section 6); walking is unaffected.
-	run.work_acc += _needs.work_multiplier(member) if _needs != null else 1.0
+	var speed: float = _needs.work_multiplier(member) if _needs != null else 1.0
+	if job.floor_work and _light != null:
+		speed *= _light.multiplier_at(job.cell) # lit zones work a little faster
+	run.work_acc += speed
 	if run.work_acc >= 1.0 - _EPSILON:
 		run.work_acc -= 1.0
 		run.work_left -= 1

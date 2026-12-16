@@ -21,32 +21,32 @@ func _row(rows: Array[Dictionary], id: StringName) -> Dictionary:
 
 func test_rows_carry_data() -> void:
 	var pal := FurniturePalette.new(_cat, _reg, Wallet.new(1000, 100))
-	var rows: Array[Dictionary] = pal.piece_palette_for(&"lamp_cistern")
-	assert_int(rows.size()).is_equal(3)
-	var tank: Dictionary = _row(rows, &"oil_tank")
-	assert_str(tank["display_name"]).is_equal("Oil Tank")
-	assert_int(tank["coin"]).is_equal(60)
-	assert_int(tank["supplies"]).is_equal(6)
+	var rows: Array[Dictionary] = pal.piece_palette_for(&"fences_hoard")
+	assert_int(rows.size()).is_equal(5)
+	var tank: Dictionary = _row(rows, &"chest_closed")
+	assert_str(tank["display_name"]).is_equal("Closed Chest")
+	assert_int(tank["coin"]).is_equal(15)
+	assert_int(tank["supplies"]).is_equal(1)
 	assert_bool(tank["required"]).is_true()
 	assert_bool(tank["disabled"]).is_false()
 
 
 func test_needs_piece_disabled_until_placed() -> void:
-	var room: PlacedRoom = _rooms.add_room(&"lamp_cistern", Rect2i(0, 0, 4, 4), 0, true)
+	var room: PlacedRoom = _rooms.add_room(&"fences_hoard", Rect2i(0, 0, 4, 4), 0, true)
 	var pal := FurniturePalette.new(_cat, _reg, Wallet.new(1000, 100))
-	var pump: Dictionary = _row(pal.piece_palette_for(&"lamp_cistern", room.id), &"hand_pump")
+	var pump: Dictionary = _row(pal.piece_palette_for(&"fences_hoard", room.id), &"appraisal_cage")
 	assert_bool(pump["disabled"]).is_true()
-	assert_str(pump["reason"]).is_equal("Needs a Oil Tank first.")
-	_reg.add(_cat.get_piece(&"oil_tank"), room.id, Vector2i(0, 0), 0, true, 0, 0)
-	pump = _row(pal.piece_palette_for(&"lamp_cistern", room.id), &"hand_pump")
+	assert_str(pump["reason"]).is_equal("Needs a Closed Chest first.")
+	_reg.add(_cat.get_piece(&"chest_closed"), room.id, Vector2i(0, 0), 0, true, 0, 0)
+	pump = _row(pal.piece_palette_for(&"fences_hoard", room.id), &"appraisal_cage")
 	assert_bool(pump["disabled"]).is_false()
 
 
 func test_cannot_afford_reasons() -> void:
 	var poor := FurniturePalette.new(_cat, _reg, Wallet.new(10, 100))
-	var tank: Dictionary = _row(poor.piece_palette_for(&"lamp_cistern"), &"oil_tank")
+	var tank: Dictionary = _row(poor.piece_palette_for(&"fences_hoard"), &"chest_closed")
 	assert_bool(tank["disabled"]).is_true()
-	assert_str(tank["reason"]).is_equal("Not enough Coin (60).")
+	assert_str(tank["reason"]).is_equal("Not enough Coin (15).")
 	var nosup := FurniturePalette.new(_cat, _reg, Wallet.new(1000, 0))
-	tank = _row(nosup.piece_palette_for(&"lamp_cistern"), &"oil_tank")
-	assert_str(tank["reason"]).is_equal("Not enough Supplies (6).")
+	tank = _row(nosup.piece_palette_for(&"fences_hoard"), &"chest_closed")
+	assert_str(tank["reason"]).is_equal("Not enough Supplies (1).")

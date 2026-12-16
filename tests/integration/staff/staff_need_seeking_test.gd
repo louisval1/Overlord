@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## M4-S06 and M4-S08: dark-room effect and need seeking on headless maps.
+## M4-S06 and M4-S08: lamp (lit) effect and need seeking on headless maps.
 ## 5 ticks per cell, 100 ticks per meal, 250 ticks per hour (data).
 
 const FLOOR := "bbbbbbbbbbbbbbbbbb\nb................b\nb................b\nb................b\nb.......sssss....b\nbbbbbbbbbbbbbbbbbb\n"
@@ -221,19 +221,20 @@ func test_food_before_rest() -> void:
 	assert_bool(BUNKS.has_point(a.cell)).is_true()
 
 
-func _dark_setup(world: StaffWorld) -> Array:
-	var store := OilStore.new(world.economy, world.registry) # capacity 0 (no Cistern)
-	var oil := LampOil.new(world.economy, world.registry, RoomCatalog.load_file(), store, world.wallet)
-	return [store, oil]
-
-
-func _meal_ticks(dark: bool) -> int:
-	var world: StaffWorld = _world(Vector2i(10, 1))
+## Three built Candle Stands on the free column / row: lit +15% (0.05 each).
+func _light_kitchen(world: StaffWorld) -> PlacedRoom:
 	var kitchen: PlacedRoom = world.add_kitchen(KITCHEN, 2)
-	var parts: Array = _dark_setup(world)
-	if dark:
-		(parts[1] as LampOil).hourly_tick() # stock 0 < demand: darkens
-		assert_bool(kitchen.is_dark).is_true()
+	for y: int in 3:
+		world.place_furniture(kitchen, &"candle_stand", KITCHEN.position + Vector2i(2, y))
+	return kitchen
+
+
+func _meal_ticks(lamps: bool) -> int:
+	var world: StaffWorld = _world(Vector2i(10, 1))
+	if lamps:
+		_light_kitchen(world)
+	else:
+		world.add_kitchen(KITCHEN, 2)
 	var a: StaffMember = world.hire(1)[0]
 	a.food = 30.0
 	var ticks: int = 0
@@ -243,48 +244,28 @@ func _meal_ticks(dark: bool) -> int:
 	return ticks
 
 
-func test_meal_takes_twice_as_long_in_a_dark_kitchen() -> void:
-	var lit: int = _meal_ticks(false)
-	var dark: int = _meal_ticks(true)
-	assert_int(lit).is_between(100, 112) # walk to a furniture seat adds a few ticks
-	# Only the meal itself doubles, not the walk to the seat: dark - lit is one extra meal (~100 ticks).
-	assert_int(dark - lit).is_between(97, 103)
+func test_meal_is_faster_in_a_lit_kitchen() -> void:
+	var plain: int = _meal_ticks(false)
+	var lit: int = _meal_ticks(true)
+	assert_int(plain).is_between(100, 112) # walk to a furniture seat adds a few ticks
+	# Only the meal itself speeds up (100 / 1.15 = ~87 ticks): lit saves ~13 ticks.
+	assert_int(plain - lit).is_between(10, 16)
 
 
-func test_oil_drain_darkens_and_refill_relights_with_one_signal_per_change() -> void:
-	var world: StaffWorld = _world()
-	var kitchen: PlacedRoom = world.add_kitchen(KITCHEN, 2)
-	var parts: Array = _dark_setup(world)
-	var store: OilStore = parts[0]
-	var oil: LampOil = parts[1]
-	var events: Array[String] = []
-	oil.room_darkened.connect(func(r: PlacedRoom) -> void: events.append("dark:%d" % r.id))
-	oil.room_relit.connect(func(r: PlacedRoom) -> void: events.append("lit:%d" % r.id))
-	store.stock = 0.0
-	oil.hourly_tick()
-	oil.hourly_tick()
-	assert_bool(kitchen.is_dark).is_true()
-	store.stock = 100.0
-	oil.hourly_tick()
-	oil.hourly_tick()
-	assert_bool(kitchen.is_dark).is_false()
-	assert_array(events).is_equal(["dark:%d" % kitchen.id, "lit:%d" % kitchen.id])
-
-
-func test_sleep_in_dark_bunks_is_half_as_fast() -> void:
+func test_sleep_in_lit_bunks_is_faster() -> void:
 	var gains: Array[float] = []
-	for dark: bool in [false, true]:
+	for lit: bool in [false, true]:
 		var world: StaffWorld = _world(Vector2i(14, 1))
-		var bunks: PlacedRoom = world.add_bunks(BUNKS, 3)
-		var parts: Array = _dark_setup(world)
-		if dark:
-			(parts[1] as LampOil).hourly_tick()
-		assert_bool(bunks.is_dark).is_equal(dark)
+		var rect := Rect2i(14, 1, 3, 3)
+		var bunks: PlacedRoom = world.add_bunks(rect, 3)
+		if lit:
+			for x: int in 3:
+				world.place_furniture(bunks, &"candle_stand", Vector2i(14 + x, 3))
 		var a: StaffMember = world.hire(1)[0]
 		a.rest = 20.0
 		world.step(100)
 		gains.append(a.rest - 20.0)
-	assert_float(gains[1]).is_equal_approx(gains[0] * 0.5, 0.05)
+	assert_float(gains[1]).is_equal_approx(gains[0] * 1.15, 0.05)
 
 
 func test_twenty_runners_mean_tick_under_two_ms() -> void:

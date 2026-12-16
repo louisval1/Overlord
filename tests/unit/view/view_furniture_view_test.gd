@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Furniture drawing: node per registry item, ghost vs built, rotation, dark overlay, placement ghost.
+## Furniture drawing: node per registry item, ghost vs built, rotation, placement ghost.
 
 var _rooms: RoomRegistry
 var _furniture: FurnitureRegistry
@@ -69,25 +69,6 @@ func test_position_and_rotation_transform() -> void:
 	assert_vector(n1.scale).is_equal_approx(Vector3.ONE, Vector3.ONE * 0.001)
 	# The model's long axis (local Z) lies along world X after one turn.
 	assert_float(absf((n1.basis * Vector3(0, 0, 1)).x)).is_equal_approx(1.0, 0.001)
-
-
-func test_dark_zone_overlay_on_furniture() -> void:
-	var catalog := RoomCatalog.load_file()
-	var room := _rooms.add_room(&"bone_bunks", Rect2i(0, 0, 4, 3), 0)
-	var item := _add(&"bunk", room, Vector2i(0, 0), 0, true)
-	var config: EconomyConfig = EconomyConfig.load_file()
-	var lamp := LampOil.new(config, _rooms, catalog, OilStore.new(config, _rooms), Wallet.new(100, 5))
-	_view.bind_dark(lamp, 0.85)
-	var fv := _view.furniture_view()
-	assert_bool(fv.item_has_dark_overlay(item.id)).is_false()
-	room.is_dark = true
-	lamp.room_darkened.emit(room)
-	assert_bool(fv.item_has_dark_overlay(item.id)).is_true()
-	var late := _add(&"footlocker", room, Vector2i(2, 0), 0, true)
-	assert_bool(fv.item_has_dark_overlay(late.id)).is_true()
-	room.is_dark = false
-	lamp.room_relit.emit(room)
-	assert_bool(fv.item_has_dark_overlay(item.id)).is_false()
 
 
 func test_preview_shown_tinted_and_hidden() -> void:

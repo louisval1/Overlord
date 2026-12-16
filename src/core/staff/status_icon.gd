@@ -36,7 +36,7 @@ static func resolve(state: StringName, job_type: StringName, seek_kind: StringNa
 				return BUILDING
 			&"dig", &"mine":
 				return MINING
-			&"tend_cistern", &"sort_hoard":
+			&"sort_hoard":
 				return TENDING
 		return IDLE
 	if state == StaffMember.WALKING or state == StaffMember.SEEKING:

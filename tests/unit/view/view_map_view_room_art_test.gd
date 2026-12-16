@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Room glTF art: catalog art block parsing, slab fallback, prop, dark tint.
+## Room glTF art: catalog art block parsing, slab fallback, prop.
 
 const BROKEN := '{"types":{"a":{"color":"#FF0000","art":{"floor":"res://nope.glb","footprint":[2,2]}},"b":{"color":"#00FF00"},"c":{"art":{"floor":"x","footprint":[0,2]}}}}'
 
@@ -31,7 +31,7 @@ func test_art_block_parsing() -> void:
 	assert_object(art["footprint"]).is_equal(Vector2(2, 3))
 	assert_bool(art.has("prop")).is_false()
 	assert_bool(art.has("prop_per_slot")).is_false()
-	for id: StringName in [&"guildmasters_table", &"cellar_kitchen", &"lamp_cistern", &"fences_hoard"]:
+	for id: StringName in [&"guildmasters_table", &"cellar_kitchen", &"fences_hoard"]:
 		assert_bool(catalog.art_of(id).is_empty()).is_false()
 	assert_bool(catalog.art_of(&"long_table").is_empty()).is_true()
 	assert_bool(catalog.art_of(&"nonexistent").is_empty()).is_true()
@@ -70,22 +70,6 @@ func test_portrait_rect_rotates_floor() -> void:
 	assert_float(absf(floor_node.basis.x.z)).is_equal_approx(1.0, 0.001)
 
 
-func test_dark_tint_applies_to_art_and_clears() -> void:
-	var catalog := RoomCatalog.load_file()
-	var view := _view(catalog)
-	var room := _registry.add_room(&"cellar_kitchen", Rect2i(0, 0, 3, 3), 0)
-	var config: EconomyConfig = EconomyConfig.load_file()
-	var lamp := LampOil.new(config, _registry, catalog, OilStore.new(config, _registry), Wallet.new(100, 5))
-	view.bind_dark(lamp, 0.85)
-	assert_bool(view.room_art_dark_overlay(room.id)).is_false()
-	room.is_dark = true
-	lamp.room_darkened.emit(room)
-	assert_bool(view.room_art_dark_overlay(room.id)).is_true()
-	room.is_dark = false
-	lamp.room_relit.emit(room)
-	assert_bool(view.room_art_dark_overlay(room.id)).is_false()
-
-
 func test_foundation_has_no_art_and_label_updates() -> void:
 	var view := _view(RoomCatalog.load_file())
 	var room := _registry.add_room(&"bone_bunks", Rect2i(0, 0, 2, 3), 0, false)
@@ -115,18 +99,3 @@ func test_completion_swaps_in_floor() -> void:
 	assert_object(view.room_node(room.id).get_node("Name")).is_not_null()
 
 
-func test_dark_tint_works_on_foundation_and_after_completion() -> void:
-	var catalog := RoomCatalog.load_file()
-	var view := _view(catalog)
-	var room := _registry.add_room(&"cellar_kitchen", Rect2i(0, 0, 3, 3), 0, false)
-	var config: EconomyConfig = EconomyConfig.load_file()
-	var lamp := LampOil.new(config, _registry, catalog, OilStore.new(config, _registry), Wallet.new(100, 5))
-	view.bind_dark(lamp, 0.85)
-	var lit: Color = ((view.room_node(room.id).get_node("Foundation") as MeshInstance3D).mesh as BoxMesh).material.albedo_color
-	room.is_dark = true
-	lamp.room_darkened.emit(room)
-	var dark: Color = ((view.room_node(room.id).get_node("Foundation") as MeshInstance3D).mesh as BoxMesh).material.albedo_color
-	assert_float(dark.r).is_less(lit.r)
-	assert_float(dark.a).is_equal_approx(lit.a, 0.001)
-	room.build_all()
-	assert_bool(view.room_art_dark_overlay(room.id)).is_true()

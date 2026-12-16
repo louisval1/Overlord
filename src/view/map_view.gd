@@ -32,8 +32,6 @@ var _room_catalog: RoomCatalog
 var _registry: RoomRegistry
 ## Room id -> its Node3D (slab + name label).
 var _room_nodes: Dictionary = {}
-var _lamp_oil: LampOil
-var _dark_tint: float = 0.85
 var _hover_cell := GridMath.INVALID_CELL
 ## Foundation look (assets/data/construction_look.json).
 var _look: Dictionary = {}
@@ -87,7 +85,7 @@ func bind_rooms(registry: RoomRegistry, room_catalog: RoomCatalog) -> void:
 
 ## Draws every placed piece from its glb and follows the registry; the
 ## placement ghost is driven by show_furniture_preview(). Call after
-## bind_rooms() (it needs the room registry for dark zones).
+## bind_rooms().
 func bind_furniture(furniture: FurnitureRegistry, furniture_catalog: FurnitureCatalog) -> void:
 	if _furniture_view != null:
 		remove_child(_furniture_view)
@@ -97,7 +95,7 @@ func bind_furniture(furniture: FurnitureRegistry, furniture_catalog: FurnitureCa
 	_furniture_view = FurnitureView.new()
 	_furniture_view.name = "Furniture"
 	add_child(_furniture_view)
-	_furniture_view.bind(furniture, furniture_catalog, _floor_top(), _overlay_for_room)
+	_furniture_view.bind(furniture, furniture_catalog, _floor_top())
 	_furniture_view.set_look(_look)
 
 
@@ -428,10 +426,7 @@ func _on_room_added(room: PlacedRoom) -> void:
 	node.add_child(label)
 	add_child(node)
 	_room_nodes[room.id] = node
-	if _lamp_oil != null:
-		_apply_tint(room)
-	else:
-		node.set_meta("tint_color", _room_catalog.color_of(room.type_id))
+	node.set_meta("tint_color", _room_catalog.color_of(room.type_id))
 
 
 ## Foundation (incomplete) or finished body: art, or slab fallback.
@@ -488,10 +483,7 @@ func _on_room_completed(room: PlacedRoom) -> void:
 	var area: Rect2i = room.rect
 	var centre := Vector3(area.position.x + area.size.x * 0.5, 0.0, area.position.y + area.size.y * 0.5)
 	_add_body(node, room, centre, _floor_top())
-	if _lamp_oil != null:
-		_apply_tint(room)
-	else:
-		node.set_meta("tint_color", _room_catalog.color_of(room.type_id))
+	node.set_meta("tint_color", _room_catalog.color_of(room.type_id))
 
 
 ## Builds the room's glTF floor under `node` (stretched to the rect). Returns
@@ -543,19 +535,7 @@ func _make_slab(room: PlacedRoom, centre: Vector3, floor_top: float) -> MeshInst
 	return slab
 
 
-## Tints dark rooms toward soot black (`amount` 0-1) and restores them when
-## relit. Call after bind_rooms().
-func bind_dark(lamp_oil: LampOil, amount: float) -> void:
-	_lamp_oil = lamp_oil
-	_dark_tint = clampf(amount, 0.0, 1.0)
-	lamp_oil.room_darkened.connect(_on_room_dark_changed)
-	lamp_oil.room_relit.connect(_on_room_dark_changed)
-	for room: PlacedRoom in _registry.rooms():
-		_apply_tint(room)
-
-
-## Current tint colour of a room (for tests): the slab colour, or for glTF art
-## the base colour lerped toward soot when dark; transparent black if none.
+## Current tint colour of a room (for tests): its type colour; transparent black if none.
 func room_slab_color(room_id: int) -> Color:
 	var node: Node3D = _room_nodes.get(room_id)
 	if node == null:
@@ -569,18 +549,6 @@ func room_has_art(room_id: int) -> bool:
 	return node != null and node.has_node("Art")
 
 
-## Whether the room's art carries the dark overlay on every mesh (for tests).
-func room_art_dark_overlay(room_id: int) -> bool:
-	var node: Node3D = _room_nodes.get(room_id)
-	if node == null or not node.has_node("Art"):
-		return false
-	var meshes: Array[MeshInstance3D] = _meshes_under(node.get_node("Art"))
-	for m: MeshInstance3D in meshes:
-		if m.material_overlay == null:
-			return false
-	return not meshes.is_empty()
-
-
 func _meshes_under(root: Node) -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
 	if root is MeshInstance3D:
@@ -588,50 +556,6 @@ func _meshes_under(root: Node) -> Array[MeshInstance3D]:
 	for child: Node in root.get_children():
 		out.append_array(_meshes_under(child))
 	return out
-
-
-## The soot overlay for a room's furniture: a material when the room is dark, else null.
-func _overlay_for_room(room_id: int) -> Material:
-	var room: PlacedRoom = _registry.get_room(room_id) if _registry != null else null
-	if room == null or not room.is_dark:
-		return null
-	return _make_dark_overlay()
-
-
-func _make_dark_overlay() -> StandardMaterial3D:
-	var overlay := StandardMaterial3D.new()
-	overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	overlay.albedo_color = Color(UiPalette.SOOT, _dark_tint)
-	return overlay
-
-
-func _on_room_dark_changed(room: PlacedRoom) -> void:
-	_apply_tint(room)
-
-
-func _apply_tint(room: PlacedRoom) -> void:
-	if _furniture_view != null:
-		_furniture_view.set_room_overlay(room.id, _overlay_for_room(room.id))
-	var node: Node3D = _room_nodes.get(room.id)
-	if node == null:
-		return
-	var base: Color = _room_catalog.color_of(room.type_id)
-	var tint: Color = base.lerp(UiPalette.SOOT, _dark_tint) if room.is_dark else base
-	node.set_meta("tint_color", tint)
-	if node.has_node("Foundation"):
-		var f: Color = _look["tint"]
-		if room.is_dark:
-			f = f.lerp(UiPalette.SOOT, _dark_tint)
-		(((node.get_node("Foundation") as MeshInstance3D).mesh as BoxMesh).material as StandardMaterial3D).albedo_color = Color(f, float(_look["alpha"]))
-		return
-	if node.has_node("Slab"):
-		var slab := node.get_node("Slab") as MeshInstance3D
-		((slab.mesh as BoxMesh).material as StandardMaterial3D).albedo_color = tint
-		return
-	var overlay: StandardMaterial3D = _make_dark_overlay() if room.is_dark else null
-	for m: MeshInstance3D in _meshes_under(node.get_node("Art")):
-		m.material_overlay = overlay
 
 
 func _on_room_removed(room: PlacedRoom) -> void:

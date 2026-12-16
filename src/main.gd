@@ -14,8 +14,6 @@ var _camera_rig: CameraRig
 var _hud: Hud
 var _wallet: Wallet
 var _supplies_cap: SuppliesCap
-var _oil_store: OilStore
-var _lamp_oil: LampOil
 var _tools: ToolController
 var _construction: ConstructionConfig
 var _registry: RoomRegistry
@@ -73,7 +71,6 @@ func _ready() -> void:
 	var room_catalog: RoomCatalog = RoomCatalog.load_file()
 	_service = ConstructionService.new(_map, _catalog, room_catalog, _registry, _wallet, EconomyConfig.load_file().refund_rate, EconomyConfig.load_file().unfinished_refund_rate)
 	_supplies_cap = SuppliesCap.new(EconomyConfig.load_file(), _registry, _wallet, room_catalog)
-	_oil_store = OilStore.new(EconomyConfig.load_file(), _registry, room_catalog)
 	_map_view.bind_rooms(_registry, room_catalog)
 	var hud_values: Dictionary = DataFile.load_dict(HUD_PATH)
 	var sim_config: SimConfig = SimConfig.load_file()
@@ -103,24 +100,18 @@ func _ready() -> void:
 	room_catalog.bind_furniture(_furniture_registry, furniture_catalog)
 	_map_view.bind_furniture(_furniture_registry, furniture_catalog)
 	_service.room_removal_hook = Callable(_furniture_service, "remove_room_furniture")
-	_stations = StationService.new(_board, _registry, room_catalog, economy_config, _oil_store, _wallet)
+	_stations = StationService.new(_board, _registry, room_catalog, economy_config, _wallet)
 	_staff.bind_stations(_stations)
-	var lamp_oil := LampOil.new(economy_config, _registry, room_catalog, _oil_store, _wallet)
 	_economy = EconomyController.new(Payroll.new(staff_config, _wallet, _roster_service.roster),
-		lamp_oil,
 		needs, _roster_service.roster, _clock, sim_config.ticks_per_day, Loyalty.new(staff_config),
 		_wallet, economy_config.stub_coin_per_hour)
-	_lamp_oil = lamp_oil
-	_hud.bind_oil(_oil_store, _lamp_oil)
 	_hud.bind_loyalty_warn(staff_config.loyalty_warn_below)
 	_hud.bind_room_info(room_catalog, economy_config, _staff.seeker(), {
 		"wage": staff_config.wage_of(&"runner"),
 		"eat_seconds": staff_config.eat_seconds,
 		"mine_supplies": _jobs_config.supplies_yield(&"mine"),
-		"oil_shift_yield": int(room_catalog.station_of(economy_config.cistern_room).get("yield_per_shift", 0)),
 		"kitchen_room": staff_config.kitchen_room,
 	})
-	_map_view.bind_dark(_lamp_oil, float(hud_values.get("dark_tint", 0.85)))
 	_overlay = DesignationOverlay.new()
 	_overlay.name = "DesignationOverlay"
 	add_child(_overlay)
@@ -316,7 +307,7 @@ func _refresh_worker_panel() -> void:
 	_hud.show_cell(info)
 
 
-## Keeps a shown room panel live (slots in use, oil stock).
+## Keeps a shown room panel live (slots in use).
 func _refresh_room_panel() -> void:
 	if _selected_room_cell == GridMath.INVALID_CELL or _selected_worker >= 0:
 		return
@@ -400,8 +391,8 @@ func _add_environment() -> void:
 ## advances the staff N sim ticks; --evidence-staff-panel=recruit|jobs opens
 ## the staff panel on that tab; --evidence-funds=N sets Funds to N (spends the
 ## difference, so it only lowers); --evidence-priority=type,level sets a level; --evidence-select-worker=ID selects that
-## worker; --evidence-oil=N / --evidence-coin=N / --evidence-supplies=N set the
-## stores (oil also runs one hourly lamp tick; set coin 0 first to stop inflow); --evidence-needs=food,rest,loyalty sets the selected Runner (use
+## worker; --evidence-coin=N / --evidence-supplies=N set the
+## stores (set coin 0 first to stop inflow); --evidence-needs=food,rest,loyalty sets the selected Runner (use
 ## after --evidence-select-worker); --evidence-complete finishes every placed room; --evidence-build=N builds N tiles of the
 ## most recently placed room (never the last one, so it stays a foundation). Applied in order. Ignored in normal play.
 func _apply_evidence_args(args: PackedStringArray) -> void:
@@ -442,10 +433,6 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 				or arg.begins_with("--evidence-pocket=") or arg.begins_with("--evidence-ticks=") \
 				or arg.begins_with("--evidence-select-worker="):
 			_evidence_staff(arg)
-		elif arg.begins_with("--evidence-oil="):
-			_oil_store.drain(_oil_store.stock)
-			_oil_store.add(float(arg.get_slice("=", 1)))
-			_lamp_oil.hourly_tick() # show the dark rooms this stock causes
 		elif arg.begins_with("--evidence-coin="):
 			var target: int = int(arg.get_slice("=", 1))
 			if target < _wallet.funds:

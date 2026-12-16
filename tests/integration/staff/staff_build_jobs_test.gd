@@ -3,14 +3,13 @@ extends GdUnitTestSuite
 ## the room only works once complete; removing it mid-build frees the Runners.
 
 const FLOOR := "bbbbbbbbbbbbbbbbbb\nb................b\nb................b\nb................b\nb................b\nbbbbbbbbbbbbbbbbbb\n"
-const CISTERN := Rect2i(8, 1, 2, 2)
+const ZONE := Rect2i(8, 1, 2, 2)
 const BUILD_SECONDS := 3.0
 
 
 class Rig:
 	var world: StaffWorld
 	var service: ConstructionService
-	var oil: OilStore
 	var jobs: BuildJobs
 
 
@@ -23,7 +22,6 @@ func _rig() -> Rig:
 	rig.world.registry.add_room(&"guildmasters_table", Rect2i(1, 1, 3, 3), 0)
 	rig.service = ConstructionService.new(rig.world.map, rig.world.tiles, RoomCatalog.load_file(),
 		rig.world.registry, rig.world.wallet, 0.5, 1.0)
-	rig.oil = OilStore.new(rig.world.economy, rig.world.registry, rig.world.room_catalog)
 	rig.jobs = BuildJobs.new(rig.world.board, rig.world.registry, BUILD_SECONDS)
 	return rig
 
@@ -38,33 +36,33 @@ func _build_jobs(world: StaffWorld) -> int:
 
 func test_placing_posts_one_build_job_per_cell() -> void:
 	var rig: Rig = _rig()
-	assert_bool(rig.service.try_place(&"lamp_cistern", CISTERN).ok).is_true()
+	assert_bool(rig.service.try_place(&"fences_hoard", ZONE).ok).is_true()
 	assert_int(_build_jobs(rig.world)).is_equal(4)
-	for cell: Vector2i in RoomCells.of(CISTERN):
+	for cell: Vector2i in RoomCells.of(ZONE):
 		assert_str(String(rig.world.board.active_job_at(cell).type_id)).is_equal("build")
-	assert_float(rig.world.board.active_job_at(CISTERN.position).work_seconds).is_equal(BUILD_SECONDS)
+	assert_float(rig.world.board.active_job_at(ZONE.position).work_seconds).is_equal(BUILD_SECONDS)
 
 
-func test_two_runners_finish_2x2_cistern_and_oil_capacity_starts_at_completion() -> void:
+func test_two_runners_finish_2x2_zone_and_it_gives_nothing_by_itself() -> void:
 	var rig: Rig = _rig()
 	rig.world.hire(2)
-	rig.service.try_place(&"lamp_cistern", CISTERN)
-	rig.world.nav.refresh_rect(CISTERN)
-	var room: PlacedRoom = rig.world.registry.room_at(CISTERN.position)
+	rig.service.try_place(&"fences_hoard", ZONE)
+	rig.world.nav.refresh_rect(ZONE)
+	var room: PlacedRoom = rig.world.registry.room_at(ZONE.position)
 	var tps: int = rig.world.sim_config.ticks_per_second
 	var ticks: int = 0
 	var limit: int = 20 * tps
 	while not room.is_complete() and ticks < limit:
-		assert_float(rig.oil.capacity()).is_equal(0.0) # nothing until the last tile
+		assert_int(rig.world.room_catalog.furniture_sum(room, "stations")).is_equal(0) # nothing until the last tile
 		rig.world.step(1)
 		ticks += 1
 	assert_bool(room.is_complete()).is_true()
 	# 4 tiles x 3 s / 2 Runners = 6 s of work, plus a short walk.
 	assert_int(ticks).is_greater_equal(6 * tps)
 	assert_int(ticks).is_less(10 * tps)
-	assert_float(rig.oil.capacity()).is_equal(0.0) # a zone gives nothing by itself
-	rig.world.place_furniture(room, &"oil_tank", CISTERN.position) # built furniture adds the capacity
-	assert_float(rig.oil.capacity()).is_equal(200.0)
+	assert_int(rig.world.room_catalog.furniture_sum(room, "stations")).is_equal(0) # a zone gives nothing by itself
+	rig.world.place_furniture(room, &"chest_closed", ZONE.position) # built furniture adds the station
+	assert_int(rig.world.room_catalog.furniture_sum(room, "stations")).is_equal(1)
 	assert_int(room.built_tiles).is_equal(4)
 	assert_int(_build_jobs(rig.world)).is_equal(0)
 
@@ -74,7 +72,7 @@ func test_room_completed_fires_once() -> void:
 	rig.world.hire(2)
 	var fired: Array[int] = []
 	rig.world.registry.room_completed.connect(func(r: PlacedRoom) -> void: fired.append(r.id))
-	rig.service.try_place(&"lamp_cistern", CISTERN)
+	rig.service.try_place(&"fences_hoard", ZONE)
 	rig.world.step(15 * rig.world.sim_config.ticks_per_second)
 	assert_int(fired.size()).is_equal(1)
 
@@ -82,19 +80,18 @@ func test_room_completed_fires_once() -> void:
 func test_removing_mid_build_cancels_jobs_and_frees_runners() -> void:
 	var rig: Rig = _rig()
 	var runners: Array[StaffMember] = rig.world.hire(2)
-	rig.service.try_place(&"lamp_cistern", CISTERN)
-	rig.world.nav.refresh_rect(CISTERN)
+	rig.service.try_place(&"fences_hoard", ZONE)
+	rig.world.nav.refresh_rect(ZONE)
 	var funds_after_place: int = rig.world.wallet.funds
 	rig.world.step(2 * rig.world.sim_config.ticks_per_second)
 	assert_int(rig.world.board.count(Job.CLAIMED)).is_greater(0)
-	var room: PlacedRoom = rig.world.registry.room_at(CISTERN.position)
+	var room: PlacedRoom = rig.world.registry.room_at(ZONE.position)
 	assert_int(rig.service.try_remove(room.id)["refund"]).is_equal(room.price_paid)
 	assert_int(rig.world.wallet.funds).is_equal(funds_after_place + room.price_paid)
 	assert_int(_build_jobs(rig.world)).is_equal(0)
 	for runner: StaffMember in runners:
 		assert_int(rig.world.controller.job_of(runner.id)).is_equal(StaffMember.NO_JOB)
 		assert_str(String(runner.state)).is_equal("idle")
-	assert_float(rig.oil.capacity()).is_equal(0.0)
 
 
 func test_foundation_gives_no_beds_until_complete() -> void:

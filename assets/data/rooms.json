@@ -1,5 +1,5 @@
 {
-  "_doc": "Zone types (rooms you paint as rectangles). min_size is an orientation-free [w, d] pair (2x3 also accepts 3x2); optional max_size (0 or absent = unlimited; none ship). cost_per_tile in coin (zones cost no Supplies: supplies_per_tile 0). A zone gives nothing by itself: beds, seats, oil and Supplies capacity and stations come from BUILT furniture (furniture.json adds). tier/unlocked: locked types exist as a data hook for later milestones. color = placeholder slab colour. command_center_id names the unique, non-removable first room. reason_texts are the player-facing placement failure messages (%d placeholders: too_small = min width, min depth; cannot_afford = cost, cannot_afford_supplies = Supplies needed). art = glTF models: floor (stretched to the room rect, rotated 90 degrees for portrait), footprint [w,d] of that floor model. Props come only from furniture (furniture.json). Types without art, or whose models fail to load, draw the colour slab. purpose = one plain-English line for the room info panel; size_rule = one 'adds by furniture' sentence. slot_label = what the room's slots are called (Beds, Seats); slot_piece_word = what the slot pieces are called in the panel, e.g. '(5 bunks)' (optional). station = job type, resource, shift_seconds and yield for the tending/sorting stations that furniture adds.",
+  "_doc": "Zone types (rooms you paint as rectangles). min_size is an orientation-free [w, d] pair (2x3 also accepts 3x2); optional max_size (0 or absent = unlimited; none ship). cost_per_tile in coin (zones cost no Supplies: supplies_per_tile 0). A zone gives nothing by itself: beds, seats and Supplies capacity and stations come from BUILT furniture (furniture.json adds). tier/unlocked: locked types exist as a data hook for later milestones. color = placeholder slab colour. command_center_id names the unique, non-removable first room. reason_texts are the player-facing placement failure messages (%d placeholders: too_small = min width, min depth; cannot_afford = cost, cannot_afford_supplies = Supplies needed). art = glTF models: floor (stretched to the room rect, rotated 90 degrees for portrait), footprint [w,d] of that floor model. Props come only from furniture (furniture.json). Types without art, or whose models fail to load, draw the colour slab. purpose = one plain-English line for the room info panel; size_rule = one 'adds by furniture' sentence. slot_label = what the room's slots are called (Beds, Seats); slot_piece_word = what the slot pieces are called in the panel, e.g. '(5 bunks)' (optional). station = job type, resource, shift_seconds and yield for the sorting stations that furniture adds.",
   "command_center_id": "guildmasters_table",
   "types": {
     "guildmasters_table": {
@@ -15,7 +15,6 @@
       "tier": 0,
       "unlocked": true,
       "removable": false,
-      "dark_order": 99,
       "art": {
         "floor": "res://assets/models/rooms/guildmasters_table/floor_3x3.glb",
         "footprint": [
@@ -41,7 +40,6 @@
       "tier": 0,
       "unlocked": true,
       "removable": true,
-      "dark_order": 6,
       "art": {
         "floor": "res://assets/models/rooms/bone_bunks/floor_2x3.glb",
         "footprint": [
@@ -69,7 +67,6 @@
       "tier": 0,
       "unlocked": true,
       "removable": true,
-      "dark_order": 5,
       "art": {
         "floor": "res://assets/models/rooms/cellar_kitchen/floor_3x3.glb",
         "footprint": [
@@ -80,36 +77,6 @@
       "size_rule": "Place a hearth, then trestle tables and benches: +2 seats each.",
       "purpose": "Hungry Runners eat here, using Supplies. Each trestle table or bench gives 2 seats.",
       "slot_label": "Seats"
-    },
-    "lamp_cistern": {
-      "color": "#F7CF8A",
-      "display_name": "Lamp Cistern",
-      "min_size": [
-        2,
-        2
-      ],
-      "cost_per_tile": 5,
-      "supplies_per_tile": 0,
-      "unique": false,
-      "tier": 0,
-      "unlocked": true,
-      "removable": true,
-      "dark_order": 7,
-      "art": {
-        "floor": "res://assets/models/rooms/lamp_cistern/floor_2x2.glb",
-        "footprint": [
-          2,
-          2
-        ]
-      },
-      "size_rule": "Place an oil tank: +200 oil capacity and +1 tending station. Oil drum racks add +50 oil, hand pumps add stations.",
-      "purpose": "Stores lamp oil, which lights your rooms. Lit rooms burn it; dark rooms slow work. Runners tend it to make oil.",
-      "station": {
-        "job_type": "tend_cistern",
-        "resource": "oil",
-        "shift_seconds": 30,
-        "yield_per_shift": 2
-      }
     },
     "fences_hoard": {
       "color": "#5C6068",
@@ -124,7 +91,6 @@
       "tier": 0,
       "unlocked": true,
       "removable": true,
-      "dark_order": 4,
       "art": {
         "floor": "res://assets/models/rooms/fences_hoard/floor_2x2.glb",
         "footprint": [
@@ -155,7 +121,6 @@
       "tier": 1,
       "unlocked": false,
       "removable": true,
-      "dark_order": 3,
       "purpose": "Not yet in use."
     },
     "watchers_nook": {
@@ -171,7 +136,6 @@
       "tier": 1,
       "unlocked": false,
       "removable": true,
-      "dark_order": 2,
       "purpose": "Not yet in use."
     },
     "long_table": {
@@ -187,7 +151,6 @@
       "tier": 1,
       "unlocked": false,
       "removable": true,
-      "dark_order": 1,
       "purpose": "Not yet in use."
     }
   },

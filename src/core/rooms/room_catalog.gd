@@ -12,7 +12,7 @@ var _furniture: FurnitureRegistry
 var _furniture_catalog: FurnitureCatalog
 
 ## Emitted when furniture was added, removed or built, so stores that sum
-## furniture `adds` (oil, Supplies cap, stations) can recompute.
+## furniture `adds` (Supplies cap, stations, lamps) can recompute.
 signal furniture_changed
 
 
@@ -119,11 +119,6 @@ func is_walkable(id: StringName) -> bool:
 	return bool(_def(id).get("walkable", true))
 
 
-## Lamp-oil dark order of the type (lower goes dark first; M4 spec 5). Unknown: 50.
-func dark_order(id: StringName) -> int:
-	return int(_def(id).get("dark_order", 50))
-
-
 ## Id of the Guildmaster's Table type.
 func command_center_id() -> StringName:
 	return _command_center_id
@@ -163,7 +158,7 @@ func station_of(id: StringName) -> Dictionary:
 	var d: Dictionary = raw
 	var job_type := StringName(String(d.get("job_type", "")))
 	var resource := StringName(String(d.get("resource", "")))
-	if job_type == &"" or resource not in [&"oil", &"supplies"]:
+	if job_type == &"" or resource != &"supplies":
 		return {}
 	return {
 		"job_type": job_type,
@@ -250,7 +245,7 @@ func missing_required(room: PlacedRoom) -> FurniturePiece:
 
 
 ## Number of BUILT pieces in the room whose `adds` has a positive `key` (bunks for
-## "beds", oil tanks for "oil_cap"). 0 when no furniture is bound.
+## "beds", chests for "supplies_cap"). 0 when no furniture is bound.
 func furniture_count(room: PlacedRoom, key: String) -> int:
 	if _furniture == null or _furniture_catalog == null:
 		return 0
@@ -260,6 +255,26 @@ func furniture_count(room: PlacedRoom, key: String) -> int:
 		if item.built and piece != null and int(piece.adds.get(key, 0)) > 0:
 			n += 1
 	return n
+
+
+## Built furniture of a room grouped by piece type, in first-placed order:
+## [{"id": StringName, "name": String, "count": int, "adds": Dictionary}] where adds
+## is the per-piece adds of the type. Ghosts (unbuilt pieces) are not listed.
+func furniture_breakdown(room: PlacedRoom) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if _furniture == null or _furniture_catalog == null:
+		return out
+	var index: Dictionary = {}
+	for item: PlacedFurniture in _furniture.by_room(room.id):
+		var piece: FurniturePiece = _furniture_catalog.get_piece(item.piece_id)
+		if not item.built or piece == null:
+			continue
+		if index.has(piece.id):
+			out[index[piece.id]]["count"] += 1
+		else:
+			index[piece.id] = out.size()
+			out.append({"id": piece.id, "name": piece.display_name, "count": 1, "adds": piece.adds})
+	return out
 
 
 ## Tiles covered by furniture in the room, ghosts included (the "Space" line).
@@ -283,7 +298,7 @@ func is_working(room: PlacedRoom) -> bool:
 		and missing_required(room) == null
 
 
-## Sum of a furniture `adds` key ("oil_cap", "supplies_cap", "stations", ...) over
+## Sum of a furniture `adds` key ("supplies_cap", "stations", "lamps", ...) over
 ## the BUILT pieces of a working room; 0 otherwise.
 func furniture_sum(room: PlacedRoom, key: String) -> int:
 	if not is_working(room):

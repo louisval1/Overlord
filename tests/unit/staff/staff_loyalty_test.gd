@@ -83,7 +83,7 @@ func test_runs_after_wages_at_day_change() -> void:
 	wallet.funds = 0
 	assert_int(member.loyalty).is_equal(50)
 	var clock := SimClock.new(SimConfig.load_file())
-	var economy := EconomyController.new(Payroll.new(_config, wallet, roster), null, Needs.new(_config, 6000), roster, clock, 6000, _loyalty)
+	var economy := EconomyController.new(Payroll.new(_config, wallet, roster), Needs.new(_config, 6000), roster, clock, 6000, _loyalty)
 	economy._on_day_changed(2) # wage 4 unpayable: days_late 1 -> -2, care +1
 	assert_int(member.days_late).is_equal(1)
 	assert_int(member.loyalty).is_equal(49)
