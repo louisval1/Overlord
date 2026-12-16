@@ -700,6 +700,8 @@ func _wire_capture(sim_config: SimConfig) -> void:
 		Callable(_staff, "give_order"), _staff.orders())
 	_prisoners = PrisonerService.new(_holding, _intruders, _wallet, HoldingConfig.load_file(), CommandConfig.load_file(), members,
 		func() -> int: return _clock.day() * sim_config.ticks_per_day + int(_clock.hour_of_day() * float(sim_config.ticks_per_day) / 24.0))
+	var intruder_cfg := IntruderConfig.load_file()
+	_prisoners.bind_recruiting(_roster_service.roster, func(type_id: StringName) -> bool: return intruder_cfg.is_recruitable(type_id))
 	var per_hour: int = maxi(int(sim_config.ticks_per_day / 24), 1)
 	_clock.tick.connect(func(count: int) -> void:
 		_holding_ticks += count
