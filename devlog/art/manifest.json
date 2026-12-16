@@ -1020,6 +1020,102 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-banner-candle",
+  "title": "Banner candle",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/banner_candle.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-banner-cracked-crown",
+  "title": "Banner cracked crown",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/banner_cracked_crown.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-banner-drowned-bell",
+  "title": "Banner drowned bell",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/banner_drowned_bell.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-banner-hand",
+  "title": "Banner hand",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/banner_hand.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-banner-key",
+  "title": "Banner key",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/banner_key.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-banner-lantern",
+  "title": "Banner lantern",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/banner_lantern.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-banner-rat",
+  "title": "Banner rat",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/banner_rat.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-banner-rope-knot",
+  "title": "Banner rope knot",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/banner_rope_knot.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-barrel-stack",
   "title": "Barrel stack",
   "category": "UI icons",
@@ -1076,6 +1172,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-16T06:39:53-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-bone-wreath",
+  "title": "Bone wreath",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/bone_wreath.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -1500,6 +1608,18 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-lantern-string",
+  "title": "Lantern string",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/lantern_string.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-map-table",
   "title": "Map table",
   "category": "UI icons",
@@ -1632,6 +1752,18 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-rat-skull-mobile",
+  "title": "Rat skull mobile",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/rat_skull_mobile.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-rope-coil",
   "title": "Rope coil",
   "category": "UI icons",
@@ -1680,6 +1812,54 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-rug-canal-blue",
+  "title": "Rug canal blue",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/rug_canal_blue.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-rug-patched",
+  "title": "Rug patched",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/rug_patched.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-rug-red-wool",
+  "title": "Rug red wool",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/rug_red_wool.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-rug-threadbare",
+  "title": "Rug threadbare",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/rug_threadbare.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-saint-merrow-shrine",
   "title": "Saint merrow shrine",
   "category": "UI icons",
@@ -1712,6 +1892,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-15T21:59:46-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-shrine-candle-shelf",
+  "title": "Shrine candle shelf",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/shrine_candle_shelf.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -1832,6 +2024,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-15T20:09:30-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-trophy-hook",
+  "title": "Trophy hook",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/trophy_hook.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -3154,6 +3358,102 @@
   "added": "2026-12-16T06:39:53-05:00",
   "w": 1254,
   "h": 1254
+ },
+ {
+  "id": "assets-ui-icons-sigils-candle",
+  "title": "Candle",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/sigils/candle.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-sigils-cracked-crown",
+  "title": "Cracked crown",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/sigils/cracked_crown.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-sigils-drowned-bell",
+  "title": "Drowned bell",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/sigils/drowned_bell.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-sigils-hand",
+  "title": "Hand",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/sigils/hand.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-sigils-key",
+  "title": "Key",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/sigils/key.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-sigils-lantern",
+  "title": "Lantern",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/sigils/lantern.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-sigils-rat",
+  "title": "Rat",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/sigils/rat.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-sigils-rope-knot",
+  "title": "Rope knot",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/sigils/rope_knot.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
  },
  {
   "id": "assets-ui-icons-stances-atlas-stances",

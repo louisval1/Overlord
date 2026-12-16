@@ -68,7 +68,7 @@ don't need a request; requests are for art that replaces them.
 | AR-081 | Crew mood and idle poses (35) | polish | requested |
 | AR-082 | Opening directive illustrations | M9 | approved (delivered) |
 | AR-083 | Panel art: Door Book, hire list, prisoner, ledger, research and heist screens | M5 to M7 | approved (delivered) |
-| AR-084 | Guild banners and lair cosmetics | polish | requested |
+| AR-084 | Guild banners and lair cosmetics | polish | approved (delivered) |
 | AR-085 | Loot piles, carried loot and supply-run props | M7 | requested |
 | AR-086 | HUD icons part 2: minimap, finance, clock, system, keys | polish | requested |
 | AR-087 | Environment effect strips: water, weather, ghosts, gas | polish | requested |
