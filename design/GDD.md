@@ -407,8 +407,8 @@ Fantasy catacombs: damp vaulted brick, bone niches, dripping wax, rope, canvas, 
 ### 17.2 Open questions (decide at a card or at the retest)
 
 1. ~~Recreation on or off?~~ **Decided: on.** Louis asked for it.
-2. **Separate Guard role, or Thugs as the defenders?** Thugs are the defenders in the slice. Keep unless the retest says otherwise.
-3. **Pacing check at minute 18 to 25.** Doors, a net and the first burglar come within eight minutes. Playtest it before moving anything.
+2. ~~Separate Guard role?~~ **Decided: no.** Thugs (formerly Lookouts) are the only defender role (Louis).
+3. **Pacing check at minute 17 to 25.** Louis chose to keep it as is (a new system every 3 to 4 minutes up to the net, burglar at minute 25). Still open until his playtest shows whether it feels rushed.
 4. ~~Name clash~~ **Settled:** Corin Teague was renamed **Corin Mabry** (PR 85), so it no longer clashes with Teague Ashby.
 5. ~~Thug training place~~ **Decided: the Rat Pit.**
 6. **Does the Hallway zone block or help the weakest-link line?** Not decided.
