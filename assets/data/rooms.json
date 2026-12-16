@@ -47,8 +47,8 @@
           3
         ]
       },
-      "size_rule": "Place bunks: +1 bed each.",
-      "purpose": "Tired Runners sleep here to refill Rest. Each bunk you place gives one bed.",
+      "size_rule": "Place bunks: +2 beds each.",
+      "purpose": "Tired Runners sleep here to refill Rest. Each bunk you place gives two beds.",
       "slot_label": "Beds",
       "slot_piece_word": "bunks"
     },
@@ -169,6 +169,8 @@
     "cannot_afford_supplies": "Not enough Supplies: needs %d.",
     "not_removable": "This room cannot be removed.",
     "blocked_by_worker": "A Runner is standing there.",
-    "unknown_room": "No such room."
+    "unknown_room": "No such room.",
+    "furniture_in_cut": "Move or remove the furniture in the cut tiles first",
+    "no_change": "The zone already has that shape."
   }
 }

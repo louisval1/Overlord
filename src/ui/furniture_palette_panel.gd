@@ -3,6 +3,13 @@ extends PanelContainer
 ## Furniture palette (design/zones-and-furniture.md section 3): lists the pieces of one
 ## zone type; clicking an enabled row selects the piece and activates the FURNITURE tool.
 ## Shows data only; the pieces and reasons come from FurniturePalette.
+## Each piece is a visual card (a Button: thumbnail icon, name, cost, what it does for the
+## zone, and the reason when greyed out) in a scrollable list. Thumbnails load from
+## assets/ui/furniture_thumbs/<piece_id>.png; without one the card shows a coloured square.
+
+const THUMB_DIR := "res://assets/ui/furniture_thumbs/"
+const THUMB_SIZE := 64
+const LIST_HEIGHT := 380.0
 
 signal piece_chosen(piece_id: StringName)
 
@@ -15,10 +22,13 @@ var _zone: StringName = &""
 var _room_id: int = -1
 var _zone_name: String = ""
 var _active_piece: StringName = &""
+var _lamp_bonus: float = 0.0
+var _thumbs: Dictionary = {}
 
 
 ## Builds the panel. Call once; then open_for() / close().
-func setup(palette: FurniturePalette, texts: Dictionary, style: StyleBox) -> void:
+func setup(palette: FurniturePalette, texts: Dictionary, style: StyleBox, lamp_bonus_per_piece: float = 0.0) -> void:
+	_lamp_bonus = lamp_bonus_per_piece
 	_palette = palette
 	_texts = texts
 	name = "FurniturePalette"
@@ -27,7 +37,7 @@ func setup(palette: FurniturePalette, texts: Dictionary, style: StyleBox) -> voi
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
 	offset_left = 12.0
 	offset_bottom = -12.0
-	custom_minimum_size = Vector2(280, 0)
+	custom_minimum_size = Vector2(340, 0)
 	add_theme_stylebox_override("panel", style)
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -36,9 +46,15 @@ func setup(palette: FurniturePalette, texts: Dictionary, style: StyleBox) -> voi
 	_title.add_theme_color_override("font_color", UiPalette.AMBER)
 	_title.add_theme_font_size_override("font_size", 18)
 	column.add_child(_title)
+	var scroll := ScrollContainer.new()
+	scroll.name = "Scroll"
+	scroll.custom_minimum_size = Vector2(0, LIST_HEIGHT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(scroll)
 	_rows = VBoxContainer.new()
 	_rows.name = "Rows"
-	column.add_child(_rows)
+	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_rows)
 	_hint = Label.new()
 	_hint.add_theme_color_override("font_color", UiPalette.TEXT_DIM)
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -119,7 +135,11 @@ func refresh() -> void:
 	for row: Dictionary in _palette.piece_palette_for(_zone, _room_id):
 		var button := Button.new()
 		button.name = "Piece_%s" % row["id"]
-		button.text = PaletteText.row_text(row, _texts)
+		button.text = PaletteText.card_text(row, _texts, _lamp_bonus)
+		button.icon = thumbnail_for(row["id"])
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width", THUMB_SIZE)
+		button.custom_minimum_size = Vector2(0, THUMB_SIZE + 12)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.focus_mode = Control.FOCUS_NONE
 		button.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -137,3 +157,23 @@ func refresh() -> void:
 
 func _on_row(piece_id: StringName) -> void:
 	piece_chosen.emit(piece_id)
+
+
+## Thumbnail of a piece: assets/ui/furniture_thumbs/<id>.png when present, else a
+## coloured square (colour from the id, so cards stay distinguishable).
+func thumbnail_for(piece_id: StringName) -> Texture2D:
+	if _thumbs.has(piece_id):
+		return _thumbs[piece_id]
+	var path: String = "%s%s.png" % [THUMB_DIR, piece_id]
+	var tex: Texture2D = null
+	if ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
+	if tex == null and FileAccess.file_exists(path):
+		var image := Image.load_from_file(path)
+		tex = ImageTexture.create_from_image(image) if image != null else null
+	if tex == null:
+		var fallback := Image.create(THUMB_SIZE, THUMB_SIZE, false, Image.FORMAT_RGBA8)
+		fallback.fill(Color.from_hsv(float(String(piece_id).hash() % 360) / 360.0, 0.4, 0.6))
+		tex = ImageTexture.create_from_image(fallback)
+	_thumbs[piece_id] = tex
+	return tex

@@ -20,3 +20,39 @@ static func row_text(row: Dictionary, texts: Dictionary) -> String:
 	if bool(row.get("disabled", false)):
 		text += "\n" + String(row.get("reason", ""))
 	return text
+
+
+## One-line "what it does for this zone" for a palette row: its `adds` named by hud.json
+## "bd_add_<key>" ("+2 beds", "+2 seats", "+50 Supplies cap"), lamps as "lit +N%" (each lamp
+## unit is lamp_bonus_per_piece), "decor" when it adds nothing, and "needs: <piece>" appended
+## when the piece needs another one first.
+static func effect_text(row: Dictionary, texts: Dictionary, lamp_bonus_per_piece: float = 0.0) -> String:
+	var parts := PackedStringArray()
+	var piece: FurniturePiece = row.get("piece") as FurniturePiece
+	var adds: Dictionary = piece.adds if piece != null else {}
+	for key: String in adds:
+		var units: int = int(adds[key])
+		if units <= 0:
+			continue
+		if key == "lamps":
+			parts.append(String(texts.get("bd_add_lamps", "lit +%d%%")) % roundi(lamp_bonus_per_piece * units * 100.0))
+		else:
+			parts.append(String(texts.get("bd_add_" + key, "+%d " + key)) % units)
+	if parts.is_empty():
+		parts.append(String(texts.get("card_decor", "decor")))
+	var needs_name: String = String(row.get("needs_name", ""))
+	if needs_name != "":
+		parts.append(String(texts.get("card_needs", "needs: %s")) % needs_name)
+	return ", ".join(parts)
+
+
+## Card text: name + cost + required marker, the effect line, and the reason line when the
+## card is greyed out.
+static func card_text(row: Dictionary, texts: Dictionary, lamp_bonus_per_piece: float = 0.0) -> String:
+	var tag: String = ""
+	if bool(row.get("required", false)):
+		tag = "  [%s]" % String(texts.get("piece_required", "required"))
+	var text: String = "%s%s\n%s\n%s" % [row["display_name"], tag, cost_text(row, texts), effect_text(row, texts, lamp_bonus_per_piece)]
+	if bool(row.get("disabled", false)):
+		text += "\n" + String(row.get("reason", ""))
+	return text

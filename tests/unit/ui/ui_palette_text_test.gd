@@ -82,3 +82,37 @@ func test_zone_without_supplies_cost_shows_coin_only() -> void:
 	var room: PlacedRoom = _rooms.add_room(&"bone_bunks", Rect2i(0, 0, 2, 2), 0)
 	for l: String in _panel(room)["lines"]:
 		assert_str(l).not_contains("Supplies per tile")
+
+
+# --- furniture cards: "what it does for this zone" ---
+
+func test_effect_text_bunk_is_two_beds() -> void:
+	assert_str(PaletteText.effect_text(_row(&"bone_bunks", &"bunk"), _hud_texts)).is_equal("+2 beds")
+
+
+func test_effect_text_seats_and_cap_and_station() -> void:
+	assert_str(PaletteText.effect_text(_row(&"cellar_kitchen", &"trestle_table"), _hud_texts)).is_equal("+2 seats")
+	assert_str(PaletteText.effect_text(_row(&"fences_hoard", &"chest_closed"), _hud_texts)).contains("Supplies cap")
+
+
+func test_effect_text_lamp_shows_lit_percent_from_the_economy_value() -> void:
+	var lamp: float = _economy().lamp_bonus_per_piece
+	assert_str(PaletteText.effect_text(_row(&"bone_bunks", &"candle_stand_bone"), _hud_texts, lamp)).contains("lit +%d%%" % roundi(lamp * 100.0))
+
+
+func test_effect_text_decor_when_it_adds_nothing() -> void:
+	var piece := FurniturePiece.new()
+	assert_str(PaletteText.effect_text({"piece": piece}, _hud_texts)).is_equal("decor")
+
+
+func test_effect_text_appends_needs() -> void:
+	var piece := FurniturePiece.new()
+	assert_str(PaletteText.effect_text({"piece": piece, "needs_name": "Table"}, _hud_texts)).is_equal("decor, needs: Table")
+
+
+func test_card_text_has_name_cost_effect_and_reason_when_disabled() -> void:
+	var ok: String = PaletteText.card_text(_row(&"bone_bunks", &"bunk"), _hud_texts)
+	assert_array(ok.split("\n")).is_equal(["Bunk  [required]", "20 Coin + 2 Supplies", "+2 beds"])
+	var broke: Array = PaletteText.card_text(_row(&"bone_bunks", &"bunk", 0, 0), _hud_texts).split("\n")
+	assert_int(broke.size()).is_equal(4)
+	assert_str(broke[3]).is_not_empty()

@@ -50,7 +50,7 @@ func test_placing_posts_one_build_job_and_a_runner_builds_it_once() -> void:
 	assert_bool(res.item.built).is_true()
 	assert_int(_built_events).is_equal(1)
 	assert_int(_build_jobs(world)).is_equal(0)
-	assert_int(world.controller.seeker().slots(room)).is_equal(1)
+	assert_int(world.controller.seeker().slots(room)).is_equal(2) # a bunk gives 2 beds
 
 
 func test_removing_unbuilt_furniture_cancels_job_frees_runner_and_refunds_fully() -> void:
@@ -90,25 +90,25 @@ func test_removing_a_zone_removes_its_furniture_with_refunds() -> void:
 
 # --- Z4: beds and seats from built furniture ---
 
-func test_three_beds_three_sleepers_on_distinct_beds_and_a_fourth_cannot_sleep_there() -> void:
+func test_two_bunks_four_beds_four_sleepers_on_distinct_beds_and_a_fifth_cannot_sleep_there() -> void:
 	var world: StaffWorld = _world()
-	var room: PlacedRoom = world.add_bunks(BUNKS, 3)
-	var runners: Array[StaffMember] = world.hire(4)
+	var room: PlacedRoom = world.add_bunks(BUNKS, 2)
+	var runners: Array[StaffMember] = world.hire(5)
 	for r: StaffMember in runners:
 		r.rest = 20.0
 	world.step(1)
 	var seeker: NeedSeeking = world.controller.seeker()
-	assert_int(seeker.slots(room)).is_equal(3)
-	assert_int(seeker.occupied(room.id)).is_equal(3)
+	assert_int(seeker.slots(room)).is_equal(4)
+	assert_int(seeker.occupied(room.id)).is_equal(4)
 	var cells: Dictionary = {}
-	for i: int in 3:
+	for i: int in 4:
 		cells[seeker.reserved_cell(runners[i].id)] = true
-	assert_int(cells.size()).is_equal(3)
+	assert_int(cells.size()).is_equal(4)
 	for bed: Vector2i in world.room_catalog.slot_cells(room):
 		assert_bool(cells.has(bed)).is_true() # beds are each bunk's first cell
-	assert_int(seeker.reserved_cell(runners[3].id).x).is_equal(-1) # sleeps in place instead
+	assert_int(seeker.reserved_cell(runners[4].id).x).is_equal(-1) # sleeps in place instead
 	world.step(300)
-	assert_bool(BUNKS.has_point(runners[3].cell)).is_false()
+	assert_bool(BUNKS.has_point(runners[4].cell)).is_false()
 
 
 func test_unbuilt_bunks_and_incomplete_zones_give_no_beds() -> void:
@@ -150,3 +150,10 @@ func test_removing_an_occupied_bed_is_blocked_until_the_runner_leaves() -> void:
 	world.step(2000) # rested: Runner leaves the bed
 	assert_int(world.controller.seeker().occupied(room.id)).is_equal(0)
 	assert_bool(bool(service.try_remove(bunk.id)["ok"])).is_true()
+
+
+func test_a_zone_with_two_bunks_has_four_beds_and_bunk_data_says_two() -> void:
+	var world: StaffWorld = _world()
+	var room: PlacedRoom = world.add_bunks(BUNKS, 2)
+	assert_int(int(world.furniture_catalog.get_piece(&"bunk").adds["beds"])).is_equal(2)
+	assert_int(world.controller.seeker().slots(room)).is_equal(4)

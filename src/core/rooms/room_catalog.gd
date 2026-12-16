@@ -206,7 +206,7 @@ func slot_key(id: StringName) -> StringName:
 
 
 ## Bed/seat cells of a room, from BUILT furniture only, in placement order. A piece
-## adding N of the slot key gives its first N cells (bunk: 1 bed on its first cell;
+## adding N of the slot key gives its first N cells (bunk: 2 beds on its two cells;
 ## trestle table or bench: 2 seats on its 2 cells). Empty for incomplete rooms,
 ## types without a slot_key, zones whose required pieces are not all built, and
 ## when no furniture is bound.

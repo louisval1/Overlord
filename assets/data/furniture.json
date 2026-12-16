@@ -121,7 +121,7 @@
           "coin": 20,
           "supplies": 2,
           "adds": {
-            "beds": 1
+            "beds": 2
           },
           "required": true,
           "needs": "",

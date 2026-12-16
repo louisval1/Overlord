@@ -57,6 +57,12 @@ func is_busy(member_id: int) -> bool:
 	return _sessions.has(member_id)
 
 
+## Drops every bed / seat reservation of a room (the zone was deleted). Sessions
+## heading there abort on their next step (the room no longer exists).
+func release_room(room_id: int) -> void:
+	_reserved.erase(room_id)
+
+
 ## Seats or beds in use in a room.
 func occupied(room_id: int) -> int:
 	var cells: Dictionary = _reserved.get(room_id, {})

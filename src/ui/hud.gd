@@ -183,7 +183,7 @@ func bind_construction(service: ConstructionService) -> void:
 ## bind_wallet() and bind_room_info().
 func bind_furniture_palette(palette: FurniturePalette) -> void:
 	_palette_panel = FurniturePalettePanel.new()
-	_palette_panel.setup(palette, _texts, _panel_style(UiPalette.NAVY, UiPalette.TEAL))
+	_palette_panel.setup(palette, _texts, _panel_style(UiPalette.NAVY, UiPalette.TEAL), _economy.lamp_bonus_per_piece if _economy != null else 0.0)
 	_root.add_child(_palette_panel)
 	_palette_panel.piece_chosen.connect(_tools.select_piece)
 	_tools.furniture_piece_selected.connect(func(piece_id: StringName, _rot: int) -> void: _palette_panel.set_active_piece(piece_id))

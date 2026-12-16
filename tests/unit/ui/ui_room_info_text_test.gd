@@ -92,7 +92,7 @@ func test_every_unlocked_room_has_an_adds_by_furniture_sentence_and_panel_shows_
 
 
 func test_size_rule_texts_come_from_data() -> void:
-	assert_str(RoomInfoText.size_rule(&"bone_bunks", _catalog, _economy(), {})).is_equal("Place bunks: +1 bed each.")
+	assert_str(RoomInfoText.size_rule(&"bone_bunks", _catalog, _economy(), {})).is_equal("Place bunks: +2 beds each.")
 	assert_str(RoomInfoText.size_rule(&"guildmasters_table", _catalog, _economy(), {})).contains("map table")
 	assert_str(RoomInfoText.size_rule(&"fences_hoard", _catalog, _economy(), {})).contains("chest")
 
@@ -128,12 +128,12 @@ func _lit_bunks() -> PlacedRoom:
 
 func test_breakdown_groups_pieces_by_type_with_counts_and_contribution() -> void:
 	var lines: PackedStringArray = RoomInfoText.breakdown_lines(_lit_bunks(), _catalog, _economy(), TEXTS)
-	assert_array(lines).contains(["Furniture:", "Bunk x3: +3 beds", "Candle Stand x2: lit +10%"])
+	assert_array(lines).contains(["Furniture:", "Bunk x3: +6 beds", "Candle Stand x2: lit +10%"])
 
 
 func test_breakdown_totals_line_sums_beds_and_lit_bonus() -> void:
 	var lines: PackedStringArray = RoomInfoText.breakdown_lines(_lit_bunks(), _catalog, _economy(), TEXTS)
-	assert_str(lines[lines.size() - 1]).contains("+3 beds").contains("lit +10%")
+	assert_str(lines[lines.size() - 1]).contains("+6 beds").contains("lit +10%")
 
 
 func test_breakdown_lit_bonus_is_capped() -> void:
@@ -155,4 +155,4 @@ func test_breakdown_is_empty_without_built_furniture_and_ignores_ghosts() -> voi
 
 func test_panel_includes_the_breakdown() -> void:
 	var panel: Dictionary = RoomInfoText.room_panel(_lit_bunks(), _catalog, _economy(), TEXTS, {})
-	assert_array(panel["lines"]).contains(["Bunk x3: +3 beds"])
+	assert_array(panel["lines"]).contains(["Bunk x3: +6 beds"])
