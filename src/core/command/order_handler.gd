@@ -25,7 +25,7 @@ func plan_path(runner: OrderRunner, member: StaffMember, queue: OrderQueue, goal
 ## Shared: advances along queue.path one tick (whole-tick steps, same speed as
 ## job walking). RUNNING while moving, DONE on the last cell, FAILED if the
 ## route is gone and cannot be replanned.
-func walk(runner: OrderRunner, member: StaffMember, queue: OrderQueue) -> int:
+func walk(runner: OrderRunner, member: StaffMember, queue: OrderQueue, speed_mult: float = 1.0) -> int:
 	if queue.path_index + 1 >= queue.path.size():
 		return Order.Result.DONE
 	var next: Vector2i = queue.path[queue.path_index + 1]
@@ -37,7 +37,7 @@ func walk(runner: OrderRunner, member: StaffMember, queue: OrderQueue) -> int:
 	queue.step_ticks += 1
 	if queue.step_ticks == 1 and runner.crossing.is_valid():
 		runner.crossing.call(member, member.cell, next)
-	if queue.step_ticks < runner.ticks_per_cell:
+	if queue.step_ticks < ceili(float(runner.ticks_per_cell) / maxf(speed_mult, 0.05)):
 		return Order.Result.RUNNING
 	queue.step_ticks = 0
 	queue.path_index += 1

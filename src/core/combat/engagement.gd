@@ -21,6 +21,8 @@ extends RefCounted
 ## `source` is the finishing-blow source (&"capture" or &"kill").
 signal intruder_downed(id: int, source: StringName)
 signal defender_downed(member_id: int)
+## An unbound Downed intruder stood up (Grit 3, Nerve 10) and now flees (M45-S08b).
+signal intruder_recovered(id: int)
 signal defender_recovered(member_id: int)
 
 const DOWNED_MODES: Array[StringName] = [&"downed", &"bound", &"carried", &"captive", &"dead"]
@@ -28,6 +30,8 @@ const DOWNED_MODES: Array[StringName] = [&"downed", &"bound", &"carried", &"capt
 ## Callable(worker_id, order, append) -> bool; StaffController.give_order (releases the job).
 ## Falls back to the runner directly when unset.
 var order_giver: Callable
+## Callable(intruder_id) -> bool: IntruderController.recover. Unset = Downed intruders never stand up.
+var recover: Callable
 
 var _combat: CombatConfig
 var _command: CommandConfig
@@ -176,6 +180,7 @@ func holds(it: Intruder) -> bool:
 ## The intruders fight back (call once per intruder tick): each rolls at an
 ## adjacent defender; Nerve crowd penalty for hostiles within crowd_radius.
 func step_intruders() -> void:
+	_recover_downed()
 	var radius: int = int(_combat.nerve_value("crowd_radius"))
 	for it: Intruder in _roster.all():
 		if not targetable(it):
@@ -198,6 +203,15 @@ func step_intruders() -> void:
 			if bool(r["downed"]):
 				defender_downed.emit(foe.id)
 				break
+
+
+func _recover_downed() -> void:
+	if not recover.is_valid():
+		return
+	for it: Intruder in _roster.in_mode(&"downed"):
+		if it.combatant.downed_fate == Combatant.FATE_ALIVE and _resolver.tick_downed(it.combatant, _dt):
+			recover.call(it.id)
+			intruder_recovered.emit(it.id)
 
 
 func _crew() -> Array[StaffMember]:

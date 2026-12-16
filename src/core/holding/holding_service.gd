@@ -162,7 +162,22 @@ func advance_hours(hours: float) -> Array[Captive]:
 	return escaped
 
 
+## The free slot ({cell, piece_id, room_id}) nearest to `from`, or {} when none is free.
+func nearest_free_slot(from: Vector2i) -> Dictionary:
+	return _nearest_free(from, slot_list())
+
+
 func _assign(c: Captive, slots: Array[Dictionary]) -> bool:
+	var best: Dictionary = _nearest_free(c.cell, slots)
+	if best.is_empty():
+		return false
+	c.slot_cell = best["cell"]
+	c.piece_id = best["piece_id"]
+	c.room_id = best["room_id"]
+	return true
+
+
+func _nearest_free(from: Vector2i, slots: Array[Dictionary]) -> Dictionary:
 	var taken: Dictionary = {}
 	for other: Captive in _captives.values():
 		if other.is_slotted():
@@ -172,14 +187,9 @@ func _assign(c: Captive, slots: Array[Dictionary]) -> bool:
 	for s: Dictionary in slots:
 		if taken.has(s["cell"]):
 			continue
-		var d: Vector2i = (s["cell"] as Vector2i) - c.cell
+		var d: Vector2i = (s["cell"] as Vector2i) - from
 		var dist: int = d.x * d.x + d.y * d.y
 		if best_d < 0 or dist < best_d:
 			best_d = dist
 			best = s
-	if best.is_empty():
-		return false
-	c.slot_cell = best["cell"]
-	c.piece_id = best["piece_id"]
-	c.room_id = best["room_id"]
-	return true
+	return best

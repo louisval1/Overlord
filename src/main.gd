@@ -54,6 +54,10 @@ var _selected_worker: int = -1 # worker whose info the panel shows, or -1
 var _command: CommandController # crew selection and orders (M45-S07, S09)
 var _command_markers: CommandMarkers
 var _holding: HoldingService # captive slots and escape rolls (M45-S10)
+var _engagement: Engagement # crew fights (M45-S08)
+var _capture_flow: CaptureFlow # bind and carry (M45-S08b)
+var _prisoners: PrisonerService # ransom and release (M45-S11)
+var _holding_ticks: int = 0
 var _press_screen := Vector2.ZERO # where the primary button went down (box select)
 
 
@@ -209,6 +213,7 @@ func _ready() -> void:
 	_wire_intruders(breach_resolver, barrier_catalog, sim_config, economy_config, room_catalog, hud_values)
 	_holding = HoldingService.new(HoldingConfig.load_file(), _registry, _furniture_registry, CombatRng.new())
 	_hud.bind_holding(_holding.captives_in_room)
+	_wire_capture(sim_config)
 	_apply_evidence_args(OS.get_cmdline_user_args())
 
 
@@ -257,6 +262,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var cell: Vector2i = _cell_under_mouse((event as InputEventMouseMotion).position)
 		_tools.hover(cell)
 		_tools.drag_to(cell)
+		_update_command_cursor((event as InputEventMouseMotion).position)
 	elif event.is_action_pressed(&"select") and event is InputEventMouseButton:
 		_press_screen = (event as InputEventMouseButton).position
 		if not _handle_edge_press((event as InputEventMouseButton).position):
@@ -323,6 +329,8 @@ func _command_right_click(screen_position: Vector2) -> bool:
 
 ## Left button released after a drag with the Select tool: box-select crew.
 func _command_box_release(screen_position: Vector2) -> void:
+	if _hud.selection_card() != null:
+		_hud.selection_card().show_box(Vector2.ZERO, Vector2.ZERO, false)
 	if _tools.current_tool() != ToolController.Tool.SELECT or _press_screen.distance_to(screen_position) < 8.0:
 		return
 	var rect: Rect2 = Rect2(_press_screen, Vector2.ZERO).expand(screen_position)
@@ -331,6 +339,45 @@ func _command_box_release(screen_position: Vector2) -> void:
 		var at: Vector2 = _staff.position_of(member.id)
 		points[member.id] = _camera_rig.camera.unproject_position(Vector3(at.x + 0.5, _floor_top + 0.4, at.y + 0.5))
 	_command.selection.box_select(rect, points)
+
+
+## The roster member with this id (null when none).
+func _member_by_id(id: int) -> StaffMember:
+	for m: StaffMember in _roster_service.roster.members():
+		if m.id == id:
+			return m
+	return null
+
+
+## Grit of a held captive for the prisoner screen ({} when unknown).
+func _captive_info(intruder_id: int) -> Dictionary:
+	var it: Intruder = _intruders.roster.get_intruder(intruder_id) if _intruders != null else null
+	if it == null or it.combatant == null:
+		return {}
+	return {"grit": it.combatant.grit, "max_grit": it.combatant.max_grit}
+
+
+## Box-select frame while dragging and the smart-order cursor text under the mouse.
+func _update_command_cursor(screen_position: Vector2) -> void:
+	var card: SelectionCard = _hud.selection_card()
+	if card == null:
+		return
+	var select_tool: bool = _tools.current_tool() == ToolController.Tool.SELECT
+	card.show_box(_press_screen, screen_position, select_tool and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _press_screen.distance_to(screen_position) >= 8.0)
+	if _command.selection.is_empty() or not select_tool:
+		card.set_hover("", screen_position)
+		return
+	var pick: Dictionary = _edge_under_mouse(screen_position)
+	var edge: Vector3i = pick["edge"]
+	var door: BarrierRecord = null
+	if edge != EdgeMath.NONE and float(pick["dist"]) < EDGE_PICK_METRES:
+		door = _barriers.at_edge(EdgeMath.cell_a(edge), EdgeMath.cell_b(edge))
+	card.show_hover_for(_command.smart.resolve(_cell_under_mouse(screen_position), door), screen_position)
+
+
+## TEMPORARY, tests only: the combat engagement (stances).
+func debug_engagement() -> Engagement:
+	return _engagement
 
 
 ## TEMPORARY, tests only: selection and order controller.
@@ -534,12 +581,36 @@ func _wire_intruders(resolver: BreachResolver, barrier_catalog: BarrierCatalog, 
 		_intruders.roster, func() -> Array[StaffMember]: return _roster_service.roster.members(),
 		Callable(_intruders, "down"), sim_config.ticks_per_second)
 	_staff.bind_engagement(engagement)
+	_hud.bind_selection_card(_command, Callable(self, "_member_by_id"), engagement)
 	_intruders.engagement = engagement
+	engagement.recover = Callable(_intruders, "recover")
+	_engagement = engagement
 	_command.smart.intruder_resolver = Callable(engagement, "intruder_order_at")
 	_intruder_view = IntruderView.new()
 	_intruder_view.name = "IntruderView"
 	add_child(_intruder_view)
 	_intruder_view.bind(_intruders, _intruder_config, _floor_top)
+
+
+## M45-S08b and S11: bind and carry flow, prisoner decisions, hourly holding time.
+func _wire_capture(sim_config: SimConfig) -> void:
+	var members := Callable(_roster_service.roster, "members")
+	_capture_flow = CaptureFlow.new(_engagement, _intruders, _holding, CombatConfig.load_file(), members,
+		Callable(_staff, "give_order"), _staff.orders())
+	_prisoners = PrisonerService.new(_holding, _intruders, _wallet, HoldingConfig.load_file(), CommandConfig.load_file(), members,
+		func() -> int: return _clock.day() * sim_config.ticks_per_day + int(_clock.hour_of_day() * float(sim_config.ticks_per_day) / 24.0))
+	var per_hour: int = maxi(int(sim_config.ticks_per_day / 24), 1)
+	_clock.tick.connect(func(count: int) -> void:
+		_holding_ticks += count
+		while _holding_ticks >= per_hour:
+			_holding_ticks -= per_hour
+			_holding.advance_hours(1.0))
+	if _prisoners != null:
+		_hud.bind_prisoners(_prisoners, Callable(_holding, "captives"), Callable(self, "_captive_info"))
+
+
+func debug_prisoners() -> PrisonerService:
+	return _prisoners
 
 
 func debug_nav() -> NavGrid:
@@ -705,7 +776,7 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			_evidence_room(arg.get_slice("=", 1), false)
 		elif arg.begins_with("--evidence-hire=") or arg.begins_with("--evidence-designate=") \
 				or arg.begins_with("--evidence-pocket=") or arg.begins_with("--evidence-ticks=") \
-				or arg.begins_with("--evidence-select-worker="):
+				or arg.begins_with("--evidence-select-worker=") or arg.begins_with("--evidence-captive="):
 			_evidence_staff(arg)
 		elif arg.begins_with("--evidence-select-units="):
 			var wanted: Array[int] = []
@@ -828,6 +899,14 @@ func _evidence_staff(arg: String) -> void:
 		if cell != GridMath.INVALID_CELL:
 			_tools.set_tool(ToolController.Tool.SELECT)
 			_tools.click(cell)
+
+	elif arg.begins_with("--evidence-captive="): # type,grit: holds a captive and opens the prisoner screen
+		var cp: PackedStringArray = value.split(",")
+		var held: Intruder = _intruders.roster.add(StringName(cp[0]), {}, Vector2i.ZERO)
+		held.combatant.max_grit = 6
+		held.combatant.grit = int(cp[1]) if cp.size() > 1 else 3
+		_holding.capture(held.id, StringName(cp[0]), Vector2i.ZERO)
+		_hud.open_prisoner_screen()
 
 
 func _evidence_drag(spec: String, apply: bool) -> void:

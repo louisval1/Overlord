@@ -31,6 +31,8 @@ var known_route: Dictionary = {}
 var born_tick: int = 0
 ## Id of the crew member carrying it (-1 none), set by the engagement stories.
 var carrier: int = -1
+## Id of the second carrier (-1 none): two carriers walk at two_carrier_speed_mult (M45-S08b).
+var helper: int = -1
 ## True once `route` leads to the entrance (leaving and fleeing replan when it is not).
 var exit_planned: bool = false
 ## World version and tick of the last plan (the controller replans when barriers changed, at most every repath_ticks).

@@ -55,7 +55,7 @@ const TRANSITIONS: Dictionary = {
 	DOWNED: [BOUND, FLEEING, DEAD],
 	BOUND: [CARRIED, CAPTIVE, DOWNED, DEAD],
 	CARRIED: [BOUND, CAPTIVE, DEAD],
-	CAPTIVE: [DEAD],
+	CAPTIVE: [LEAVING, FLEEING, DEAD],
 	DEAD: [],
 }
 
@@ -235,7 +235,35 @@ func capture(id: int) -> bool:
 
 ## A downed intruder stands up and runs (combat recovery rule).
 func recover(id: int) -> bool:
-	return set_mode(id, FLEEING)
+	var it: Intruder = roster.get_intruder(id)
+	if it == null or not _set_mode(it, FLEEING):
+		return false
+	it.reason = &"fled"
+	it.exit_planned = false
+	_plan_exit(it)
+	return true
+
+
+## A captive leaves the holding cells: walks to the entrance (mode `leaving` for a
+## release, `fleeing` for an escape) and is removed there (intruder_left).
+func walk_out(id: int, new_mode: StringName = LEAVING, reason: StringName = &"released") -> bool:
+	var it: Intruder = roster.get_intruder(id)
+	if it == null or not _set_mode(it, new_mode):
+		return false
+	it.reason = reason
+	it.carrier = -1
+	it.helper = -1
+	it.breach = {}
+	it.edge_t = 0.0
+	it.pos = Vector2(it.cell)
+	it.combatant.health_state = Combatant.Health.HEALTHY
+	it.combatant.downed_fate = Combatant.FATE_NONE
+	it.combatant.downed_seconds = 0.0
+	if it.combatant.grit <= 0:
+		it.combatant.grit = mini(_combat.intruder_recover_grit, it.combatant.max_grit)
+	it.exit_planned = false
+	_plan_exit(it)
+	return true
 
 
 ## Removes an intruder from play (recruited, executed, released).

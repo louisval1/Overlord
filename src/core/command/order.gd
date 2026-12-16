@@ -4,7 +4,7 @@ extends RefCounted
 ## section 7, story M45-S07). Plain data; OrderRunner executes it through the
 ## OrderHandler registered for its type. S08 adds ATTACK and CAPTURE handlers.
 
-enum Type { MOVE, SEAL, UNSEAL, ATTACK, CAPTURE, GUARD }
+enum Type { MOVE, SEAL, UNSEAL, ATTACK, CAPTURE, GUARD, BIND, CARRY }
 ## What a handler reports each tick.
 enum Result { RUNNING, DONE, FAILED }
 
@@ -21,6 +21,10 @@ var auto: bool = false
 var anchor: Vector2i = GridMath.INVALID_CELL
 ## Attack/Capture from a smart right-click: the finishing-blow source follows the unit's stance.
 var by_stance: bool = false
+## Bind: seconds spent binding so far (M45-S08b).
+var progress: float = 0.0
+## Carry: true for the second carrier, who follows the first (M45-S08b).
+var helper: bool = false
 
 
 static func move(to: Vector2i) -> Order:
