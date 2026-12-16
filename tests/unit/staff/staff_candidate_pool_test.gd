@@ -91,3 +91,11 @@ func test_specialists_are_rare_in_the_real_data() -> void:
 	var config := StaffConfig.load_file()
 	assert_int(config.offer_weight(&"runner")).is_greater(config.offer_weight(&"lookout") * 4)
 
+
+func test_candidate_names_do_not_repeat_until_all_are_used() -> void:
+	var config := StaffFixtures.config()
+	var pool := CandidatePool.new(config)
+	var seen: Dictionary = {}
+	for c: Candidate in pool.candidates():
+		assert_bool(seen.has(c.name)).is_false()
+		seen[c.name] = true
