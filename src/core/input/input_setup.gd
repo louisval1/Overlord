@@ -44,6 +44,9 @@ const DEFAULT_BINDINGS: Dictionary = {
 	&"group_recall_1": [KEY_1], &"group_recall_2": [KEY_2], &"group_recall_3": [KEY_3], &"group_recall_4": [KEY_4], &"group_recall_5": [KEY_5],
 	&"cmd_move": [KEY_M], &"cmd_attack": [KEY_K], &"cmd_guard": [KEY_G], &"cmd_patrol": [KEY_P],
 	&"cmd_hold": [KEY_H], &"cmd_stance": [KEY_C],
+	# Dock categories: Alt+1..5. Bare 1..5 stay the crew control-group recall (Ctrl+1..5 saves).
+	&"dock_dig": [KEY_1 | KEY_MASK_ALT], &"dock_zones": [KEY_2 | KEY_MASK_ALT], &"dock_defence": [KEY_3 | KEY_MASK_ALT],
+	&"dock_crew": [KEY_4 | KEY_MASK_ALT], &"dock_research": [KEY_5 | KEY_MASK_ALT],
 	&"cancel": [KEY_ESCAPE, {"mouse": MOUSE_BUTTON_RIGHT}],
 }
 
@@ -66,6 +69,7 @@ static func _event_for(binding: Variant) -> InputEvent:
 	var key := InputEventKey.new()
 	key.physical_keycode = ((binding as int) & KEY_CODE_MASK) as Key
 	key.ctrl_pressed = ((binding as int) & KEY_MASK_CTRL) != 0
+	key.alt_pressed = ((binding as int) & KEY_MASK_ALT) != 0
 	return key
 
 
@@ -79,6 +83,8 @@ const REBINDABLE: Dictionary = {
 	&"sim_pause": "Pause", &"open_research": "Research", &"cmd_move": "Order: Move", &"cmd_attack": "Order: Attack",
 	&"cmd_guard": "Order: Guard", &"cmd_patrol": "Order: Patrol", &"cmd_hold": "Order: Hold",
 	&"cmd_stance": "Order: Stance",
+	&"dock_dig": "Dock: Dig", &"dock_zones": "Dock: Zones", &"dock_defence": "Dock: Defence",
+	&"dock_crew": "Dock: Crew", &"dock_research": "Dock: Research",
 }
 
 
@@ -104,7 +110,9 @@ static func apply_overrides(overrides: Dictionary) -> void:
 static func key_text(action: StringName) -> String:
 	for ev: InputEvent in InputMap.action_get_events(action):
 		if ev is InputEventKey:
-			return OS.get_keycode_string((ev as InputEventKey).physical_keycode)
+			var key := ev as InputEventKey
+			var text: String = OS.get_keycode_string(key.physical_keycode)
+			return ("Alt+" + text) if key.alt_pressed else text
 	return "-"
 
 

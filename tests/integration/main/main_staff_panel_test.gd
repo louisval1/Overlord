@@ -31,8 +31,7 @@ func _click(viewport: Viewport, control: Control) -> void:
 func _open(runner: GdUnitSceneRunner) -> StaffPanel:
 	var main: Node = runner.scene()
 	var panel: StaffPanel = main.debug_staff_panel()
-	main.debug_hud().show_tab(&"crew") # the Staff button lives on the Crew tab
-	_click(main.get_viewport(), main.find_child("StaffButton", true, false))
+	_click(main.get_viewport(), main.debug_hud().dock().dock_button(&"crew")) # the dock Crew button opens Hire & Jobs
 	await runner.simulate_frames(3)
 	return panel
 
@@ -42,7 +41,7 @@ func test_staff_button_opens_and_closes_the_panel() -> void:
 	await runner.simulate_frames(5)
 	var panel: StaffPanel = await _open(runner)
 	assert_bool(panel.is_open()).is_true()
-	_click(runner.scene().get_viewport(), runner.scene().find_child("StaffButton", true, false))
+	_click(runner.scene().get_viewport(), runner.scene().debug_hud().dock().dock_button(&"crew"))
 	await runner.simulate_frames(2)
 	assert_bool(panel.is_open()).is_false()
 

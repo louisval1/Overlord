@@ -131,9 +131,9 @@ func refresh() -> void:
 
 func _status_text() -> String:
 	if not bool(_has_crypt.call()):
-		return "Build a Cartographer's Crypt (Zones tab) and place a Survey Desk in it."
+		return "Build a Cartographer's Crypt (Zones menu) and place a Survey Desk in it."
 	if not bool(_has_tinker.call()):
-		return "Train a Runner as a Tinker (Crew tab, Hire & Jobs) so the Survey Desk is worked."
+		return "Train a Runner as a Tinker (Crew menu, Hire & Jobs) so the Survey Desk is worked."
 	if _research.has_active():
 		return "Researching %s: %d of %d points." % [_research.name_of(_research.active()), roundi(_research.progress()), _research.cost_of(_research.active())]
 	return "Pick a project and press Start. Tinkers at a Survey Desk make 5 points per shift."

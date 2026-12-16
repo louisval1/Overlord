@@ -251,7 +251,11 @@ func _ready() -> void:
 	_hud.tab_changed.connect(func(tab: StringName) -> void:
 		if tab != &"crew":
 			_staff_panel.close()) # the Staff window belongs to the Crew tab
-	_staff_panel.attach_button(_hud.add_toolbar_button("StaffButton", String((panel_values.get("texts", {}) as Dictionary).get("toolbar_button", "Staff")), &"crew"))
+	_staff_panel.visibility_changed.connect(func() -> void:
+		_hud.set_window_active(&"crew", _staff_panel.visible)
+		if _staff_panel.visible:
+			_hud.dock().close_flyout()) # a centre window and a flyout never share the screen
+	_hud.window_requested.connect(_on_dock_window)
 	_placer = BarrierPlacer.new(_map, _catalog, _barriers, barrier_catalog, _wallet, _nav, _construction.spawn_cell)
 	var barrier_texts: Dictionary = hud_values.get("texts", {})
 	_tools.bind_barriers(_placer, barrier_texts)
@@ -419,23 +423,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"order_guard"):
 		_command_mode.arm(CommandMode.Kind.GUARD) # Y: the same armed Guard as the bar's button
 	elif event.is_action_pressed(&"cancel"):
-		if _game_menu.is_open():
-			_game_menu.close()
-			return
-		if _command_mode != null and _command_mode.cancel():
-			return # Esc first disarms a command waiting for its click
-		if _research_panel != null and _research_panel.is_open():
-			_research_panel.close()
-			return
-		if _staff_panel.is_open():
-			_staff_panel.close() # then the Crew window
-			return
-		if _tools.current_tool() == ToolController.Tool.SELECT and _command.selection.is_empty() \
-				and _tools.selected_cell == GridMath.INVALID_CELL and not _hud.palette_panel().is_open():
-			_game_menu.open() # nothing left to cancel: Esc opens the menu
-			return
-		_command_mode.release_selected() # Esc clears the selected crew's orders (back to autopilot)
-		_tools.cancel()
+		_handle_cancel()
+	elif _handle_dock_key(event):
+		return
 	elif event.is_action_pressed(&"tool_select"):
 		_tools.set_tool(ToolController.Tool.SELECT)
 	elif event.is_action_pressed(&"tool_dig"):
@@ -465,6 +455,56 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _door_model.is_valid() and _door_model.is_door():
 			_door_model.cycle_to_auto()
 			_door_panel.refresh()
+
+
+## Esc, top first: armed command, armed tool / placement ghost, open flyout, selection (crew, zone,
+## cell), centre window (Research, Crew), then the game menu.
+func _handle_cancel() -> void:
+	if _game_menu.is_open():
+		_game_menu.close()
+		return
+	if _command_mode != null and _command_mode.cancel():
+		return # a command waiting for its click
+	if _tools.current_tool() != ToolController.Tool.SELECT:
+		_tools.cancel() # drops the ghost / piece, or leaves the tool
+		return
+	if _hud.dock().is_flyout_open():
+		_hud.dock().close_flyout()
+		return
+	if not _command.selection.is_empty() or _tools.selected_cell != GridMath.INVALID_CELL or _hud.palette_panel().is_open():
+		_command_mode.release_selected() # clears the selected crew's orders (back to autopilot)
+		_tools.cancel()
+		return
+	if _research_panel != null and _research_panel.is_open():
+		_research_panel.close()
+		return
+	if _staff_panel.is_open():
+		_staff_panel.close()
+		return
+	_game_menu.open() # nothing left to cancel: Esc opens the menu
+
+
+## Dock category keys (Alt+1..5). True when one was used.
+func _handle_dock_key(event: InputEvent) -> bool:
+	for id: StringName in _hud.dock().category_ids():
+		if event.is_action_pressed(StringName("dock_%s" % id)):
+			_hud.activate_category(id)
+			return true
+	return false
+
+
+## The dock's Crew and Research buttons toggle their centre windows.
+func _on_dock_window(id: StringName) -> void:
+	if id == &"crew":
+		if _research_panel != null and _research_panel.is_open():
+			_research_panel.close()
+		_staff_panel.toggle()
+	elif id == &"research" and _research_panel != null:
+		if _research_panel.is_open():
+			_research_panel.close()
+		else:
+			_staff_panel.close()
+			_research_panel.open()
 
 
 ## Command-bar keys while crew are selected with the Select tool: M move, K attack, G guard
@@ -847,6 +887,7 @@ func _wire_save_load() -> void:
 					return true
 			return false)
 	_research_panel.visibility_changed.connect(func() -> void:
+		_hud.set_window_active(&"research", _research_panel.visible)
 		_hud.set_left_dock_visible(not _research_panel.visible)
 		_hud.set_toolbar_visible(not _research_panel.visible))
 	var research_button: Button = _hud.add_topbar_button("ResearchButton", "Research [J]")
@@ -1015,7 +1056,8 @@ func _wire_barrier_palette(resolver: BreachResolver, barrier_catalog: BarrierCat
 		return IntruderRoute.new(_nav, _barriers, resolver).plan(_intruders.entrance, goals[0], &"burglar")
 	_barrier_palette = BarrierPalette.new()
 	_barrier_palette.setup(_tools, barrier_catalog, resolver, _barriers, route_source, style)
-	_hud.dock_right(_barrier_palette)
+	_barrier_palette.embed()
+	_hud.dock_detail(&"defence", _barrier_palette) # the Defence flyout's detail area
 
 
 ## M45-S05/S03k: intruder controller, repair jobs, entrance and the intruder view.

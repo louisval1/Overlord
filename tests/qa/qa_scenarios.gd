@@ -24,8 +24,8 @@ static func playthrough(bot: QaBot) -> void:
 	bot.begin("title and first screen")
 	await look(bot, "01-start")
 
-	bot.begin("open every toolbar tab")
-	for tab: String in ["Tab_build", "Tab_rooms", "Tab_defence", "Tab_crew", "Tab_build"]:
+	bot.begin("open every dock category")
+	for tab: String in ["Dock_dig", "Dock_zones", "Dock_defence", "Dock_crew", "Dock_dig"]:
 		if await bot.press(tab, "open %s" % tab):
 			await look(bot, "02-%s" % tab.to_lower())
 
@@ -39,7 +39,7 @@ static func playthrough(bot: QaBot) -> void:
 		await look(bot, "03-dig-marked")
 
 	bot.begin("paint a Guildmaster's Table zone")
-	await bot.press("Tab_rooms", "open the Zones tab")
+	await bot.press("Dock_zones", "open the Zones tab")
 	await bot.press("Room_guildmasters_table", "pick the Table zone")
 	await bot.look_at_cell(TABLE_RECT.position + Vector2i(1, 1))
 	var a: Vector2 = bot.cell_screen(TABLE_RECT.position)
@@ -50,10 +50,9 @@ static func playthrough(bot: QaBot) -> void:
 		await look(bot, "04-table-zone")
 
 	bot.begin("open the Crew window and hire")
-	await bot.press("Tab_crew", "open the Crew tab")
-	await look(bot, "05-crew-tab")
 	var crew_before: int = main._roster_service.roster.count()
-	var opened: bool = await bot.press("Hire", "open the hire window")
+	var opened: bool = await bot.press("Dock_crew", "open the Crew window from the dock")
+	await look(bot, "05-crew-tab")
 	if opened:
 		await look(bot, "06-staff-window")
 		for i: int in 3:
@@ -68,7 +67,7 @@ static func playthrough(bot: QaBot) -> void:
 		await bot.key(KEY_ESCAPE)
 		bot.expect(not main.debug_staff_panel().is_open(), "Esc closes the Crew window", "the window is still open after Esc")
 		if main.debug_staff_panel().is_open():
-			await bot.press("Hire", "toggle the Crew window shut")
+			await bot.press("Dock_crew", "toggle the Crew window shut")
 			bot.expect(not main.debug_staff_panel().is_open(), "the Crew button closes the Crew window", "still open")
 
 	bot.begin("let the crew build the zone")
@@ -76,8 +75,8 @@ static func playthrough(bot: QaBot) -> void:
 	await look(bot, "08-zone-built")
 
 	bot.begin("furnish the zone from the palette")
-	await bot.press("Tab_rooms", "open the Zones tab")
-	await bot.press("Tool_Select", "pick Select")
+	await bot.press("Dock_zones", "open the Zones tab")
+	await bot.key(KEY_Z) # Select
 	await bot.click(bot.cell_screen(TABLE_RECT.position + Vector2i(1, 1)))
 	var pal: Control = main._hud.palette_panel()
 	if bot.expect(pal.is_open(), "selecting a zone opens its furniture menu"):
@@ -92,7 +91,7 @@ static func playthrough(bot: QaBot) -> void:
 
 	bot.begin("select crew: click and box")
 	await bot.key(KEY_ESCAPE)
-	await bot.press("Tool_Select", "pick Select")
+	await bot.key(KEY_Z) # Select
 	await bot.fast_forward(5.0)
 	var members: Array[StaffMember] = main._roster_service.roster.members()
 	if bot.expect(not members.is_empty(), "there is crew to select"):
@@ -175,7 +174,7 @@ static func panels(bot: QaBot) -> void:
 	hire_crew(main, 2)
 	await bot.frames(4)
 	bot.begin("a toolbar click must not select crew")
-	await bot.press("Tab_crew", "open the Crew tab")
+	await bot.press("Dock_crew", "open the Crew tab")
 	if not main._command.selection.is_empty():
 		bot.report.add("major", "click-selects-crew", "click-selects-crew:hud-button-release",
 			"Clicking a toolbar button selected %d crew: the mouse release over a HUD button still ends a box select that starts at the last map press (%s)." % [main._command.selection.count(), main._press_screen],
@@ -185,8 +184,9 @@ static func panels(bot: QaBot) -> void:
 		await bot.press("Cmd_done") # leave the command bar so the rest of the run can use the toolbar
 
 	bot.begin("Crew window: both tabs")
-	await bot.press("Tab_crew", "open the Crew tab")
-	if await bot.press("Hire", "open the Crew window"):
+	if not main.debug_staff_panel().is_open():
+		await bot.press("Dock_crew", "open the Crew window from the dock")
+	if main.debug_staff_panel().is_open():
 		for tab: String in ["Jobs", "Recruit"]:
 			var tb: Button = bot.find_button(tab)
 			if tb != null and bot.expect(true, "switch Crew window to %s" % tab):
@@ -195,8 +195,8 @@ static func panels(bot: QaBot) -> void:
 		await bot.key(KEY_ESCAPE)
 		bot.expect(not main.debug_staff_panel().is_open(), "Esc closes the Crew window from any tab")
 		# Switching toolbar tab must not leave the window hanging open over the map.
-		await bot.press("Hire", "reopen the Crew window")
-		await bot.press("Tab_build", "switch to the Build tab with the Crew window open")
+		await bot.press("Dock_crew", "reopen the Crew window")
+		await bot.press("Dock_dig", "open the Dig flyout with the Crew window open")
 		await bot.frames(3)
 		bot.expect(not main.debug_staff_panel().is_open() or main._hud.current_tab() == &"crew", "Crew window does not float over other tabs",
 			"it is still open on the %s tab" % main._hud.current_tab())
@@ -205,23 +205,24 @@ static func panels(bot: QaBot) -> void:
 			await bot.key(KEY_ESCAPE)
 
 	bot.begin("every Defence tool")
-	await bot.press("Tab_defence", "open the Defence tab")
+	await bot.press("Dock_defence", "open the Defence tab")
 	for tool: String in ["Tool_Wall", "Tool_Door", "Tool_Trap"]:
 		if await bot.press(tool, "pick %s" % tool):
 			await bot.move_mouse(bot.cell_screen(Vector2i(31, 8)))
 			await look(bot, "22-%s" % tool.to_lower())
 			await bot.key(KEY_ESCAPE)
-	await bot.press("Tool_Select")
+	await bot.key(KEY_Z) # Select
 
 	bot.begin("zone edit: select, resize, delete")
-	await bot.press("Tab_rooms", "open the Zones tab")
+	await bot.press("Dock_zones", "open the Zones tab")
+	await bot.press("Chip_living", "show the Living zones")
 	await bot.press("Room_bone_bunks", "pick the Bunks zone")
 	var spot: Rect2i = free_rect(main, &"bone_bunks", Vector2i(3, 2))
 	await bot.look_at_cell(spot.position)
 	await bot.drag(bot.cell_screen(spot.position), bot.cell_screen(spot.position + spot.size - Vector2i.ONE))
 	var bunks: PlacedRoom = main._registry.room_at(spot.position)
 	if bot.expect(bunks != null, "paint a Bunks zone", "no zone at %s" % spot):
-		await bot.press("Tool_Select")
+		await bot.key(KEY_Z) # Select
 		await bot.click(bot.cell_screen(spot.position))
 		await look(bot, "23-zone-selected")
 		await bot.key(KEY_DELETE)
@@ -259,7 +260,7 @@ static func crowd(bot: QaBot) -> void:
 	hire_crew(main, 8)
 	await bot.frames(4)
 	bot.begin("box-select the whole crew")
-	await bot.press("Tool_Select", "pick Select")
+	await bot.key(KEY_Z) # Select
 	await bot.look_at_cell(Vector2i(31, 8))
 	await bot.drag(Vector2(60, 120), Vector2(1220, 560))
 	bot.expect(main._command.selection.count() >= 4, "dragging a box selects the crew in it", "selected %d of %d" % [main._command.selection.count(), roster.count()])

@@ -9,32 +9,26 @@ var _info_warning: Label # red "missing required piece" line above the room pane
 var _wallet: Wallet
 var _resource_labels: Dictionary = {}
 var _tools: ToolController
-var _tool_buttons: Dictionary = {}
+var _dock: ToolDock # the bottom-left category dock and its flyout
+var _bottom_dock: VBoxContainer # stacked bottom-left panels: the tool dock
+var _toolbar_area: Control # bottom-centre status lines + context buttons, kept clear of the dock
+var _toolbar_panel: Control
+var _furniture_button: Button
 var _status_label: Label
 var _status_timer: Timer
 var _status_seconds: float = 0.0
 var _root: Control
 var _place_line: Label
 var _service: ConstructionService
-## Windows narrower than this hide the zone buttons in the bar.
-const ZONE_BAR_MIN_WIDTH := 1280.0
-var _room_buttons: Dictionary = {}
-var _zone_bar_buttons: Dictionary = {} # zone type -> its button in the Zones tab of the bar
 var _clock: SimClock
 var _clock_label: Label
 var _speed_buttons: Array[Button] = []
 var _speed_row: HBoxContainer
-var _tab_rows: Dictionary = {} # tab id -> HBoxContainer of that tab's buttons
-var _tab_buttons: Dictionary = {}
 var _info_scroll: ScrollContainer # the info text scrolls when it is taller than the free space
-var _room_scroll: ScrollContainer # the Zones list scrolls when the window is too short for it
-var _room_list: VBoxContainer
 var _left_dock: VBoxContainer # stacked top-left panels (steps, zones): they flow, so cannot overlap
 var _right_dock: VBoxContainer # stacked top-right panels (info, barrier palette, door panel)
-var _tab: StringName = &"build"
-var _room_picker: Control # the Zones list; shown only on the Rooms tab
 var _zone_row: HBoxContainer # Resize and Delete zone: shown only while a zone is selected
-var _extras_row: HBoxContainer # always-visible buttons (view toggle)
+var _extras_row: HBoxContainer # always-visible buttons
 var _tools_view: Control
 var _command_bar: CommandBar
 var _command_mode: CommandMode
@@ -53,32 +47,12 @@ const TOP_BAR_CLEAR := 68.0 # docks start below the framed top bar
 const HOLDING_ZONE := &"holding_cells"
 var _sel_zone: StringName = &"" # zone type of the selected room ("" = none)
 var _sel_room_id: int = -1
-var _global_row: HBoxContainer # Select and Remove, left of the tabs' tools
 var _topbar_row: HBoxContainer # right end of the top bar: Top-down, Menu
 
 ## Cost / reason line colours while previewing a placement.
 const PLACE_OK_COLOR := UiPalette.TEAL
 const PLACE_BAD_COLOR := UiPalette.SIGNAL_RED
 
-## Toolbar layout: tool, button text, shortcut hint, enabled yet, tab.
-const TOOLBAR: Array = [
-	[ToolController.Tool.SELECT, "Select", "Z", true, &"global"],
-	[ToolController.Tool.DIG, "Dig", "X", true, &"build"],
-	[ToolController.Tool.REMOVE, "Remove", "Del", true, &"global"],
-	[ToolController.Tool.PLACE_ROOM, "Place room", "T", true, &"rooms"],
-	[ToolController.Tool.FURNITURE, "Furniture", "F", true, &"rooms"],
-	[ToolController.Tool.FLOOR, "Floor", "O", true, &"build"],
-	[ToolController.Tool.WALL, "Wall", "B", true, &"defence"],
-	[ToolController.Tool.DOOR, "Door", "N", true, &"defence"],
-	[ToolController.Tool.TRAP, "Trap", "I", true, &"defence"],
-]
-## Icons that live outside TOOL_ICON_DIR: icon name -> texture path.
-const ICON_OVERRIDES := {"tool_trap": "res://assets/ui/icons/alerts/trap_fired.png"}
-## Shown button text where it differs from the tool name (node names stay stable for tests).
-const TOOL_LABELS := {ToolController.Tool.PLACE_ROOM: "Zone"}
-## Tab ids in order; the button text is hud.json "tab_<id>".
-const TABS: Array[StringName] = [&"build", &"rooms", &"defence", &"crew"]
-const TOOL_ICON_DIR := "res://assets/ui/toolbar/"
 
 
 ## Builds the HUD from stub values.
@@ -99,6 +73,21 @@ func setup(values: Dictionary) -> void:
 	root.add_child(_right_dock)
 	dock_right(_build_info_panel())
 	root.add_child(_build_toolbar())
+	_bottom_dock = VBoxContainer.new()
+	_bottom_dock.name = "BottomLeftDock"
+	_bottom_dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bottom_dock.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_bottom_dock.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_bottom_dock.offset_left = 12.0
+	_bottom_dock.offset_bottom = -12.0
+	root.add_child(_bottom_dock)
+	_dock = ToolDock.new()
+	dock_bottom_left(_dock)
+	_dock.setup()
+	_dock.tool_requested.connect(_on_tool_button)
+	_dock.zone_requested.connect(_on_room_button)
+	_dock.floor_requested.connect(_on_floor_button)
+	_dock.category_pressed.connect(_on_category_pressed)
 	_status_timer = Timer.new()
 	_status_timer.one_shot = true
 	_status_timer.timeout.connect(_on_status_timeout)
@@ -131,6 +120,8 @@ func set_toolbar_visible(shown: bool) -> void:
 	var bar: Node = find_child("ToolbarArea", true, false)
 	if bar != null:
 		(bar as Control).visible = shown
+	if _bottom_dock != null:
+		_bottom_dock.visible = shown
 
 
 ## Hides or shows both side stacks (a wide centre panel such as Staff takes the room).
@@ -141,16 +132,21 @@ func set_left_dock_visible(shown: bool) -> void:
 
 ## Puts a panel in the top-left stack (index -1 = after the others). Hidden panels take no room.
 func dock_left(control: Control, index: int = -1) -> void:
-	_dock(_left_dock, control, index)
+	_stack(_left_dock, control, index)
+
+
+## Puts a panel in the bottom-left stack (the tool dock). Panels in a stack flow, so cannot overlap.
+func dock_bottom_left(control: Control, index: int = -1) -> void:
+	_stack(_bottom_dock, control, index)
 
 
 ## Puts a panel in the top-right stack (index -1 = after the others).
 func dock_right(control: Control, index: int = -1) -> void:
-	_dock(_right_dock, control, index)
+	_stack(_right_dock, control, index)
 	control.size_flags_horizontal = Control.SIZE_SHRINK_END
 
 
-func _dock(dock: VBoxContainer, control: Control, index: int) -> void:
+func _stack(dock: VBoxContainer, control: Control, index: int) -> void:
 	if control.get_parent() != null:
 		control.get_parent().remove_child(control)
 	dock.add_child(control)
@@ -223,10 +219,6 @@ func bind_room_info(room_catalog: RoomCatalog, economy: EconomyConfig, seeker: N
 		var label := _resource_labels[key] as Label
 		label.mouse_filter = Control.MOUSE_FILTER_STOP
 		label.tooltip_text = RoomInfoText.resource_tooltip(key, economy, _texts, ctx)
-	for id: StringName in _room_buttons:
-		var rule: String = RoomInfoText.size_rule(id, room_catalog, economy, ctx)
-		if rule != "" and _texts.has("room_size_tip"):
-			(_room_buttons[id] as Button).tooltip_text = _text("room_size_tip") % rule
 
 
 ## Tooltip of a top-bar resource label: funds or supplies (for tests).
@@ -255,54 +247,27 @@ func bind_tools(tools: ToolController, status_seconds: float) -> void:
 	_on_tool_changed(_tools.current_tool())
 
 
-var _floor_picker: OptionButton
-var _zone_type_buttons: Dictionary = {}
 var _zone_catalog: RoomCatalog
 
 
-## Shows a zone button once its zone is unlocked (locked zones stay listed in the Zones dock). Call after research
-## unlocks a zone.
+## Re-reads which zone types are unlocked (locked ones stay in the grid with a padlock and tier).
+## Call after research unlocks a zone.
 func refresh_zone_buttons() -> void:
-	if _zone_catalog == null:
-		return
-	for id: StringName in _zone_type_buttons:
-		var button := _zone_type_buttons[id] as Button
-		if _zone_catalog.is_unlocked(id) and not button.pressed.is_connected(_on_room_button.bind(id)):
-			button.pressed.connect(_on_room_button.bind(id))
-			button.disabled = false
-			button.tooltip_text = _zone_catalog.display_name(id)
-		button.visible = _zone_catalog.is_unlocked(id)
+	if _dock != null:
+		_dock.refresh_zones()
 
 
-## Adds the floor choice (shown while the Floor tool is active) to the Zones tab.
-## Call after bind_tools().
+## Builds the floor swatches in the Dig flyout. Call after bind_tools().
 func bind_floors(painter: FloorPainter) -> void:
-	var catalog: FloorCatalog = painter.catalog()
-	_floor_picker = OptionButton.new()
-	_floor_picker.name = "FloorPicker"
-	_floor_picker.focus_mode = Control.FOCUS_ALL
-	_floor_picker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	for id: StringName in catalog.ids():
-		var price: String = "%dc" % catalog.coin_per_tile(id)
-		if catalog.supplies_per_tile(id) > 0.0:
-			price += " %ss" % str(catalog.supplies_per_tile(id))
-		_floor_picker.add_item("%s (%s/tile)" % [catalog.display_name(id), price])
-		_floor_picker.set_item_metadata(_floor_picker.item_count - 1, id)
-	_floor_picker.item_selected.connect(func(index: int) -> void:
-		_tools.select_floor(_floor_picker.get_item_metadata(index)))
-	_floor_picker.visible = false
-	(_tab_rows[&"build"] as HBoxContainer).add_child(_floor_picker)
+	_dock.bind_floors(painter.catalog())
 	_tools.floor_painted.connect(show_status)
-	_tools.floor_chosen.connect(func(id: StringName) -> void:
-		for i: int in _floor_picker.item_count:
-			if _floor_picker.get_item_metadata(i) == id:
-				_floor_picker.select(i))
-	_sync_floor_picker()
+	_tools.floor_chosen.connect(_dock.set_selected_floor)
+	_dock.set_selected_floor(_tools.floor_id())
 
 
-func _sync_floor_picker() -> void:
-	if _floor_picker != null and _tools != null:
-		_floor_picker.visible = _tools.current_tool() == ToolController.Tool.FLOOR
+func _on_floor_button(floor_id: StringName) -> void:
+	if _tools != null:
+		_tools.select_floor(floor_id) # also switches to the Floor tool
 
 
 ## Builds the room picker and shows placement feedback: the cost / reason line
@@ -311,9 +276,7 @@ func _sync_floor_picker() -> void:
 func bind_construction(service: ConstructionService) -> void:
 	_service = service
 	var catalog: RoomCatalog = service.room_catalog()
-	_room_picker = _build_room_picker(catalog)
-	_sync_room_picker()
-	dock_left(_room_picker)
+	_build_zone_grid(catalog)
 	_tools.place_preview.connect(_on_place_preview)
 	_tools.drag_ended.connect(_on_drag_ended)
 	_tools.action_failed.connect(show_status)
@@ -360,21 +323,20 @@ func _refresh_palette() -> void:
 
 ## Shows, retargets or hides the palette from the tool and the selected zone.
 ## The Zones list shows on the Rooms tab, except while the furniture palette is open (it takes its place).
-## Height between a control's top edge and the toolbar (the room panels may use this much).
+## Height between a control's top edge and whatever is below it (the toolbar, or the bottom-left dock for the left stack).
 func _free_height_below(control: Control) -> float:
 	var area: Control = find_child("ToolbarArea", true, false)
 	if area == null:
 		return 9999.0
-	return area.get_global_rect().position.y - control.get_global_rect().position.y - 14.0 - 16.0 - STATUS_RESERVE # gap, the panel frame, the status lines above the toolbar
+	var floor_y: float = area.get_global_rect().position.y
+	if _dock != null and _left_dock.is_ancestor_of(control):
+		floor_y = _dock.dock_panel().get_global_rect().position.y
+	return floor_y - control.get_global_rect().position.y - 14.0 - 16.0 - STATUS_RESERVE # gap, the panel frame, the status lines above the toolbar
 
 
 ## Keeps the tall panels above the toolbar: each takes the height that is free and scrolls beyond it.
 func _fit_room_scroll() -> void:
 	_sync_room_picker()
-	if _room_scroll != null and _room_picker.visible:
-		var content: Vector2 = _room_list.get_combined_minimum_size()
-		var free: float = _free_height_below(_room_scroll)
-		_room_scroll.custom_minimum_size = Vector2(content.x + 14.0, clampf(minf(content.y, free), 60.0, content.y))
 	if _info_scroll != null:
 		var body: float = _info_body.get_combined_minimum_size().y
 		_info_scroll.custom_minimum_size.y = clampf(minf(body, _free_height_below(_info_scroll)), 40.0, maxf(body, 40.0))
@@ -385,6 +347,29 @@ func _fit_room_scroll() -> void:
 func _process(_delta: float) -> void:
 	_clear_top_bar()
 	_fit_room_scroll()
+	_clear_dock()
+
+
+## Keeps the bottom-centre area clear of the dock, and shows its frame only while it has content.
+func _clear_dock() -> void:
+	if _dock == null or _toolbar_area == null:
+		return
+	_toolbar_area.offset_left = _dock.dock_panel().get_global_rect().end.x + 24.0
+	var left_bottom: float = 0.0
+	for child: Node in _left_dock.get_children():
+		if child is Control and (child as Control).is_visible_in_tree():
+			left_bottom = maxf(left_bottom, (child as Control).get_global_rect().end.y)
+	_dock.top_limit_y = left_bottom + 8.0 if left_bottom > 0.0 else 0.0
+	_toolbar_area.offset_right = -12.0
+	var has_content: bool = (_command_bar != null and _command_bar.visible) or _zone_row.visible or _has_extras()
+	_toolbar_panel.visible = has_content
+
+
+func _has_extras() -> bool:
+	for child: Node in _extras_row.get_children():
+		if (child as Control).visible:
+			return true
+	return false
 
 
 ## Keeps both docks just below the top bar, whatever height its content gives it.
@@ -398,14 +383,11 @@ func _clear_top_bar() -> void:
 
 
 func _sync_room_picker() -> void:
-	if _room_picker == null:
-		return
 	var furnishing: bool = (_tools != null and _tools.current_tool() == ToolController.Tool.FURNITURE) or (_palette_panel != null and _palette_panel.is_open())
-	_room_picker.visible = _tab == &"rooms" and not furnishing
 	var directive: Node = _left_dock.get_node_or_null("DirectivePanel")
 	if directive != null:
-		# On a short window the Zones list needs the room the Directive card takes.
-		var cramped: bool = _room_picker.visible and get_viewport().get_visible_rect().size.y < 700.0
+		# On a short window the dock needs the room the Directive card takes.
+		var cramped: bool = get_viewport().get_visible_rect().size.y < 760.0
 		directive.set("suppressed", furnishing or cramped)
 
 
@@ -443,11 +425,33 @@ func add_toolbar_button(button_name: String, text: String, group: StringName = &
 	var row: HBoxContainer = _extras_row
 	if group == &"zone":
 		row = _zone_row
-	elif _tab_rows.has(group):
-		row = _tab_rows[group]
 	row.add_child(button)
 	style_button(button, false)
 	return button
+
+
+## Opens a window category from the dock (crew, research): main.gd owns the windows.
+signal window_requested(id: StringName)
+
+
+## The tool dock (for tests and wiring).
+func dock() -> ToolDock:
+	return _dock
+
+
+## Presses a dock category as its key would.
+func activate_category(id: StringName) -> void:
+	_dock.activate(id)
+
+
+## Puts a control (the barrier palette) into a flyout's detail area.
+func dock_detail(category: StringName, control: Control) -> void:
+	_dock.set_detail(category, control)
+
+
+## Highlights a window category's dock button while its window is open.
+func set_window_active(id: StringName, active: bool) -> void:
+	_dock.set_category_active(id, active)
 
 
 ## The framed panel style for pop-up menus.
@@ -571,22 +575,13 @@ func clear_selection() -> void:
 
 
 func _on_tool_changed(tool: ToolController.Tool) -> void:
-	_sync_floor_picker()
 	_sync_palette()
 	if tool != ToolController.Tool.SELECT and _command_mode != null:
 		_command_mode.cancel() # an armed command ends when another tool takes over
 	_sync_bottom_bar()
-	for entry: Array in TOOLBAR:
-		if entry[0] == tool and _tab_rows.has(entry[4]) and _tab != entry[4]:
-			show_tab(entry[4])
-	for id: ToolController.Tool in _tool_buttons:
-		var button := _tool_buttons[id] as Button
-		var active: bool = id == tool
-		button.add_theme_stylebox_override("normal", _button_style(active))
-		button.add_theme_stylebox_override("hover", _button_style(active))
-		button.add_theme_stylebox_override("pressed", _button_style(true))
-		button.add_theme_color_override("font_color", UiPalette.CHARCOAL if active else UiPalette.TEXT)
-		button.add_theme_color_override("font_hover_color", UiPalette.CHARCOAL if active else UiPalette.TEXT)
+	_dock.set_active_tool(tool)
+	if _furniture_button != null:
+		style_button(_furniture_button, tool == ToolController.Tool.FURNITURE)
 
 
 func _on_dug(count: int) -> void:
@@ -628,117 +623,20 @@ func _on_room_removed(room: PlacedRoom, refund: int) -> void:
 
 
 func _on_room_type_selected(type_id: StringName) -> void:
-	for zid: StringName in _zone_bar_buttons:
-		var zb := _zone_bar_buttons[zid] as Button
-		style_button(zb, zid == type_id)
-	for id: StringName in _room_buttons:
-		var button := _room_buttons[id] as Button
-		var active: bool = id == type_id
-		button.add_theme_stylebox_override("normal", _button_style(active))
-		button.add_theme_color_override("font_color", UiPalette.CHARCOAL if active else UiPalette.TEXT)
+	_dock.set_selected_zone(type_id)
 
 
 func _on_room_button(type_id: StringName) -> void:
 	_tools.select_room_type(type_id)
 
 
-func _build_room_picker(catalog: RoomCatalog) -> Control:
-	var panel := PanelContainer.new()
-	panel.name = "RoomPicker"
-	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	panel.offset_left = 12.0
-	panel.offset_top = 84.0
-	panel.add_theme_stylebox_override("panel", _panel_style(UiPalette.NAVY, UiPalette.TEAL))
-	var column := VBoxContainer.new()
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", 1)
-	panel.add_child(column)
-	var title := _label(_text("zones_header") if _texts.has("zones_header") else "Zones", UiPalette.AMBER)
-	title.add_theme_font_size_override("font_size", 18)
-	column.add_child(title)
-	if _texts.has("zones_hint"):
-		var hint := _label(_text("zones_hint"), UiPalette.TEXT_DIM)
-		hint.name = "ZonesHint"
-		column.add_child(hint)
-	_room_scroll = ScrollContainer.new()
-	_room_scroll.name = "ZoneScroll"
-	_room_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_room_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(_room_scroll)
-	_room_list = VBoxContainer.new()
-	_room_list.name = "ZoneList"
-	_room_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_room_list.add_theme_constant_override("separation", 1)
-	_room_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_room_scroll.add_child(_room_list)
-	for id: StringName in catalog.type_ids():
-		var min_size: Vector2i = catalog.min_size(id)
-		var text: String = _text("room_list_cost_coin") % [catalog.display_name(id), min_size.x, min_size.y, catalog.cost_per_tile(id)]
-		if catalog.supplies_per_tile(id) > 0 or not _texts.has("room_list_cost_coin"):
-			text = _text("room_list_cost") % [catalog.display_name(id), min_size.x, min_size.y, catalog.cost_per_tile(id), catalog.supplies_per_tile(id)]
-		var button := Button.new()
-		button.name = "Room_%s" % id
-		button.focus_mode = Control.FOCUS_NONE
-		button.mouse_filter = Control.MOUSE_FILTER_STOP
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		if catalog.is_unlocked(id):
-			button.text = text
-			button.pressed.connect(_on_room_button.bind(id))
-		else:
-			button.text = ("%s  (tier %d)" % [text, catalog.tier_of(id)]) if catalog.tier_of(id) > 0 else ("%s  (locked)" % text)
-			button.disabled = true
-			button.tooltip_text = "Unlocks at tier %d" % catalog.tier_of(id)
-			button.add_theme_color_override("font_disabled_color", UiPalette.TEXT_DIM)
-		_room_buttons[id] = button
-		_room_list.add_child(button)
-	_build_zone_bar(catalog)
-	return panel
-
-
-## Zone type buttons (icon plus short name) in the Zones tab of the bar. The room picker
-## stays in the dock for costs and sizes; both pick the same zone type.
-func _build_zone_bar(catalog: RoomCatalog) -> void:
-	if not _tab_rows.has(&"rooms") or _zone_bar_buttons.size() > 0:
-		return
+## Builds the grouped zone icon grid in the Zones flyout.
+func _build_zone_grid(catalog: RoomCatalog) -> void:
 	var cfg: Dictionary = _texts.get("zone_bar", {})
 	var names: Dictionary = cfg.get("short_names", {})
 	var stand_in: Dictionary = cfg.get("stand_in_icons", {})
-	var grid := GridContainer.new()
-	grid.name = "ZoneTypes"
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 4)
-	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	(_tab_rows[&"rooms"] as HBoxContainer).add_child(grid)
-	# On narrow windows the bar has no room for them; the Zones list in the dock does the same job.
-	var fit := func() -> void: grid.visible = get_viewport().get_visible_rect().size.x >= ZONE_BAR_MIN_WIDTH
-	get_viewport().size_changed.connect(fit)
-	fit.call()
-	for id: StringName in catalog.type_ids():
-		var button := Button.new()
-		button.name = "ZoneType_%s" % id
-		button.text = String(names.get(String(id), catalog.display_name(id)))
-		button.tooltip_text = catalog.display_name(id)
-		button.focus_mode = Control.FOCUS_ALL
-		button.mouse_filter = Control.MOUSE_FILTER_STOP
-		button.expand_icon = false
-		button.add_theme_constant_override("icon_max_width", 24)
-		var icon: Texture2D = _zone_icon(id, stand_in)
-		if icon != null:
-			button.icon = icon
-		button.custom_minimum_size = Vector2(0, 34)
-		if catalog.is_unlocked(id):
-			button.pressed.connect(_on_room_button.bind(id))
-		else:
-			button.disabled = true
-			button.tooltip_text += " (locked)"
-		grid.add_child(button)
-		_zone_type_buttons[id] = button
-		style_button(button, false)
-		_zone_bar_buttons[id] = button
 	_zone_catalog = catalog
-	refresh_zone_buttons()
+	_dock.bind_zones(catalog, names, stand_in, func(id: StringName) -> Texture2D: return _zone_icon(id, stand_in))
 
 
 ## The zone's own icon (assets/ui/icons/rooms/<id>.png), else a furniture thumbnail stand-in.
@@ -758,11 +656,11 @@ func _build_toolbar() -> Control:
 	var column := VBoxContainer.new()
 	column.name = "ToolbarArea"
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	column.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	column.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	column.offset_bottom = -12.0
 	column.alignment = BoxContainer.ALIGNMENT_END
+	_toolbar_area = column
 	_status_label = _label("", UiPalette.AMBER)
 	_status_label.name = "StatusLine"
 	_status_label.visible = false
@@ -776,8 +674,11 @@ func _build_toolbar() -> Control:
 	var panel := PanelContainer.new()
 	panel.name = "Toolbar"
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel.visible = false
 	panel.add_theme_stylebox_override("panel", _panel_style(UiPalette.CHARCOAL, UiPalette.TEAL))
 	column.add_child(panel)
+	_toolbar_panel = panel
 	var body := VBoxContainer.new()
 	body.name = "ToolbarBody"
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -787,101 +688,87 @@ func _build_toolbar() -> Control:
 	tools.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(tools)
 	_tools_view = tools
-	var tab_row := HBoxContainer.new()
-	tab_row.name = "Tabs"
-	tab_row.add_theme_constant_override("separation", 4)
-	tab_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tools.add_child(tab_row)
-	for tab: StringName in TABS:
-		var tab_button := Button.new()
-		tab_button.name = "Tab_%s" % tab
-		tab_button.text = _text("tab_%s" % tab) if _texts.has("tab_%s" % tab) else String(tab).capitalize()
-		tab_button.focus_mode = Control.FOCUS_ALL
-		tab_button.mouse_filter = Control.MOUSE_FILTER_STOP
-		tab_button.pressed.connect(show_tab.bind(tab))
-		tab_row.add_child(tab_button)
-		_tab_buttons[tab] = tab_button
-		style_button(tab_button, false)
 	var content := HBoxContainer.new()
 	content.name = "ToolRow"
 	content.add_theme_constant_override("separation", 8)
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tools.add_child(content)
-	for tab: StringName in TABS:
-		var row := HBoxContainer.new()
-		row.name = "Row_%s" % tab
-		row.add_theme_constant_override("separation", 8)
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_child(row)
-		_tab_rows[tab] = row
-	_global_row = HBoxContainer.new()
-	_global_row.name = "GlobalTools" # Select and Remove: used with every tab, so always at the left
-	_global_row.add_theme_constant_override("separation", 8)
-	_global_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(_global_row)
-	content.move_child(_global_row, 0)
-	var divider := VSeparator.new()
-	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(divider)
-	content.move_child(divider, 1)
 	_zone_row = HBoxContainer.new()
 	_zone_row.name = "ZoneButtons"
 	_zone_row.add_theme_constant_override("separation", 8)
 	_zone_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_zone_row.visible = false
 	content.add_child(_zone_row)
+	# Furniture belongs to the selected zone (stage 2 moves this row into the Context Panel).
+	_furniture_button = Button.new()
+	_furniture_button.name = "Tool_Furniture"
+	_furniture_button.focus_mode = Control.FOCUS_ALL
+	_furniture_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	_furniture_button.pressed.connect(_on_tool_button.bind(ToolController.Tool.FURNITURE))
+	_zone_row.add_child(_furniture_button)
+	var key: String = InputSetup.key_text(&"tool_furniture") if InputMap.has_action(&"tool_furniture") else "F"
+	_furniture_button.text = "Furniture [%s]" % key
+	style_button(_furniture_button, false)
 	_extras_row = HBoxContainer.new()
 	_extras_row.name = "Extras"
 	_extras_row.add_theme_constant_override("separation", 8)
 	_extras_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(_extras_row)
-	for entry: Array in TOOLBAR:
-		var id: ToolController.Tool = entry[0]
-		var button := Button.new()
-		button.name = "Tool_%s" % entry[1]
-		var shown: String = String(TOOL_LABELS.get(id, entry[1]))
-		button.text = ("%s [%s]" % [shown, entry[2]]) if entry[2] != "" else shown
-		button.focus_mode = Control.FOCUS_ALL
-		button.mouse_filter = Control.MOUSE_FILTER_STOP
-		button.disabled = not bool(entry[3])
-		button.pressed.connect(_on_tool_button.bind(id))
-		_apply_icon(button, "tool_%s" % String(entry[1]).to_lower().replace(" ", "_"))
-		_tool_buttons[id] = button
-		var target: HBoxContainer = _global_row if entry[4] == &"global" else (_tab_rows[entry[4]] as HBoxContainer)
-		target.add_child(button)
-	for row_node: Node in [_global_row] + _tab_rows.values():
-		(row_node as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER # the zone grid is taller than the tool buttons
-		for child: Node in row_node.get_children():
-			(child as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	show_tab(&"build")
 	return column
 
 
-## Shows one tab of the tool bar (Build, Rooms, Defence, Crew).
+## Legacy tab ids (build, rooms, defence, crew) -> dock categories, from ui_dock.json.
+func _legacy_map() -> Dictionary:
+	var all: Dictionary = DataFile.load_dict(ToolDock.PATH)
+	var map: Variant = all.get("legacy_tabs", {})
+	return map if map is Dictionary else {}
+
+
+## Shim for the old tab bar: opens the category's flyout (crew just closes it). Kept so older callers work.
 signal tab_changed(tab: StringName)
 
 
 func show_tab(tab: StringName) -> void:
-	if not _tab_rows.has(tab):
+	var cat := StringName(String(_legacy_map().get(String(tab), String(tab))))
+	if _dock.dock_button(cat) == null:
 		return
-	var changed: bool = _tab != tab
-	_tab = tab
-	_sync_room_picker()
-	for id: StringName in _tab_rows:
-		(_tab_rows[id] as Control).visible = id == tab
-		var b: Button = _tab_buttons[id]
-		style_button(b, id == tab)
-	if changed:
-		tab_changed.emit(tab)
+	if cat == &"crew" or cat == &"research":
+		_dock.close_flyout()
+		_dock.note_category(cat)
+	else:
+		_dock.open_flyout(cat)
+	_emit_tab(cat)
 
 
-## The tab showing now (for tests).
-func room_picker_visible() -> bool:
-	return _room_picker != null and _room_picker.visible
-
-
+## The old tab id of the last dock category used (for tests).
 func current_tab() -> StringName:
-	return _tab
+	var cat: String = String(_dock.category())
+	var map: Dictionary = _legacy_map()
+	for old: String in map:
+		if String(map[old]) == cat:
+			return StringName(old)
+	return StringName(cat)
+
+
+## True while the Zones flyout is open (for tests).
+func room_picker_visible() -> bool:
+	return _dock != null and _dock.flyout_id() == &"zones"
+
+
+func _emit_tab(cat: StringName) -> void:
+	var map: Dictionary = _legacy_map()
+	for old: String in map:
+		if String(map[old]) == String(cat):
+			tab_changed.emit(StringName(old))
+			return
+
+
+func _on_category_pressed(id: StringName) -> void:
+	if id == &"remove":
+		return
+	_emit_tab(id)
+	if id == &"crew" or id == &"research":
+		window_requested.emit(id)
 
 
 ## Adds the Defence tab's flag buttons and the unit command bar, and switches the bar to
@@ -926,15 +813,6 @@ func _sync_bottom_bar() -> void:
 func _sync_zone_buttons() -> void:
 	var tool: ToolController.Tool = _tools.current_tool() if _tools != null else ToolController.Tool.SELECT
 	_zone_row.visible = _sel_zone != &"" or tool == ToolController.Tool.RESIZE
-
-
-func _apply_icon(button: Button, icon_name: String) -> void:
-	var path: String = String(ICON_OVERRIDES.get(icon_name, "%s%s.png" % [TOOL_ICON_DIR, icon_name]))
-	if ResourceLoader.exists(path):
-		button.icon = load(path) as Texture2D
-		button.expand_icon = false
-		button.add_theme_constant_override("icon_max_width", 28) # 64 px art drawn at 28
-		button.custom_minimum_size = Vector2(0, 36)
 
 
 func _on_tool_button(tool: ToolController.Tool) -> void:

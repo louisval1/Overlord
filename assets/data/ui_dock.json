@@ -1,0 +1,68 @@
+{
+  "_doc": "Bottom-left tool dock and its flyout (design/ux/evil-genius-menu-proposal.md, stage 1). motion = UiMotion durations in milliseconds (all become 0 under Reduce motion, headless runs and tests). sizes: the first entry whose min_width fits the window wins (list is widest first). categories: kind flyout opens a panel beside the dock, kind window asks the game to toggle a centre window. items: tool = ToolController.Tool name, key_action = InputMap action shown in the hint. icon ids resolve through UiSkin (assets/ui/dock/<id>.png first, then fallback_icon from the toolbar art, then a code-drawn placeholder), so art drops in by adding files. zone_groups sort the zone grid chips; a zone in no group goes to default_group. legacy_tabs maps the old toolbar tab ids to categories (Hud.show_tab shim).",
+  "motion": {
+    "flyout_open_ms": 120,
+    "flyout_close_ms": 90,
+    "flyout_slide_px": 12,
+    "hover_ms": 80,
+    "press_ms": 50,
+    "hover_brighten": 0.12,
+    "press_darken": 0.18
+  },
+  "flyout": {"max_width": 400, "max_height": 420, "zone_columns": 3},
+  "sizes": [
+    {"min_width": 1200, "button_height": 72, "button_width": 176, "icon": 40, "font": 20},
+    {"min_width": 0, "button_height": 56, "button_width": 150, "icon": 32, "font": 18}
+  ],
+  "texts": {
+    "dock_title": "Tools",
+    "remove_label": "Remove",
+    "flyout_dig": "Dig and floors",
+    "flyout_zones": "Zones",
+    "flyout_defence": "Defences",
+    "floors_header": "Floor",
+    "floor_price": "%dc/tile",
+    "floor_price_supplies": "%dc + %s Supp/tile",
+    "zone_hint": "Pick a zone, then paint it on the map",
+    "zone_detail": "%s: min %dx%d, %d coin per tile",
+    "zone_detail_supplies": "%s: min %dx%d, %d coin + %d Supplies per tile",
+    "zone_locked_detail": "%s: unlocks at tier %d",
+    "zone_locked_unknown": "%s: locked",
+    "zone_tier": "Tier %d",
+    "zone_locked_tip": "Unlocks at tier %d",
+    "group_work": "Work",
+    "group_living": "Living",
+    "group_store": "Store",
+    "group_prison": "Prison",
+    "key_hint": "%s  [%s]",
+    "tip_key": "Key: %s"
+  },
+  "categories": [
+    {"id": "dig", "label": "Dig", "icon": "dock_dig", "fallback_icon": "tool_dig", "key_action": "dock_dig", "kind": "flyout", "title": "flyout_dig",
+     "close_on_pick": false, "detail": "floors",
+     "items": [
+       {"tool": "DIG", "label": "Dig", "key_action": "tool_dig", "icon": "tool_dig"},
+       {"tool": "FLOOR", "label": "Floor", "key_action": "tool_floor", "icon": "tool_floor"}
+     ]},
+    {"id": "zones", "label": "Zones", "icon": "dock_zones", "fallback_icon": "tool_place_room", "key_action": "dock_zones", "kind": "flyout", "title": "flyout_zones",
+     "close_on_pick": true, "grid": "zones", "items": []},
+    {"id": "defence", "label": "Defence", "icon": "dock_defence", "fallback_icon": "tool_wall", "key_action": "dock_defence", "kind": "flyout", "title": "flyout_defence",
+     "close_on_pick": false, "detail": "barriers",
+     "items": [
+       {"tool": "WALL", "label": "Wall", "key_action": "tool_wall", "icon": "tool_wall"},
+       {"tool": "DOOR", "label": "Door", "key_action": "tool_door", "icon": "tool_door"},
+       {"tool": "TRAP", "label": "Trap", "key_action": "tool_trap", "icon": "tool_trap"}
+     ]},
+    {"id": "crew", "label": "Crew", "icon": "dock_crew", "fallback_icon": "", "key_action": "dock_crew", "kind": "window", "window": "crew"},
+    {"id": "research", "label": "Research", "icon": "dock_research", "fallback_icon": "", "key_action": "dock_research", "kind": "window", "window": "research"}
+  ],
+  "remove": {"tool": "REMOVE", "label": "Remove", "key_action": "zone_delete", "icon": "tool_remove"},
+  "default_group": "work",
+  "zone_groups": [
+    {"id": "work", "zones": ["guildmasters_table", "cartographers_crypt", "watchers_nook", "hallway"]},
+    {"id": "living", "zones": ["bone_bunks", "cellar_kitchen", "crown_and_rat", "long_table"]},
+    {"id": "store", "zones": ["fences_hoard"]},
+    {"id": "prison", "zones": ["holding_cells"]}
+  ],
+  "legacy_tabs": {"build": "dig", "rooms": "zones", "defence": "defence", "crew": "crew"}
+}
