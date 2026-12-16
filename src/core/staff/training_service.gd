@@ -83,8 +83,9 @@ func start(member_id: int, role: StringName) -> Dictionary:
 		return {"ok": false, "reason": REASON_NO_SUPPLIES}
 	_wallet.spend(int(q["coin"]))
 	_wallet.spend_supplies(int(q["supplies"]))
+	var site: Dictionary = site_source.call(role) if site_source.is_valid() else {}
 	_sessions[member_id] = {"role": role, "left": int(q["ticks"]), "total": int(q["ticks"]),
-		"coin": int(q["coin"]), "supplies": int(q["supplies"])}
+		"coin": int(q["coin"]), "supplies": int(q["supplies"]), "via": StringName(site.get("via", &""))}
 	started.emit(member_id, role)
 	return {"ok": true, "reason": &""}
 
@@ -111,21 +112,37 @@ func progress_of(member_id: int) -> Dictionary:
 	if not _sessions.has(member_id):
 		return {}
 	var s: Dictionary = _sessions[member_id]
-	return {"role": s["role"], "left": s["left"], "total": s["total"]}
+	return {"role": s["role"], "left": int(ceil(float(s["left"]))), "total": s["total"]}
 
 
 ## Advances every session by `ticks`; the role changes when a timer ends.
 func advance(ticks: int) -> void:
 	for member_id: int in _sessions.keys():
 		var s: Dictionary = _sessions[member_id]
-		s["left"] = int(s["left"]) - ticks
-		if int(s["left"]) > 0:
+		s["left"] = float(s["left"]) - float(ticks) * _pace(s)
+		if float(s["left"]) > 0.0:
 			continue
 		_sessions.erase(member_id)
 		var member: StaffMember = _member(member_id)
 		if member != null:
 			member.role = s["role"]
+			var block: Dictionary = _config.training_of(s["role"])
+			if StringName(String(block.get("piece", ""))) != &"" and s.get("via", &"") == StringName(String(block.get("piece", ""))):
+				member.pit_fight = int(block.get("pit_fight_on_finish", 0)) # the Rat Pit toughens them
 			finished.emit(member_id, s["role"])
+
+
+## Training speed of a session: two trainees for the same role at the same site learn faster (partner_mult).
+func _pace(s: Dictionary) -> float:
+	var block: Dictionary = _config.training_of(s["role"])
+	var partner: float = float(block.get("partner_mult", 1.0))
+	if partner <= 1.0:
+		return 1.0
+	var same: int = 0
+	for other: Variant in _sessions.values():
+		if (other as Dictionary)["role"] == s["role"]:
+			same += 1
+	return partner if same > 1 else 1.0
 
 
 func _member(member_id: int) -> StaffMember:

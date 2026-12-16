@@ -962,9 +962,15 @@ func _wire_training(staff_config: StaffConfig, sim_config: SimConfig) -> void:
 	_training = TrainingService.new(staff_config, _roster_service.roster, _wallet, sim_config.ticks_per_second)
 	_training.site_source = func(role: StringName) -> Dictionary:
 		var block: Dictionary = staff_config.training_of(role)
+		var piece: String = String(block.get("piece", ""))
 		for room: PlacedRoom in _registry.rooms_of_type(StringName(String(block.get("room", "")))):
-			if room.is_complete():
+			if not room.is_complete():
+				continue
+			if piece == "":
 				return {"ok": true, "mult": 1.0, "reason": &""}
+			for item: PlacedFurniture in _furniture_registry.by_room(room.id):
+				if item.built and String(item.piece_id) == piece:
+					return {"ok": true, "mult": 1.0, "reason": &"", "via": StringName(piece)}
 		if String(block.get("fallback_site", "")) == "guard_post":
 			for id: int in _posts.ids():
 				if _posts.kind_of(id) == PostRegistry.GUARD:
