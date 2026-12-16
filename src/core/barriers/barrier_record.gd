@@ -40,3 +40,7 @@ var open_until_tick: int = 0
 
 func is_door() -> bool:
 	return kind == &"door"
+
+## Hidden doors only: true once crew or a search Found it (until then intruders
+## see a wall).
+var found: bool = false

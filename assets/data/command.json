@@ -1,0 +1,15 @@
+{
+  "_doc": "Selection, orders and stances (design/m45-intruders-and-command.md sections 7, 9). selection_max = most units selected. group_count = Ctrl+N groups. stances = ids; default_stance = fallback. engage_radius/leash = cells for Guard and chasing stances. orders = order ids. feed.max_visible/fade_seconds = event feed. pings = colour per alert level. suspicion_deltas = intended Suspicion change per event (logged only until M6; watch_held_per_day is per day held). kill_witness_radius/kill_witness_loyalty = Loyalty change for crew near a kill.",
+  "selection_max": 40,
+  "group_count": 5,
+  "stances": ["capture", "kill", "hold"],
+  "default_stance": "hold",
+  "engage_radius": 4,
+  "leash": 8,
+  "orders": ["move", "attack", "capture", "seal", "unseal", "guard"],
+  "feed": { "max_visible": 6, "fade_seconds": 12.0 },
+  "pings": { "amber": "#ffb000", "red": "#e02020" },
+  "suspicion_deltas": { "watch_killed": 8, "watch_held_per_day": 2, "burglar_killed": 2, "spy_killed": 2, "ransom": 4, "release_watchman": -4 },
+  "kill_witness_radius": 6,
+  "kill_witness_loyalty": -1
+}

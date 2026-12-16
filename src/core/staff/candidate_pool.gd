@@ -25,6 +25,15 @@ func candidates() -> Array[Candidate]:
 	return _slots.duplicate()
 
 
+## Roles on offer: every live role in staff.json (M45-S01b).
+func offered_roles() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: StringName in _config.role_ids():
+		if _config.is_live(id):
+			out.append(id)
+	return out
+
+
 ## Number of candidates on offer.
 func count() -> int:
 	return _slots.size()
@@ -64,4 +73,5 @@ func _fill_empty_slots() -> void:
 		_next_id += 1
 		candidate.name = _config.names[_rng.randi() % _config.names.size()]
 		candidate.skill = snappedf(lerpf(_config.skill_min, _config.skill_max, _rng.randf()), 0.01)
+		candidate.roles = offered_roles()
 		_slots.append(candidate)

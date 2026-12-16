@@ -413,5 +413,23 @@
   "built": 0.5,
   "unbuilt": 1.0
  },
+ "breach": {
+  "_doc": "design/walls-and-doors.md 4.1 to 4.3. attempt_seconds T_a; pick chance = clamp(100 - lock*m + (skill - pick_skill_base) * pick_skill_weight, pick_min, pick_max); ram_base_seconds and ram_noise_bonus; ram_min_hp (a ram is only brought to barriers with at least this much effective HP, so secure doors stay a bash per table 4.3); intruder_speed in cells per second (tailgate and route time). Per type: pick_skill, bash_power, ram_power (HP/s per attacker), ram_min_units, max_attackers, units (party size used for route planning), bribe (priced by S05e), give_up_breach_seconds, noise_weight.",
+  "attempt_seconds": 3.0,
+  "pick_min": 5.0,
+  "pick_max": 95.0,
+  "pick_skill_base": 40.0,
+  "pick_skill_weight": 0.5,
+  "ram_base_seconds": 6.0,
+  "ram_noise_bonus": 4,
+  "ram_min_hp": 50,
+  "intruder_speed": 2.0,
+  "types": {
+   "burglar": {"pick_skill": 40, "bash_power": 0.8, "ram_power": 0, "ram_min_units": 99, "max_attackers": 1, "units": 1, "bribe": false, "give_up_breach_seconds": 45, "noise_weight": 1.5},
+   "spy": {"pick_skill": 50, "bash_power": 0, "ram_power": 0, "ram_min_units": 99, "max_attackers": 1, "units": 1, "bribe": true, "give_up_breach_seconds": 60, "noise_weight": 3.0},
+   "watchman": {"pick_skill": 0, "bash_power": 1.5, "ram_power": 4, "ram_min_units": 2, "max_attackers": 2, "units": 3, "bribe": false, "give_up_breach_seconds": 120, "noise_weight": 0},
+   "sergeant": {"pick_skill": 0, "bash_power": 2.0, "ram_power": 5, "ram_min_units": 2, "max_attackers": 2, "units": 3, "bribe": false, "give_up_breach_seconds": 150, "noise_weight": 0}
+  }
+ },
  "view_wall_height": 1.4
 }

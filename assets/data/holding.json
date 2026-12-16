@@ -1,0 +1,17 @@
+{
+  "_doc": "Holding cells and prisoners (design/m45-intruders-and-command.md section 8). zone_id = rooms.json zone; min_size = [w, h]; tile_cost = Coin per tile. pieces.<furniture id>: slots = captive slots it adds, escape_per_hour = chance per escape roll a captive on it slips free, required = count the zone needs to work. unslotted_escape_per_hour = chance for captives with no free slot (tied where they fell, red alert). escape_roll_hours = hours between escape rolls. ransom.<type> = Coin paid (0 means none: at war). recruit_loyalty = Loyalty of a recruited hire. suspicion_log_max = most records kept in the plain suspicion log.",
+  "zone_id": "holding_cells",
+  "min_size": [2, 2],
+  "tile_cost": 5,
+  "pieces": {
+    "cell_door": { "slots": 0, "escape_per_hour": 0.0, "required": 1 },
+    "cot": { "slots": 1, "escape_per_hour": 0.0, "required": 0 },
+    "shackle_post": { "slots": 1, "escape_per_hour": 0.1, "required": 0 },
+    "interrogation_chair": { "slots": 0, "escape_per_hour": 0.0, "required": 0 }
+  },
+  "unslotted_escape_per_hour": 0.1,
+  "escape_roll_hours": 1.0,
+  "ransom": { "burglar": 60, "spy": 120, "watchman": 0, "sergeant": 0 },
+  "recruit_loyalty": 30,
+  "suspicion_log_max": 200
+}

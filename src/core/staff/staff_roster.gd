@@ -10,6 +10,7 @@ const REASON_FULL: StringName = &"roster_full"
 const REASON_BROKE: StringName = &"cannot_afford"
 const REASON_NO_TABLE: StringName = &"no_table"
 const REASON_NO_CANDIDATE: StringName = &"no_such_candidate"
+const REASON_NO_ROLE: StringName = &"role_not_hireable"
 
 ## Returns true when a complete Table zone has its map table BUILT (Z6,
 ## design/zones-and-furniture.md section 2). Unset = no Table rule.
@@ -31,10 +32,14 @@ func _init(config: StaffConfig, wallet: Wallet, pool: CandidatePool, spawn_cell:
 
 
 ## Hires a candidate. Returns {ok, reason, text, member}; on failure nothing
-## changes (no charge, candidate stays) and reason/text say why.
-func hire(candidate: Candidate) -> Dictionary:
+## changes (no charge, candidate stays) and reason/text say why. `role` is the
+## role to hire as (&"" = the default role); a non-live role is refused.
+func hire(candidate: Candidate, role: StringName = &"") -> Dictionary:
+	var hired_role: StringName = _config.default_role if role == &"" else role
 	if not _pool.has_candidate(candidate):
 		return _fail(REASON_NO_CANDIDATE)
+	if not _config.is_live(hired_role):
+		return _fail(REASON_NO_ROLE)
 	if not _table_ready():
 		return _fail(REASON_NO_TABLE)
 	if is_full():
@@ -46,7 +51,7 @@ func hire(candidate: Candidate) -> Dictionary:
 	member.id = _next_id
 	_next_id += 1
 	member.name = candidate.name
-	member.role = _config.default_role
+	member.role = hired_role
 	member.skill = candidate.skill
 	member.cell = _spawn_cell
 	member.loyalty = _config.loyalty_start

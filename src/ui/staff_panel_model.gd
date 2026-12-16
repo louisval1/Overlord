@@ -15,8 +15,29 @@ static func candidate_rows(pool: CandidatePool, roster: StaffRoster, config: Sta
 			"label": String(texts.get("candidate_line", "%s %.2f %d")) % [candidate.name, candidate.skill, config.hire_fee],
 			"enabled": reason == &"",
 			"reason_text": roster.reason_text(reason),
+			"roles": role_choices(candidate, config, texts),
 		})
 	return rows
+
+
+## One entry per role the candidate can be hired as: {role, name, wage, label}.
+## The default role comes first. Wage is coin per day (staff.json roles.<id>.wage).
+static func role_choices(candidate: Candidate, config: StaffConfig, texts: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ordered: Array[StringName] = candidate.roles.duplicate()
+	if ordered.has(config.default_role):
+		ordered.erase(config.default_role)
+		ordered.push_front(config.default_role)
+	for role: StringName in ordered:
+		var wage: int = config.wage_of(role)
+		var role_name: String = config.role_name(role)
+		out.append({
+			"role": role,
+			"name": role_name,
+			"wage": wage,
+			"label": String(texts.get("hire_as", "%s %d")) % [role_name, wage],
+		})
+	return out
 
 
 ## One row per job type: {type_id, label, level, buttons: [{level, active}]}.

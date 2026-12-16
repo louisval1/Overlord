@@ -549,7 +549,7 @@ func _add_environment() -> void:
 ## --evidence-place and --evidence-complete); --evidence-furniture-preview=piece_id,x,y,rot shows the placement ghost;
 ## --evidence-palette=zone_type opens the furniture palette for that zone type (the zone's room is used when one exists);
 ## --evidence-remove=x,y removes the room at that cell;
-## --evidence-hire=N hires N workers; --evidence-designate=x1,y1,x2,y2 marks
+## --evidence-hire=N[,role] hires N workers (optionally as that role); --evidence-designate=x1,y1,x2,y2 marks
 ## that rectangle for digging; --evidence-pocket=x,y makes an isolated floor
 ## cell and marks the rock beside it (an unreachable job); --evidence-ticks=N
 ## advances the staff N sim ticks; --evidence-staff-panel=recruit|jobs opens
@@ -680,9 +680,10 @@ func _evidence_furniture(spec: String, apply: bool) -> void:
 func _evidence_staff(arg: String) -> void:
 	var value: String = arg.get_slice("=", 1)
 	if arg.begins_with("--evidence-hire="):
-		for _i: int in int(value):
+		var hire_role: StringName = StringName(value.get_slice(",", 1)) if value.contains(",") else &""
+		for _i: int in int(value.get_slice(",", 0)):
 			var pool: Array = _roster_service.pool.candidates()
-			if pool.is_empty() or not bool(_roster_service.roster.hire(pool[0])["ok"]):
+			if pool.is_empty() or not bool(_roster_service.roster.hire(pool[0], hire_role)["ok"]):
 				break
 	elif arg.begins_with("--evidence-designate="):
 		var p: PackedStringArray = value.split(",")

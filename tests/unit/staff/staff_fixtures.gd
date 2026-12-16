@@ -4,7 +4,7 @@ extends RefCounted
 
 const STAFF_JSON := """{
 	"default_role": "runner",
-	"roles": {"runner": {"display_name": "Runner", "live": true}, "lookout": {"display_name": "Lookout", "live": false}},
+	"roles": {"runner": {"display_name": "Runner", "wage": 4, "live": true}, "lookout": {"display_name": "Lookout", "wage": 6, "live": true}, "tinker": {"display_name": "Tinker", "wage": 6, "live": false}},
 	"roster_cap": 2, "hire_fee": 100, "move_speed": 2.0, "candidate_count": 3,
 	"skill_min": 0.8, "skill_max": 1.2, "rng_seed": 42,
 	"names": ["A", "B", "C", "D"],

@@ -172,6 +172,15 @@ func set_state(id: int, new_state: StringName) -> void:
 	edge_changed.emit(rec.cell_a, rec.cell_b)
 
 
+## Marks a hidden door Found (or not) and refreshes its edge.
+func set_found(id: int, value: bool = true) -> void:
+	var rec: BarrierRecord = get_record(id)
+	if rec == null or rec.found == value:
+		return
+	rec.found = value
+	edge_changed.emit(rec.cell_a, rec.cell_b)
+
+
 ## Reduces HP; at 0 a door becomes Broken, a wall Rubble.
 func apply_damage(id: int, amount: int) -> void:
 	var rec: BarrierRecord = get_record(id)
@@ -179,6 +188,7 @@ func apply_damage(id: int, amount: int) -> void:
 		return
 	rec.hp = maxi(0, rec.hp - amount)
 	barrier_damaged.emit(id, rec.hp)
+	edge_changed.emit(rec.cell_a, rec.cell_b) # breach cost depends on current HP
 	if rec.hp == 0:
 		set_state(id, BarrierRecord.STATE_BROKEN if rec.is_door() else BarrierRecord.STATE_RUBBLE)
 		barrier_broken.emit(id)

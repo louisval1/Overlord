@@ -90,8 +90,12 @@ func current_tab() -> StringName:
 
 
 ## Hire button of a candidate (null if not shown).
-func hire_button(candidate_id: int) -> Button:
-	return _recruit_page.find_child("Hire_%d" % candidate_id, true, false) as Button
+func hire_button(candidate_id: int, role: StringName = &"") -> Button:
+	var key: StringName = _staff_config.default_role if role == &"" else role
+	var node_name: String = "Hire_%d" % candidate_id
+	if key != _staff_config.default_role:
+		node_name = "Hire_%d_%s" % [candidate_id, key]
+	return _recruit_page.find_child(node_name, true, false) as Button
 
 
 ## Visible reason text under a candidate's Hire button ("" if none).
@@ -186,13 +190,17 @@ func _refresh_recruitment() -> void:
 		var info := _label(row["label"], UiPalette.TEXT, _size("body_font"))
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(info)
-		var hire := _button(_text("hire"), _size("button_width"))
-		hire.name = "Hire_%d" % candidate.id
-		hire.disabled = not bool(row["enabled"])
-		hire.pressed.connect(_on_hire_pressed.bind(candidate))
-		line.add_child(hire)
+		var any_disabled := false
+		for choice: Dictionary in row["roles"]:
+			var role: StringName = choice["role"]
+			var hire := _button(String(choice["label"]), _size("button_width"))
+			hire.name = "Hire_%d" % candidate.id if role == _staff_config.default_role else "Hire_%d_%s" % [candidate.id, role]
+			hire.disabled = not bool(row["enabled"])
+			any_disabled = any_disabled or hire.disabled
+			hire.pressed.connect(_on_hire_pressed.bind(candidate, role))
+			line.add_child(hire)
 		_recruit_page.add_child(line)
-		if hire.disabled:
+		if any_disabled:
 			var reason := _label(row["reason_text"], UiPalette.SIGNAL_RED, _size("reason_font"))
 			reason.name = "Reason_%d" % candidate.id
 			_reason_labels[candidate.id] = reason
@@ -240,8 +248,8 @@ func _refresh_roster() -> void:
 		_roster_box.add_child(_label(row["text"], color, _size("reason_font")))
 
 
-func _on_hire_pressed(candidate: Candidate) -> void:
-	_roster.hire(candidate) # signals refresh the rows; a failed hire leaves them as they are
+func _on_hire_pressed(candidate: Candidate, role: StringName = &"") -> void:
+	_roster.hire(candidate, role) # signals refresh the rows; a failed hire leaves them as they are
 
 
 func _on_priority_pressed(type_id: StringName, level: StringName) -> void:
