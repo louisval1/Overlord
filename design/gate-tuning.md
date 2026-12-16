@@ -63,6 +63,25 @@ row order); a session reserves one free slot cell and walks there; release on en
 abort. Room choice stays nearest-with-a-free-slot (now visible via panel A). Same fix
 for Kitchen seats.
 
+## F. Unmet needs cost Loyalty (Louis, 2026-12-16)
+Loyalty is the single happiness stat. Today (`m4-economy-and-needs.md` section 7) a
+Runner loses Loyalty at day change only while Food < 40 (-2) or Rest < 30 (-1). Louis wants
+the failure itself to hurt: tired and no bed, hungry and no meal.
+- **No bed:** if a tired Runner could not claim a free bed today and slept in place, set
+  `slept_in_place_today`. At day change: `loyalty_no_bed` = **-2** (on top of tired -1).
+- **No meal:** if a hungry Runner's search failed today (no Kitchen, no free seat, or 0
+  Supplies), set `meal_failed_today`. At day change: `loyalty_no_meal` = **-2** (on top of hungry -2).
+- Both flags clear after the Loyalty step. Several failures in one day count once.
+- **Cap:** `care_term` never goes below `loyalty_care_floor` = **-6** per day, so one bad day
+  cannot wipe out a crew.
+- **Readable:** Runner info line shows `Slept on the floor` / `Went hungry`; the status icon
+  and staff panel already surface low Loyalty (spec C).
+- **Worked example:** Food 20, no seat today, Rest 50: hungry -2, no meal -2, paid +1 = **-3**.
+  Same day, Rest 20 and slept on the floor: tired -1, no bed -2 more = **-6** total with the cap.
+- Data keys in `staff.json.loyalty`: `no_bed`, `no_meal`, `care_floor`. Code: set the two flags in
+  `need_seeking.gd` where the sleep-in-place and failed-retry branches already are; read them in
+  `loyalty.gd` `care_term()`; clear at the end of `apply_day()`.
+
 ## Assumptions (all data, Louis may change)
 T1 Shift 30 s; oil 2 per shift at 1 Coin each; Supplies 1 per shift. A full-time tender
 makes ~40 oil/day (40 Coin); a 32-tile base burns 16/day. T2 Station jobs Low priority. T3 Build 3 s per tile.
