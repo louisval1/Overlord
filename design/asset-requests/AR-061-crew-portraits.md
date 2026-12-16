@@ -1,6 +1,7 @@
 # AR-061: Named crew and character portraits
 
-- **Status:** requested
+- **Status:** approved
+- **Delivery note:** All ten neutral portraits and their tighter strip crops are in `assets/ui/portraits/`. Verified 256 × 256 and 64 × 64 opaque sRGB PNGs. Optional hurt variants omitted.
 - **Priority:** P1 (briefings, crew cards and the hire list need faces)
 - **Intended use:** Bust portraits on crew cards, the hire list, the portrait strip, briefings and the prisoner screen. Characters and voices: `design/theme-undercroft/crew-voices.md`; world: `design/theme-undercroft/lore-bible.md`.
 - **Dimensions:** 256 x 256 px each (readable at 64 px). Also a 64 x 64 crop per character for the portrait strip.
