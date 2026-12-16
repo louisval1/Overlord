@@ -25,6 +25,7 @@ var _tab_buttons: Dictionary = {}
 var _toggle_button: Button
 var _last_cap: int = -1
 var _roster_signature: String = ""
+var _training: TrainingService
 var _reason_labels: Dictionary = {} # candidate id -> Label
 
 
@@ -52,6 +53,24 @@ func bind(
 	roster.member_hired.connect(_on_member_hired)
 	wallet.funds_changed.connect(_on_funds_changed)
 	priorities.level_changed.connect(_on_level_changed)
+
+
+## Adds Train / Cancel buttons to Runner rows (M45-T2). Call once after bind().
+func bind_training(training: TrainingService, staff_config: StaffConfig) -> void:
+	_training = training
+	_staff_config = staff_config
+	_roster_signature = ""
+	_refresh_roster()
+
+
+## Train button of a member for a role (null if not shown).
+func train_button(member_id: int, role: StringName) -> Button:
+	return find_child("Train_%d_%s" % [member_id, role], true, false) as Button
+
+
+## Cancel button of a member who is training (null if not shown).
+func train_cancel_button(member_id: int) -> Button:
+	return find_child("TrainCancel_%d" % member_id, true, false) as Button
 
 
 ## Puts a toolbar button in charge of opening and closing the panel.
@@ -234,7 +253,7 @@ func _refresh_roster() -> void:
 	var lines := PackedStringArray()
 	for row: Dictionary in rows:
 		lines.append(row["text"])
-	var signature: String = "\n".join(lines)
+	var signature: String = "\n".join(lines) + _training_signature()
 	if signature == _roster_signature:
 		return
 	_roster_signature = signature
@@ -245,7 +264,64 @@ func _refresh_roster() -> void:
 		var color: Color = UiPalette.TEAL if row["state"] != StaffMember.IDLE else UiPalette.TEXT
 		if row["warn"]:
 			color = UiPalette.SIGNAL_RED
-		_roster_box.add_child(_label(row["text"], color, _size("reason_font")))
+		var line := HBoxContainer.new()
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.add_child(_label(row["text"], color, _size("reason_font")))
+		_add_training_controls(line, int(row["id"]), String(row["name"]))
+		_roster_box.add_child(line)
+
+
+## Signature part for training state: changes when a session starts, ends or a minute passes.
+func _training_signature() -> String:
+	if _training == null:
+		return ""
+	var parts: PackedStringArray = []
+	for member: StaffMember in _roster.members():
+		var p: Dictionary = _training.progress_of(member.id)
+		parts.append("%d:%s:%d" % [member.id, member.role, int(ceil(float(p.get("left", 0)) / 60.0)) if not p.is_empty() else -1])
+		for role: StringName in _staff_config.trainable_roles():
+			parts.append(str(bool(_training.quote(role)["ok"])))
+	return "|".join(parts)
+
+
+## Train buttons for a Runner, or the progress line and Cancel for a trainee.
+func _add_training_controls(line: HBoxContainer, member_id: int, member_name: String) -> void:
+	if _training == null:
+		return
+	var p: Dictionary = _training.progress_of(member_id)
+	if not p.is_empty():
+		var mins: int = int(ceil(float(p["left"]) / 60.0 / maxf(_ticks_per_second(), 1.0)))
+		line.add_child(_label("  off duty, training %s: %d min left" % [_staff_config.role_name(p["role"]), mins], UiPalette.AMBER, _size("reason_font")))
+		var cancel := _button("Cancel (refund half)", 0)
+		cancel.name = "TrainCancel_%d" % member_id
+		cancel.pressed.connect(func() -> void: _training.cancel(member_id))
+		line.add_child(cancel)
+		return
+	var member: StaffMember = _member_of(member_id)
+	if member == null or member.role != _staff_config.default_role:
+		return
+	for role: StringName in _staff_config.trainable_roles():
+		var q: Dictionary = _training.quote(role)
+		var mins: int = int(ceil(float(q["ticks"]) / 60.0 / maxf(_ticks_per_second(), 1.0)))
+		var label: String = "Train %s: %d Coin, %d Supplies, %d min" % [_staff_config.role_name(role), q["coin"], q["supplies"], mins]
+		var b := _button(label, 0)
+		b.name = "Train_%d_%s" % [member_id, role]
+		b.disabled = not bool(q["ok"])
+		if b.disabled:
+			b.tooltip_text = "Needs a finished %s or a Guard post" % String(_staff_config.training_of(role).get("room", "job room")).replace("_", " ")
+		b.pressed.connect(func() -> void: _training.start(member_id, role))
+		line.add_child(b)
+
+
+func _member_of(member_id: int) -> StaffMember:
+	for m: StaffMember in _roster.members():
+		if m.id == member_id:
+			return m
+	return null
+
+
+func _ticks_per_second() -> float:
+	return _training.ticks_per_second() if _training != null else 1.0
 
 
 func _on_hire_pressed(candidate: Candidate, role: StringName = &"") -> void:

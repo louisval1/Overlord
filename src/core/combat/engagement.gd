@@ -70,8 +70,16 @@ func combatant_of(member: StaffMember) -> Combatant:
 	if c == null:
 		var role: StringName = member.role if member.role != &"" else &"runner"
 		c = Combatant.from_role(StringName("c%d" % member.id), _combat.role_combat(role))
+		c.fight += member.pit_fight
 		_combatants[member.id] = c
 	return c
+
+
+## Rebuilds a unit's combat sheet from its current role (after retraining); the stance resets
+## to the role's default. Rat Pit Fight (`pit_fight`) is added to the role's Fight.
+func refresh_role(member: StaffMember) -> void:
+	_combatants.erase(member.id)
+	combatant_of(member)
 
 
 ## Current stance of a unit.

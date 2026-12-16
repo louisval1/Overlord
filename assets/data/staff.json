@@ -27,6 +27,13 @@
     "no_bed": -2, "no_meal": -2, "care_floor": -8,
     "bored": -1, "no_unwind": -1, "social": 1
   },
+  "training": {
+    "_doc": "Retrain a Runner into another role (M45-T1). Per role: room = job room that must exist (a built zone of that type), minutes = game minutes, coin/supplies = fee paid up front (cancel refunds half), site fallbacks: fallback_site = a hallway Guard post stands in while the room is locked, at fallback_minutes_mult x minutes. pit_fight_on_finish applies only when the Rat Pit trained them (GT-18).",
+    "lookout": { "room": "crown_and_rat", "piece": "rat_pit", "fallback_site": "guard_post", "minutes": 4, "fallback_minutes_mult": 1.5, "coin": 20, "supplies": 2, "partner_mult": 1.5, "pit_fight_on_finish": 3 },
+    "tinker": { "room": "cartographers_crypt", "minutes": 5, "coin": 30, "supplies": 3 },
+    "cutpurse": { "room": "long_table", "minutes": 5, "coin": 30, "supplies": 3 },
+    "fixer": { "room": "guildmasters_table", "minutes": 6, "coin": 40, "supplies": 4 }
+  },
   "roster_cap": 60,
   "hire_fee": 100,
   "move_speed": 2.0,

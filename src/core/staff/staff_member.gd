@@ -44,3 +44,7 @@ var slept_in_place_today: bool = false
 var meal_failed_today: bool = false
 var no_unwind_today: bool = false
 var social_today: bool = false
+## Extra Fight from Rat Pit bouts (design/recreation.md 4.2); added to the role's Fight in rolls.
+var pit_fight: int = 0
+## Tick until which the member is Bruised (-Grit); 0 = not bruised. Set by the Pit (GT-18).
+var bruised_until_tick: int = 0

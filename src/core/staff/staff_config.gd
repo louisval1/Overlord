@@ -74,6 +74,7 @@ var recreation_low_mult: float = 0.9
 var recreation_grace_days: int = 3
 var recreation_room: StringName = &"crown_and_rat"
 var _roles: Dictionary = {} # StringName -> {display_name, live}
+var _training: Dictionary = {} # StringName -> training block (staff.json "training")
 var _texts: Dictionary = {} # String -> String
 
 
@@ -137,6 +138,11 @@ static func from_dict(data: Dictionary, source: String = "dict") -> StaffConfig:
 					"defender": bool((def as Dictionary).get("defender", false)),
 				}
 	config._read_needs(data.get("needs", null), source)
+	var training: Variant = data.get("training", null)
+	if training is Dictionary:
+		for tid: Variant in training:
+			if not String(tid).begins_with("_") and training[tid] is Dictionary:
+				config._training[StringName(String(tid))] = training[tid]
 	config._read_loyalty(data.get("loyalty", null), source)
 	if not config.is_live(config.default_role):
 		push_error("StaffConfig: %s needs the default role '%s' to be live; forcing it" % [source, config.default_role])
@@ -186,6 +192,20 @@ func defender_roles() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id: StringName in _roles:
 		if bool((_roles[id] as Dictionary).get("defender", false)):
+			out.append(id)
+	return out
+
+
+## Retraining block of a role (staff.json training.<id>), {} when the role cannot be trained.
+func training_of(role: StringName) -> Dictionary:
+	return (_training[role] as Dictionary) if _training.has(role) else {}
+
+
+## Live roles that have a training block (the panel's Train buttons), in data order.
+func trainable_roles() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: StringName in _training:
+		if is_live(id):
 			out.append(id)
 	return out
 
