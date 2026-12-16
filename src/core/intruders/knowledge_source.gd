@@ -5,6 +5,8 @@ extends RefCounted
 ## per-intruder fog version. The controller only talks to this seam.
 
 var _route: IntruderRoute
+## Extra route cost of a cell where the intruder saw a net fire (M45-S04).
+var avoid_cost: float = 30.0
 
 
 func _init(route: IntruderRoute) -> void:

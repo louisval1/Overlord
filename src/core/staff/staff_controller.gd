@@ -56,6 +56,7 @@ var _patrol: PatrolBehaviour # idle guard autopilot; null = none
 var _eligibility: JobEligibility # which job types each role may take
 var _engagement: Engagement # fights and stances (M45-S08); null = none
 var _barrier_jobs: BarrierBuildJobs # barrier build jobs finish here (null = none)
+var _trap_jobs: TrapJobs # trap build jobs finish here (null = none)
 var _furniture: FurnitureRegistry # furniture build jobs mark pieces built here (null = none)
 var _staff_cfg: StaffConfig # info-line texts (set in _init)
 var _needs: Needs # work speed multiplier source (null until bind_needs)
@@ -104,6 +105,11 @@ func bind_needs(needs: Needs, registry: RoomRegistry, room_catalog: RoomCatalog,
 ## Binds the station service that applies a finished tend/sort shift (GT-07).
 func bind_stations(stations: StationService) -> void:
 	_stations = stations
+
+
+## M45-S04: trap build jobs finish through `jobs`.
+func bind_traps(jobs: TrapJobs) -> void:
+	_trap_jobs = jobs
 
 
 ## Binds walls and doors: crossing a door edge opens Auto doors (DoorControl) and
@@ -514,6 +520,8 @@ func _finish(member: StaffMember, job: Job) -> void:
 		var piece: PlacedFurniture = _furniture.at_cell(job.cell) if _furniture != null else null
 		if _barrier_jobs != null and _barrier_jobs.complete_at(job.cell):
 			pass # a wall or door Foundation was finished
+		elif _trap_jobs != null and _trap_jobs.complete_at(job.cell):
+			pass # a trap Foundation was finished
 		elif piece != null and not piece.built:
 			_furniture.mark_built(piece.id)
 		elif _registry != null:

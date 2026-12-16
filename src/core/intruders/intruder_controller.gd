@@ -30,6 +30,11 @@ signal tailgated(id: int, barrier_id: int)
 signal gave_up(id: int)
 signal loot_taken(id: int, cell: Vector2i)
 signal intruder_left(id: int, reason: StringName)
+## An intruder arrived on `cell` (M45-S04 traps listen here). Never fired for crew.
+signal cell_entered(id: int, cell: Vector2i)
+## An intruder became Netted for `seconds` / is free again.
+signal netted(id: int, cell: Vector2i, seconds: float)
+signal net_freed(id: int)
 
 const ENTERING := &"entering"
 const EXPLORING := &"exploring"
@@ -61,6 +66,11 @@ const TRANSITIONS: Dictionary = {
 
 var roster: IntruderRoster = IntruderRoster.new()
 var entrance: Vector2i = GridMath.INVALID_CELL
+## Extra route cost of a cell where an intruder saw a net fire (traps.json avoid_cost).
+var avoid_cost: float = 30.0:
+	set(value):
+		avoid_cost = value
+		knowledge.avoid_cost = value
 ## Replaceable fog seam (S05b).
 var knowledge: KnowledgeSource
 ## Fights and Nerve (M45-S08); null = no combat. Intruders next to a defender stand and fight.
@@ -106,6 +116,7 @@ func _init(nav: NavGrid, registry: BarrierRegistry, resolver: BreachResolver, ca
 func set_omniscient(on: bool) -> void:
 	var route := IntruderRoute.new(_nav, _registry, _resolver)
 	knowledge = KnowledgeSource.new(route) if on else IntruderKnowledge.new(route, _nav, _registry, _resolver, _config)
+	knowledge.avoid_cost = avoid_cost
 
 
 func bind_goals(goals: IntruderGoals) -> void:
@@ -201,12 +212,36 @@ func set_mode(id: int, new_mode: StringName) -> bool:
 	return it != null and _set_mode(it, new_mode)
 
 
+## A net fired on intruder `id` at `cell`: it cannot move for `seconds` (it can still fight and be
+## Downed, then 100 percent alive: Engagement uses source `net`). It and every intruder within
+## its sight radius now avoid that cell when another route exists. True if it was netted.
+func net(id: int, cell: Vector2i, seconds: float) -> bool:
+	var it: Intruder = roster.get_intruder(id)
+	if it == null or it.mode in [DOWNED, BOUND, CARRIED, CAPTIVE, DEAD]:
+		return false
+	it.netted_left = maxf(seconds, 0.0)
+	var radius: int = maxi(int(_config.sight_value("intruder_radius")), 1)
+	for other: Intruder in roster.all():
+		if other.id == id or maxi(absi(other.cell.x - cell.x), absi(other.cell.y - cell.y)) <= radius:
+			other.avoid_cells[cell] = true
+	_world_version += 1 # everyone replans around the net
+	netted.emit(id, cell, seconds)
+	return true
+
+
+## True while the intruder is Netted.
+func is_netted(id: int) -> bool:
+	var it: Intruder = roster.get_intruder(id)
+	return it != null and it.netted_left > 0.0
+
+
 ## Combat result: Grit hit 0. `alive` false kills it. Stops all activity.
 func down(id: int, alive: bool = true) -> bool:
 	var it: Intruder = roster.get_intruder(id)
 	if it == null:
 		return false
 	it.breach = {}
+	_free_from_net(it)
 	return _set_mode(it, DOWNED if alive else DEAD)
 
 
@@ -288,9 +323,20 @@ func _set_mode(it: Intruder, new_mode: StringName) -> bool:
 	return true
 
 
+func _free_from_net(it: Intruder) -> void:
+	if it.netted_left != 0.0:
+		it.netted_left = 0.0
+		net_freed.emit(it.id)
+
+
 func _step(it: Intruder, dt: float) -> void:
 	if it.mode in [DOWNED, BOUND, CARRIED, CAPTIVE, DEAD]:
 		return
+	if it.netted_left > 0.0:
+		it.netted_left -= dt
+		if it.netted_left <= 0.0:
+			_free_from_net(it)
+		return # Netted: holds position (Engagement still fights it)
 	if engagement != null and engagement.holds(it):
 		return
 	if it.mode != FLEEING and it.combatant.is_fleeing(flee_threshold()):
@@ -460,6 +506,9 @@ func _arrive(it: Intruder, rec: BarrierRecord, next_cell: Vector2i) -> void:
 	it.route_i += 1
 	it.edge_t = 0.0
 	knowledge.note_moved(it)
+	cell_entered.emit(it.id, next_cell)
+	if it.netted_left > 0.0:
+		return # a net just fired on it: stay put
 	if it.partial and it.mode == EXPLORING:
 		_pick_goal(it) # new cells may reveal the goal
 

@@ -1,0 +1,9 @@
+{
+  "_doc": "Traps (design/m45-intruders-and-command.md section 5, story M45-S04). kinds.<id>: cost_coin/cost_supplies are paid up front when the foundation is placed; build_seconds = Runner work to build it. bell: rearm_seconds = gap before it rings again, reveal_seconds = how long the crossing intruder is marked seen. net: netted_seconds = how long the first intruder to enter cannot move, reset_seconds = Runner reset_trap work on a sprung net. refunds = share of cost returned on removal (built / unbuilt, like rooms). avoid_cost = extra route cost an intruder that saw a net fire adds to that cell (it still crosses it if there is no other route). Crew never trigger traps.",
+  "kinds": {
+    "bell": { "display_name": "Bell tripwire", "cost_coin": 15, "cost_supplies": 1, "build_seconds": 3.0, "rearm_seconds": 10.0, "reveal_seconds": 30.0 },
+    "net": { "display_name": "Net trap", "cost_coin": 40, "cost_supplies": 2, "build_seconds": 4.0, "netted_seconds": 8.0, "reset_seconds": 5.0 }
+  },
+  "refunds": { "built": 0.5, "unbuilt": 1.0 },
+  "avoid_cost": 30.0
+}

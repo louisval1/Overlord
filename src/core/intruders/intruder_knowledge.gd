@@ -89,7 +89,7 @@ func plan(intruder: Intruder, from: Vector2i, goal: Vector2i) -> Dictionary:
 	var st: Dictionary = _st(intruder)
 	if not st["known"].has(goal) or not _nav.is_walkable(goal):
 		return no_plan()
-	var cells: Array[Vector2i] = Frontier.search(from, st["known"], _nav.is_walkable, _edge_cost_for(st, intruder.type_id),
+	var cells: Array[Vector2i] = Frontier.search(from, st["known"], _nav.is_walkable, _edge_cost_for(st, intruder.type_id, intruder),
 		func(_a: Vector2i, _b: Vector2i) -> bool: return false,
 		func(c: Vector2i) -> bool: return c == goal)
 	return _priced(cells, intruder.type_id, false)
@@ -113,7 +113,7 @@ func explore(intruder: Intruder, from: Vector2i, toward: Vector2i = GridMath.INV
 	reveal(intruder)
 	var st: Dictionary = _st(intruder)
 	var known: Dictionary = st["known"]
-	var cost: Callable = _edge_cost_for(st, intruder.type_id)
+	var cost: Callable = _edge_cost_for(st, intruder.type_id, intruder)
 	var enter: Callable = func(a: Vector2i, b: Vector2i) -> bool:
 		var rec: BarrierRecord = _registry.at_edge(a, b)
 		return rec != null and st["seen"].has(rec.id)
@@ -153,14 +153,15 @@ func _has_open_unknown(st: Dictionary, cell: Vector2i) -> bool:
 	return false
 
 
-func _edge_cost_for(st: Dictionary, type_id: StringName) -> Callable:
+func _edge_cost_for(st: Dictionary, type_id: StringName, intruder: Intruder = null) -> Callable:
 	return func(a: Vector2i, b: Vector2i) -> float:
+		var extra: float = avoid_cost if intruder != null and intruder.avoid_cells.has(b) else 0.0
 		var rec: BarrierRecord = _registry.at_edge(a, b)
 		if rec == null:
-			return 1.0
+			return 1.0 + extra
 		if not st["seen"].has(rec.id):
 			return INF
-		return _walk.pass_cost(type_id, rec)
+		return _walk.pass_cost(type_id, rec) + extra
 
 
 ## Walks the 4-connected grid line origin -> target, revealing cells until sight is blocked.

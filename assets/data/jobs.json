@@ -24,6 +24,12 @@
       "kinds": {},
       "supplies_yield": 0
     },
+    "reset_trap": {
+      "display_name": "Reset trap",
+      "default_level": "Low",
+      "kinds": {},
+      "supplies_yield": 0
+    },
     "sort_hoard": {
       "display_name": "Sort Hoard (temporary)",
       "default_level": "Low",
