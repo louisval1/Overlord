@@ -45,6 +45,7 @@ var _barrier_view: BarrierView
 var _door_model: DoorPanelModel
 var _door_panel: DoorPanel
 var _intruders: IntruderController
+var _barrier_palette: BarrierPalette
 var _intruder_config: IntruderConfig
 var _intruder_view: IntruderView
 var _repair_jobs: RepairJobs
@@ -235,6 +236,7 @@ func _ready() -> void:
 	_ticks_per_second_for_posts = maxi(sim_config.ticks_per_second, 1)
 	_clock.tick.connect(_on_post_tick)
 	_wire_intruders(breach_resolver, barrier_catalog, sim_config, economy_config, room_catalog, hud_values)
+	_wire_barrier_palette(breach_resolver, barrier_catalog)
 	_holding = HoldingService.new(HoldingConfig.load_file(), _registry, _furniture_registry, CombatRng.new())
 	_hud.bind_holding(_holding.captives_in_room)
 	_wire_sight_and_alerts(sim_config)
@@ -671,6 +673,30 @@ func debug_repair_jobs() -> RepairJobs:
 	return _repair_jobs
 
 
+## The barrier palette panel, for tests.
+func debug_barrier_palette() -> BarrierPalette:
+	return _barrier_palette
+
+
+## M45-S03c: the barrier palette. Its weakest-link line plans the burglar's cheapest route
+## from the entrance to the first hoard goal and names the piece it breaches fastest.
+func _wire_barrier_palette(resolver: BreachResolver, barrier_catalog: BarrierCatalog) -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(UiPalette.NAVY, 0.92)
+	style.border_color = UiPalette.TEAL
+	style.set_border_width_all(1)
+	style.set_content_margin_all(10)
+	style.set_corner_radius_all(3)
+	var route_source: Callable = func() -> Dictionary:
+		var goals: Array[Vector2i] = _intruders.goal_candidates(&"hoard", _intruders.entrance)
+		if goals.is_empty():
+			return {}
+		return IntruderRoute.new(_nav, _barriers, resolver).plan(_intruders.entrance, goals[0], &"burglar")
+	_barrier_palette = BarrierPalette.new()
+	_barrier_palette.setup(_tools, barrier_catalog, resolver, _barriers, route_source, style)
+	_hud.add_overlay(_barrier_palette)
+
+
 ## M45-S05/S03k: intruder controller, repair jobs, entrance and the intruder view.
 ## The entrance is construction.json entrance_cell, else the walkable cell
 ## farthest from the Table (or the spawn cell before a Table exists).
@@ -1047,7 +1073,11 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 				_tools.set_tool(ToolController.Tool.SELECT)
 				_tools.click(Vector2i(int(rp[0]), int(rp[1])))
 		elif arg.begins_with("--evidence-tool="):
-			_tools.set_tool(ToolController.Tool.DIG if arg.get_slice("=", 1) == "dig" else ToolController.Tool.SELECT)
+			match arg.get_slice("=", 1):
+				"dig": _tools.set_tool(ToolController.Tool.DIG)
+				"wall": _tools.set_tool(ToolController.Tool.WALL)
+				"door": _tools.set_tool(ToolController.Tool.DOOR)
+				_: _tools.set_tool(ToolController.Tool.SELECT)
 		elif arg.begins_with("--evidence-drag="):
 			_evidence_drag(arg.get_slice("=", 1), false)
 		elif arg.begins_with("--evidence-dig="):
