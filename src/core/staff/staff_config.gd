@@ -136,6 +136,7 @@ static func from_dict(data: Dictionary, source: String = "dict") -> StaffConfig:
 					"wage": maxi(int((def as Dictionary).get("wage", 0)), 0),
 					"jobs": _job_list((def as Dictionary).get("jobs", null)),
 					"defender": bool((def as Dictionary).get("defender", false)),
+					"offer_weight": maxi(int((def as Dictionary).get("offer_weight", 1)), 0),
 				}
 	config._read_needs(data.get("needs", null), source)
 	var training: Variant = data.get("training", null)
@@ -163,6 +164,13 @@ func role_ids() -> Array[StringName]:
 	for id: StringName in _roles:
 		ids.append(id)
 	return ids
+
+
+## How often candidates come with this role (staff.json offer_weight, default 1).
+func offer_weight(role: StringName) -> int:
+	if not _roles.has(role):
+		return 0
+	return int((_roles[role] as Dictionary).get("offer_weight", 1))
 
 
 ## True if the role may be hired now.

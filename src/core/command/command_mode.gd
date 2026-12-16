@@ -125,5 +125,5 @@ func release_selected() -> int:
 
 ## Sends the selected units to a post; with nothing selected it stays open for Lookouts.
 func _man_post(post_id: int) -> void:
-	for unit_id: int in _command.selection.ids():
+	for unit_id: int in _command.selected_defenders():
 		_assigner.assign_unit(unit_id, post_id)

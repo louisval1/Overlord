@@ -682,15 +682,21 @@ func _build_toolbar() -> Control:
 
 
 ## Shows one tab of the tool bar (Build, Rooms, Defence, Crew).
+signal tab_changed(tab: StringName)
+
+
 func show_tab(tab: StringName) -> void:
 	if not _tab_rows.has(tab):
 		return
+	var changed: bool = _tab != tab
 	_tab = tab
 	_sync_room_picker()
 	for id: StringName in _tab_rows:
 		(_tab_rows[id] as Control).visible = id == tab
 		var b: Button = _tab_buttons[id]
 		style_button(b, id == tab)
+	if changed:
+		tab_changed.emit(tab)
 
 
 ## The tab showing now (for tests).

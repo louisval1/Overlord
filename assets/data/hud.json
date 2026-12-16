@@ -219,7 +219,7 @@
   "first_steps": [
     "Dig out some space (X, then drag over the rock)",
     "Place the Guildmaster's Table zone (Rooms tab, or T)",
-    "Hire a Runner (Crew tab, Staff)"
+    "Hire a Runner (Crew tab, Hire & Jobs)"
   ],
   "legend": {
     "sleeping": "asleep", "eating": "eating", "hungry": "hungry, going to eat", "building": "building a room or wall",

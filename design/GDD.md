@@ -154,7 +154,7 @@ Seven floor types (dug flagstone, packed earth, barge plank, herringbone brick, 
 
 **Rename (Louis, 2026-12-16):** the defender role is now called **Thug**; it was Lookout. Code, data files and older docs still say Lookout until a rename pass lands.
 
-**Getting roles.** Everyone starts as a Runner. You **retrain** a Runner into a Thug (built; a few minutes off the job and a small fee), or **hire a specialist** from the candidate list at a higher wage. Money buys speed; training is the slow, cheap path. **Runners train into Thugs in the Rat Pit** (Louis). The earlier guard-post retraining stays until the Crown and Rat is built.
+**Getting roles.** Every hiring candidate arrives with **one fixed role** (Runner or Thug): the candidate row shows a single Hire button for that role, with no "hire as" choice (Louis, 2026-12-16). **Most candidates are Runners; Thugs are rare** (about 1 in 10, `offer_weight` in `staff.json`: Runner 9, Thug 1), so **retraining** a Runner into a Thug (built; a few minutes off the job and a small fee) stays the normal route, and a lucky Thug candidate is a bonus at a higher wage. The toolbar button is **Hire & Jobs** (panel title Crew). **Runners train into Thugs in the Rat Pit** (Louis). The earlier guard-post retraining stays until the Crown and Rat is built.
 
 **Work is automatic.** Crew take the nearest, highest-priority open job for their role. You set **priorities per job type** (High, Normal, Low, Off), not per person. Idle Runners tend the Hoard so they are never just standing. Thugs patrol rooms and man guard posts on their own. Crew on a supply run are off the map and not working.
 

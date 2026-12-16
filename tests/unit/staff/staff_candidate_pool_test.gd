@@ -79,8 +79,15 @@ func test_clock_day_change_refreshes_through_the_service() -> void:
 	assert_int(service.pool.count()).is_equal(3)
 
 
-func test_pool_offers_every_live_role_to_every_candidate() -> void:
+func test_every_candidate_has_exactly_one_live_role() -> void:
 	var pool := CandidatePool.new(StaffFixtures.config())
 	assert_array(pool.offered_roles()).contains_exactly([&"runner", &"lookout"])
 	for c: Candidate in pool.candidates():
-		assert_array(c.roles).contains_exactly([&"runner", &"lookout"])
+		assert_int(c.roles.size()).is_equal(1)
+		assert_bool(pool.offered_roles().has(c.roles[0])).is_true()
+
+
+func test_specialists_are_rare_in_the_real_data() -> void:
+	var config := StaffConfig.load_file()
+	assert_int(config.offer_weight(&"runner")).is_greater(config.offer_weight(&"lookout") * 4)
+

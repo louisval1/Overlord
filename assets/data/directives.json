@@ -49,7 +49,7 @@
     {
       "id": "D05",
       "title": "A Hand at the Table",
-      "briefing": "Wicks learn quickest at the Table. Take on a Runner, and one who watches the dark (a Thug).",
+      "briefing": "Wicks learn quickest at the Table. Take on Runners, then train one into a Thug, the one who watches the dark. Thugs rarely come looking for work.",
       "done_text": "A Thug sees the Blue coming. That is worth a bed and a bowl.",
       "when": {
         "probe": "crew",

@@ -117,6 +117,10 @@ func refresh() -> void:
 		(p["status"] as Label).text = status_text(int(e["id"]))
 	var common: StringName = _model.common_stance()
 	_stance_button.text = _stance_label(common)
+	# Combat and defence commands only show when a selected unit can use them.
+	var fighters: bool = not _command.selected_defenders().is_empty()
+	for id: StringName in [&"attack", &"guard", &"patrol", &"stance"]:
+		(_buttons[id] as Button).visible = fighters
 	_refresh_armed()
 
 

@@ -1,12 +1,12 @@
 {
   "_doc": "Staff panel (M3-S09). texts = every player-facing string (%s / %d / %.2f are filled in by the panel). sizes = layout numbers in pixels. Level names (High, Normal, Low, Off) come from jobs.json; block reasons come from staff.json.",
   "texts": {
-    "toolbar_button": "Staff",
-    "title": "Staff",
+    "toolbar_button": "Hire & Jobs",
+    "title": "Crew",
     "tab_recruitment": "Recruitment",
     "tab_jobs": "Jobs",
     "hire": "Hire",
-    "hire_as": "Hire as %s  %dc/day",
+    "hire_as": "Hire %s  %dc/day",
     "candidate_line": "%s    Skill %.2f    Fee %d",
     "jobs_hint": "Higher priority work is picked up first. Off means nobody takes it.",
     "roster_title": "Crew: %d hired",

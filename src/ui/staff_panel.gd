@@ -90,6 +90,12 @@ func toggle() -> void:
 	_style_toggle()
 
 
+## Closes the panel (no-op when closed), e.g. when the player switches tab or selects crew.
+func close() -> void:
+	if visible:
+		toggle()
+
+
 ## True while the panel is shown.
 func is_open() -> bool:
 	return visible
