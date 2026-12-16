@@ -23,12 +23,13 @@ h2{color:var(--gold);font-size:14px;text-transform:uppercase;letter-spacing:.1em
 details summary{cursor:pointer;color:var(--mut)}
 </style></head><body>
 <header><h1>⚔ Overlord status board</h1><span id="demo"></span><span class="sum" id="sum"></span></header>
-<h2>Active now</h2><div class="grid" id="active"></div><div class="empty" id="none" hidden>Nobody is working right now. Start a Claude Code session on this PC and they will appear.</div>
+<h2>Active now</h2><div class="grid" id="active"></div><div class="empty" id="none" hidden>No Claude Code sessions are active on this PC. Cloud threads are listed below.</div>
+<h2>Cloud threads <span class="sum" id="cloudAge"></span></h2><div class="grid" id="cloud"></div>
 <h2>Art queue (Codex, “Jarvis”)</h2><div class="grid" id="codex"></div>
 <h2>Resting</h2><details><summary id="restN"></summary><div class="pills" id="rest" style="margin-top:8px"></div></details>
 <script>
-const DEPT={'creative-director':['#d9a441','👑'],'technical-director':['#d9a441','⚙'],'producer':['#d9a441','📋'],'art-director':['#c76fa3','🎨'],'technical-artist':['#c76fa3','🖌'],'ux-designer':['#c76fa3','🧭'],'audio-director':['#c76fa3','🎵'],'sound-designer':['#c76fa3','🔊'],'qa-lead':['#6fae6a','🔍'],'qa-tester':['#6fae6a','🐞'],'writer':['#a98bd0','✒'],'narrative-director':['#a98bd0','📖'],'world-builder':['#a98bd0','🗺'],'main':['#e8dcc8','🗝']};
-function dept(n){if(DEPT[n])return DEPT[n];
+const DEPT={'creative-director':['#d9a441','👑'],'technical-director':['#d9a441','⚙'],'producer':['#d9a441','📋'],'art-director':['#c76fa3','🎨'],'technical-artist':['#c76fa3','🖌'],'ux-designer':['#c76fa3','🧭'],'audio-director':['#c76fa3','🎵'],'sound-designer':['#c76fa3','🔊'],'qa-lead':['#6fae6a','🔍'],'qa-tester':['#6fae6a','🐞'],'writer':['#a98bd0','✒'],'narrative-director':['#a98bd0','📖'],'world-builder':['#a98bd0','🗺'],'main':['#e8dcc8','🗝'],'cloud':['#7f9fb8','☁']};
+function dept(n,k){if(k==='cloud')return DEPT.cloud;if(DEPT[n])return DEPT[n];
  if(/programmer|specialist|engineer|devops|tools/.test(n))return['#6f9bc8','⌨'];
  if(/designer|level/.test(n))return['#d0834f','✎'];return['#8a7d6c','•']}
 const SETS={'creative-director':'leadership','technical-director':'leadership','producer':'leadership','art-director':'art','technical-artist':'art','ux-designer':'art','audio-director':'art','sound-designer':'art','qa-lead':'qa','qa-tester':'qa','writer':'narrative','narrative-director':'narrative','world-builder':'narrative','main':'main','codex':'codex'};
@@ -39,14 +40,15 @@ function avatarSvg(n,s){const[c,g]=dept(n);const eye=s==='idle'?'#555':'#ffe9a8'
  return `<svg viewBox="0 0 56 64"><path d="M28 6c-11 0-17 9-17 20 0 7 2 12 2 16l-5 16h40l-5-16c0-4 2-9 2-16C45 15 39 6 28 6z" fill="${c}" stroke="#0008" stroke-width="2"/><ellipse cx="28" cy="27" rx="10" ry="11" fill="#17110d"/><circle cx="23.5" cy="27" r="2.3" fill="${eye}"/><circle cx="32.5" cy="27" r="2.3" fill="${eye}"/><text x="28" y="56" font-size="15" text-anchor="middle">${g}</text>${s==='waiting'?'<text x="46" y="10" font-size="20" fill="#d0634f" font-weight="bold">!</text>':''}${s==='thinking'?'<text x="40" y="10" font-size="16" fill="#a98bd0">…</text>':''}${s==='done'?'<text x="42" y="12" font-size="18" fill="#6f9bc8">✓</text>':''}</svg>`}
 const fmt=s=>s==null?'':s<60?s+'s':Math.floor(s/60)+'m '+(s%60)+'s';
 const LABEL={working:'working',waiting:'needs you',thinking:'thinking',done:'just finished',idle:'resting'};
-function card(a){const nm=a.kind==='main'?'Main session':a.name;
- const bar=a.state==='working'||a.state==='thinking'?`<div class="bar"><i style="width:${Math.min(100,a.tools*4)}%"></i></div>`:'';
- return `<div class="card ${a.state}"><div class="av">${avatar(a.name,a.state)}</div><div><div class="nm">${nm}</div><div class="st">${LABEL[a.state]}</div><div class="doing">${a.doing||''}</div><div class="meta">${a.elapsed!=null?fmt(a.elapsed)+' · ':''}${a.tools?a.tools+' actions':''}</div>${bar}</div></div>`}
+function card(a){const nm=a.kind==='main'?'Main session':a.name;const since=a.kind==='cloud'&&a.age!=null?` · active ${fmt(a.age)} ago`:'';
+ const bar=a.kind!=='cloud'&&(a.state==='working'||a.state==='thinking')?`<div class="bar"><i style="width:${Math.min(100,a.tools*4)}%"></i></div>`:'';
+ return `<div class="card ${a.state}"><div class="av">${avatar(a.name,a.state,a.kind)}</div><div><div class="nm">${nm}</div><div class="st">${LABEL[a.state]}</div><div class="doing">${a.doing||''}</div><div class="meta">${a.elapsed!=null?fmt(a.elapsed)+' · ':''}${a.tools?a.tools+' actions':''}${since}</div>${bar}</div></div>`}
 async function tick(){try{const r=await fetch('/api/state',{cache:'no-store'});const s=await r.json();
+ const cl=s.cloud||{threads:[]};document.getElementById('cloud').innerHTML=cl.present?(cl.threads.map(card).join('')||'<div class="empty">No cloud threads active.</div>'):'<div class="empty">No cloud snapshot yet. Claude writes one to production/session-state/cloud-threads.json.</div>';document.getElementById('cloudAge').textContent=cl.present&&cl.age!=null?(cl.stale?'· snapshot is '+fmt(cl.age)+' old, may be out of date':'· updated '+fmt(cl.age)+' ago'):'';
  const act=s.entities.filter(a=>a.state!=='idle'),rest=s.entities.filter(a=>a.state==='idle'&&a.kind==='agent');
  document.getElementById('active').innerHTML=act.map(card).join('');document.getElementById('none').hidden=act.length>0;
  const n=k=>act.filter(a=>a.state===k).length;
- document.getElementById('sum').innerHTML=`<b>${n('working')}</b> working · <b>${n('waiting')}</b> need you · <b>${n('thinking')}</b> thinking · <b>${n('done')}</b> just finished`+(s.feed?'':' · no activity feed yet (hooks start after Claude Code restarts)');
+ document.getElementById('sum').innerHTML=`<b>${n('working')}</b> working · <b>${n('waiting')}</b> need you · <b>${n('thinking')}</b> thinking · <b>${n('done')}</b> just finished · <b>${cl.threads.filter(a=>a.state==='working').length}</b> cloud threads working`+(s.feed?'':' · no activity feed yet (hooks start after Claude Code restarts)');
  document.getElementById('demo').innerHTML=s.demo?'<span class="demo">DEMO DATA</span>':'';
  const c=s.codex,tot=(c.approved||0)+(c.requested||0)+(c['in progress']||0)+(c.delivered||0);
  document.getElementById('codex').innerHTML=`<div class="card ${(c.requested||c['in progress'])?'working':'done'}"><div class="av">${avatar('codex',(c.requested||c['in progress'])?'working':'done')}</div><div><div class="nm">Jarvis (Codex)</div><div class="st">${(c.requested||0)+(c['in progress']||0)} open</div><div class="doing">${c.approved||0} approved · ${c.delivered||0} awaiting review</div><div class="bar"><i style="width:${tot?Math.round(100*(c.approved||0)/tot):0}%"></i></div></div></div>`;
