@@ -1,6 +1,7 @@
 # AR-077: Named story figures: portraits and models
 
-- **Status:** requested
+- **Status:** approved
+- **Delivery:** 2026-12-16. Nine neutral portraits in both sizes. Cast Corvane Pell as factor, Brannock Dree as captain, the Ferrywoman as emissary and Ilsabet Verane as prioress. Pell, Dree and Sabine Lorne have three rigged poses each (1,056–1,168 triangles). Rebuild with Blender 5.3 story.py -- first then -- second. Previews in assets/models/units/story/story-{first,second}.png.
 - **Priority:** P3
 - **Intended use:** Faction leaders and story characters for briefings, faction cards and later scenes: Osric Vale "Old Candle" (the hanged guildmaster, shown as a framed memory), the Counting House factor (a head of one of the seven families), a City Watch captain with a name from the lore bible, the Drowned Court emissary, the Embassy of Ostrel envoy, the Beggars' Brotherhood speaker, the Smugglers' League harbour boss, the Temple of the Quiet Lamp prioress, the Collegium of Alchemists master.
 - **Dimensions:** portraits 256 x 256 px (plus 64 px crop), same framing and lighting as AR-061
