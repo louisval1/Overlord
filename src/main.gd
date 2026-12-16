@@ -196,6 +196,9 @@ func _ready() -> void:
 	_service.room_placed.connect(_on_room_changed_placed)
 	_service.room_removed.connect(_on_room_changed_removed)
 	_tools = ToolController.new(_map, _catalog, _construction, _service, _furniture_service, _furniture_registry)
+	var cursor_skin := CursorSkin.new()
+	add_child(cursor_skin)
+	cursor_skin.bind(_tools)
 	_room_service = RoomService.new(_map, _catalog, room_catalog, _registry, _wallet, _furniture_registry,
 		_furniture_service, _board, EconomyConfig.load_file().refund_rate, EconomyConfig.load_file().unfinished_refund_rate)
 	_room_service.worker_cells_source = Callable(_staff, "worker_cells")
