@@ -1,0 +1,37 @@
+{
+  "_doc": "Crew unit models (staff view). target_height = metres every unit is scaled to (from its idle bounding box). walk_swap_seconds = walk_a/walk_b swap period for static poses. move_hold_seconds = how long a unit keeps its walk pose after its last movement. turn_rate = facing smoothing (1/s). default_role = used when a worker role has no entry. roles.<id>: rig = animated GLB with an AnimationPlayer (preferred), clips = pose key -> clip name; poses = pose key -> static GLB (fallback / no rig); y_offset = metres lifted; facing_deg = yaw correction so the model's front points along its movement.",
+  "target_height": 1.7,
+  "walk_swap_seconds": 0.25,
+  "move_hold_seconds": 0.25,
+  "turn_rate": 12.0,
+  "default_role": "runner",
+  "roles": {
+    "runner": {
+      "rig": "res://assets/models/crew/runner.glb",
+      "clips": { "idle": "idle", "walk": "walk", "work": "dig", "sleep": "sleep", "build": "build", "carry": "carry", "downed": "downed" },
+      "poses": {
+        "idle": "res://assets/models/units/crew/runner_idle.glb",
+        "walk_a": "res://assets/models/units/crew/runner_walk_a.glb",
+        "walk_b": "res://assets/models/units/crew/runner_walk_b.glb",
+        "work": "res://assets/models/units/crew/runner_work.glb",
+        "carry": "res://assets/models/units/crew/runner_carry.glb",
+        "downed": "res://assets/models/units/crew/runner_downed.glb"
+      },
+      "y_offset": 0.0,
+      "facing_deg": 0.0
+    },
+    "lookout": {
+      "poses": {
+        "idle": "res://assets/models/units/crew/lookout_idle.glb",
+        "walk_a": "res://assets/models/units/crew/lookout_walk_a.glb",
+        "walk_b": "res://assets/models/units/crew/lookout_walk_b.glb",
+        "work": "res://assets/models/units/crew/lookout_strike.glb",
+        "carry": "res://assets/models/units/crew/lookout_carry.glb",
+        "downed": "res://assets/models/units/crew/lookout_downed.glb",
+        "bind": "res://assets/models/units/crew/lookout_bind.glb"
+      },
+      "y_offset": 0.0,
+      "facing_deg": 0.0
+    }
+  }
+}
