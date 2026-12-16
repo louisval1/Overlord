@@ -11,6 +11,9 @@ const STEP_REFRESH_SECONDS := 0.25
 var _clock: SimClock
 var _banner: Control
 var _steps_panel: PanelContainer
+var _steps_done: bool = false
+## Optional Callable() -> bool: true while a big panel is open on the left, so the checklist steps aside.
+var covered_by: Callable
 var _step_labels: Array[Label] = []
 var _step_tests: Array[Callable] = []
 var _step_texts: Array[String] = []
@@ -70,11 +73,18 @@ func refresh_steps() -> void:
 		_step_labels[i].text = ("[x] " if ok else "[ ] ") + _step_texts[i]
 		_step_labels[i].add_theme_color_override("font_color", UiPalette.TEAL if ok else UiPalette.TEXT)
 		done += 1 if ok else 0
-	_steps_panel.visible = done < _step_labels.size()
+	_steps_done = done >= _step_labels.size()
+	_sync_steps()
+
+
+func _sync_steps() -> void:
+	var covered: bool = covered_by.is_valid() and bool(covered_by.call())
+	_steps_panel.visible = not _steps_done and not covered
 
 
 func _process(delta: float) -> void:
-	if not _steps_panel.visible:
+	_sync_steps()
+	if _steps_done:
 		return
 	_since_refresh += delta
 	if _since_refresh >= STEP_REFRESH_SECONDS:

@@ -360,6 +360,15 @@ func _place(id: int, delta: float) -> void:
 		if not data["have_yaw"] or delta < 0.0:
 			data["have_yaw"] = true
 			data["shown_yaw"] = data["yaw"]
+	if not moved: # standing at work: turn toward what is being worked on
+		var work_cell: Vector2i = _staff.work_target_of(id)
+		if work_cell != GridMath.INVALID_CELL:
+			var to_target := Vector3(work_cell.x + 0.5 - unit.position.x, 0.0, work_cell.y + 0.5 - unit.position.z)
+			if to_target.length() > 0.3:
+				data["yaw"] = atan2(to_target.x, to_target.z)
+				if not data["have_yaw"]:
+					data["have_yaw"] = true
+					data["shown_yaw"] = data["yaw"]
 	var model: Node3D = unit.get_node_or_null("Model") as Node3D
 	if model == null:
 		var capsule: MeshInstance3D = unit.get_node("Capsule")

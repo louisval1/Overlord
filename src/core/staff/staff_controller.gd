@@ -302,6 +302,16 @@ func visible_cell_of(worker_id: int) -> Vector2i:
 	return Vector2i(floori(centre.x), floori(centre.y))
 
 
+## Cell of the job a WORKING worker is busy with (INVALID_CELL when not working or no job).
+## The view turns the model to face it.
+func work_target_of(worker_id: int) -> Vector2i:
+	var member: StaffMember = _member(worker_id)
+	if member == null or member.state != StaffMember.WORKING or member.job_id == StaffMember.NO_JOB:
+		return GridMath.INVALID_CELL
+	var job: Job = _board.get_job(member.job_id)
+	return job.cell if job != null else GridMath.INVALID_CELL
+
+
 ## What the info panel shows about a worker (null if unknown).
 func worker_info(worker_id: int) -> WorkerInfo:
 	var member: StaffMember = _member(worker_id)

@@ -24,6 +24,7 @@ var _roster_title: Label
 var _tab_buttons: Dictionary = {}
 var _toggle_button: Button
 var _last_cap: int = -1
+var _last_lift: float = -1.0
 var _roster_signature: String = ""
 var _training: TrainingService
 var _reason_labels: Dictionary = {} # candidate id -> Label
@@ -140,12 +141,30 @@ func roster_lines() -> PackedStringArray:
 ## control does not follow parent resizes), lifted above the toolbar.
 func _place() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
-	offset_top -= _size("bottom_offset")
-	offset_bottom -= _size("bottom_offset")
+	var lift: float = _size("bottom_offset")
+	var top: float = _toolbar_top()
+	if top > 0.0: # sit just above the toolbar, however many rows it wraps into
+		lift = maxf(get_viewport_rect().size.y - top + _size("separation"), 0.0)
+	_last_lift = lift
+	offset_top -= lift
+	offset_bottom -= lift
+
+
+## Top edge (screen y) of the toolbar panel that holds the toggle button, or -1.
+func _toolbar_top() -> float:
+	var node: Node = _toggle_button.get_parent() if _toggle_button != null else null
+	while node != null:
+		if node is PanelContainer:
+			return (node as Control).get_global_rect().position.y
+		node = node.get_parent()
+	return -1.0
 
 
 func _process(_delta: float) -> void:
 	if visible:
+		var top: float = _toolbar_top()
+		if top > 0.0 and absf(get_viewport_rect().size.y - top + _size("separation") - _last_lift) > 1.0:
+			_place()
 		if _roster.cap() != _last_cap: # Table grew or completed: Hire reasons change
 			_refresh_recruitment()
 		_refresh_roster()
@@ -249,7 +268,7 @@ func _refresh_jobs() -> void:
 func _refresh_roster() -> void:
 	_last_cap = _roster.cap()
 	var rows: Array[Dictionary] = StaffPanelModel.roster_rows(_roster, _texts, _staff_config.loyalty_warn_below)
-	_roster_title.text = _text("roster_title") % [_roster.count(), _roster.cap()]
+	_roster_title.text = _text("roster_title") % _roster.count()
 	var lines := PackedStringArray()
 	for row: Dictionary in rows:
 		lines.append(row["text"])
@@ -308,6 +327,7 @@ func _add_training_controls(line: HBoxContainer, member_id: int, member_name: St
 		b.name = "Train_%d_%s" % [member_id, role]
 		b.disabled = not bool(q["ok"])
 		if b.disabled:
+			b.text += "  (needs a finished %s or a Guard post)" % String(_staff_config.training_of(role).get("room", "job room")).replace("_", " ")
 			b.tooltip_text = "Needs a finished %s or a Guard post" % String(_staff_config.training_of(role).get("room", "job room")).replace("_", " ")
 		b.pressed.connect(func() -> void: _training.start(member_id, role))
 		line.add_child(b)
