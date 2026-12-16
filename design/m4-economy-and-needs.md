@@ -87,6 +87,8 @@ Start 50, clamp 0-100. At each day change, after wages:
   no effect yet (Suspicion is M6) and is not shown to the player except in the debug
   info line.
 
+*Update 2026-12-16: failing to find a bed or a meal now costs extra Loyalty; see `gate-tuning.md` section F.*
+
 ## 8. Day-change order
 
 1 wages, 2 Loyalty, 3 informer check, 4 candidate refresh (M3). Hourly: oil. Every tick:
