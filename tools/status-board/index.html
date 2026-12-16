@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overlord status board</title>
+<style>
+:root{--bg:#14110f;--card:#211b17;--line:#3a2f27;--ink:#eadfcf;--mut:#9a8b78;--gold:#d9a441;--grn:#6fae6a;--red:#d0634f;--blu:#6f9bc8;--pur:#a98bd0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Georgia,serif;padding:18px 22px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:baseline}h1{margin:0;color:var(--gold);font-size:24px;letter-spacing:.04em}
+.sum{color:var(--mut);font-size:14px}.sum b{color:var(--ink)}
+h2{color:var(--gold);font-size:14px;text-transform:uppercase;letter-spacing:.1em;border-bottom:1px solid var(--line);padding-bottom:5px;margin:24px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;gap:10px;min-height:92px}
+.card.working{border-color:var(--grn);box-shadow:0 0 12px #6fae6a33}.card.waiting{border-color:var(--red);box-shadow:0 0 14px #d0634f55}
+.card.thinking{border-color:var(--pur)}.card.done{border-color:var(--blu)}.card.idle{opacity:.55}
+.av{width:56px;height:64px;flex:none}.av svg{width:100%;height:100%;overflow:visible}
+.working .av svg{animation:bob .5s ease-in-out infinite alternate}.waiting .av svg{animation:shake .7s infinite}.thinking .av svg{animation:bob 1.4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-4px)}}@keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.nm{font-weight:bold;font-size:14px;word-break:break-word}.st{font-size:11px;text-transform:uppercase;letter-spacing:.07em;margin:2px 0}
+.working .st{color:var(--grn)}.waiting .st{color:var(--red)}.thinking .st{color:var(--pur)}.done .st{color:var(--blu)}.idle .st{color:var(--mut)}
+.doing{color:var(--mut);font-size:13px;overflow-wrap:anywhere}.meta{color:var(--mut);font-size:12px;margin-top:3px}
+.bar{height:5px;background:#0e0b09;border-radius:3px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);transition:width .6s}
+.pills{display:flex;flex-wrap:wrap;gap:6px}.pill{padding:2px 9px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12px;color:var(--mut)}
+.empty{color:var(--mut);padding:8px 0}.demo{background:var(--gold);color:#000;padding:2px 8px;border-radius:4px;font-size:12px}
+details summary{cursor:pointer;color:var(--mut)}
+</style></head><body>
+<header><h1>⚔ Overlord status board</h1><span id="demo"></span><span class="sum" id="sum"></span></header>
+<h2>Active now</h2><div class="grid" id="active"></div><div class="empty" id="none" hidden>Nobody is working right now. Start a Claude Code session on this PC and they will appear.</div>
+<h2>Art queue (Codex, “Jarvis”)</h2><div class="grid" id="codex"></div>
+<h2>Resting</h2><details><summary id="restN"></summary><div class="pills" id="rest" style="margin-top:8px"></div></details>
+<script>
+const DEPT={'creative-director':['#d9a441','👑'],'technical-director':['#d9a441','⚙'],'producer':['#d9a441','📋'],'art-director':['#c76fa3','🎨'],'technical-artist':['#c76fa3','🖌'],'ux-designer':['#c76fa3','🧭'],'audio-director':['#c76fa3','🎵'],'sound-designer':['#c76fa3','🔊'],'qa-lead':['#6fae6a','🔍'],'qa-tester':['#6fae6a','🐞'],'writer':['#a98bd0','✒'],'narrative-director':['#a98bd0','📖'],'world-builder':['#a98bd0','🗺'],'main':['#e8dcc8','🗝']};
+function dept(n){if(DEPT[n])return DEPT[n];
+ if(/programmer|specialist|engineer|devops|tools/.test(n))return['#6f9bc8','⌨'];
+ if(/designer|level/.test(n))return['#d0834f','✎'];return['#8a7d6c','•']}
+function avatar(n,s){const[c,g]=dept(n);const eye=s==='idle'?'#555':'#ffe9a8';
+ return `<svg viewBox="0 0 56 64"><path d="M28 6c-11 0-17 9-17 20 0 7 2 12 2 16l-5 16h40l-5-16c0-4 2-9 2-16C45 15 39 6 28 6z" fill="${c}" stroke="#0008" stroke-width="2"/><ellipse cx="28" cy="27" rx="10" ry="11" fill="#17110d"/><circle cx="23.5" cy="27" r="2.3" fill="${eye}"/><circle cx="32.5" cy="27" r="2.3" fill="${eye}"/><text x="28" y="56" font-size="15" text-anchor="middle">${g}</text>${s==='waiting'?'<text x="46" y="10" font-size="20" fill="#d0634f" font-weight="bold">!</text>':''}${s==='thinking'?'<text x="40" y="10" font-size="16" fill="#a98bd0">…</text>':''}${s==='done'?'<text x="42" y="12" font-size="18" fill="#6f9bc8">✓</text>':''}</svg>`}
+const fmt=s=>s==null?'':s<60?s+'s':Math.floor(s/60)+'m '+(s%60)+'s';
+const LABEL={working:'working',waiting:'needs you',thinking:'thinking',done:'just finished',idle:'resting'};
+function card(a){const nm=a.kind==='main'?'Main session':a.name;
+ const bar=a.state==='working'||a.state==='thinking'?`<div class="bar"><i style="width:${Math.min(100,a.tools*4)}%"></i></div>`:'';
+ return `<div class="card ${a.state}"><div class="av">${avatar(a.name,a.state)}</div><div><div class="nm">${nm}</div><div class="st">${LABEL[a.state]}</div><div class="doing">${a.doing||''}</div><div class="meta">${a.elapsed!=null?fmt(a.elapsed)+' · ':''}${a.tools?a.tools+' actions':''}</div>${bar}</div></div>`}
+async function tick(){try{const r=await fetch('/api/state',{cache:'no-store'});const s=await r.json();
+ const act=s.entities.filter(a=>a.state!=='idle'),rest=s.entities.filter(a=>a.state==='idle'&&a.kind==='agent');
+ document.getElementById('active').innerHTML=act.map(card).join('');document.getElementById('none').hidden=act.length>0;
+ const n=k=>act.filter(a=>a.state===k).length;
+ document.getElementById('sum').innerHTML=`<b>${n('working')}</b> working · <b>${n('waiting')}</b> need you · <b>${n('thinking')}</b> thinking · <b>${n('done')}</b> just finished`+(s.feed?'':' · no activity feed yet (hooks start after Claude Code restarts)');
+ document.getElementById('demo').innerHTML=s.demo?'<span class="demo">DEMO DATA</span>':'';
+ const c=s.codex,tot=(c.approved||0)+(c.requested||0)+(c['in progress']||0)+(c.delivered||0);
+ document.getElementById('codex').innerHTML=`<div class="card ${(c.requested||c['in progress'])?'working':'done'}"><div class="av">${avatar('art-director',(c.requested||c['in progress'])?'working':'done')}</div><div><div class="nm">Jarvis (Codex)</div><div class="st">${(c.requested||0)+(c['in progress']||0)} open</div><div class="doing">${c.approved||0} approved · ${c.delivered||0} awaiting review</div><div class="bar"><i style="width:${tot?Math.round(100*(c.approved||0)/tot):0}%"></i></div></div></div>`;
+ document.getElementById('restN').textContent=rest.length+' studio agents on call';
+ document.getElementById('rest').innerHTML=rest.map(a=>`<span class="pill">${a.name}</span>`).join('')}catch(e){}}
+tick();setInterval(tick,2000);
+</script></body></html>

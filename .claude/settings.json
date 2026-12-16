@@ -191,6 +191,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo `# <#` >/dev/null; bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/status-event.sh\"; exit $? #> ; exit 0",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PreToolUse": [
@@ -233,6 +243,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo `# <#` >/dev/null; bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/status-event.sh\"; exit $? #> ; exit 0",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -262,6 +282,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo `# <#` >/dev/null; bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/status-event.sh\"; exit $? #> ; exit 0",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PreCompact": [
@@ -287,6 +317,16 @@
             "async": true
           }
         ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo `# <#` >/dev/null; bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/status-event.sh\"; exit $? #> ; exit 0",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "SubagentStart": [
@@ -296,6 +336,16 @@
           {
             "type": "command",
             "command": "echo `# <#` >/dev/null; bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/log-agent.sh\"; exit $? #> ; exit 0",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo `# <#` >/dev/null; bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/status-event.sh\"; exit $? #> ; exit 0",
             "timeout": 5
           }
         ]
@@ -314,6 +364,16 @@
             "type": "command",
             "command": "echo `# <#` >/dev/null; bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-agent-artifact.sh\"; exit $? #> ; exit 0",
             "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo `# <#` >/dev/null; bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/status-event.sh\"; exit $? #> ; exit 0",
+            "timeout": 5
           }
         ]
       }
