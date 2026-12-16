@@ -3,7 +3,7 @@ extends SceneTree
 ## assets/data/furniture.json to assets/ui/furniture_thumbs/<piece_id>.png.
 ## Needs a rendering driver (not --headless):
 ##   xvfb-run -a godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 -s tools/render_furniture_thumbs.gd
-## Placeholder art: AR-049 asks for hand-made icons to replace these renders.
+## Placeholder art: AR-051 asks for hand-made icons to replace these renders.
 
 const OUT_DIR := "res://assets/ui/furniture_thumbs"
 const SIZE := 128
