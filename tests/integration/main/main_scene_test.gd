@@ -42,7 +42,7 @@ func test_click_on_hud_panel_does_not_select_tile_behind_it() -> void:
 	await runner.simulate_frames(5)
 	var main: Node = runner.scene()
 	var hud: Hud = main.get_node("Hud")
-	var panel: Control = hud.get_node("Root/InfoPanel")
+	var panel: Control = hud.get_node("Root/RightDock/InfoPanel")
 	var inside: Vector2 = panel.get_global_rect().get_center()
 	_push_click(main.get_viewport(), inside, MOUSE_BUTTON_LEFT)
 	await runner.simulate_frames(2)

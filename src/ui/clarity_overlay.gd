@@ -11,6 +11,7 @@ const STEP_REFRESH_SECONDS := 0.25
 var _clock: SimClock
 var _banner: Control
 var _steps_panel: PanelContainer
+var _header: HBoxContainer # the ? button and the First steps list, docked top-left by the HUD
 var _steps_done: bool = false
 ## Optional Callable() -> bool: true while a big panel is open on the left, so the checklist steps aside.
 var covered_by: Callable
@@ -31,6 +32,11 @@ func setup(values: Dictionary, clock: SimClock, step_tests: Array[Callable]) -> 
 	_clock = clock
 	_step_tests = step_tests
 	var texts: Dictionary = values.get("texts", {})
+	_header = HBoxContainer.new()
+	_header.name = "Header"
+	_header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_header.add_theme_constant_override("separation", 8)
+	add_child(_header)
 	_build_banner(String(texts.get("paused_banner", "PAUSED  (Space to resume)")))
 	_build_steps(values.get("first_steps", []), String(texts.get("first_steps_title", "First steps")))
 	_build_help(texts, values.get("status_icons", {}).get("states", {}), values.get("legend", {}))
@@ -129,12 +135,14 @@ func _build_banner(text: String) -> void:
 	add_child(_banner)
 
 
+## The ? button and First steps list in one row; dock it with Hud.dock_left (it is a child of this overlay until then).
+func header() -> Control:
+	return _header
+
+
 func _build_steps(steps: Variant, title: String) -> void:
 	_steps_panel = PanelContainer.new()
 	_steps_panel.name = "FirstSteps"
-	_steps_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_steps_panel.offset_left = 52.0 # right of the "?" button
-	_steps_panel.offset_top = 56.0
 	_steps_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_steps_panel.add_theme_stylebox_override("panel", _style(UiPalette.NAVY, UiPalette.AMBER))
 	var column := VBoxContainer.new()
@@ -150,7 +158,7 @@ func _build_steps(steps: Variant, title: String) -> void:
 		_step_texts.append(String(entry))
 		_step_labels.append(label)
 		column.add_child(label)
-	add_child(_steps_panel)
+	_header.add_child(_steps_panel)
 
 
 func _build_help(texts: Dictionary, states: Dictionary, legend: Dictionary) -> void:
@@ -159,12 +167,11 @@ func _build_help(texts: Dictionary, states: Dictionary, legend: Dictionary) -> v
 	_help_button.text = "?"
 	_help_button.tooltip_text = "Controls and icon legend (/)"
 	_help_button.focus_mode = Control.FOCUS_NONE
-	_help_button.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_help_button.offset_left = 12.0
-	_help_button.offset_top = 56.0
 	_help_button.custom_minimum_size = Vector2(32, 32)
 	_help_button.pressed.connect(toggle_help)
-	add_child(_help_button)
+	_help_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_header.add_child(_help_button)
+	_header.move_child(_help_button, 0)
 	_help = PanelContainer.new()
 	_help.name = "HelpPanel"
 	_help.set_anchors_preset(Control.PRESET_CENTER)

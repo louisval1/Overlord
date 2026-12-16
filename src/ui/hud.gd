@@ -23,6 +23,10 @@ var _speed_buttons: Array[Button] = []
 var _speed_row: HBoxContainer
 var _tab_rows: Dictionary = {} # tab id -> HBoxContainer of that tab's buttons
 var _tab_buttons: Dictionary = {}
+var _room_scroll: ScrollContainer # the Zones list scrolls when the window is too short for it
+var _room_list: VBoxContainer
+var _left_dock: VBoxContainer # stacked top-left panels (steps, zones): they flow, so cannot overlap
+var _right_dock: VBoxContainer # stacked top-right panels (info, barrier palette, door panel)
 var _tab: StringName = &"build"
 var _room_picker: Control # the Zones list; shown only on the Rooms tab
 var _zone_row: HBoxContainer # Resize and Delete zone: shown only while a zone is selected
@@ -78,13 +82,60 @@ func setup(values: Dictionary) -> void:
 	_root = root
 	add_child(root)
 	root.add_child(_build_top_bar())
-	root.add_child(_build_info_panel())
+	_left_dock = _make_dock("LeftDock", Control.PRESET_TOP_LEFT, 12.0, 56.0)
+	_right_dock = _make_dock("RightDock", Control.PRESET_TOP_RIGHT, -12.0, 52.0)
+	_right_dock.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	root.add_child(_left_dock)
+	root.add_child(_right_dock)
+	dock_right(_build_info_panel())
 	root.add_child(_build_toolbar())
 	_status_timer = Timer.new()
 	_status_timer.one_shot = true
 	_status_timer.timeout.connect(_on_status_timeout)
 	add_child(_status_timer)
 	clear_selection()
+
+
+## Width reserved for the right dock (panels, the event feed sits just left of it).
+const RIGHT_DOCK_WIDTH := 332.0
+
+
+func _make_dock(dock_name: String, preset: Control.LayoutPreset, left_or_right: float, top: float) -> VBoxContainer:
+	var dock := VBoxContainer.new()
+	dock.name = dock_name
+	dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dock.add_theme_constant_override("separation", 6)
+	dock.set_anchors_preset(preset)
+	if preset == Control.PRESET_TOP_LEFT:
+		dock.offset_left = left_or_right
+	else:
+		dock.offset_right = left_or_right
+	dock.offset_top = top
+	return dock
+
+
+## Hides or shows the whole top-left stack (a wide centre panel such as Staff takes the room).
+func set_left_dock_visible(shown: bool) -> void:
+	_left_dock.visible = shown
+
+
+## Puts a panel in the top-left stack (index -1 = after the others). Hidden panels take no room.
+func dock_left(control: Control, index: int = -1) -> void:
+	_dock(_left_dock, control, index)
+
+
+## Puts a panel in the top-right stack (index -1 = after the others).
+func dock_right(control: Control, index: int = -1) -> void:
+	_dock(_right_dock, control, index)
+	control.size_flags_horizontal = Control.SIZE_SHRINK_END
+
+
+func _dock(dock: VBoxContainer, control: Control, index: int) -> void:
+	if control.get_parent() != null:
+		control.get_parent().remove_child(control)
+	dock.add_child(control)
+	if index >= 0:
+		dock.move_child(control, index)
 
 
 ## Shows the sim clock as "Day N HH:MM" and builds the speed buttons
@@ -191,8 +242,8 @@ func bind_construction(service: ConstructionService) -> void:
 	_service = service
 	var catalog: RoomCatalog = service.room_catalog()
 	_room_picker = _build_room_picker(catalog)
-	_room_picker.visible = _tab == &"rooms"
-	_root.add_child(_room_picker)
+	_sync_room_picker()
+	dock_left(_room_picker)
 	_tools.place_preview.connect(_on_place_preview)
 	_tools.drag_ended.connect(_on_drag_ended)
 	_tools.action_failed.connect(show_status)
@@ -238,7 +289,32 @@ func _refresh_palette() -> void:
 
 
 ## Shows, retargets or hides the palette from the tool and the selected zone.
+## The Zones list shows on the Rooms tab, except while the furniture palette is open (it takes its place).
+## Keeps the Zones list above the toolbar: it takes the height that is free and scrolls beyond it.
+func _fit_room_scroll() -> void:
+	if _room_scroll == null or not _room_picker.visible:
+		return
+	var area: Control = find_child("ToolbarArea", true, false)
+	if area == null:
+		return
+	var content: Vector2 = _room_list.get_combined_minimum_size()
+	var free: float = area.get_global_rect().position.y - _room_scroll.get_global_rect().position.y - 14.0
+	_room_scroll.custom_minimum_size = Vector2(content.x + 14.0, clampf(minf(content.y, free), 60.0, content.y))
+
+
+func _process(_delta: float) -> void:
+	_fit_room_scroll()
+
+
+func _sync_room_picker() -> void:
+	if _room_picker == null:
+		return
+	var furnishing: bool = _tools != null and _tools.current_tool() == ToolController.Tool.FURNITURE
+	_room_picker.visible = _tab == &"rooms" and not furnishing
+
+
 func _sync_palette() -> void:
+	_sync_room_picker()
 	_sync_prisoner_screen()
 	_sync_zone_buttons()
 	if _palette_panel == null or _tools == null:
@@ -257,8 +333,13 @@ func _sync_palette() -> void:
 ## Adds a button to the bottom toolbar and returns it (for panels opened from the toolbar).
 ## `group` is a tab id (build, rooms, defence, crew), `zone` (Resize and Delete zone, shown
 ## only while a zone is selected) or `extras` (always shown). Call after setup().
-func add_toolbar_button(button_name: String, text: String, group: StringName = &"extras") -> Button:
+func add_toolbar_button(button_name: String, text: String, group: StringName = &"extras", icon: Texture2D = null) -> Button:
 	var button := Button.new()
+	if icon != null:
+		button.icon = icon
+		button.expand_icon = false
+		button.add_theme_constant_override("icon_max_width", 28)
+		button.custom_minimum_size = Vector2(0, 36)
 	button.name = button_name
 	button.text = text
 	button.focus_mode = Control.FOCUS_NONE
@@ -269,6 +350,7 @@ func add_toolbar_button(button_name: String, text: String, group: StringName = &
 	elif _tab_rows.has(group):
 		row = _tab_rows[group]
 	row.add_child(button)
+	style_button(button, false)
 	return button
 
 
@@ -447,6 +529,7 @@ func _build_room_picker(catalog: RoomCatalog) -> Control:
 	panel.add_theme_stylebox_override("panel", _panel_style(UiPalette.NAVY, UiPalette.TEAL))
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 1)
 	panel.add_child(column)
 	var title := _label(_text("zones_header") if _texts.has("zones_header") else "Zones", UiPalette.AMBER)
 	title.add_theme_font_size_override("font_size", 18)
@@ -455,6 +538,17 @@ func _build_room_picker(catalog: RoomCatalog) -> Control:
 		var hint := _label(_text("zones_hint"), UiPalette.TEXT_DIM)
 		hint.name = "ZonesHint"
 		column.add_child(hint)
+	_room_scroll = ScrollContainer.new()
+	_room_scroll.name = "ZoneScroll"
+	_room_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_room_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_room_scroll)
+	_room_list = VBoxContainer.new()
+	_room_list.name = "ZoneList"
+	_room_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_room_list.add_theme_constant_override("separation", 1)
+	_room_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_room_scroll.add_child(_room_list)
 	for id: StringName in catalog.type_ids():
 		var min_size: Vector2i = catalog.min_size(id)
 		var text: String = _text("room_list_cost_coin") % [catalog.display_name(id), min_size.x, min_size.y, catalog.cost_per_tile(id)]
@@ -474,7 +568,7 @@ func _build_room_picker(catalog: RoomCatalog) -> Control:
 			button.tooltip_text = "Unlocks at tier %d" % catalog.tier_of(id)
 			button.add_theme_color_override("font_disabled_color", UiPalette.TEXT_DIM)
 		_room_buttons[id] = button
-		column.add_child(button)
+		_room_list.add_child(button)
 	return panel
 
 
@@ -529,6 +623,7 @@ func _build_toolbar() -> Control:
 		tab_button.pressed.connect(show_tab.bind(tab))
 		tab_row.add_child(tab_button)
 		_tab_buttons[tab] = tab_button
+		style_button(tab_button, false)
 	var content := HBoxContainer.new()
 	content.name = "ToolRow"
 	content.add_theme_constant_override("separation", 8)
@@ -573,13 +668,11 @@ func show_tab(tab: StringName) -> void:
 	if not _tab_rows.has(tab):
 		return
 	_tab = tab
-	if _room_picker != null:
-		_room_picker.visible = tab == &"rooms"
+	_sync_room_picker()
 	for id: StringName in _tab_rows:
 		(_tab_rows[id] as Control).visible = id == tab
 		var b: Button = _tab_buttons[id]
-		b.add_theme_stylebox_override("normal", _button_style(id == tab))
-		b.add_theme_color_override("font_color", UiPalette.CHARCOAL if id == tab else UiPalette.TEXT)
+		style_button(b, id == tab)
 
 
 ## The tab showing now (for tests).
@@ -656,6 +749,23 @@ func _apply_icon(button: Button, icon_name: String) -> void:
 func _on_tool_button(tool: ToolController.Tool) -> void:
 	if _tools != null:
 		_tools.set_tool(tool)
+
+
+## Frames a toolbar button in every state and reserves its full text width, so a selected
+## (amber) button can never be narrower than its label.
+func style_button(button: Button, active: bool) -> void:
+	for state: String in ["normal", "hover", "pressed"]:
+		button.add_theme_stylebox_override(state, _button_style(active or state == "pressed"))
+	var colour: Color = UiPalette.CHARCOAL if active else UiPalette.TEXT
+	button.add_theme_color_override("font_color", colour)
+	button.add_theme_color_override("font_hover_color", colour)
+	button.add_theme_color_override("font_pressed_color", UiPalette.CHARCOAL)
+	var font: Font = button.get_theme_font("font")
+	var size: int = button.get_theme_font_size("font_size")
+	var width: float = font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 2.0 * 8.0 + 2.0
+	if button.icon != null:
+		width += float(button.get_theme_constant("icon_max_width") if button.get_theme_constant("icon_max_width") > 0 else button.icon.get_width()) + 4.0
+	button.custom_minimum_size.x = ceilf(width)
 
 
 func _button_style(active: bool) -> StyleBoxFlat:

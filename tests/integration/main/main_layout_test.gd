@@ -1,0 +1,71 @@
+extends GdUnitTestSuite
+## Integration: HUD panels never overlap each other or the toolbar, and no button is
+## narrower than its text, at the default window and at a small one.
+
+const MAIN_SCENE := "res://src/main.tscn"
+const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1024, 600)]
+
+var _original_window_size := Vector2i.ZERO
+
+
+func before_test() -> void:
+	_original_window_size = get_tree().root.size
+
+
+func after_test() -> void:
+	get_tree().root.size = _original_window_size
+
+
+func test_panels_do_not_overlap_and_no_button_is_clipped() -> void:
+	for size: Vector2i in SIZES:
+		get_tree().root.size = size
+		var runner := scene_runner(MAIN_SCENE)
+		await runner.simulate_frames(5)
+		var main: Node = runner.scene()
+		main._hud.show_tab(&"rooms")
+		await runner.simulate_frames(5)
+		_assert_clean(main, size) # Zones list and First steps, no Staff panel
+		main.debug_staff_panel().toggle()
+		await runner.simulate_frames(5)
+		_assert_clean(main, size) # Staff panel open: the left stack steps aside
+		runner.scene().queue_free()
+		await await_idle_frame()
+
+
+func _assert_clean(main: Node, size: Vector2i) -> void:
+	var rects: Dictionary = _visible_panel_rects(main)
+	var names: Array = rects.keys()
+	for i: int in names.size():
+		for j: int in range(i + 1, names.size()):
+			var a: Rect2 = rects[names[i]]
+			var b: Rect2 = rects[names[j]]
+			assert_bool(a.intersects(b)).override_failure_message(
+				"%s overlaps %s at %s: %s vs %s" % [names[i], names[j], size, a, b]).is_false()
+	for button: Button in _all_buttons(main._hud):
+		if not button.is_visible_in_tree() or button.text == "":
+			continue
+		assert_bool(button.size.x + 0.5 >= button.get_minimum_size().x).override_failure_message(
+			"Button '%s' is narrower than its text at %s" % [button.text, size]).is_true()
+
+
+func _visible_panel_rects(main: Node) -> Dictionary:
+	var out: Dictionary = {}
+	var hud: Node = main._hud
+	for path: String in ["Root/LeftDock", "Root/RightDock"]:
+		var dock: Control = hud.get_node(path)
+		for child: Node in dock.get_children():
+			if child is Control and (child as Control).is_visible_in_tree():
+				out["%s/%s" % [dock.name, child.name]] = (child as Control).get_global_rect()
+	var toolbar: Control = hud.find_child("Toolbar", true, false)
+	out["Toolbar"] = toolbar.get_global_rect()
+	var staff: Control = main.debug_staff_panel()
+	if staff.is_visible_in_tree():
+		out["StaffPanel"] = staff.get_global_rect()
+	return out
+
+
+func _all_buttons(node: Node) -> Array[Button]:
+	var found: Array[Button] = []
+	for n: Node in node.find_children("*", "Button", true, false):
+		found.append(n as Button)
+	return found

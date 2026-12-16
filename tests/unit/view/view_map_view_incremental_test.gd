@@ -14,7 +14,7 @@ func test_changing_one_cell_updates_only_old_and_new_layers() -> void:
 	var view := _view(map)
 	var soft_before: int = view.layer_instance_count(&"soft_rock")
 	var floor_before: int = view.layer_instance_count(&"floor")
-	var bedrock_node: MultiMeshInstance3D = view.layer_node(&"bedrock")
+	var bedrock_node: Node3D = view.layer_node(&"bedrock")
 	var bedrock_count: int = view.layer_instance_count(&"bedrock")
 	map.set_kind(Vector2i(0, 1), &"floor")
 	assert_int(view.layer_instance_count(&"soft_rock")).is_equal(soft_before - 1)
