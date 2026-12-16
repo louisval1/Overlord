@@ -59,7 +59,7 @@ don't need a request; requests are for art that replaces them.
 | AR-072 | Menu, loading, briefing and ending screens | polish | approved (delivered) |
 | AR-073 | Lair dressing props and entrance pieces | polish | approved (delivered) |
 | AR-074 | Research project, trait and background icons | M5 | requested |
-| AR-075 | Map overlays, combat status icons and tutorial callouts | M4.5 polish | requested |
+| AR-075 | Map overlays, combat status icons and tutorial callouts | M4.5 polish | approved (delivered) |
 | AR-076 | Event and choice card illustrations | M6 to M7 | requested |
 | AR-077 | Named story figures: portraits and models | M6 to M7 | requested |
 
