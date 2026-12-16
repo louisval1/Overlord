@@ -62,7 +62,7 @@ don't need a request; requests are for art that replaces them.
 | AR-075 | Map overlays, combat status icons and tutorial callouts | M4.5 polish | approved (delivered) |
 | AR-076 | Event and choice card illustrations | M6 to M7 | approved (delivered) |
 | AR-077 | Named story figures: portraits and models | M6 to M7 | approved (delivered) |
-| AR-078 | Depth bands: rock and floor per layer, finds and hazard markers | M5 to M6 | requested |
+| AR-078 | Depth bands: rock and floor per layer, finds and hazard markers | M5 to M6 | approved (delivered) |
 | AR-079 | Counting House Vault finale set, great raid and Gilt Hands units | M9 | requested |
 | AR-080 | Guardian rooms: Kennel, Ossuary Niche, Flooded Trench | M6 | requested |
 
