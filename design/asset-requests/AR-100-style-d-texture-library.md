@@ -1,0 +1,14 @@
+# AR-100: Style D texture library
+
+- **Status:** requested
+- **Intended use:** Shared seamless painted PBR texture sets that every Style D model and UI frame reuses.
+- **Dimensions:** 1024 px square per map, tiling with no visible seam at 3x3
+- **Grid footprint:** n/a
+- **Perspective:** flat texture, lit neutrally (no baked shadows)
+- **Color palette:** design-bible §14 roles, muted and weathered; read design/art-direction-style-d.md first
+- **Transparency:** none
+- **File format:** .png sRGB (albedo), linear (normal, roughness)
+- **Deliver to:** `assets/textures/style_d/<material>_<variant>_<albedo|normal|rough>.png`
+- **Variants / states:** 2 variants each of: wet slate flagstone, dark rough rock, mossy mortar and brick, weathered timber, stained canvas and cloth, scuffed leather, tarnished iron and brass, moss and damp, wax drips
+- **References (original only):** design/art-style-d/style-d-in-game-mockup.png and style-d-detailed.png; damp catacomb stone, candle-lit
+- **Notes:** Style D wave 1, must land first: AR-101 to AR-104 reuse these.
