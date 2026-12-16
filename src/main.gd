@@ -40,6 +40,7 @@ var _jobs_config: JobsConfig
 var _staff: StaffController
 var _stations: StationService
 var _research: ResearchService
+var _floor_painter: FloorPainter
 var _research_panel: ResearchPanel
 var _staff_panel: StaffPanel
 var _furniture_catalog: FurnitureCatalog
@@ -172,6 +173,9 @@ func _ready() -> void:
 	_service.room_removal_hook = Callable(_furniture_service, "remove_room_furniture")
 	_stations = StationService.new(_board, _registry, room_catalog, economy_config, _wallet)
 	_staff.bind_stations(_stations)
+	_floor_painter = FloorPainter.new(FloorCatalog.load_file(), room_catalog, _registry, _wallet)
+	_staff.seeker().floor_painter = _floor_painter
+	_map_view.bind_floors(_floor_painter)
 	_research = ResearchService.load_file(room_catalog)
 	ResearchService.shared = _research
 	_stations.bind_research(_research)
@@ -225,6 +229,8 @@ func _ready() -> void:
 	_room_service.room_deleted.connect(func(room: PlacedRoom, _c: int, _s: int) -> void: _refresh_nav(room.rect))
 	_tools.bind_rooms(_room_service)
 	_hud.bind_tools(_tools, _construction.status_seconds)
+	_tools.bind_floors(_floor_painter)
+	_hud.bind_floors(_floor_painter)
 	_hud.bind_construction(_service)
 	_hud.bind_furniture_palette(FurniturePalette.new(furniture_catalog, _furniture_registry, _wallet))
 	_staff_panel = StaffPanel.new()
@@ -431,6 +437,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tools.set_tool(ToolController.Tool.FURNITURE)
 	elif event.is_action_pressed(&"rotate_piece"):
 		_tools.rotate_piece()
+	elif event.is_action_pressed(&"tool_floor"):
+		_tools.set_tool(ToolController.Tool.FLOOR)
 	elif event.is_action_pressed(&"tool_trap"):
 		_tools.set_tool(ToolController.Tool.TRAP)
 	elif event.is_action_pressed(&"tool_wall"):
@@ -842,7 +850,7 @@ func _wire_save_load() -> void:
 
 func _save_context() -> Dictionary:
 	return {"map": _map, "rooms": _registry, "furniture": _furniture_registry, "furniture_catalog": _furniture_catalog,
-		"barriers": _barriers, "research": _research, "wallet": _wallet, "clock": _clock, "roster": _roster_service.roster, "board": _board,
+		"barriers": _barriers, "research": _research, "floor_painter": _floor_painter, "wallet": _wallet, "clock": _clock, "roster": _roster_service.roster, "board": _board,
 		"jobs_config": _jobs_config, "tile_catalog": _catalog}
 
 
@@ -1484,6 +1492,15 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 				var last: PlacedRoom = placed[placed.size() - 1]
 				for _i: int in mini(int(arg.get_slice("=", 1)), last.total_tiles() - 1):
 					last.build_tile()
+		elif arg.begins_with("--evidence-floor="):
+			# floor_id,x1,y1,x2,y2: paints that rectangle through the Floor tool (zone must be complete)
+			var fp: PackedStringArray = arg.get_slice("=", 1).split(",")
+			if fp.size() >= 5:
+				_tools.select_floor(StringName(fp[0]))
+				_tools.press(Vector2i(int(fp[1]), int(fp[2])))
+				_tools.drag_to(Vector2i(int(fp[3]), int(fp[4])))
+				_tools.release(Vector2i(int(fp[3]), int(fp[4])))
+				_tools.set_tool(ToolController.Tool.SELECT)
 		elif arg == "--evidence-complete":
 			for done: PlacedRoom in _registry.rooms():
 				done.build_all()

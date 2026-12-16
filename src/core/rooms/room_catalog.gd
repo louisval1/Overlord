@@ -64,6 +64,19 @@ func is_unlocked(id: StringName) -> bool:
 	return bool(_def(id).get("unlocked", false))
 
 
+## The zone's default floor id (free), &"" when the type names none.
+func default_floor(id: StringName) -> StringName:
+	return StringName(String(_def(id).get("default_floor", "")))
+
+
+## Floor ids this zone type does not take.
+func blocked_floors(id: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for f: Variant in _def(id).get("blocked_floors", []):
+		out.append(StringName(String(f)))
+	return out
+
+
 ## Makes a zone type buildable (a finished research project).
 func set_unlocked(id: StringName) -> void:
 	if _types.has(id):

@@ -67,6 +67,7 @@ const TOOLBAR: Array = [
 	[ToolController.Tool.REMOVE, "Remove", "Del", true, &"global"],
 	[ToolController.Tool.PLACE_ROOM, "Place room", "T", true, &"rooms"],
 	[ToolController.Tool.FURNITURE, "Furniture", "F", true, &"rooms"],
+	[ToolController.Tool.FLOOR, "Floor", "O", true, &"build"],
 	[ToolController.Tool.WALL, "Wall", "B", true, &"defence"],
 	[ToolController.Tool.DOOR, "Door", "N", true, &"defence"],
 	[ToolController.Tool.TRAP, "Trap", "I", true, &"defence"],
@@ -252,6 +253,40 @@ func bind_tools(tools: ToolController, status_seconds: float) -> void:
 	_tools.tool_changed.connect(_on_tool_changed)
 	_tools.dug.connect(_on_dug)
 	_on_tool_changed(_tools.current_tool())
+
+
+var _floor_picker: OptionButton
+
+
+## Adds the floor choice (shown while the Floor tool is active) to the Zones tab.
+## Call after bind_tools().
+func bind_floors(painter: FloorPainter) -> void:
+	var catalog: FloorCatalog = painter.catalog()
+	_floor_picker = OptionButton.new()
+	_floor_picker.name = "FloorPicker"
+	_floor_picker.focus_mode = Control.FOCUS_ALL
+	_floor_picker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for id: StringName in catalog.ids():
+		var price: String = "%dc" % catalog.coin_per_tile(id)
+		if catalog.supplies_per_tile(id) > 0.0:
+			price += " %ss" % str(catalog.supplies_per_tile(id))
+		_floor_picker.add_item("%s (%s/tile)" % [catalog.display_name(id), price])
+		_floor_picker.set_item_metadata(_floor_picker.item_count - 1, id)
+	_floor_picker.item_selected.connect(func(index: int) -> void:
+		_tools.select_floor(_floor_picker.get_item_metadata(index)))
+	_floor_picker.visible = false
+	(_tab_rows[&"build"] as HBoxContainer).add_child(_floor_picker)
+	_tools.floor_painted.connect(show_status)
+	_tools.floor_chosen.connect(func(id: StringName) -> void:
+		for i: int in _floor_picker.item_count:
+			if _floor_picker.get_item_metadata(i) == id:
+				_floor_picker.select(i))
+	_sync_floor_picker()
+
+
+func _sync_floor_picker() -> void:
+	if _floor_picker != null and _tools != null:
+		_floor_picker.visible = _tools.current_tool() == ToolController.Tool.FLOOR
 
 
 ## Builds the room picker and shows placement feedback: the cost / reason line
@@ -520,6 +555,7 @@ func clear_selection() -> void:
 
 
 func _on_tool_changed(tool: ToolController.Tool) -> void:
+	_sync_floor_picker()
 	_sync_palette()
 	if tool != ToolController.Tool.SELECT and _command_mode != null:
 		_command_mode.cancel() # an armed command ends when another tool takes over

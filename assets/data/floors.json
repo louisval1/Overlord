@@ -1,0 +1,104 @@
+{
+  "_doc": "Floor types (design/floors-and-hallways.md section 1). coin_per_tile / supplies_per_tile are paid when a tile changes to this floor (the zone's default floor is free); supplies are rounded up per paint action. rest_mult applies to Bunks sleep only. step_noise 0 to 3 is for the later hearing rule. tint = placeholder colour on the floor overlay; tiles = the three art variants (picked by cell hash).",
+  "step_noise_hear_cells_per_point": 2,
+  "floors": {
+    "dug_flagstone": {
+      "display_name": "Dug flagstone",
+      "coin_per_tile": 0,
+      "supplies_per_tile": 0,
+      "build_seconds_per_tile": 0.5,
+      "rest_mult": 1.0,
+      "step_noise": 1,
+      "tint": "#5D6068",
+      "tiles": [
+        "res://assets/models/floors/dug_flagstone/floor_tile_a.glb",
+        "res://assets/models/floors/dug_flagstone/floor_tile_b.glb",
+        "res://assets/models/floors/dug_flagstone/floor_tile_c.glb"
+      ]
+    },
+    "packed_earth": {
+      "display_name": "Packed earth",
+      "coin_per_tile": 0,
+      "supplies_per_tile": 0,
+      "build_seconds_per_tile": 0.5,
+      "rest_mult": 1.0,
+      "step_noise": 0,
+      "tint": "#6B5440",
+      "tiles": [
+        "res://assets/models/floors/packed_earth/floor_tile_a.glb",
+        "res://assets/models/floors/packed_earth/floor_tile_b.glb",
+        "res://assets/models/floors/packed_earth/floor_tile_c.glb"
+      ]
+    },
+    "barge_plank": {
+      "display_name": "Barge plank",
+      "coin_per_tile": 2,
+      "supplies_per_tile": 0.25,
+      "build_seconds_per_tile": 1.0,
+      "rest_mult": 1.1,
+      "step_noise": 2,
+      "tint": "#9A7446",
+      "tiles": [
+        "res://assets/models/floors/barge_plank/floor_tile_a.glb",
+        "res://assets/models/floors/barge_plank/floor_tile_b.glb",
+        "res://assets/models/floors/barge_plank/floor_tile_c.glb"
+      ]
+    },
+    "herringbone_brick": {
+      "display_name": "Herringbone brick",
+      "coin_per_tile": 4,
+      "supplies_per_tile": 0.5,
+      "build_seconds_per_tile": 1.5,
+      "rest_mult": 1.0,
+      "step_noise": 1,
+      "tint": "#8E4B3A",
+      "tiles": [
+        "res://assets/models/floors/herringbone_brick/floor_tile_a.glb",
+        "res://assets/models/floors/herringbone_brick/floor_tile_b.glb",
+        "res://assets/models/floors/herringbone_brick/floor_tile_c.glb"
+      ]
+    },
+    "wet_slate": {
+      "display_name": "Wet slate",
+      "coin_per_tile": 2,
+      "supplies_per_tile": 0.25,
+      "build_seconds_per_tile": 1.0,
+      "rest_mult": 1.0,
+      "step_noise": 2,
+      "tint": "#3C4A56",
+      "tiles": [
+        "res://assets/models/floors/wet_slate/floor_tile_a.glb",
+        "res://assets/models/floors/wet_slate/floor_tile_b.glb",
+        "res://assets/models/floors/wet_slate/floor_tile_c.glb"
+      ]
+    },
+    "chequer_tile": {
+      "display_name": "Chequer tile",
+      "coin_per_tile": 6,
+      "supplies_per_tile": 0.5,
+      "build_seconds_per_tile": 1.5,
+      "rest_mult": 1.0,
+      "step_noise": 1,
+      "tint": "#B8B2A0",
+      "tiles": [
+        "res://assets/models/floors/chequer_tile/floor_tile_a.glb",
+        "res://assets/models/floors/chequer_tile/floor_tile_b.glb",
+        "res://assets/models/floors/chequer_tile/floor_tile_c.glb"
+      ]
+    },
+    "bone_cobble": {
+      "display_name": "Bone-chip cobble",
+      "coin_per_tile": 3,
+      "supplies_per_tile": 0.25,
+      "build_seconds_per_tile": 1.0,
+      "rest_mult": 1.0,
+      "step_noise": 3,
+      "tint": "#C9C0A8",
+      "tiles": [
+        "res://assets/models/floors/bone_cobble/floor_tile_a.glb",
+        "res://assets/models/floors/bone_cobble/floor_tile_b.glb",
+        "res://assets/models/floors/bone_cobble/floor_tile_c.glb"
+      ]
+    }
+  }
+}

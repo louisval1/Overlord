@@ -37,6 +37,7 @@ static func run(bot: QaBot, days: int) -> void:
 		if room != null:
 			_furnish(main, room, ZONES[i][2])
 	await bot.fast_forward(120.0)
+	_paint_floors(main, bot, placed)
 
 	# One Tinker works the Survey Desk; the bot keeps a project running (research feature check).
 	var tinker: StaffMember = main._roster_service.roster.members()[0]
@@ -204,3 +205,25 @@ static func _furnish(main: Node, room: PlacedRoom, wanted: Array) -> void:
 			if main._furniture_service.try_place(pid, room.id, c, 0).ok:
 				done = true
 				break
+
+
+## Floors feature check: drag the Floor tool over a finished zone and expect the tiles to change and be charged.
+static func _paint_floors(main: Node, bot: QaBot, placed: Array[PlacedRoom]) -> void:
+	var target: PlacedRoom = null
+	for room: PlacedRoom in placed:
+		if room.is_complete() and room.type_id == &"bone_bunks":
+			target = room
+	if target == null:
+		return
+	var funds: int = main._wallet.funds
+	main._tools.set_tool(ToolController.Tool.FLOOR)
+	main._tools.select_floor(&"barge_plank")
+	var a: Vector2i = target.rect.position
+	var b: Vector2i = target.rect.end - Vector2i.ONE
+	main._tools.press(a)
+	main._tools.drag_to(b)
+	main._tools.release(b)
+	main._tools.set_tool(ToolController.Tool.SELECT)
+	bot.expect(target.floors.size() == target.total_tiles(), "paint a plank floor over the whole Bunks zone",
+		"%d of %d tiles painted" % [target.floors.size(), target.total_tiles()])
+	bot.expect(main._wallet.funds < funds, "painting a floor costs Coin")
