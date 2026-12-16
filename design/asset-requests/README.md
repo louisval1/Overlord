@@ -56,7 +56,7 @@ don't need a request; requests are for art that replaces them.
 | AR-069 | Animated effect strips (hearth fire, cauldron, dust and more) | polish | approved (delivered) |
 | AR-070 | Room tier 2 and 3 upgrade pieces | M5 to M7 | approved (delivered) |
 | AR-071 | Game logo and key art | polish | approved (delivered) |
-| AR-072 | Menu, loading, briefing and ending screens | polish | requested |
+| AR-072 | Menu, loading, briefing and ending screens | polish | approved (delivered) |
 | AR-073 | Lair dressing props and entrance pieces | polish | requested |
 
 ## Undercroft room art: where the files are (for wiring into Godot)

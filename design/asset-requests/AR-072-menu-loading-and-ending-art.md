@@ -1,6 +1,7 @@
 # AR-072: Menu, loading, briefing and ending screens
 
-- **Status:** requested
+- **Status:** approved
+- **Delivery:** All 11 text-free opaque sRGB PNGs saved in assets/ui/screens/ and checked at 1920 x 1080 (8 backdrops) and 640 x 360 (3 loading vignettes).
 - **Priority:** P3
 - **Intended use:** Backdrops for pause and settings menus, loading screens, the opening directives briefing, the win and lose screens and the epilogue (text-and-portrait, no cutscenes: lore-bible section on campaign structure).
 - **Dimensions:** 1920 x 1080 px backdrops, 640 x 360 px loading vignettes
