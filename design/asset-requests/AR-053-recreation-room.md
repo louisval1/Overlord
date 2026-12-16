@@ -1,6 +1,6 @@
 # AR-053: The Crown and Rat (recreation room): 9 furniture pieces with the Rat Pit, zone kit and 5 icons
 
-- **Status:** delivered (list revised by the creative director pass, 2026-12-16: card nook, wall bench, tally slate and minstrel corner cut; Rat Pit, Dumb-Show Booth and Quiet Lamp Niche added; dart lane refined)
+- **Status:** approved (delivered) (list revised by the creative director pass, 2026-12-16: card nook, wall bench, tally slate and minstrel corner cut; Rat Pit, Dumb-Show Booth and Quiet Lamp Niche added; dart lane refined)
 - **Intended use:** Furniture for the Recreation zone, The Crown and Rat, where crew take a mental break and where Runners train as Lookouts at the Rat Pit (design/recreation.md sections 3, 4 and 4.2). Pieces are placed from the furniture palette and walked on, so each must read at far zoom and stay under 1.4 m (the 3D view cuts walls at 1.4 m).
 - **Dimensions (W x D x H, m):** see the table.
 - **Grid footprint:** as listed. Floor pieces use exact footprints with a centred pivot that rotates cleanly in 90 degree steps (AR-025). The overhead piece is 1 x 1 and takes no floor space.

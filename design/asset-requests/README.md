@@ -43,7 +43,7 @@ don't need a request; requests are for art that replaces them.
 | AR-048 | Wall and door tier variants and states (supersedes the AR-046/047 lists once Louis approves) | M4.5 | approved (delivered) |
 | AR-050 | Floor types (7 floors x 3 variants, foundation ghost) and hallway furniture (10 pieces; sconce is AR-045) | M4.5 | approved (delivered) |
 | AR-052 | Furniture thumbnails (128 px, one per piece; placeholders rendered) | M4.5 | requested |
-| AR-053 | The Crown and Rat (recreation room): 9 furniture pieces with the Rat Pit, zone kit, Recreation icon and 4 Runner status icons | gate tuning (after KEEP) | requested |
+| AR-053 | The Crown and Rat (recreation room): 9 furniture pieces with the Rat Pit, zone kit, Recreation icon and 4 Runner status icons | gate tuning (after KEEP) | approved (delivered) |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 
@@ -126,3 +126,10 @@ Known: brick in all room and wall pieces reads slightly more orange than `#8A3B2
 | AR-051 rock | `assets/models/tiles/`: `soft_rock_c`, `soft_rock_d`, `soft_rock_dripping`, `hard_rock_b` (1 x 1 m, 1.5 m tall), next to the AR-026 blocks. Use them with `soft_rock_a/b` and `hard_rock` for variety. Preview: `assets/models/tiles/rock_variants/model-preview.png` |
 
 Not merged: the earlier `codex/underground-variants` branch (dug floors a to c, bones, rubble, wet, and duplicate rock variants). It overlaps AR-050 and AR-051, so it was left on its branch unused; reuse its `dug_floor_bones` or `dug_floor_rubble` later if wanted.
+
+## Art batch 6: where the files are (AR-053)
+
+- Furniture: `assets/models/rooms/crown_and_rat/` (dice_table, rat_pit, dart_lane, ale_barrel, ale_barrel_low, puppet_booth, candle_stools, mending_bench, lamp_niche, string_lanterns). Hideable child meshes are named as in the request.
+- Zone kit: `assets/models/zones/crown_and_rat/` (floor_tile, wall_straight, wall_corner_outer, wall_corner_inner).
+- Icons: `assets/ui/icons/needs/recreation.png` (+ `atlas_needs.png`), `assets/ui/status_icons/{unwinding,bored,tipsy,bruised}.png` (second row of the 512x128 `atlas.png`).
+- AR-052 thumbnails for these pieces are still to be added.
