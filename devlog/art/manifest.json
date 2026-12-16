@@ -4008,6 +4008,66 @@
   "h": 64
  },
  {
+  "id": "assets-ui-icons-rooms-bone-bunks",
+  "title": "Bone bunks",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/rooms/bone_bunks.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-rooms-cartographers-crypt",
+  "title": "Cartographers crypt",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/rooms/cartographers_crypt.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-rooms-cellar-kitchen",
+  "title": "Cellar kitchen",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/rooms/cellar_kitchen.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-rooms-crown-and-rat",
+  "title": "Crown and rat",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/rooms/crown_and_rat.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-rooms-fences-hoard",
+  "title": "Fences hoard",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/rooms/fences_hoard.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
   "id": "assets-ui-icons-rooms-flooded-trench",
   "title": "Flooded trench",
   "category": "UI icons",
@@ -4018,6 +4078,18 @@
   "added": "2026-12-16T06:39:53-05:00",
   "w": 1254,
   "h": 1254
+ },
+ {
+  "id": "assets-ui-icons-rooms-guildmasters-table",
+  "title": "Guildmasters table",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/rooms/guildmasters_table.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
  },
  {
   "id": "assets-ui-icons-rooms-holding-cells",
@@ -4044,6 +4116,18 @@
   "h": 1254
  },
  {
+  "id": "assets-ui-icons-rooms-long-table",
+  "title": "Long table",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/rooms/long_table.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
   "id": "assets-ui-icons-rooms-ossuary-niche",
   "title": "Ossuary niche",
   "category": "UI icons",
@@ -4054,6 +4138,30 @@
   "added": "2026-12-16T06:39:53-05:00",
   "w": 1254,
   "h": 1254
+ },
+ {
+  "id": "assets-ui-icons-rooms-rooms-sheet",
+  "title": "Rooms",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/rooms/rooms-sheet.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 352,
+  "h": 264
+ },
+ {
+  "id": "assets-ui-icons-rooms-watchers-nook",
+  "title": "Watchers nook",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/rooms/watchers_nook.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
  },
  {
   "id": "assets-ui-icons-sigils-candle",
