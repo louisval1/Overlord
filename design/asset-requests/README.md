@@ -65,7 +65,7 @@ don't need a request; requests are for art that replaces them.
 | AR-078 | Depth bands: rock and floor per layer, finds and hazard markers | M5 to M6 | approved (delivered) |
 | AR-079 | Counting House Vault finale set, great raid and Gilt Hands units | M9 | approved (delivered) |
 | AR-080 | Guardian rooms: Kennel, Ossuary Niche, Flooded Trench | M6 | approved (delivered) |
-| AR-081 | Crew mood and idle poses (35) | polish | requested |
+| AR-081 | Crew mood and idle poses (35) | polish | approved (delivered) |
 | AR-082 | Opening directive illustrations | M9 | approved (delivered) |
 | AR-083 | Panel art: Door Book, hire list, prisoner, ledger, research and heist screens | M5 to M7 | approved (delivered) |
 | AR-084 | Guild banners and lair cosmetics | polish | approved (delivered) |
