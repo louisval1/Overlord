@@ -63,6 +63,28 @@ func refresh() -> void:
 	_box.add_child(_label(_model.title(), "Title"))
 	_box.add_child(_label(_model.hp_text(), "Hp"))
 	_box.add_child(_label(_model.state_text(), "State"))
+	if _model.needs_repair():
+		var repair := Button.new()
+		repair.name = "Repair"
+		repair.text = _model.repair_text()
+		repair.focus_mode = Control.FOCUS_NONE
+		repair.disabled = _model.repair_status_text() == String(_texts.get("door_repair_queued", "A Runner will repair it"))
+		repair.pressed.connect(_on_repair)
+		_box.add_child(repair)
+		var status: String = _model.repair_status_text()
+		if status != "":
+			_box.add_child(_label(status, "RepairStatus"))
+	if _model.is_door():
+		_add_door_controls()
+	var remove := Button.new()
+	remove.name = "Remove"
+	remove.text = String(_texts.get("door_remove", "Remove"))
+	remove.focus_mode = Control.FOCUS_NONE
+	remove.pressed.connect(_on_remove)
+	_box.add_child(remove)
+
+
+func _add_door_controls() -> void:
 	var modes := HBoxContainer.new()
 	modes.name = "Modes"
 	for entry: Dictionary in _model.modes():
@@ -90,12 +112,6 @@ func refresh() -> void:
 	unbar.focus_mode = Control.FOCUS_NONE
 	unbar.toggled.connect(_on_unbar)
 	_box.add_child(unbar)
-	var remove := Button.new()
-	remove.name = "Remove"
-	remove.text = String(_texts.get("door_remove", "Remove"))
-	remove.focus_mode = Control.FOCUS_NONE
-	remove.pressed.connect(_on_remove)
-	_box.add_child(remove)
 
 
 ## Child node by name (for tests).
@@ -108,6 +124,11 @@ func _label(text: String, label_name: String) -> Label:
 	label.name = label_name
 	label.text = text
 	return label
+
+
+func _on_repair() -> void:
+	_model.request_repair()
+	refresh()
 
 
 func _on_mode(mode: StringName) -> void:
