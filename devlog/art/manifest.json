@@ -408,6 +408,30 @@
   "h": 1024
  },
  {
+  "id": "assets-models-tiles-bands-hazard-preview",
+  "title": "Hazard",
+  "category": "Floors, walls and doors",
+  "sub": "Rock and tiles",
+  "src": "assets/models/tiles/bands/hazard-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 480,
+  "h": 80
+ },
+ {
+  "id": "assets-models-tiles-bands-model-preview",
+  "title": "Bands",
+  "category": "Floors, walls and doors",
+  "sub": "Rock and tiles",
+  "src": "assets/models/tiles/bands/model-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1548,
+  "h": 1680
+ },
+ {
   "id": "assets-models-tiles-model-preview",
   "title": "Tiles",
   "category": "Floors, walls and doors",
