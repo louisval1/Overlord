@@ -17,10 +17,17 @@ func after_test() -> void:
 	get_tree().root.size = _original_window_size
 
 
+## A held pan key or edge-pan left by an earlier test would move the view between the
+## press and release, changing the dragged rectangle. Freeze the camera for drag tests.
+func main_freeze_camera(main: Node) -> void:
+	main._camera_rig.set_process(false)
+
+
 func test_key_2_then_drag_digs_rock_into_floor() -> void:
 	var runner := scene_runner(MAIN_SCENE)
 	await runner.simulate_frames(5)
 	var main: Node = runner.scene()
+	main_freeze_camera(main)
 	main._construction.dig_mode = ConstructionConfig.MODE_INSTANT # this test covers the instant tool
 	var viewport: Viewport = main.get_viewport()
 	runner.simulate_key_pressed(KEY_X)
@@ -54,6 +61,7 @@ func test_escape_during_drag_cancels_without_digging() -> void:
 	var runner := scene_runner(MAIN_SCENE)
 	await runner.simulate_frames(5)
 	var main: Node = runner.scene()
+	main_freeze_camera(main)
 	main._construction.dig_mode = ConstructionConfig.MODE_INSTANT # instant tool under test
 	var viewport: Viewport = main.get_viewport()
 	runner.simulate_key_pressed(KEY_X)
