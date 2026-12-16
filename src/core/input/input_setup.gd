@@ -40,6 +40,8 @@ const DEFAULT_BINDINGS: Dictionary = {
 	&"group_save_1": [KEY_1 | KEY_MASK_CTRL], &"group_save_2": [KEY_2 | KEY_MASK_CTRL], &"group_save_3": [KEY_3 | KEY_MASK_CTRL],
 	&"group_save_4": [KEY_4 | KEY_MASK_CTRL], &"group_save_5": [KEY_5 | KEY_MASK_CTRL],
 	&"group_recall_1": [KEY_1], &"group_recall_2": [KEY_2], &"group_recall_3": [KEY_3], &"group_recall_4": [KEY_4], &"group_recall_5": [KEY_5],
+	&"cmd_move": [KEY_M], &"cmd_attack": [KEY_K], &"cmd_guard": [KEY_G], &"cmd_patrol": [KEY_P],
+	&"cmd_hold": [KEY_H], &"cmd_stance": [KEY_C],
 	&"cancel": [KEY_ESCAPE, {"mouse": MOUSE_BUTTON_RIGHT}],
 }
 
@@ -63,3 +65,50 @@ static func _event_for(binding: Variant) -> InputEvent:
 	key.physical_keycode = ((binding as int) & KEY_CODE_MASK) as Key
 	key.ctrl_pressed = ((binding as int) & KEY_MASK_CTRL) != 0
 	return key
+
+
+## Actions the player may rebind in Settings, with their on-screen names.
+const REBINDABLE: Dictionary = {
+	&"cam_pan_up": "Camera up", &"cam_pan_down": "Camera down", &"cam_pan_left": "Camera left",
+	&"cam_pan_right": "Camera right", &"cam_rotate_left": "Rotate left", &"cam_rotate_right": "Rotate right",
+	&"cam_top_down": "Top-down view", &"tool_select": "Select", &"tool_dig": "Dig", &"tool_place": "Zone",
+	&"tool_furniture": "Furniture", &"tool_resize": "Resize zone", &"zone_delete": "Delete / Remove",
+	&"tool_wall": "Wall", &"tool_door": "Door", &"tool_trap": "Trap", &"rotate_piece": "Rotate piece",
+	&"sim_pause": "Pause", &"cmd_move": "Order: Move", &"cmd_attack": "Order: Attack",
+	&"cmd_guard": "Order: Guard", &"cmd_patrol": "Order: Patrol", &"cmd_hold": "Order: Hold",
+	&"cmd_stance": "Order: Stance",
+}
+
+
+## Replaces the keyboard binding of `action` with a single key (mouse bindings stay).
+static func rebind(action: StringName, keycode: int) -> void:
+	if not InputMap.has_action(action):
+		return
+	for ev: InputEvent in InputMap.action_get_events(action):
+		if ev is InputEventKey:
+			InputMap.action_erase_event(action, ev)
+	var key := InputEventKey.new()
+	key.physical_keycode = keycode as Key
+	InputMap.action_add_event(action, key)
+
+
+## Applies the saved key choices {action: keycode}.
+static func apply_overrides(overrides: Dictionary) -> void:
+	for action: StringName in overrides:
+		rebind(action, int(overrides[action]))
+
+
+## The first key bound to `action` as text, e.g. "Z".
+static func key_text(action: StringName) -> String:
+	for ev: InputEvent in InputMap.action_get_events(action):
+		if ev is InputEventKey:
+			return OS.get_keycode_string((ev as InputEventKey).physical_keycode)
+	return "-"
+
+
+## Restores the default keys of every rebindable action.
+static func reset_bindings() -> void:
+	for action: StringName in REBINDABLE:
+		InputMap.action_erase_events(action)
+		for binding: Variant in DEFAULT_BINDINGS[action]:
+			InputMap.action_add_event(action, _event_for(binding))

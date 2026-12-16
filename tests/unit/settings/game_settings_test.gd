@@ -33,6 +33,34 @@ func test_save_then_load_round_trips() -> void:
 	assert_bool(GameSettings.fullscreen).is_true()
 
 
+func test_text_scale_and_key_choices_round_trip_and_clamp() -> void:
+	GameSettings.ui_scale = 1.3
+	GameSettings.key_overrides = {&"tool_dig": int(KEY_J)}
+	assert_bool(GameSettings.save_to(TMP)).is_true()
+	GameSettings.reset_defaults()
+	GameSettings.load_from(TMP)
+	assert_float(GameSettings.ui_scale).is_equal_approx(1.3, 0.001)
+	assert_int(int(GameSettings.key_overrides[&"tool_dig"])).is_equal(int(KEY_J))
+
+
+func test_rebinding_swaps_the_key_and_reset_restores_it() -> void:
+	InputSetup.ensure_actions()
+	InputSetup.rebind(&"tool_dig", KEY_J)
+	assert_str(InputSetup.key_text(&"tool_dig")).is_equal("J")
+	var j := InputEventKey.new()
+	j.physical_keycode = KEY_J
+	assert_bool(InputMap.event_is_action(j, &"tool_dig")).is_true()
+	InputSetup.reset_bindings()
+	assert_str(InputSetup.key_text(&"tool_dig")).is_equal("X")
+
+
+func test_every_command_has_a_key_action() -> void:
+	InputSetup.ensure_actions()
+	for action: StringName in [&"cmd_move", &"cmd_attack", &"cmd_guard", &"cmd_patrol", &"cmd_hold", &"cmd_stance"]:
+		assert_bool(InputMap.has_action(action)).is_true()
+		assert_bool(InputSetup.REBINDABLE.has(action)).is_true()
+
+
 func test_out_of_range_values_are_clamped() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("settings", "master_volume", 5.0)
