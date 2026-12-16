@@ -90,6 +90,12 @@ func toggle() -> void:
 	_style_toggle()
 
 
+## Closes the panel (no-op when closed), e.g. when the player switches tab or selects crew.
+func close() -> void:
+	if visible:
+		toggle()
+
+
 ## True while the panel is shown.
 func is_open() -> bool:
 	return visible
@@ -327,8 +333,8 @@ func _add_training_controls(line: HBoxContainer, member_id: int, member_name: St
 		b.name = "Train_%d_%s" % [member_id, role]
 		b.disabled = not bool(q["ok"])
 		if b.disabled:
-			b.text += "  (needs a finished %s or a Guard post)" % String(_staff_config.training_of(role).get("room", "job room")).replace("_", " ")
-			b.tooltip_text = "Needs a finished %s or a Guard post" % String(_staff_config.training_of(role).get("room", "job room")).replace("_", " ")
+			b.text += "  (needs a finished %s or a Guard post)" % _title_case(String(_staff_config.training_of(role).get("room", "job_room")))
+			b.tooltip_text = "Needs a finished %s or a Guard post" % _title_case(String(_staff_config.training_of(role).get("room", "job_room")))
 		b.pressed.connect(func() -> void: _training.start(member_id, role))
 		line.add_child(b)
 
@@ -397,6 +403,16 @@ func _button(text: String, min_width: int) -> Button:
 	button.add_theme_color_override("font_disabled_color", UiPalette.TEXT_DIM)
 	_style_active(button, false)
 	return button
+
+
+## "crown_and_rat" -> "Crown and Rat".
+static func _title_case(id: String) -> String:
+	var words: PackedStringArray = id.split("_")
+	for i: int in words.size():
+		if i > 0 and ["and", "of", "the"].has(words[i]):
+			continue
+		words[i] = words[i].capitalize()
+	return " ".join(words)
 
 
 func _style_tab(button: Button, active: bool) -> void:

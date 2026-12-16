@@ -77,6 +77,7 @@ func test_roster_row_warns_below_loyalty_threshold() -> void:
 
 func test_rows_offer_role_choice_with_different_wages_default_first() -> void:
 	var s: Array = _setup(500)
+	(s[2] as CandidatePool).candidates()[0].roles = [&"runner", &"lookout"] # the model still handles several roles
 	var rows: Array[Dictionary] = StaffPanelModel.candidate_rows(s[2], s[3], s[0], {"hire_as": "%s|%d"})
 	var roles: Array = rows[0]["roles"]
 	assert_int(roles.size()).is_equal(2)

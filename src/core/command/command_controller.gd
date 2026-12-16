@@ -9,6 +9,8 @@ var smart: SmartOrder
 var _staff: StaffController
 var _roster: StaffRoster
 var _nav: NavGrid
+## Roles that fight and guard (staff.json defender). Set by main; empty = everyone.
+var defender_roles: Array[StringName] = []
 ## True while the next map left-click sets the guard cell (Guard button or Y).
 var guard_armed: bool = false
 
@@ -44,6 +46,25 @@ func click_cell(cell: Vector2i) -> void:
 		selection.clear()
 
 
+## True when the unit can fight and guard (a defender role, e.g. Thug).
+func is_defender(id: int) -> bool:
+	if defender_roles.is_empty():
+		return true
+	for member: StaffMember in _roster.members():
+		if member.id == id:
+			return defender_roles.has(member.role)
+	return false
+
+
+## Selected unit ids that can fight and guard.
+func selected_defenders() -> Array[int]:
+	var out: Array[int] = []
+	for id: int in selection.ids():
+		if is_defender(id):
+			out.append(id)
+	return out
+
+
 ## Orders every selected unit. `append` (Shift) queues. Returns units ordered.
 ## A Move order for a group is spread over the free walkable tiles around the
 ## clicked one (one unit per tile, nearest first), so units never stack.
@@ -54,7 +75,11 @@ func order_selected(order: Order, append: bool = false) -> int:
 		slots = formation_cells(_nav, order.cell, ids.size())
 	var count: int = 0
 	var free: Array[Vector2i] = slots.duplicate()
+	var combat: bool = order.type == Order.Type.ATTACK or order.type == Order.Type.CAPTURE \
+		or order.type == Order.Type.GUARD or order.type == Order.Type.PATROL
 	for id: int in ids:
+		if combat and not is_defender(id):
+			continue # work crew cannot take combat or defence orders
 		var unit_order: Order = order
 		if not free.is_empty():
 			var from: Vector2i = _staff.visible_cell_of(id)

@@ -28,8 +28,8 @@
     "order_move": "Move",
     "order_seal": "Seal / Unseal",
     "order_stop": "Stop (Esc)",
-    "tab_build": "Build",
-    "tab_rooms": "Rooms",
+    "tab_build": "Dig",
+    "tab_rooms": "Zones",
     "tab_defence": "Defence",
     "tab_crew": "Crew",
     "btn_guard_post": "Guard post [G]",
@@ -218,8 +218,8 @@
   "loyalty_icon": "!",
   "first_steps": [
     "Dig out some space (X, then drag over the rock)",
-    "Place the Guildmaster's Table zone (Rooms tab, or T)",
-    "Hire a Runner (Crew tab, Staff)"
+    "Place the Guildmaster's Table zone (Zones tab, or T)",
+    "Hire a Runner (Crew tab, Hire & Jobs)"
   ],
   "legend": {
     "sleeping": "asleep", "eating": "eating", "hungry": "hungry, going to eat", "building": "building a room or wall",

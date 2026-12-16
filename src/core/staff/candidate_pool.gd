@@ -50,6 +50,23 @@ func _fresh_name() -> String:
 	return name
 
 
+## One role for a new candidate, weighted by staff.json roles.<id>.offer_weight
+## (missing = 1; 0 = never offered). The default role if nothing is weighted.
+func _roll_role() -> StringName:
+	var live: Array[StringName] = offered_roles()
+	var total: int = 0
+	for id: StringName in live:
+		total += _config.offer_weight(id)
+	if total <= 0:
+		return _config.default_role
+	var pick: int = _rng.randi() % total
+	for id: StringName in live:
+		pick -= _config.offer_weight(id)
+		if pick < 0:
+			return id
+	return _config.default_role
+
+
 ## Number of candidates on offer.
 func count() -> int:
 	return _slots.size()
@@ -89,5 +106,5 @@ func _fill_empty_slots() -> void:
 		_next_id += 1
 		candidate.name = _fresh_name()
 		candidate.skill = snappedf(lerpf(_config.skill_min, _config.skill_max, _rng.randf()), 0.01)
-		candidate.roles = offered_roles()
+		candidate.roles = [_roll_role()] # each candidate has one fixed role
 		_slots.append(candidate)
