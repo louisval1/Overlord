@@ -12,6 +12,7 @@ const DEFAULT_BINDINGS: Dictionary = {
 	&"cam_pan_right": [KEY_D, KEY_RIGHT],
 	&"cam_rotate_left": [KEY_Q],
 	&"cam_rotate_right": [KEY_E],
+	&"cam_top_down": [KEY_V],
 	&"cam_zoom_in": [{"mouse": MOUSE_BUTTON_WHEEL_UP}, KEY_EQUAL, KEY_KP_ADD],
 	&"cam_zoom_out": [{"mouse": MOUSE_BUTTON_WHEEL_DOWN}, KEY_MINUS, KEY_KP_SUBTRACT],
 	&"select": [{"mouse": MOUSE_BUTTON_LEFT}],
