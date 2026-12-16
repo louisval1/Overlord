@@ -1,6 +1,7 @@
 # AR-092: Fix Guildmaster's Table zone floor tile (remove yellow squiggles)
 
-- **Status:** requested
+- **Status:** approved
+- **Delivery note:** Removed the contrasting floor chips and verified the furnished room and 6x6 grid in model-preview.png. Pivot, dimensions and 126 triangles unchanged.
 - **Priority:** P1 (playtest bug, reported by Louis)
 - **Intended use:** Replaces `assets/models/zones/table/floor_tile.glb`. In playtest the tiled floor shows small yellow/brass squiggle marks on every tile, which repeat visibly across a zone and read as noise or UI.
 - **Dimensions:** 1 x 1 m, same as the existing tile
