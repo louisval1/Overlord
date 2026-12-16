@@ -1,6 +1,7 @@
 # AR-054: Tool bar and command bar icons
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery:** 16 transparent 64 x 64 PNGs and a 256 x 256 atlas in request order. Reviewed at 24 px on wet slate. Attack shows a single upright sword.
 - **Intended use:** Small icons in front of the short labels of the bottom tool bar and the unit command bar. The buttons already work with text only; an icon is loaded automatically when the file below exists, so deliveries need no code change.
 - **Dimensions:** 64 x 64 px each, drawn to read at 24 px.
 - **Grid footprint:** n/a
