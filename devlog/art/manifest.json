@@ -475,7 +475,7 @@
   "src": "assets/models/units/crew/specialist-lineup.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T05:18:47-05:00",
   "w": 2000,
   "h": 960
  },
@@ -490,6 +490,30 @@
   "added": "2026-12-15T20:05:28-05:00",
   "w": 1400,
   "h": 1400
+ },
+ {
+  "id": "assets-models-units-visitors-visitors-1",
+  "title": "Visitors 1",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/visitors/visitors-1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2000,
+  "h": 960
+ },
+ {
+  "id": "assets-models-units-watch-arrivals-2",
+  "title": "Arrivals 2",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/watch/arrivals-2.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2000,
+  "h": 960
  },
  {
   "id": "assets-models-units-watch-model-preview",
