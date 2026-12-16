@@ -13,7 +13,7 @@
   "orders": ["move", "attack", "capture", "seal", "unseal", "guard", "patrol"],
   "feed": { "max_visible": 6, "fade_seconds": 12.0, "max_kept": 50 },
   "sight": { "lookout_radius": 6, "crew_radius": 3, "lit_room_seen": true, "trap_reveal_seconds": 4.0, "marker_fade_seconds": 30.0 },
-  "alerts": { "heard_repeat_seconds": 5.0, "red_repeat_seconds": 10.0, "table_threat_radius": 2, "texts": { "seen": "Intruder spotted", "heard": "Noise heard", "bell": "A bell rang", "table": "The Guildmaster's Table is threatened", "escape": "A captive is escaping", "no_slot": "No free cell for a captive", "trapped": "Crew trapped" } },
+  "alerts": { "heard_repeat_seconds": 5.0, "red_repeat_seconds": 10.0, "table_threat_radius": 2, "texts": { "seen": "Intruder spotted", "heard": "Noise heard", "bell": "A bell rang", "table": "The Guildmaster's Table is threatened", "escape": "A captive is escaping", "no_slot": "No free cell for a captive", "trapped": "Crew trapped", "found_door": "The Watch found a hidden door" } },
   "pings": { "amber": "#ffb000", "red": "#e02020" },
   "suspicion_deltas": { "watch_killed": 8, "watch_held_per_day": 2, "burglar_killed": 2, "spy_killed": 2, "ransom": 4, "release_watchman": -4 },
   "kill_witness_radius": 6,

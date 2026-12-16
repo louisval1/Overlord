@@ -97,9 +97,8 @@ func test_a_broken_door_posts_a_repair_job() -> void:
 	var board: JobBoard = main.debug_board()
 	for job: Job in board.with_status(Job.OPEN) + board.with_status(Job.CLAIMED):
 		board.cancel(job.id)
-	var ctl: IntruderController = main.debug_intruders()
-	ctl.spawn(&"watchman")
-	_run(main, func() -> bool: return door.state == BarrierRecord.STATE_BROKEN)
+	# The Watch now searches for hidden doors instead of bashing, so break the door directly.
+	main.debug_barriers().apply_damage(door.id, 100000)
 	assert_str(door.state).is_equal(BarrierRecord.STATE_BROKEN)
 	assert_bool(main.debug_repair_jobs().has_job_for(door.id)).is_true()
 	var repairs: Array[Job] = board.with_status(Job.OPEN).filter(func(j: Job) -> bool: return j.type_id == RepairJobs.TYPE_ID)
