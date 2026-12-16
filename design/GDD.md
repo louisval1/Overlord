@@ -42,7 +42,7 @@ How to read it: each section says what the idea is, then **Built** (playable now
 | Clicking a zone shows a **breakdown** of each item and what it adds. | Section 5 |
 | **Walls and doors are hand-placed** and come in **tiers** (normal, secure, vault, double, hidden) whose values decide whether intruders can breach. | Section 8 |
 | **Loyalty is the single happiness stat.** Rest, food, recreation, pay, comfort and decor all feed it. There is no separate morale or mood. | Section 7 |
-| **Recreation** exists (The Crown and Rat, the Rat Pit). It is a need that feeds Loyalty. | Section 7 |
+| **Recreation** is in (Louis asked for it). A third need that feeds Loyalty, with The Crown and Rat and the Rat Pit. **Runners train into Lookouts in the Rat Pit.** | Sections 6, 7 |
 | Crew roles come from **retraining** Runners or **hiring** specialists at a higher wage. | Section 6 |
 | **Command bar** (Move, Attack, Guard, Patrol, Hold, Capture/Kill), map-painted guard posts and numbered patrol waypoints, and a **tabbed toolbar** (Build, Rooms, Defence, Crew). | Section 9, 12 |
 | **Phase gates.** Pause feature work at testable points and get Louis's playtest sign-off before building much more. | Section 14 |
@@ -108,7 +108,7 @@ A **zone** is a rectangle you paint on dug floor and give a type. **A zone gives
 | **Fence's Hoard** | Stores Supplies and loot; has sorting stations. The vault that burglars aim for. | Built |
 | **Holding Cells** | One captive per cell. Capture needs a free cell. | Built |
 | **Hallway** | Gives a corridor a floor and decor (lights, benches, banners). | Designed |
-| **The Crown and Rat** | Recreation: dice, darts, ale, the Rat Pit, puppets, stories. | Designed; behind a data switch, off until Louis says keep |
+| **The Crown and Rat** | Recreation: dice, darts, ale, the Rat Pit, puppets, stories. | **Decided (Louis).** Designed; the build switch `recreation_enabled` is still false until it is built |
 | Cartographer's Crypt | Tinkers make research points. | Later (M5) |
 | Watchers' Nook | Lookouts see farther and give early warning. | Later |
 | The Long Table | Sends supply runs. | Later (M7) |
@@ -152,7 +152,7 @@ Seven floor types (dug flagstone, packed earth, barge plank, herringbone brick, 
 
 **Roles.** **Runner** (digs, builds, hauls, tends the Hoard, resets traps, repairs), **Lookout** (patrols, guards, sees and defends), **Tinker** (research, Later), **Cutpurse** (leads supply runs, Later), **Fixer** (visitors, vetting, interrogation, declared in data and switched on later). Only Runner and Lookout are live.
 
-**Getting roles.** Everyone starts as a Runner. You **retrain** a Runner into a Lookout (built; a few minutes off the job and a small fee), or **hire a specialist** from the candidate list at a higher wage. Money buys speed; training is the slow, cheap path. Lookouts train at a guard post in a hallway; the Rat Pit is a second Lookout training site once recreation is on.
+**Getting roles.** Everyone starts as a Runner. You **retrain** a Runner into a Lookout (built; a few minutes off the job and a small fee), or **hire a specialist** from the candidate list at a higher wage. Money buys speed; training is the slow, cheap path. **Runners train into Lookouts in the Rat Pit** (Louis). The earlier guard-post retraining stays until the Crown and Rat is built.
 
 **Work is automatic.** Crew take the nearest, highest-priority open job for their role. You set **priorities per job type** (High, Normal, Low, Off), not per person. Idle Runners tend the Hoard so they are never just standing. Lookouts patrol rooms and man guard posts on their own. Crew on a supply run are off the map and not working.
 
@@ -178,7 +178,7 @@ There is **no lamp oil** and no power. Supplies are capped by Hoard furniture (5
 
 ### 7.2 Needs (Built; Recreation Designed)
 
-Each crew member has needs from 0 to 100 that fall over time: **Food** (eat at the Kitchen, 1 Supply), **Rest** (sleep in a bed) and, when switched on, **Recreation**. A hungry or tired person leaves their job to fix it, and works slower if they cannot (Rest under 30 is 80 percent speed; Food at 0 is 50 percent). The status icon over each Runner shows what they are doing (asleep, eating, hungry, building, digging, tending, walking, idle).
+Each crew member has needs from 0 to 100 that fall over time: **Food** (eat at the Kitchen, 1 Supply), **Rest** (sleep in a bed) and, **Recreation**. A hungry or tired person leaves their job to fix it, and works slower if they cannot (Rest under 30 is 80 percent speed; Food at 0 is 50 percent). The status icon over each Runner shows what they are doing (asleep, eating, hungry, building, digging, tending, walking, idle).
 
 ### 7.3 Loyalty: the one happiness stat
 
@@ -186,7 +186,7 @@ Loyalty runs 0 to 100, starts at 50, and moves once a day:
 
 - **Pay:** paid on time +1; late pay costs -2, -4, then -6 as days pass.
 - **Care:** fed and rested +1; hungry -2, tired -1; **no bed or no meal found** costs extra.
-- **Recreation (when on):** bored (Recreation under 35) -1; nowhere to unwind -1; a social break +1.
+- **Recreation (Louis's decision):** bored (Recreation under 35) -1; nowhere to unwind -1; a social break +1.
 - **Comfort:** hallway decor and benches add a little.
 
 Loyalty is shown only when low (under 40). Under 15 a person may **inform on you** (become a turncoat). The informer flag exists in data; its effect arrives with Suspicion (M6).
@@ -195,9 +195,9 @@ Loyalty is shown only when low (under 40). Under 15 a person may **inform on you
 
 Until supply runs exist (M7) there is no real income, so the game gives a **temporary trickle**: **+3 Coin per cell a Runner digs** and **+4 Coin per in-game hour** (the guild tithe). These two numbers are playtest stand-ins, marked TEMPORARY in `economy.json`, and are removed when M7 lands. One in-game day is 10 minutes at 1x speed.
 
-### 7.5 Recreation (Designed, off)
+### 7.5 Recreation (Decided by Louis; Designed, not built yet)
 
-A fourth need, **Recreation**, decays 40 per awake day, with no effect before day 3. Crew take breaks at **The Crown and Rat**: a dice table, the Rat Pit (2 fighters, 6 watchers; also Lookout training), a dart lane, an ale barrel (1 Supply per drink, can leave the drinker Tipsy), a puppet booth, a story circle, a mending bench, a quiet lamp niche, and string lanterns. Roles have favourite pieces (a Lookout likes the Rat Pit and darts). Using the same piece repeatedly pays less, so crews spread out. It is gated by `staff.json.needs.recreation_enabled` (false) until Louis says keep. Details: `design/recreation.md`.
+A third need, **Recreation**, decays 40 per awake day, with no effect before day 3. Crew take breaks at **The Crown and Rat**: a dice table, the Rat Pit (2 fighters, 6 watchers; also Lookout training), a dart lane, an ale barrel (1 Supply per drink, can leave the drinker Tipsy), a puppet booth, a story circle, a mending bench, a quiet lamp niche, and string lanterns. Roles have favourite pieces (a Lookout likes the Rat Pit and darts). Using the same piece repeatedly pays less, so crews spread out. The data switch `staff.json.needs.recreation_enabled` is false only until the room is built and tested; the feature itself is decided. Details: `design/recreation.md`.
 
 ---
 
@@ -323,7 +323,7 @@ Early systems arrive about every 4 to 5 minutes (digging, zones, hiring, doors, 
 | **25** | **D08 The Greedy Hand** | **First burglar**: one unarmed thief walks your layout into the net. The Table is never at risk; if he slips the net he flees empty-handed. | Arrives only after the net is armed and a Runner is free to reset it |
 | 33 | D09 Say the Word | Select, move, guard, patrol | New system |
 | 42 | D10 Light the Way Home | Holding Cells, then choose his fate | New system |
-| 50 and later | Open play | Recreation (if kept), floors and hallways, then M5 research | One new system per 10 minutes |
+| 50 and later | Open play | Recreation (decided), floors and hallways, then M5 research | One new system per 10 minutes |
 
 Wages and the first payday land at the end of the first in-game day (about minute 10 at 1x). Loyalty icons show only when someone is under 40.
 
@@ -404,11 +404,11 @@ Fantasy catacombs: damp vaulted brick, bone niches, dripping wax, rope, canvas, 
 
 ### 17.2 Open questions (decide at a card or at the retest)
 
-1. **Recreation on or off?** It is designed and wired behind a switch. Louis decides after the retest.
+1. ~~Recreation on or off?~~ **Decided: on.** Louis asked for it.
 2. **Separate Guard role, or Lookouts as the defenders?** Lookouts are the defenders in the slice. Keep unless the retest says otherwise.
 3. **Pacing check at minute 18 to 25.** Doors, a net and the first burglar come within eight minutes. Playtest it before moving anything.
 4. **Name clash:** the lore bible's "Corin Teague" and "Teague Ashby" share a surname part. Narrative director to settle.
-5. **Lookout training place:** hallway guard post (built) or Rat Pit (designed). Both are described; the guard post is canon until recreation is on.
+5. ~~Lookout training place~~ **Decided: the Rat Pit.**
 6. **Does the Hallway zone block or help the weakest-link line?** Not decided.
 
 ### 17.3 Where the detail lives (these now defer to this document)
