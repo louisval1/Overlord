@@ -7,7 +7,7 @@
   "src": "assets/concept/rooms/bone_bunks/concept-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T16:04:39-05:00",
   "w": 1254,
   "h": 1254
  },
@@ -19,7 +19,7 @@
   "src": "assets/concept/rooms/cellar_kitchen/concept-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T16:04:39-05:00",
   "w": 1254,
   "h": 1254
  },
@@ -31,7 +31,7 @@
   "src": "assets/concept/rooms/command_center/concept-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T14:13:58-05:00",
   "w": 1254,
   "h": 1254
  },
@@ -43,7 +43,7 @@
   "src": "assets/concept/rooms/command_center/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T14:20:01-05:00",
   "w": 1024,
   "h": 1024
  },
@@ -55,7 +55,7 @@
   "src": "assets/concept/rooms/fences_hoard/concept-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T16:04:39-05:00",
   "w": 1254,
   "h": 1254
  },
@@ -67,7 +67,7 @@
   "src": "assets/concept/rooms/guildmasters_table/concept-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T15:43:58-05:00",
   "w": 1254,
   "h": 1254
  },
@@ -79,7 +79,7 @@
   "src": "assets/concept/rooms/lamp_cistern/concept-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T16:04:39-05:00",
   "w": 1254,
   "h": 1254
  },
@@ -91,7 +91,7 @@
   "src": "assets/models/crew/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 1600,
   "h": 600
  },
@@ -163,7 +163,7 @@
   "src": "assets/models/doors/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 1440,
   "h": 1680
  },
@@ -283,7 +283,7 @@
   "src": "assets/models/intruders/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 1600,
   "h": 600
  },
@@ -295,7 +295,7 @@
   "src": "assets/models/lamps/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 1024,
   "h": 1024
  },
@@ -307,7 +307,7 @@
   "src": "assets/models/rooms/bone_bunks/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T16:04:39-05:00",
   "w": 1024,
   "h": 1024
  },
@@ -319,7 +319,7 @@
   "src": "assets/models/rooms/cartographers_crypt/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 1024,
   "h": 1024
  },
@@ -331,7 +331,7 @@
   "src": "assets/models/rooms/cellar_kitchen/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T16:04:39-05:00",
   "w": 1024,
   "h": 1024
  },
@@ -379,7 +379,7 @@
   "src": "assets/models/rooms/fences_hoard/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T16:04:39-05:00",
   "w": 1024,
   "h": 1024
  },
@@ -403,7 +403,7 @@
   "src": "assets/models/rooms/guildmasters_table/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T15:48:28-05:00",
   "w": 1024,
   "h": 1024
  },
@@ -439,7 +439,7 @@
   "src": "assets/models/rooms/holding_cells/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 960,
   "h": 960
  },
@@ -475,7 +475,7 @@
   "src": "assets/models/rooms/lamp_cistern/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T16:04:39-05:00",
   "w": 1024,
   "h": 1024
  },
@@ -487,7 +487,7 @@
   "src": "assets/models/rooms/long_table/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 1120,
   "h": 960
  },
@@ -535,7 +535,7 @@
   "src": "assets/models/rooms/watchers_nook/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 1024,
   "h": 1024
  },
@@ -571,7 +571,7 @@
   "src": "assets/models/tiles/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 1024,
   "h": 1024
  },
@@ -607,7 +607,7 @@
   "src": "assets/models/traps/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 1800,
   "h": 520
  },
@@ -691,7 +691,7 @@
   "src": "assets/models/units/crew/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 1600,
   "h": 1600
  },
@@ -799,7 +799,7 @@
   "src": "assets/models/units/intruders/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 1400,
   "h": 1400
  },
@@ -1027,7 +1027,7 @@
   "src": "assets/models/units/watch/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 1440,
   "h": 900
  },
@@ -1063,7 +1063,7 @@
   "src": "assets/models/walls/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 1920,
   "h": 960
  },
@@ -1075,7 +1075,7 @@
   "src": "assets/models/zones/bunks/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 896,
   "h": 896
  },
@@ -1087,7 +1087,7 @@
   "src": "assets/models/zones/cistern/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 896,
   "h": 896
  },
@@ -1111,7 +1111,7 @@
   "src": "assets/models/zones/dug/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 896,
   "h": 896
  },
@@ -1123,7 +1123,7 @@
   "src": "assets/models/zones/hoard/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 896,
   "h": 896
  },
@@ -1183,7 +1183,7 @@
   "src": "assets/models/zones/kitchen/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 896,
   "h": 896
  },
@@ -1195,7 +1195,7 @@
   "src": "assets/models/zones/table/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 1792,
   "h": 896
  },
@@ -1207,7 +1207,7 @@
   "src": "assets/ui/command/box_select_frame.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 96,
   "h": 96
  },
@@ -1219,7 +1219,7 @@
   "src": "assets/ui/command/command_atlas.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 576,
   "h": 240
  },
@@ -1231,7 +1231,7 @@
   "src": "assets/ui/command/group_badge_1.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 24,
   "h": 24
  },
@@ -1243,7 +1243,7 @@
   "src": "assets/ui/command/group_badge_2.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 24,
   "h": 24
  },
@@ -1255,7 +1255,7 @@
   "src": "assets/ui/command/group_badge_3.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 24,
   "h": 24
  },
@@ -1267,7 +1267,7 @@
   "src": "assets/ui/command/group_badge_4.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 24,
   "h": 24
  },
@@ -1279,7 +1279,7 @@
   "src": "assets/ui/command/group_badge_5.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 24,
   "h": 24
  },
@@ -1291,7 +1291,7 @@
   "src": "assets/ui/command/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 768,
   "h": 576
  },
@@ -1303,7 +1303,7 @@
   "src": "assets/ui/command/order_attack.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 96,
   "h": 96
  },
@@ -1315,7 +1315,7 @@
   "src": "assets/ui/command/order_capture.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 96,
   "h": 96
  },
@@ -1327,7 +1327,7 @@
   "src": "assets/ui/command/order_guard.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 96,
   "h": 96
  },
@@ -1339,7 +1339,7 @@
   "src": "assets/ui/command/order_move.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 96,
   "h": 96
  },
@@ -1351,7 +1351,7 @@
   "src": "assets/ui/command/order_seal_door.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 96,
   "h": 96
  },
@@ -1363,7 +1363,7 @@
   "src": "assets/ui/command/order_unseal_door.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 96,
   "h": 96
  },
@@ -1375,7 +1375,7 @@
   "src": "assets/ui/command/queue_dot.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 16,
   "h": 16
  },
@@ -1387,7 +1387,7 @@
   "src": "assets/ui/command/selection_ring.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -1399,7 +1399,7 @@
   "src": "assets/ui/command/selection_ring_hovered.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -2611,7 +2611,7 @@
   "src": "assets/ui/icons/alerts/atlas_alerts.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 320,
   "h": 64
  },
@@ -2623,7 +2623,7 @@
   "src": "assets/ui/icons/alerts/atlas_markers.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 640,
   "h": 128
  },
@@ -2635,7 +2635,7 @@
   "src": "assets/ui/icons/alerts/captive_escaping.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -2647,7 +2647,7 @@
   "src": "assets/ui/icons/alerts/door_breached.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -2659,7 +2659,7 @@
   "src": "assets/ui/icons/alerts/intruder_sighted.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -2671,7 +2671,7 @@
   "src": "assets/ui/icons/alerts/marker_captive_escaping.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2683,7 +2683,7 @@
   "src": "assets/ui/icons/alerts/marker_door_breached.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2695,7 +2695,7 @@
   "src": "assets/ui/icons/alerts/marker_intruder_sighted.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2707,7 +2707,7 @@
   "src": "assets/ui/icons/alerts/marker_raid_warning.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2719,7 +2719,7 @@
   "src": "assets/ui/icons/alerts/marker_trap_fired.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2731,7 +2731,7 @@
   "src": "assets/ui/icons/alerts/raid_warning.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -2743,7 +2743,7 @@
   "src": "assets/ui/icons/alerts/trap_fired.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -2863,7 +2863,7 @@
   "src": "assets/ui/icons/barriers/atlas_barriers.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 320,
   "h": 256
  },
@@ -2875,7 +2875,7 @@
   "src": "assets/ui/icons/barriers/badge_auto.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -2887,7 +2887,7 @@
   "src": "assets/ui/icons/barriers/badge_broken.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -2899,7 +2899,7 @@
   "src": "assets/ui/icons/barriers/badge_crew_only.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -2911,7 +2911,7 @@
   "src": "assets/ui/icons/barriers/badge_damaged.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -2923,7 +2923,7 @@
   "src": "assets/ui/icons/barriers/badge_found.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -2935,7 +2935,7 @@
   "src": "assets/ui/icons/barriers/badge_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -2947,7 +2947,7 @@
   "src": "assets/ui/icons/barriers/badge_open.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -2959,7 +2959,7 @@
   "src": "assets/ui/icons/barriers/badge_sealed.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -2971,7 +2971,7 @@
   "src": "assets/ui/icons/barriers/door_double.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -2983,7 +2983,7 @@
   "src": "assets/ui/icons/barriers/door_hidden.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -2995,7 +2995,7 @@
   "src": "assets/ui/icons/barriers/door_normal.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -3007,7 +3007,7 @@
   "src": "assets/ui/icons/barriers/door_secure.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -3019,7 +3019,7 @@
   "src": "assets/ui/icons/barriers/door_vault.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -3031,7 +3031,7 @@
   "src": "assets/ui/icons/barriers/wall_brick.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -3043,7 +3043,7 @@
   "src": "assets/ui/icons/barriers/wall_reinforced.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -3055,7 +3055,7 @@
   "src": "assets/ui/icons/barriers/wall_timber.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -3067,7 +3067,7 @@
   "src": "assets/ui/icons/barriers/wall_vault.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:59:33-05:00",
   "w": 64,
   "h": 64
  },
@@ -3679,7 +3679,7 @@
   "src": "assets/ui/icons/needs/atlas_needs.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 256,
   "h": 64
  },
@@ -3691,7 +3691,7 @@
   "src": "assets/ui/icons/needs/food.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -3703,7 +3703,7 @@
   "src": "assets/ui/icons/needs/loyalty.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -3727,7 +3727,7 @@
   "src": "assets/ui/icons/needs/rest.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -3739,7 +3739,7 @@
   "src": "assets/ui/icons/orders/atlas_orders.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 448,
   "h": 64
  },
@@ -3751,7 +3751,7 @@
   "src": "assets/ui/icons/orders/attack.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -3763,7 +3763,7 @@
   "src": "assets/ui/icons/orders/capture.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -3775,7 +3775,7 @@
   "src": "assets/ui/icons/orders/guard.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -3787,7 +3787,7 @@
   "src": "assets/ui/icons/orders/hold.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -3799,7 +3799,7 @@
   "src": "assets/ui/icons/orders/move.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -3811,7 +3811,7 @@
   "src": "assets/ui/icons/orders/retreat.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -3823,7 +3823,7 @@
   "src": "assets/ui/icons/orders/seal_door.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -3931,7 +3931,7 @@
   "src": "assets/ui/icons/resources/atlas_resources.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 384,
   "h": 64
  },
@@ -3943,7 +3943,7 @@
   "src": "assets/ui/icons/resources/blueprints.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -3955,7 +3955,7 @@
   "src": "assets/ui/icons/resources/coin.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -3967,7 +3967,7 @@
   "src": "assets/ui/icons/resources/lamp_oil.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -3979,7 +3979,7 @@
   "src": "assets/ui/icons/resources/materials.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -3991,7 +3991,7 @@
   "src": "assets/ui/icons/resources/supplies.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -4003,7 +4003,7 @@
   "src": "assets/ui/icons/resources/suspicion.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -4015,7 +4015,7 @@
   "src": "assets/ui/icons/rooms/bone_bunks.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T13:08:38-05:00",
   "w": 64,
   "h": 64
  },
@@ -4027,7 +4027,7 @@
   "src": "assets/ui/icons/rooms/cartographers_crypt.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T13:08:38-05:00",
   "w": 64,
   "h": 64
  },
@@ -4039,7 +4039,7 @@
   "src": "assets/ui/icons/rooms/cellar_kitchen.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T13:08:38-05:00",
   "w": 64,
   "h": 64
  },
@@ -4051,7 +4051,7 @@
   "src": "assets/ui/icons/rooms/crown_and_rat.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T13:08:38-05:00",
   "w": 64,
   "h": 64
  },
@@ -4063,7 +4063,7 @@
   "src": "assets/ui/icons/rooms/fences_hoard.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T13:08:38-05:00",
   "w": 64,
   "h": 64
  },
@@ -4087,7 +4087,7 @@
   "src": "assets/ui/icons/rooms/guildmasters_table.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T13:08:38-05:00",
   "w": 64,
   "h": 64
  },
@@ -4123,7 +4123,7 @@
   "src": "assets/ui/icons/rooms/long_table.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T13:08:38-05:00",
   "w": 64,
   "h": 64
  },
@@ -4147,7 +4147,7 @@
   "src": "assets/ui/icons/rooms/rooms-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T13:08:38-05:00",
   "w": 352,
   "h": 264
  },
@@ -4159,7 +4159,7 @@
   "src": "assets/ui/icons/rooms/watchers_nook.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T13:08:38-05:00",
   "w": 64,
   "h": 64
  },
@@ -4267,7 +4267,7 @@
   "src": "assets/ui/icons/stances/atlas_stances.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 192,
   "h": 64
  },
@@ -4279,7 +4279,7 @@
   "src": "assets/ui/icons/stances/capture.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -4291,7 +4291,7 @@
   "src": "assets/ui/icons/stances/hold.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -4303,7 +4303,7 @@
   "src": "assets/ui/icons/stances/kill.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:18:21-05:00",
   "w": 64,
   "h": 64
  },
@@ -4663,7 +4663,7 @@
   "src": "assets/ui/prisoners/atlas.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 512,
   "h": 384
  },
@@ -4675,7 +4675,7 @@
   "src": "assets/ui/prisoners/card_bg.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 192,
   "h": 224
  },
@@ -4687,7 +4687,7 @@
   "src": "assets/ui/prisoners/frame_bound.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 128,
   "h": 160
  },
@@ -4699,7 +4699,7 @@
   "src": "assets/ui/prisoners/frame_downed.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 128,
   "h": 160
  },
@@ -4711,7 +4711,7 @@
   "src": "assets/ui/prisoners/frame_healthy.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 128,
   "h": 160
  },
@@ -4723,7 +4723,7 @@
   "src": "assets/ui/prisoners/frame_hurt.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 128,
   "h": 160
  },
@@ -4735,7 +4735,7 @@
   "src": "assets/ui/prisoners/outcome_execute.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 48,
   "h": 48
  },
@@ -4747,7 +4747,7 @@
   "src": "assets/ui/prisoners/outcome_ransom.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 48,
   "h": 48
  },
@@ -4759,7 +4759,7 @@
   "src": "assets/ui/prisoners/outcome_recruit.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 48,
   "h": 48
  },
@@ -4771,7 +4771,7 @@
   "src": "assets/ui/prisoners/outcome_release.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 48,
   "h": 48
  },
@@ -4783,7 +4783,7 @@
   "src": "assets/ui/prisoners/portrait_burglar.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 104,
   "h": 136
  },
@@ -4795,7 +4795,7 @@
   "src": "assets/ui/prisoners/portrait_spy.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 104,
   "h": 136
  },
@@ -4807,7 +4807,7 @@
   "src": "assets/ui/prisoners/portrait_watchman.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:36:16-05:00",
   "w": 104,
   "h": 136
  },
@@ -4819,7 +4819,7 @@
   "src": "assets/ui/research/alchemy.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4831,7 +4831,7 @@
   "src": "assets/ui/research/arcane_lore.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4843,7 +4843,7 @@
   "src": "assets/ui/research/atlas_research.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 192,
   "h": 64
  },
@@ -4855,7 +4855,7 @@
   "src": "assets/ui/research/craft.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:49:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6271,7 +6271,7 @@
   "src": "assets/ui/status_icons/atlas.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 512,
   "h": 128
  },
@@ -6307,7 +6307,7 @@
   "src": "assets/ui/status_icons/building.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 64,
   "h": 64
  },
@@ -6319,7 +6319,7 @@
   "src": "assets/ui/status_icons/eating.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 64,
   "h": 64
  },
@@ -6331,7 +6331,7 @@
   "src": "assets/ui/status_icons/hungry.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 64,
   "h": 64
  },
@@ -6343,7 +6343,7 @@
   "src": "assets/ui/status_icons/idle.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 64,
   "h": 64
  },
@@ -6355,7 +6355,7 @@
   "src": "assets/ui/status_icons/mining.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 64,
   "h": 64
  },
@@ -6367,7 +6367,7 @@
   "src": "assets/ui/status_icons/sleeping.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 64,
   "h": 64
  },
@@ -6379,7 +6379,7 @@
   "src": "assets/ui/status_icons/tending.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 64,
   "h": 64
  },
@@ -6415,7 +6415,7 @@
   "src": "assets/ui/status_icons/walking.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-15T20:05:28-05:00",
+  "added": "2026-12-15T18:07:30-05:00",
   "w": 64,
   "h": 64
  },
