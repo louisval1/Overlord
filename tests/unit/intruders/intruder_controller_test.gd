@@ -221,27 +221,26 @@ func test_a_downed_intruder_does_not_move() -> void:
 	assert_that(_ctl.position_of(it.id)).is_equal(at)
 
 
-func test_schedule_fires_a_burglar_on_day_2_hour_8() -> void:
+func test_schedule_fires_the_first_burglar_on_day_3_hour_20() -> void:
 	var sim: SimConfig = SimConfig.load_file()
 	var clock := SimClock.new(sim)
 	_ctl.bind_clock(clock)
 	var spawned: Array[String] = []
 	_ctl.intruder_spawned.connect(func(_id: int) -> void: spawned.append(clock.clock_text()))
 	var steps: int = 0
-	while spawned.is_empty() and steps < 5000:
+	while spawned.is_empty() and steps < 9000:
 		clock.advance(1.0)
 		steps += 1
 	assert_int(spawned.size()).is_equal(1)
-	assert_int(clock.day()).is_equal(2)
-	assert_float(clock.hour_of_day()).is_between(8.0, 8.5)
+	assert_int(clock.day()).is_equal(3)
+	assert_float(clock.hour_of_day()).is_between(20.0, 20.5)
 	assert_str(_ctl.roster.all()[0].type_id).is_equal("burglar")
 
 
 func test_schedule_rows_fire_once_in_order() -> void:
 	var sched := IntruderSchedule.new(IntruderConfig.load_file().schedule())
-	assert_int(sched.poll(1, 23.9).size()).is_equal(0)
-	assert_int(sched.poll(2, 7.9).size()).is_equal(0)
-	var due: Array[Dictionary] = sched.poll(2, 8.0)
+	assert_int(sched.poll(3, 19.9).size()).is_equal(0)
+	var due: Array[Dictionary] = sched.poll(3, 20.0)
 	assert_int(due.size()).is_equal(1)
 	assert_str(due[0]["type"]).is_equal("burglar")
-	assert_int(sched.poll(2, 9.0).size()).is_equal(0)
+	assert_int(sched.poll(3, 21.0).size()).is_equal(0)

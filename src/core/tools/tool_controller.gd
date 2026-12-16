@@ -577,7 +577,7 @@ func bind_traps(traps: TrapRegistry, texts: Dictionary) -> void:
 func trap_kind() -> StringName:
 	if _traps == null:
 		return &""
-	var kinds: Array[StringName] = _traps.catalog().kinds()
+	var kinds: Array[StringName] = _traps.catalog().placeable_kinds()
 	if kinds.is_empty():
 		return &""
 	return kinds[clampi(_trap_index, 0, kinds.size() - 1)]
@@ -587,7 +587,7 @@ func trap_kind() -> StringName:
 func set_trap_index(index: int) -> bool:
 	if _tool != Tool.TRAP or _traps == null:
 		return false
-	if index < 0 or index >= _traps.catalog().kinds().size():
+	if index < 0 or index >= _traps.catalog().placeable_kinds().size():
 		return false
 	_trap_index = index
 	_announce_trap_kind()
@@ -642,7 +642,7 @@ func barrier_kind() -> StringName:
 func barrier_tier_ids() -> Array[StringName]:
 	if _placer == null or barrier_kind() == &"":
 		return [] as Array[StringName]
-	return _placer.catalog().tiers(barrier_kind())
+	return _placer.catalog().placeable_tiers(barrier_kind())
 
 
 ## The tier the active barrier tool builds (&"" if none).
@@ -669,8 +669,8 @@ func set_tier_index(index: int) -> bool:
 ## Next / previous tier (keys ] and [), wrapping.
 func cycle_tier(step: int) -> void:
 	if _tool == Tool.TRAP:
-		if _traps != null and not _traps.catalog().kinds().is_empty():
-			set_trap_index(posmod(_trap_index + step, _traps.catalog().kinds().size()))
+		if _traps != null and not _traps.catalog().placeable_kinds().is_empty():
+			set_trap_index(posmod(_trap_index + step, _traps.catalog().placeable_kinds().size()))
 		return
 	var ids: Array[StringName] = barrier_tier_ids()
 	if ids.is_empty():

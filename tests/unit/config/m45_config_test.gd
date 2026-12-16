@@ -53,8 +53,8 @@ func test_intruder_types_and_schedule() -> void:
 	assert_float(c.speed(&"watchman")).is_equal(1.8)
 	assert_str(c.weapon(&"watchman")).is_equal("sword")
 	var first: Dictionary = c.schedule()[0]
-	assert_int(first["day"]).is_equal(2)
-	assert_int(first["hour"]).is_equal(8)
+	assert_int(first["day"]).is_equal(3) # first burglar at minute 25 (GDD section 13)
+	assert_int(first["hour"]).is_equal(20)
 	assert_str(first["type"]).is_equal("burglar")
 	assert_str(c.debug_spawn_type(&"F5")).is_equal("burglar")
 	assert_bool(c.is_recruitable(&"spy")).is_false()

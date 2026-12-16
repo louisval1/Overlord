@@ -193,7 +193,7 @@ Loyalty is shown only when low (under 40). Under 15 a person may **inform on you
 
 ### 7.4 The coin trickle (temporary)
 
-Until supply runs exist (M7) there is no real income, so the game gives a **temporary trickle**: **+3 Coin per cell a Runner digs** and **+4 Coin per in-game hour** (the guild tithe). These two numbers are playtest stand-ins, marked TEMPORARY in `economy.json`, and are removed when M7 lands. One in-game day is 10 minutes at 1x speed.
+Until supply runs exist (M7) there is no real income, so the game gives a **temporary trickle**: **+3 Coin per cell a Runner digs** and **+4 Coin per in-game hour** (the guild tithe). These two numbers are playtest stand-ins, marked TEMPORARY in `economy.json`, and are removed when M7 lands. On top of that, **a fence visits a finished Fence's Hoard at 10:00 and 18:00 and pays 30 Coin** (`economy.json` `fence_visit`, with a line in the feed): a small timed income Louis chose on 2026-12-16 so that M4 to M6 do not run dry. The first-session schedule in `intruders.json` follows section 13: one burglar at minute 25 (day 3, 20:00) and a second at minute 40 (day 5, 08:00); spies and Watch wait in `schedule_later`. The Door tool offers one tier (Normal) and the Trap tool one trap (Net) until the thin slice has been played (`placeable: false` in data). One in-game day is 10 minutes at 1x speed.
 
 ### 7.5 Recreation (Designed, off)
 

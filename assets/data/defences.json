@@ -47,6 +47,7 @@
    }
   },
   "secure": {
+    "placeable": false,
    "cost_coin": 30,
    "cost_supplies": 3,
    "build_seconds": 8,
@@ -92,6 +93,7 @@
    }
   },
   "vault": {
+    "placeable": false,
    "cost_coin": 90,
    "cost_supplies": 8,
    "build_seconds": 16,
@@ -137,6 +139,7 @@
    }
   },
   "double": {
+    "placeable": false,
    "cost_coin": 40,
    "cost_supplies": 4,
    "build_seconds": 8,
@@ -182,6 +185,7 @@
    }
   },
   "hidden": {
+    "placeable": false,
    "cost_coin": 40,
    "cost_supplies": 3,
    "build_seconds": 6,

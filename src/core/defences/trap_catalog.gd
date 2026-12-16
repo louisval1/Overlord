@@ -68,6 +68,15 @@ func kinds() -> Array[StringName]:
 	return out
 
 
+## Kinds the TRAP tool offers: `kinds` minus any whose data says `placeable: false`.
+func placeable_kinds() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for k: StringName in _kinds:
+		if bool((_kinds[k] as Dictionary).get("placeable", true)):
+			out.append(k)
+	return out
+
+
 ## Numeric key of a kind (fallback when unknown or absent).
 func number(kind: StringName, key: String, fallback: float = 0.0) -> float:
 	var def: Dictionary = _kinds.get(kind, {})

@@ -48,6 +48,7 @@ var _intruders: IntruderController
 var _barrier_palette: BarrierPalette
 var _training: TrainingService
 var _clarity: ClarityOverlay
+var _hoard_cell: Vector2i = Vector2i.ZERO # a finished Hoard's corner, for the fence-visit feed line
 var _intruder_config: IntruderConfig
 var _intruder_view: IntruderView
 var _repair_jobs: RepairJobs
@@ -158,6 +159,16 @@ func _ready() -> void:
 		needs, _roster_service.roster, _clock, sim_config.ticks_per_day, Loyalty.new(staff_config),
 		_wallet, economy_config.stub_coin_per_hour)
 	_hud.bind_loyalty_warn(staff_config.loyalty_warn_below)
+	_economy.bind_fence_visits(economy_config.fence_visit_hours, economy_config.fence_visit_coin, economy_config.fence_visit_text,
+		func() -> bool:
+			for room: PlacedRoom in _registry.rooms_of_type(economy_config.hoard_room):
+				if room.is_complete():
+					_hoard_cell = room.rect.position
+					return true
+			return false,
+		func(text: String) -> void:
+			if _feed != null:
+				_feed.record(_clock.total_ticks(), &"fence", _hoard_cell, text))
 	_hud.bind_room_info(room_catalog, economy_config, _staff.seeker(), {
 		"wage": staff_config.wage_of(&"runner"),
 		"eat_seconds": staff_config.eat_seconds,
