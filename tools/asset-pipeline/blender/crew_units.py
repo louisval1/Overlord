@@ -128,8 +128,8 @@ def body():
         joint = 'hand.L'
         coil((-.30,.17,.50),.093,.019,'XZ')
         bar((-.30,.17,.59),(-.11,.17,.53),.018,'cord',4)
-    if guard or state == 'work':
-        stowed = state in ('bind','carry','downed')
+    if guard or state in ('work', 'repair'):
+        stowed = state in ('bind','carry','downed','guard','hold')
         joint = 'tool' if stowed else 'hand.R'
         base = Vector((0,-.29,.83) if stowed else (.35,.144,.56))
         axis = Vector((.8,0,.6) if stowed else (0,.94,.342)).normalized()
@@ -173,7 +173,7 @@ def skin(name):
         obj.vertex_groups.new(name=key).add(indices,1,'REPLACE')
     return obj
 
-def pose():
+def pose(adjust=None):
     def turn(name,x=0,y=0,z=0):
         p = rig.pose.bones[name]
         b = p.bone.matrix_local.to_3x3()
@@ -218,6 +218,8 @@ def pose():
             turn('hand'+side,-73)
         if guard and s<0 and not (kneel or carry or prone):
             turn('hand'+side,-arm-elbow-lean)
+    if adjust:
+        adjust(turn)
     bpy.context.view_layer.update()
     # Bake each starting stance into its own skinned rest pose.
     for ob in parts:
@@ -285,92 +287,104 @@ def export():
     assert tris < 1500 and clips == [state] and len(data['meshes']) == 1+guard
 
 
-views = []
-for guard,unit in enumerate(('runner','lookout')):
-    crown = 1.7 if guard else 1.6
-    palette.update(wool='2A2F36' if guard else '8A3B2E', hood='41444A' if guard else 'A04934',
-                   seam='E0A84A' if guard else 'C97949',pants='2A2F36',cord='C9B48A',
-                   sack='C9B48A',wood='825037',skin='BA7950',amber='E0A84A',
-                   fold='24262B',teal='4F8A7B')
-    for i,state in enumerate(('idle','walk_a','walk_b','strike','bind','carry','downed','work')):
-        if guard and state=='work':
-            continue
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-        scene = bpy.context.scene
-        scene.unit_settings.system = 'METRIC'
-        for name, rgb in palette.items():
-            mat = bpy.data.materials.new(name)
-            mat.use_nodes = True
-            shader = mat.node_tree.nodes['Principled BSDF']
-            shader.inputs['Base Color'].default_value = [((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(rgb)]+[1]
-            shader.inputs['Roughness'].default_value = .76
-            if name=='amber':
-                shader.inputs['Emission Color'].default_value = shader.inputs['Base Color'].default_value
-                shader.inputs['Emission Strength'].default_value = 2.5
-        rig = build_rig()
-        reset()
-        body()
-        parts = [skin(unit)]
-        if guard:
-            reset()
-            lantern()
-            parts.append(skin('Lantern'))
-        pose()
-        animate()
-        export()
-        for ob in parts:
-            views.append((i,guard,[tuple(v.co) for v in ob.data.vertices],
-                          [tuple(p.vertices) for p in ob.data.polygons],
-                          [palette[list(palette)[p.material_index]] for p in ob.data.polygons]))
-
-bpy.ops.wm.read_factory_settings(use_empty=True)
-scene = bpy.context.scene
-for i,g,points,polys,tints in views:
-    mesh = bpy.data.meshes.new('Preview')
-    mesh.from_pydata(points,[],polys)
-    view = bpy.data.objects.new('Turn',mesh)
-    scene.collection.objects.link(view)
-    for rgb in dict.fromkeys(tints):
-        mat = bpy.data.materials.get(rgb) or bpy.data.materials.new(rgb)
-        mat.diffuse_color = [((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(rgb)]+[1]
+def setup():
+    global scene, rig
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.unit_settings.system = 'METRIC'
+    for name, rgb in palette.items():
+        mat = bpy.data.materials.new(name)
         mat.use_nodes = True
         shader = mat.node_tree.nodes['Principled BSDF']
-        shader.inputs['Base Color'].default_value = mat.diffuse_color
-        shader.inputs['Roughness'].default_value = .78
-        if rgb == 'E0A84A' and len(polys)<100:
-            shader.inputs['Emission Color'].default_value = mat.diffuse_color
+        shader.inputs['Base Color'].default_value = [((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(rgb)]+[1]
+        shader.inputs['Roughness'].default_value = .76
+        if name=='amber':
+            shader.inputs['Emission Color'].default_value = shader.inputs['Base Color'].default_value
             shader.inputs['Emission Strength'].default_value = 2.5
-        mesh.materials.append(mat)
-    for p,t in zip(mesh.polygons,tints):
-        p.material_index = mesh.materials.find(t)
-    view.location = ((1.5-i%4)*1.85,(i//4+2*(1-g)-1.5)*3.35,0)
-    view.rotation_euler.z = radians([45,135,315,65,45,-45,45,55][i])
-    if g and i==0:
-        reverse = view.copy()
-        scene.collection.objects.link(reverse)
-        reverse.location = (-2.775,-1.675,0)
-        reverse.rotation_euler.z = radians(225)
-        if len(polys)<100:
-            reverse.hide_render = True
-bpy.ops.mesh.primitive_plane_add(size=200)
-bpy.context.object.data.materials.append(bpy.data.materials['1A1A1F'])
-scene.world = bpy.data.worlds.new('Vault')
-scene.world.color = (.22,.21,.23)
-for pos, power, tint in [((-3,4,5),500,(1,.78,.57)),((3,3,4),290,(.82,.89,1)),
-                         ((0,-3,4),580,(1,.87,.69))]:
-    bpy.ops.object.light_add(type='AREA',location=pos)
-    lamp = bpy.context.object
-    lamp.data.energy, lamp.data.size, lamp.data.color = power*1.45,7,tint
-    lamp.rotation_euler = (Vector((0,0,.8))-lamp.location).to_track_quat('-Z','Y').to_euler()
-bpy.ops.object.camera_add(location=(0,6,5))
-scene.camera = bpy.context.object
-scene.camera.rotation_euler = Vector((0,-6,-4.2)).to_track_quat('-Z','Y').to_euler()
-scene.camera.data.type = 'ORTHO'
-scene.camera.data.ortho_scale = 8.35
-scene.render.engine = 'CYCLES'
-scene.cycles.samples = 8
-scene.cycles.use_denoising = True
-scene.render.resolution_x, scene.render.resolution_y = 1600,1600
-scene.render.resolution_percentage = 100
-scene.render.filepath = str(OUT / 'model-preview.png')
-bpy.ops.render.render(write_still=True)
+    rig = build_rig()
+
+
+def preview(views, filename='model-preview.png', batch=False):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    for i,g,points,polys,tints in views:
+        mesh = bpy.data.meshes.new('Preview')
+        mesh.from_pydata(points,[],polys)
+        view = bpy.data.objects.new('Turn',mesh)
+        scene.collection.objects.link(view)
+        for rgb in dict.fromkeys(tints):
+            mat = bpy.data.materials.get(rgb) or bpy.data.materials.new(rgb)
+            mat.diffuse_color = [((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(rgb)]+[1]
+            mat.use_nodes = True
+            shader = mat.node_tree.nodes['Principled BSDF']
+            shader.inputs['Base Color'].default_value = mat.diffuse_color
+            shader.inputs['Roughness'].default_value = .78
+            if rgb == 'E0A84A' and len(polys)<100:
+                shader.inputs['Emission Color'].default_value = mat.diffuse_color
+                shader.inputs['Emission Strength'].default_value = 2.5
+            mesh.materials.append(mat)
+        for p,t in zip(mesh.polygons,tints):
+            p.material_index = mesh.materials.find(t)
+        if batch:
+            view.location = ((2-i%5)*1.95,(i//5-.5)*4,0)
+            view.rotation_euler.z = radians(g)
+            continue
+        view.location = ((1.5-i%4)*1.85,(i//4+2*(1-g)-1.5)*3.35,0)
+        view.rotation_euler.z = radians([45,135,315,65,45,-45,45,55][i])
+        if g and i==0:
+            reverse = view.copy()
+            scene.collection.objects.link(reverse)
+            reverse.location = (-2.775,-1.675,0)
+            reverse.rotation_euler.z = radians(225)
+            if len(polys)<100:
+                reverse.hide_render = True
+    bpy.ops.mesh.primitive_plane_add(size=200)
+    bpy.context.object.data.materials.append(bpy.data.materials['1A1A1F'])
+    scene.world = bpy.data.worlds.new('Vault')
+    scene.world.color = (.22,.21,.23)
+    for pos, power, tint in [((-3,4,5),500,(1,.78,.57)),((3,3,4),290,(.82,.89,1)),
+                             ((0,-3,4),580,(1,.87,.69))]:
+        bpy.ops.object.light_add(type='AREA',location=pos)
+        lamp = bpy.context.object
+        lamp.data.energy, lamp.data.size, lamp.data.color = power*1.45,7,tint
+        lamp.rotation_euler = (Vector((0,0,.8))-lamp.location).to_track_quat('-Z','Y').to_euler()
+    bpy.ops.object.camera_add(location=(0,6,5))
+    scene.camera = bpy.context.object
+    scene.camera.rotation_euler = Vector((0,-6,-4.2)).to_track_quat('-Z','Y').to_euler()
+    scene.camera.data.type = 'ORTHO'
+    scene.camera.data.ortho_scale = 10 if batch else 8.35
+    scene.render.engine = 'CYCLES'
+    scene.cycles.samples = 8
+    scene.cycles.use_denoising = True
+    scene.render.resolution_x, scene.render.resolution_y = (2000,960) if batch else (1600,1600)
+    scene.render.resolution_percentage = 100
+    scene.render.filepath = str(OUT / filename)
+    bpy.ops.render.render(write_still=True)
+
+if __name__ == '__main__':
+    views = []
+    for guard,unit in enumerate(('runner','lookout')):
+        crown = 1.7 if guard else 1.6
+        palette.update(wool='2A2F36' if guard else '8A3B2E', hood='41444A' if guard else 'A04934',
+                       seam='E0A84A' if guard else 'C97949',pants='2A2F36',cord='C9B48A',
+                       sack='C9B48A',wood='825037',skin='BA7950',amber='E0A84A',
+                       fold='24262B',teal='4F8A7B')
+        for i,state in enumerate(('idle','walk_a','walk_b','strike','bind','carry','downed','work')):
+            if guard and state=='work':
+                continue
+            setup()
+            reset()
+            body()
+            parts = [skin(unit)]
+            if guard:
+                reset()
+                lantern()
+                parts.append(skin('Lantern'))
+            pose()
+            animate()
+            export()
+            for ob in parts:
+                views.append((i,guard,[tuple(v.co) for v in ob.data.vertices],
+                              [tuple(p.vertices) for p in ob.data.polygons],
+                              [palette[list(palette)[p.material_index]] for p in ob.data.polygons]))
+    preview(views)
