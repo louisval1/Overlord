@@ -45,6 +45,16 @@ don't need a request; requests are for art that replaces them.
 | AR-052 | Furniture thumbnails (128 px, one per piece; placeholders rendered) | M4.5 | requested |
 | AR-053 | The Crown and Rat (recreation room): 9 furniture pieces with the Rat Pit, zone kit, Recreation icon and 4 Runner status icons | gate tuning (after KEEP) | approved (delivered) |
 | AR-054 | Tool bar and command bar icons (16 icons, 64 px) | unit controls | requested |
+| AR-061 | Named crew and character portraits (10) | M4.5 to M6 | requested |
+| AR-062 | Runner work poses and Thug poses (Lookout rename) | M4.5 | requested |
+| AR-063 | Specialist crew: Tinker, Cutpurse, Fixer | M5 to M7 | requested |
+| AR-064 | Visitors and larger Watch raid units | M6 | requested |
+| AR-065 | Remaining 10 traps and 6 guardians | M6 | requested |
+| AR-066 | Faction crests, loot, Suspicion and Ledger icons | M6 to M7 | requested |
+| AR-067 | Supply run and district card art | M7 | requested |
+| AR-068 | UI chrome (9-slice panels, buttons, cursors, view toggle icons) | M4.5 polish | requested |
+| AR-069 | Animated effect strips (hearth fire, cauldron, dust and more) | polish | requested |
+| AR-070 | Room tier 2 and 3 upgrade pieces | M5 to M7 | requested |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 
