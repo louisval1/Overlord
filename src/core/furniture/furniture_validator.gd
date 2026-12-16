@@ -30,6 +30,14 @@ static func validate(piece_id: StringName, room: PlacedRoom, origin: Vector2i, r
 		var needed: FurniturePiece = catalog.get_piece(piece.needs)
 		var nname: String = needed.display_name if needed != null else String(piece.needs)
 		return _fail(catalog, &"needs_piece", [nname], res)
+	var limit: int = int(piece.data.get("max_per_zone", 0))
+	if limit > 0:
+		var have: int = 0
+		for item: PlacedFurniture in registry.by_room(room.id):
+			if item.piece_id == piece.id:
+				have += 1
+		if have >= limit:
+			return _fail(catalog, &"max_per_zone", [limit], res)
 	if not wallet.can_afford(piece.coin):
 		return _fail(catalog, &"cannot_afford", [piece.coin], res)
 	if not wallet.can_afford_supplies(piece.supplies):

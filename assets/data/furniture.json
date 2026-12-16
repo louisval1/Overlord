@@ -726,6 +726,174 @@
           "missing_text": "No survey desk: place one"
         }
       ]
+    },
+    "hallway": {
+      "pieces": [
+        {
+          "id": "wall_sconce_hall",
+          "display_name": "Wall Sconce",
+          "glb": "res://assets/models/rooms/bone_bunks/wall_sconce.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 12,
+          "supplies": 0,
+          "adds": {},
+          "required": false,
+          "needs": "",
+          "build_seconds": 4,
+          "decor": true,
+          "missing_text": "",
+          "light_radius": 2
+        },
+        {
+          "id": "hanging_lantern",
+          "display_name": "Hanging Lantern",
+          "glb": "res://assets/models/hallway/hanging_lantern.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 20,
+          "supplies": 1,
+          "adds": {},
+          "required": false,
+          "needs": "",
+          "build_seconds": 4,
+          "decor": true,
+          "missing_text": "",
+          "light_radius": 3
+        },
+        {
+          "id": "brazier",
+          "display_name": "Brazier",
+          "glb": "res://assets/models/hallway/brazier.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 30,
+          "supplies": 2,
+          "adds": {},
+          "required": false,
+          "needs": "",
+          "build_seconds": 4,
+          "decor": true,
+          "missing_text": "",
+          "light_radius": 4
+        },
+        {
+          "id": "hall_bench",
+          "display_name": "Bench",
+          "glb": "res://assets/models/hallway/bench.glb",
+          "size": [
+            2,
+            1
+          ],
+          "coin": 10,
+          "supplies": 1,
+          "adds": {},
+          "required": false,
+          "needs": "",
+          "build_seconds": 4,
+          "decor": true,
+          "missing_text": "",
+          "loyalty_points": 1
+        },
+        {
+          "id": "banner",
+          "display_name": "Banner",
+          "glb": "res://assets/models/hallway/banner_plain.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 8,
+          "supplies": 0,
+          "adds": {},
+          "required": false,
+          "needs": "",
+          "build_seconds": 4,
+          "decor": true,
+          "missing_text": "",
+          "loyalty_points": 1
+        },
+        {
+          "id": "banner_guild",
+          "display_name": "Guild Banner",
+          "glb": "res://assets/models/hallway/banner_guild.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 8,
+          "supplies": 0,
+          "adds": {},
+          "required": false,
+          "needs": "",
+          "build_seconds": 4,
+          "decor": true,
+          "missing_text": "",
+          "loyalty_points": 1
+        },
+        {
+          "id": "statue_niche",
+          "display_name": "Statue Niche",
+          "glb": "res://assets/models/hallway/statue_niche.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 24,
+          "supplies": 2,
+          "adds": {},
+          "required": false,
+          "needs": "",
+          "build_seconds": 4,
+          "decor": true,
+          "missing_text": "",
+          "loyalty_points": 3,
+          "max_per_zone": 1
+        },
+        {
+          "id": "rug_runner",
+          "display_name": "Rug Runner",
+          "glb": "res://assets/models/hallway/rug_runner_mid.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 5,
+          "supplies": 0,
+          "adds": {},
+          "required": false,
+          "needs": "",
+          "build_seconds": 4,
+          "decor": true,
+          "missing_text": "",
+          "step_noise_delta": -1
+        },
+        {
+          "id": "crate_stack",
+          "display_name": "Crate Stack",
+          "glb": "res://assets/models/hallway/crate_stack.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 12,
+          "supplies": 0,
+          "adds": {
+            "supplies_cap": 10
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 4,
+          "decor": true,
+          "missing_text": ""
+        }
+      ]
     }
   },
   "reason_texts": {
@@ -741,6 +909,7 @@
     "not_found": "No such furniture.",
     "no_dice_table": "No Crowns and Rats table: place one",
     "ale_low_supplies": "Not enough Supplies for ale",
-    "pit_room_too_small": "The Rat Pit needs a room at least 4 x 4"
+    "pit_room_too_small": "The Rat Pit needs a room at least 4 x 4",
+    "max_per_zone": "Only %s of these fit in one zone."
   }
 }

@@ -18,4 +18,4 @@ func is_lit(cell: Vector2i) -> bool:
 	if _rooms == null or _catalog == null:
 		return false
 	var room: PlacedRoom = _rooms.room_at(cell)
-	return room != null and _catalog.furniture_sum(room, "lamps") > 0
+	return room != null and (_catalog.furniture_sum(room, "lamps") > 0 or _catalog.light_at(room, cell) > 0)

@@ -277,6 +277,48 @@ func recreation_rate_at(room: PlacedRoom, cell: Vector2i, fallback: float) -> fl
 	return fallback
 
 
+## Largest numeric `key` (from the piece data, e.g. light_radius) among the BUILT pieces of a working
+## room within `radius_key` cells (Chebyshev) of `cell`; 0 when none. For key "light_radius" the piece's own radius is the reach.
+func light_at(room: PlacedRoom, cell: Vector2i) -> int:
+	if _furniture == null or _furniture_catalog == null or not is_working(room):
+		return 0
+	var best: int = 0
+	for item: PlacedFurniture in _furniture.by_room(room.id):
+		var piece: FurniturePiece = _furniture_catalog.get_piece(item.piece_id)
+		if not item.built or piece == null:
+			continue
+		var radius: int = int(piece.data.get("light_radius", 0))
+		if radius <= 0:
+			continue
+		for c: Vector2i in item.cells():
+			if maxi(absi(c.x - cell.x), absi(c.y - cell.y)) <= radius:
+				best = maxi(best, radius)
+	return best
+
+
+## Sum of a numeric piece-data key (loyalty_points ...) over the BUILT pieces of a working room.
+func data_sum(room: PlacedRoom, key: String) -> int:
+	if not is_working(room):
+		return 0
+	var total: int = 0
+	for item: PlacedFurniture in _furniture.by_room(room.id):
+		var piece: FurniturePiece = _furniture_catalog.get_piece(item.piece_id)
+		if item.built and piece != null:
+			total += int(piece.data.get(key, 0))
+	return total
+
+
+## Step noise change (rugs: -1) of a BUILT piece standing on `cell`; 0 when none.
+func step_noise_delta_at(room: PlacedRoom, cell: Vector2i) -> int:
+	if _furniture == null or _furniture_catalog == null or not is_working(room):
+		return 0
+	var item: PlacedFurniture = _furniture.at_cell(cell)
+	if item == null or not item.built:
+		return 0
+	var piece: FurniturePiece = _furniture_catalog.get_piece(item.piece_id)
+	return int(piece.data.get("step_noise_delta", 0)) if piece != null else 0
+
+
 ## A tile of `room` next to a solid piece that holds no furniture and is not already a slot
 ## (INVALID_CELL when the zone has no free tile beside it).
 func _free_neighbour(room: PlacedRoom, items: Array[PlacedFurniture], piece_cells: Array[Vector2i],

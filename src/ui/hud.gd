@@ -256,6 +256,22 @@ func bind_tools(tools: ToolController, status_seconds: float) -> void:
 
 
 var _floor_picker: OptionButton
+var _zone_type_buttons: Dictionary = {}
+var _zone_catalog: RoomCatalog
+
+
+## Shows a zone button once its zone is unlocked (locked zones stay listed in the Zones dock). Call after research
+## unlocks a zone.
+func refresh_zone_buttons() -> void:
+	if _zone_catalog == null:
+		return
+	for id: StringName in _zone_type_buttons:
+		var button := _zone_type_buttons[id] as Button
+		if _zone_catalog.is_unlocked(id) and not button.pressed.is_connected(_on_room_button.bind(id)):
+			button.pressed.connect(_on_room_button.bind(id))
+			button.disabled = false
+			button.tooltip_text = _zone_catalog.display_name(id)
+		button.visible = _zone_catalog.is_unlocked(id)
 
 
 ## Adds the floor choice (shown while the Floor tool is active) to the Zones tab.
@@ -718,8 +734,11 @@ func _build_zone_bar(catalog: RoomCatalog) -> void:
 			button.disabled = true
 			button.tooltip_text += " (locked)"
 		grid.add_child(button)
+		_zone_type_buttons[id] = button
 		style_button(button, false)
 		_zone_bar_buttons[id] = button
+	_zone_catalog = catalog
+	refresh_zone_buttons()
 
 
 ## The zone's own icon (assets/ui/icons/rooms/<id>.png), else a furniture thumbnail stand-in.

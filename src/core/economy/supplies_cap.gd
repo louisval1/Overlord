@@ -29,8 +29,9 @@ func _init(config: EconomyConfig, registry: RoomRegistry, wallet: Wallet, catalo
 func compute() -> int:
 	var total: int = _config.supplies_cap_base
 	if _catalog != null:
-		for room: PlacedRoom in _registry.complete_rooms_of_type(_config.hoard_room):
-			total += _catalog.furniture_sum(room, "supplies_cap")
+		for room: PlacedRoom in _registry.rooms():
+			if room.is_complete() and (room.type_id == _config.hoard_room or room.type_id == &"hallway"):
+				total += _catalog.furniture_sum(room, "supplies_cap") # chests in the Hoard, crates in a hallway
 	return total
 
 

@@ -2,11 +2,11 @@ extends GdUnitTestSuite
 ## RoomCatalog and the shipped rooms.json.
 
 
-func test_shipped_file_has_seven_unlocked_types() -> void:
+func test_shipped_file_has_eight_unlocked_types() -> void:
 	var catalog := RoomsFixtures.rooms()
 	var ids: Array[StringName] = catalog.unlocked_ids()
-	assert_int(ids.size()).is_equal(7)
-	for id: StringName in [&"guildmasters_table", &"bone_bunks", &"cellar_kitchen", &"fences_hoard", &"holding_cells", &"crown_and_rat", &"cartographers_crypt"]:
+	assert_int(ids.size()).is_equal(8)
+	for id: StringName in [&"hallway", &"guildmasters_table", &"bone_bunks", &"cellar_kitchen", &"fences_hoard", &"holding_cells", &"crown_and_rat", &"cartographers_crypt"]:
 		assert_bool(catalog.is_unlocked(id)).is_true()
 
 
@@ -19,7 +19,7 @@ func test_locked_types_are_reported_locked_with_tier() -> void:
 	# The Crown and Rat (GT-12) is unlocked now that Recreation is on.
 	assert_bool(catalog.has_type(&"crown_and_rat")).is_true()
 	assert_bool(catalog.is_unlocked(&"crown_and_rat")).is_true()
-	assert_int(catalog.type_ids().size()).is_equal(9)
+	assert_int(catalog.type_ids().size()).is_equal(10)
 
 
 func test_shipped_values() -> void:
@@ -57,7 +57,7 @@ func test_invalid_json_returns_null() -> void:
 
 
 func test_catalog_has_eight_room_types_and_five_roles() -> void:
-	assert_int(RoomsFixtures.rooms().type_ids().size()).is_equal(9)
+	assert_int(RoomsFixtures.rooms().type_ids().size()).is_equal(10)
 	var staff := StaffConfig.load_file()
 	assert_int(staff.role_ids().size()).is_equal(5)
 	assert_str(String(staff.default_role)).is_equal("runner")
