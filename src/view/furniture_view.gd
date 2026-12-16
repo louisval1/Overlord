@@ -148,6 +148,7 @@ func _on_added(item: PlacedFurniture) -> void:
 	node.rotation = Vector3(0.0, _yaw(item.rotation), 0.0)
 	add_child(node)
 	_nodes[item.id] = node
+	node.set_meta("piece_id", String(item.piece_id))
 	_apply_state(node, item.built)
 
 
@@ -169,11 +170,32 @@ func _on_built(item: PlacedFurniture) -> void:
 ## Ghost (translucent tint) while unbuilt, solid glb materials once built.
 func _apply_state(node: Node3D, built: bool) -> void:
 	node.set_meta("ghost", not built)
+	_set_lamp_light(node, built)
 	if built:
 		for m: MeshInstance3D in _meshes_under(node):
 			m.material_override = null
 	else:
 		_tint(node, _look.get("ghost_tint", Color(0.79, 0.65, 0.42)), float(_look.get("ghost_alpha", 0.45)))
+
+
+## A built piece that feeds `adds.lamps` throws a warm pool of light (look keys lamp_light_*).
+func _set_lamp_light(node: Node3D, built: bool) -> void:
+	var existing: Node = node.get_node_or_null("LampLight")
+	var item_piece: FurniturePiece = _catalog.get_piece(StringName(node.get_meta("piece_id", "")))
+	var lit: bool = built and item_piece != null and float(item_piece.adds.get("lamps", 0)) > 0.0
+	if not lit:
+		if existing != null:
+			existing.queue_free()
+		return
+	if existing != null:
+		return
+	var light := OmniLight3D.new()
+	light.name = "LampLight"
+	light.light_color = _look.get("lamp_light_color", Color("#FFB45A"))
+	light.light_energy = float(_look.get("lamp_light_energy", 1.4))
+	light.omni_range = float(_look.get("lamp_light_range", 4.5))
+	light.position = Vector3(0.0, float(_look.get("lamp_light_height", 1.1)), 0.0)
+	node.add_child(light)
 
 
 func _tint(node: Node3D, color: Color, alpha: float) -> void:
