@@ -1,6 +1,7 @@
 # AR-073: Lair dressing: decorative props and structure pieces
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery:** 25 GLBs covering all 22 named types (one shared trapdoor), including A/B moss, rubble and puddles. Matching 128 px thumbnails and model-preview.png rendered in Blender 5.3. Footprints checked, maximum 1,472 triangles.
 - **Priority:** P3
 - **Intended use:** Small decorative models so dug corridors and rooms look lived in and so the player can personalise: bone niches, statues, puddles, rubble piles, rope coils, hanging chains, a water channel segment, stairs and ladders, a sluice, a trapdoor, mushrooms and moss patches, a stack of barrels, a candle puddle on the floor, skull wall, a Saint Merrow shrine, a Drowned Court offering bowl. Also entrance props for the five entrances (cellar door, sewer grate, crypt slab, canal gate, trapdoor).
 - **Dimensions:** 1 x 1 m or smaller footprints (stairs and channel 1 x 2), under 1.5k triangles each
