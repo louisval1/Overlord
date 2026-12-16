@@ -59,6 +59,7 @@ func before_test() -> void:
 	_nav.bind_barriers(pass_q)
 	_rng = ScriptedRng.new()
 	_ctl = IntruderController.new(_nav, _reg, _resolver, _catalog, IntruderConfig.load_file(), CombatConfig.load_file(), _rng, TPS)
+	_ctl.set_omniscient(true)
 	_ctl.entrance = ENTRANCE
 	_ctl.bind_goals(FixedGoals.new(GOAL))
 	_left = []

@@ -36,3 +36,6 @@ var exit_planned: bool = false
 ## World version and tick of the last plan (the controller replans when barriers changed, at most every repath_ticks).
 var seen_version: int = 0
 var last_plan_tick: int = 0
+## Chosen goal target cell (INVALID while the goal is unknown) and whether the route is only an exploration walk.
+var target: Vector2i = GridMath.INVALID_CELL
+var partial: bool = false

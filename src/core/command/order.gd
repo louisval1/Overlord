@@ -15,6 +15,12 @@ var cell: Vector2i = GridMath.INVALID_CELL
 var cell_b: Vector2i = GridMath.INVALID_CELL
 ## Target unit id (Attack, Capture), -1 otherwise.
 var target_id: int = -1
+## Attack/Capture: issued by Engagement auto-engage (leashed to `anchor`).
+var auto: bool = false
+## Auto orders: the cell the unit stood on when it engaged (the leash origin).
+var anchor: Vector2i = GridMath.INVALID_CELL
+## Attack/Capture from a smart right-click: the finishing-blow source follows the unit's stance.
+var by_stance: bool = false
 
 
 static func move(to: Vector2i) -> Order:

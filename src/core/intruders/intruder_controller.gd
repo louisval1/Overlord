@@ -63,6 +63,8 @@ var roster: IntruderRoster = IntruderRoster.new()
 var entrance: Vector2i = GridMath.INVALID_CELL
 ## Replaceable fog seam (S05b).
 var knowledge: KnowledgeSource
+## Fights and Nerve (M45-S08); null = no combat. Intruders next to a defender stand and fight.
+var engagement: Engagement
 
 var _nav: NavGrid
 var _registry: BarrierRegistry
@@ -95,9 +97,15 @@ func _init(nav: NavGrid, registry: BarrierRegistry, resolver: BreachResolver, ca
 	_dt = 1.0 / float(maxi(ticks_per_second, 1))
 	_runner = BreachRunner.new(resolver, registry, rng)
 	_runner.noise.connect(func(cell: Vector2i, radius: int) -> void: breach_noise.emit(cell, radius))
-	knowledge = KnowledgeSource.new(IntruderRoute.new(nav, registry, resolver))
+	set_omniscient(config.omniscient)
 	registry.edge_changed.connect(func(_a: Vector2i, _b: Vector2i) -> void: _world_version += 1)
 	_schedule = IntruderSchedule.new(config.schedule())
+
+
+## Swaps the knowledge seam: the whole map (true) or per-intruder fog (false).
+func set_omniscient(on: bool) -> void:
+	var route := IntruderRoute.new(_nav, _registry, _resolver)
+	knowledge = KnowledgeSource.new(route) if on else IntruderKnowledge.new(route, _nav, _registry, _resolver, _config)
 
 
 func bind_goals(goals: IntruderGoals) -> void:
@@ -164,6 +172,8 @@ func tick(count: int = 1) -> void:
 		_tick_count += 1
 		for it: Intruder in roster.all():
 			_step(it, _dt)
+		if engagement != null:
+			engagement.step_intruders()
 
 
 ## Current mode of an intruder (&"" if unknown).
@@ -253,6 +263,8 @@ func _set_mode(it: Intruder, new_mode: StringName) -> bool:
 func _step(it: Intruder, dt: float) -> void:
 	if it.mode in [DOWNED, BOUND, CARRIED, CAPTIVE, DEAD]:
 		return
+	if engagement != null and engagement.holds(it):
+		return
 	if it.mode != FLEEING and it.combatant.is_fleeing(flee_threshold()):
 		it.breach = {}
 		it.reason = &"fled"
@@ -275,20 +287,44 @@ func _step(it: Intruder, dt: float) -> void:
 				_plan_exit(it)
 
 
-## Picks the first reachable goal and plans to it; otherwise gives up.
+## Picks the goal and plans to it (or explores); otherwise gives up.
 func _begin(it: Intruder) -> void:
+	_pick_goal(it)
+
+
+## First goal the intruder knows or senses and can plan to over what it knows;
+## else the nearest frontier (biased toward a hinted goal); else it gives up.
+func _pick_goal(it: Intruder) -> void:
 	var goal_id: StringName = StringName(String(_config.type_def(it.type_id)["goal"]))
 	var cands: Array[Vector2i] = _goals.candidates(goal_id, it.cell) if _goals != null else ([] as Array[Vector2i])
+	var hinted: Vector2i = GridMath.INVALID_CELL
 	for goal: Vector2i in cands:
+		if not knowledge.knows_goal(it, goal_id, goal):
+			continue
+		if hinted == GridMath.INVALID_CELL:
+			hinted = goal
 		for target: Vector2i in _reachable_targets(goal):
 			var plan: Dictionary = knowledge.plan(it, it.cell, target)
 			if bool(plan["found"]):
 				it.goal = goal
+				it.target = target
 				it.goal_left = float(_config.type_def(it.type_id)["goal_seconds"])
 				_apply_plan(it, plan)
 				_set_mode(it, EXPLORING)
 				return
-	_give_up(it)
+	_explore_or_give_up(it, hinted)
+
+
+func _explore_or_give_up(it: Intruder, hinted: Vector2i) -> void:
+	var ex: Dictionary = knowledge.explore(it, it.cell, hinted)
+	if not bool(ex["found"]):
+		_give_up(it)
+		return
+	it.goal = hinted
+	it.target = GridMath.INVALID_CELL
+	it.goal_left = float(_config.type_def(it.type_id)["goal_seconds"])
+	_apply_plan(it, ex)
+	_set_mode(it, EXPLORING)
 
 
 ## The goal cell, then its neighbours (furniture may sit on the goal itself).
@@ -302,6 +338,7 @@ func _reachable_targets(goal: Vector2i) -> Array[Vector2i]:
 func _apply_plan(it: Intruder, plan: Dictionary, exiting: bool = false) -> void:
 	it.exit_planned = exiting
 	it.route = plan["cells"]
+	it.partial = bool(plan.get("partial", false))
 	it.route_i = 0
 	it.known_route = plan
 	it.seen_version = _world_version
@@ -378,6 +415,8 @@ func _walk(it: Intruder, dt: float) -> void:
 
 ## The cell the walk to the goal ends on (the route's last cell).
 func _goal_target(it: Intruder) -> Vector2i:
+	if it.partial and it.mode == EXPLORING:
+		return GridMath.INVALID_CELL # an exploration walk has no goal cell yet
 	return it.route[it.route.size() - 1] if not it.route.is_empty() else GridMath.INVALID_CELL
 
 
@@ -393,16 +432,21 @@ func _arrive(it: Intruder, rec: BarrierRecord, next_cell: Vector2i) -> void:
 	it.route_i += 1
 	it.edge_t = 0.0
 	knowledge.note_moved(it)
+	if it.partial and it.mode == EXPLORING:
+		_pick_goal(it) # new cells may reveal the goal
 
 
 ## Re-plans from the current cell towards the goal (exploring) or the entrance.
 func _replan(it: Intruder) -> void:
 	if it.mode == EXPLORING:
-		var plan: Dictionary = knowledge.plan(it, it.cell, _goal_target(it) if not it.route.is_empty() else it.goal)
+		if it.partial or _goal_target(it) == GridMath.INVALID_CELL:
+			_pick_goal(it)
+			return
+		var plan: Dictionary = knowledge.plan(it, it.cell, _goal_target(it))
 		if bool(plan["found"]):
 			_apply_plan(it, plan)
 		else:
-			_give_up(it)
+			_explore_or_give_up(it, it.goal)
 	else:
 		_plan_exit(it)
 

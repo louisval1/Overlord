@@ -15,6 +15,7 @@ func _boot() -> Node:
 	await runner.simulate_frames(5)
 	var main: Node = runner.scene()
 	MainTableHelper.place_table_and_map_table(main)
+	main.debug_intruders().set_omniscient(true)
 	return main
 
 

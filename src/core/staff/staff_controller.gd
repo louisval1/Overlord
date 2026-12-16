@@ -52,6 +52,7 @@ var _registry: RoomRegistry # build jobs raise built_tiles here (null until bind
 var _barriers: BarrierRegistry # doors notified when a Runner crosses them (null = none)
 var _door_control: DoorControl
 var _orders: OrderRunner # player orders (M45-S07); null = none
+var _engagement: Engagement # fights and stances (M45-S08); null = none
 var _barrier_jobs: BarrierBuildJobs # barrier build jobs finish here (null = none)
 var _furniture: FurnitureRegistry # furniture build jobs mark pieces built here (null = none)
 var _staff_cfg: StaffConfig # info-line texts (set in _init)
@@ -107,6 +108,15 @@ func bind_barriers(barriers: BarrierRegistry, door_control: DoorControl, jobs: B
 	_barriers = barriers
 	_door_control = door_control
 	_barrier_jobs = jobs
+
+
+## Binds combat engagement (M45-S08; bind orders first): crew fight, auto-engage and
+## Downed crew skip their normal step.
+func bind_engagement(engagement: Engagement) -> void:
+	_engagement = engagement
+	engagement.order_giver = Callable(self, "give_order")
+	if _orders != null:
+		engagement.bind_runner(_orders)
 
 
 ## Binds the order runner (M45-S07): ordered crew skip jobs and need seeking.
@@ -312,6 +322,8 @@ func _step() -> void:
 	var workers: Array[StaffMember] = _roster.members() # hire order == ascending id
 	_tick_count += 1
 	for member: StaffMember in workers:
+		if _engagement != null and _engagement.step(member):
+			continue # Downed or fighting in place (Hold)
 		if _orders != null and _orders.step(member):
 			continue # under player orders: no job work, no need trips
 		if _seeker != null:

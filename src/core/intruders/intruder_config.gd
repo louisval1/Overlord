@@ -20,10 +20,16 @@ const DEFAULTS := {
 	],
 	"debug_spawn": {"F5": "burglar", "F6": "spy", "F7": "watchman"},
 	"repath_ticks": 5,
-	"sight": {"lookout_radius": 6, "crew_radius": 3, "lit_room_seen": true, "marker_fade_seconds": 30.0},
+	"sight": {"lookout_radius": 6, "crew_radius": 3, "lit_room_seen": true, "marker_fade_seconds": 30.0,
+		"intruder_radius": 5, "hint_range_hoard": 8},
+	"omniscient": false,
+	"vault_hint": {"tiers": ["vault"], "goals": ["hoard"], "range": 8},
 }
 
 var repath_ticks: int
+## True: intruders know the whole map (old behaviour, tests); false: fog of knowledge (M45-S05b).
+var omniscient: bool = false
+var _vault: Dictionary = {}
 var _types: Dictionary
 var _schedule: Array
 var _debug: Dictionary
@@ -44,6 +50,8 @@ func _init(data: Dictionary = DEFAULTS) -> void:
 	_debug = data["debug_spawn"]
 	_sight = data["sight"]
 	repath_ticks = int(data["repath_ticks"])
+	omniscient = bool(data.get("omniscient", false))
+	_vault = data["vault_hint"] if data.get("vault_hint") is Dictionary else (DEFAULTS["vault_hint"] as Dictionary)
 
 
 ## Intruder type ids in file order.
@@ -104,3 +112,24 @@ func debug_spawn_type(key: StringName) -> StringName:
 ## sight.<key> as a number (lookout_radius, crew_radius, marker_fade_seconds).
 func sight_value(key: String) -> float:
 	return float(_sight.get(key, 0.0))
+
+
+## Door tiers whose first sighting makes the room behind a probable goal (vault_hint.tiers).
+func vault_hint_tiers() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for t: Variant in _vault.get("tiers", []):
+		out.append(StringName(String(t)))
+	return out
+
+
+## Goal ids the vault hint applies to (vault_hint.goals).
+func vault_hint_goals() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for g: Variant in _vault.get("goals", []):
+		out.append(StringName(String(g)))
+	return out
+
+
+## Manhattan distance from the room behind a vault door within which a goal counts as probable.
+func vault_hint_range() -> int:
+	return int(_vault.get("range", 8))

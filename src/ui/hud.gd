@@ -26,6 +26,7 @@ var _loyalty_warn_below: int = 0 # 0 = never show Loyalty
 var _room_catalog: RoomCatalog
 var _economy: EconomyConfig
 var _seeker: NeedSeeking
+var _holding_used: Callable # room id -> captives held (M45-S10)
 var _room_ctx: Dictionary = {} # static room-panel numbers (wage, eat seconds, ...)
 var _texts: Dictionary = {} # player-facing strings from hud.json "texts"
 var _palette_panel: FurniturePalettePanel
@@ -120,6 +121,11 @@ func bind_wallet(wallet: Wallet) -> void:
 ## Enables the room info panel and the top-bar tooltips. Call after setup()
 ## and bind_wallet(). `seeker` may be null (no slot counts). ctx carries
 ## wage, eat_seconds, mine_supplies, kitchen_room (see RoomInfoText).
+## Zone panel hook: `used_in_room` takes a room id and returns the captives held there.
+func bind_holding(used_in_room: Callable) -> void:
+	_holding_used = used_in_room
+
+
 func bind_room_info(room_catalog: RoomCatalog, economy: EconomyConfig, seeker: NeedSeeking, ctx: Dictionary) -> void:
 	_room_catalog = room_catalog
 	_economy = economy
@@ -301,6 +307,8 @@ func _live_ctx(room: PlacedRoom) -> Dictionary:
 	if _seeker != null:
 		ctx["occupied"] = _seeker.occupied(room.id)
 		ctx["slots"] = _seeker.slots(room)
+	if _holding_used.is_valid() and room.type_id == &"holding_cells":
+		ctx["occupied"] = int(_holding_used.call(room.id)) # captives held in this zone (M45-S10)
 	if _wallet != null:
 		ctx["supplies"] = _wallet.supplies
 		ctx["supplies_cap"] = maxi(_wallet.supplies_cap, 0)

@@ -53,6 +53,7 @@ var _selected_room_cell: Vector2i = GridMath.INVALID_CELL # room cell whose pane
 var _selected_worker: int = -1 # worker whose info the panel shows, or -1
 var _command: CommandController # crew selection and orders (M45-S07, S09)
 var _command_markers: CommandMarkers
+var _holding: HoldingService # captive slots and escape rolls (M45-S10)
 var _press_screen := Vector2.ZERO # where the primary button went down (box select)
 
 
@@ -206,6 +207,8 @@ func _ready() -> void:
 	add_child(_command_markers)
 	_command_markers.bind(_command, _staff, _floor_top, command_config)
 	_wire_intruders(breach_resolver, barrier_catalog, sim_config, economy_config, room_catalog, hud_values)
+	_holding = HoldingService.new(HoldingConfig.load_file(), _registry, _furniture_registry, CombatRng.new())
+	_hud.bind_holding(_holding.captives_in_room)
 	_apply_evidence_args(OS.get_cmdline_user_args())
 
 
@@ -526,6 +529,13 @@ func _wire_intruders(resolver: BreachResolver, barrier_catalog: BarrierCatalog, 
 		entrance = IntruderController.farthest_walkable(_nav, _map.size(), _construction.spawn_cell)
 	_intruders.entrance = entrance
 	_intruders.bind_clock(_clock)
+	# M45-S08: stances, engagement, Attack and Capture orders.
+	var engagement := Engagement.new(combat, CommandConfig.load_file(), CombatResolver.new(combat, CombatRng.new(combat.rng_seed)),
+		_intruders.roster, func() -> Array[StaffMember]: return _roster_service.roster.members(),
+		Callable(_intruders, "down"), sim_config.ticks_per_second)
+	_staff.bind_engagement(engagement)
+	_intruders.engagement = engagement
+	_command.smart.intruder_resolver = Callable(engagement, "intruder_order_at")
 	_intruder_view = IntruderView.new()
 	_intruder_view.name = "IntruderView"
 	add_child(_intruder_view)
