@@ -70,9 +70,9 @@ Mounts: **floor** (a cell footprint), **wall** (an edge, 1 x 0, on a rock or wal
 | `wall_sconce_hall` (AR-045 art) | wall, 1x0 | 12 + 0 | no | Light radius 2 |
 | `hanging_lantern` | overhead, 1x1 | 20 + 1 | no | Light radius 3 |
 | `brazier` | floor, 1x1 | 30 + 2 | no | Light radius 4 (best, dearest) |
-| `bench` | floor, 2x1, slim | 10 + 1 | no | Morale 1 |
-| `banner` (plain and guild-mark skins) | wall, 1x0 | 8 + 0 | no | Morale 1 |
-| `statue_niche` | wall, 1x0 | 24 + 2 | no | Morale 3; one per hallway |
+| `bench` | floor, 2x1, slim | 10 + 1 | no | Loyalty points 1 |
+| `banner` (plain and guild-mark skins) | wall, 1x0 | 8 + 0 | no | Loyalty points 1 |
+| `statue_niche` | wall, 1x0 | 24 + 2 | no | Loyalty points 3; one per hallway |
 | `rug_runner` | floor, 1x1, drag a line | 5 + 0 per tile | no | Crew speed x1.05 on the cell; step noise -1 (min 0) |
 | `trap_mount` | floor, 1x1 | 10 + 1 | no | A bell or net trap on it resets in 3 s (not 5) and rings every 5 s (not 10) |
 | `guard_post` | floor, 1x1; must touch a door edge | 25 + 2 | no | A Lookout on Guard here engages within 6 cells (not 4) and sees within 7 (not 6) |
@@ -83,7 +83,7 @@ That is 11 pieces (10 new art, 1 reused). The brief's "sconce brackets" is the s
 
 ### 2.3 How the effects plug into existing systems
 - **Light:** each lit piece lights cells within its radius along walkable hallway cells (doors block light, walls-and-doors 3.8). It feeds `LightQuery.is_lit(cell)` (backlog G5), so a lit cell shows intruders to everyone (m45 spec 6, "standing on a lit cell is seen"). Cost is Coin only, so light is the cheap way to watch a corridor without a Lookout. The existing zone `adds.lamps` (speed bonus) is unchanged.
-- **Morale:** all built hallway morale points are added up. At day change (after wages and care, `m4-economy-and-needs.md` section 7) every Runner and Lookout gets `+1 Loyalty` per `morale_per_loyalty` (4) points, capped at `morale_cap_per_day` (1). It is a small, visible, capped way to offset a bad week without changing pay. (Choice 3.)
+- **Loyalty from decor (Loyalty is the one happiness stat; there is no separate morale):** all built hallway Loyalty points are added up. At day change (after wages and care, `m4-economy-and-needs.md` section 7) every Runner and Lookout gets `+1 Loyalty` per `loyalty_points_per_loyalty` (4) points, capped at `loyalty_cap_per_day` (1). It is a small, visible, capped way to offset a bad week without changing pay. (Choice 3.)
 - **Traps:** trap placement today is "built corridor cell, not inside a room" (m45 spec 5). Change: **hallway cells count as corridor.** Mount is optional. S04 reads `mounted` from the cell.
 - **Doors and chokepoints:** the guard post must touch a door edge, so it rewards defending a door instead of a random wall. Light stops at closed doors. A bell near a door gives warning before the pick roll finishes (pick 5 s).
 - **Movement and pathing (V1):** **all hallway furniture is walkable**, same as the zones pass (no nav rework; S03g owns `nav_grid.gd`). Benches and crates do not narrow a corridor in V1. Data key `blocks_move` exists, default false for all pieces, so a later pass can make a statue or crate block; the rule then is "never close the last open cell of a cross-section", checked by `src/core/rooms/connectivity.gd`.
@@ -91,7 +91,7 @@ That is 11 pieces (10 new art, 1 reused). The brief's "sconce brackets" is the s
 - **Floors in hallways:** default dug flagstone, all 7 allowed (section 1.4). Rug is an overlay, not a floor.
 
 ### 2.4 Data, code, tests
-- **`furniture.json`:** zone type `hallway`. New keys per piece: `mount` ("floor", "wall", "overhead"), `light_radius`, `morale`, `crew_speed_mult`, `step_noise_delta`, `blocks_move` (false), `needs_door_edge` (guard post), `max_per_zone` (niche 1), `skins` (banner). `adds` gets `supplies_cap` (crate). `economy.json` or `staff.json`: `morale_per_loyalty`, `morale_cap_per_day`. `rooms.json`: `hallway`. `defences.json`: `trap_mount` {`reset_seconds` 3, `rearm_seconds` 5}, `signal_bell` {`radius` 3, `mark_seconds` 20, `rearm_seconds` 12}. `command.json`: guard post `engage_radius` 6, `sight_radius` 7.
+- **`furniture.json`:** zone type `hallway`. New keys per piece: `mount` ("floor", "wall", "overhead"), `light_radius`, `loyalty_points`, `crew_speed_mult`, `step_noise_delta`, `blocks_move` (false), `needs_door_edge` (guard post), `max_per_zone` (niche 1), `skins` (banner). `adds` gets `supplies_cap` (crate). `economy.json` or `staff.json`: `morale_per_loyalty`, `loyalty_cap_per_day`. `rooms.json`: `hallway`. `defences.json`: `trap_mount` {`reset_seconds` 3, `rearm_seconds` 5}, `signal_bell` {`radius` 3, `mark_seconds` 20, `rearm_seconds` 12}. `command.json`: guard post `engage_radius` 6, `sight_radius` 7.
 - **Code:** edit `src/core/furniture/furniture_validator.gd` (wall and overhead mounts, door-edge rule, max per zone), `furniture_footprint.gd` (edge footprint), `furniture_catalog.gd`, `placed_furniture.gd`; edit `src/view/furniture_view.gd` (edge and overhead drawing) and `src/ui/furniture_palette_panel.gd`; new `src/core/rooms/hallway_effects.gd` (morale sum, light cells).
 - **Tests (`tests/unit/furniture/`):** wall piece only on a rock or wall edge; refused on a door edge; breach removes it with 50 percent refund; overhead plus floor piece share a cell; guard post needs a door edge; niche limit; morale sum, cap and day-change order; light radius and door blocking; rug step-noise floor 0; a hallway cell accepts a bell trap. Integration: a signal bell pings once per 12 s.
 - **Evidence (`production/qa/evidence/hallway/`):** a 1-wide hallway with every piece; a lit versus dark hallway at night; palette; a guard post at a door; a bell trap on a mount.
@@ -110,7 +110,7 @@ IDs `FH-*`. All blocked until gate KEEP like M4.5. None is in the SLICE, so the 
 | FH-H1 | B3 | Hallway zone type (min 1 wide), connect rule, default floor | Logic | S | FH-F2 | Data plus `rooms.json` |
 | FH-F3 | B6 | Draw floors by cell hash, ghost tint, far-zoom screenshots | Visual | M | FH-F2 | Placeholder tint until AR-050 lands |
 | FH-H2 | B6 | Hallway furniture data and mount rules (wall, overhead, door edge) | Logic | M | FH-H1, S03 | Uses edge occupancy from `BarrierRegistry` |
-| FH-H3 | B9 | Light via `LightQuery`, morale at day change, rug speed | Logic | S | FH-H2, S06 | |
+| FH-H3 | B9 | Light via `LightQuery`, Loyalty at day change, rug speed | Logic | S | FH-H2, S06 | |
 | FH-F4 | B9 | Floor brush tool, `repaint_floor` job, ghost | UI | M | FH-F3, S03j | Edits `tool_controller.gd` after S03j |
 | FH-H4 | B9 | Hallway palette, edge and overhead views, screenshots | UI | M | FH-H2, AR-050 | |
 | FH-F5 | B10 | Plank rest bonus (V1) | Logic | XS | FH-F2 | |
@@ -128,7 +128,7 @@ Cut list for these stories, in order: FH-F6, FH-H6, FH-H5, FH-H3 (lights only), 
 ## 6. Open decisions for Louis
 1. **Do floors do anything?** Options: (a) looks only, as the art director suggested; (b) looks, plus plank Rest x1.10 now and footstep noise after the slice. Recommend **(b)**: two small effects, each a real choice (Supplies for rest; quiet versus alarm hallway), and one data switch turns them off.
 2. **Light cuts both ways?** Options: (a) light only helps you see intruders; (b) light also lets intruders see farther (sight 4 cells lit, 2 dark), so lit hallways expose doors and traps. Recommend **(b)**: lamps stop being free. Needs `intruders.json` sight values from S05b; if S05b has one radius, ship (a) and add (b) later.
-3. **Hallway morale gives Loyalty?** Options: (a) none, hallway pieces are decor and light; (b) +1 Loyalty per day at most, from banners, benches and the statue. Recommend **(b)**: a cheap non-pay way to hold crew, small enough not to hide wage problems.
+3. **Hallway decor gives Loyalty?** Options: (a) none, hallway pieces are decor and light; (b) +1 Loyalty per day at most, from banners, benches and the statue. Recommend **(b)**: a cheap non-pay way to hold crew, small enough not to hide wage problems.
 
 ## 7. Art
 One request: `design/asset-requests/AR-050-floors-and-hallway-furniture.md` (35 glb, 8 previews).
