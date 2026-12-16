@@ -11,6 +11,7 @@ const ZONES: Array = [
 	[&"fences_hoard", Vector2i(2, 2), []],
 	[&"crown_and_rat", Vector2i(3, 3), []],
 	[&"cartographers_crypt", Vector2i(3, 3), []],
+	[&"hallway", Vector2i(2, 4), [[&"hanging_lantern", 1], [&"hall_bench", 1], [&"banner", 2], [&"banner_guild", 1], [&"crate_stack", 1]]],
 ]
 const RAID_UNRESOLVED_SECONDS := 900.0
 const ALL_IDLE_SECONDS := 420.0
@@ -106,6 +107,13 @@ static func run(bot: QaBot, days: int) -> void:
 	bot.report.metrics["research done / points made"] = "%d / %d" % [research.done_ids().size(), int(research.total_made())]
 	if days >= 3:
 		bot.expect(research.total_made() > 0.0, "the Tinker made Research Points during the soak", "no points after %d days (crypt, desk or Tinker not working)" % days)
+	for room: PlacedRoom in placed:
+		if room.type_id == &"hallway" and room.is_complete():
+			var catalog: RoomCatalog = main._service.room_catalog()
+			bot.expect(catalog.data_sum(room, "loyalty_points") >= 4, "the Hallway's decor gives Loyalty points",
+				"%d points" % catalog.data_sum(room, "loyalty_points"))
+			bot.expect(LightQuery.new(main._registry, catalog).is_lit(room.rect.position), "the Hallway lantern lights its cells")
+			bot.expect(catalog.furniture_sum(room, "supplies_cap") == 10, "the Hallway crate stack adds Supplies cap")
 	bot.report.metrics["soak days"] = days
 	bot.report.metrics["raids injected (intruders)"] = spawned
 	bot.report.metrics["crew at end"] = members.size()

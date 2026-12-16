@@ -182,9 +182,16 @@ func _ready() -> void:
 	ResearchService.shared = _research
 	_stations.bind_research(_research)
 	_research.project_done.connect(func(id: StringName) -> void:
+		_hud.refresh_zone_buttons()
 		_hud.show_status("Research finished: %s" % _research.name_of(id)))
+	var loyalty := Loyalty.new(staff_config)
+	loyalty.decor_points = func() -> int:
+		var points: int = 0
+		for hall: PlacedRoom in _registry.rooms_of_type(&"hallway"):
+			points += room_catalog.data_sum(hall, "loyalty_points")
+		return points
 	_economy = EconomyController.new(Payroll.new(staff_config, _wallet, _roster_service.roster),
-		needs, _roster_service.roster, _clock, sim_config.ticks_per_day, Loyalty.new(staff_config),
+		needs, _roster_service.roster, _clock, sim_config.ticks_per_day, loyalty,
 		_wallet, economy_config.stub_coin_per_hour)
 	_hud.bind_loyalty_warn(staff_config.loyalty_warn_below)
 	_economy.bind_fence_visits(economy_config.fence_visit_hours, economy_config.fence_visit_coin, economy_config.fence_visit_text,
@@ -1095,7 +1102,10 @@ func _wire_sight_and_alerts(sim_config: SimConfig) -> void:
 	_sight.hear_cells_per_point = _floor_painter.catalog().hear_cells_per_point()
 	_sight.noise_source = func(cell: Vector2i) -> int:
 		var zone: PlacedRoom = _registry.room_at(cell)
-		return _floor_painter.catalog().step_noise(_floor_painter.floor_of(zone, cell) if zone != null and zone.is_complete() else &"dug_flagstone")
+		if zone == null or not zone.is_complete():
+			return _floor_painter.catalog().step_noise(&"dug_flagstone")
+		var noise: int = _floor_painter.catalog().step_noise(_floor_painter.floor_of(zone, cell))
+		return maxi(noise + _service.room_catalog().step_noise_delta_at(zone, cell), 0) # a rug hushes the floor
 	_feed = EventFeed.new(cfg.feed_max_kept)
 	_door_feed = DoorFeed.new(_barriers, cfg, _feed, func() -> int: return _clock.total_ticks())
 	_alerts = AlertService.new(cfg, _feed, func() -> int: return _clock.total_ticks(), sim_config.ticks_per_second)

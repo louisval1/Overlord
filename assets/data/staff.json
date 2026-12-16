@@ -25,7 +25,7 @@
     "paid": 1, "late_1": -2, "late_2": -4, "late_3_plus": -6,
     "care_ok": 1, "hungry": -2, "tired": -1,
     "no_bed": -2, "no_meal": -2, "care_floor": -8,
-    "bored": -1, "no_unwind": -1, "social": 1
+    "bored": -1, "no_unwind": -1, "social": 1, "decor_points_per_loyalty": 4, "decor_cap_per_day": 1
   },
   "training": {
     "_doc": "Retrain a Runner into another role (M45-T1). Per role: room = job room that must exist (a built zone of that type), minutes = game minutes, coin/supplies = fee paid up front (cancel refunds half), site fallbacks: fallback_site = a hallway Guard post stands in while the room is locked, at fallback_minutes_mult x minutes. pit_fight_on_finish applies only when the Rat Pit trained them (GT-18).",

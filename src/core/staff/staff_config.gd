@@ -61,6 +61,8 @@ var loyalty_care_floor: int = -8
 var loyalty_bored: int = -1
 var loyalty_no_unwind: int = -1
 var loyalty_social: int = 1
+var loyalty_decor_points: int = 4 # hallway decor points per +1 Loyalty
+var loyalty_decor_cap: int = 1 # most Loyalty decor gives a day
 ## Recreation need (staff.json "needs"; design/recreation.md section 1). Master
 ## switch: false (default) leaves every Recreation rule inert.
 var recreation_enabled: bool = false
@@ -303,6 +305,8 @@ func _read_loyalty(raw: Variant, source: String) -> void:
 	loyalty_bored = int(d.get("bored", loyalty_bored))
 	loyalty_no_unwind = int(d.get("no_unwind", loyalty_no_unwind))
 	loyalty_social = int(d.get("social", loyalty_social))
+	loyalty_decor_points = maxi(int(d.get("decor_points_per_loyalty", loyalty_decor_points)), 1)
+	loyalty_decor_cap = int(d.get("decor_cap_per_day", loyalty_decor_cap))
 
 
 static func _number(data: Dictionary, key: String, fallback: Variant, minimum: float, source: String) -> Variant:

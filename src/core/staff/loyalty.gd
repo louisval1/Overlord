@@ -6,6 +6,8 @@ extends RefCounted
 ## All numbers from StaffConfig (staff.json "loyalty").
 
 var _config: StaffConfig
+## () -> int: total decor points of every built hallway (banners, benches, the statue). Optional.
+var decor_points: Callable = Callable()
 
 
 ## Binds the loyalty numbers.
@@ -60,9 +62,16 @@ func social_term(member: StaffMember) -> int:
 	return _config.loyalty_social if _config.recreation_enabled and member.social_today else 0
 
 
+## Hallway decor bonus: one Loyalty per `loyalty_decor_points` points, at most `loyalty_decor_cap` a day.
+func decor_term() -> int:
+	if not decor_points.is_valid():
+		return 0
+	return mini(int(decor_points.call()) / _config.loyalty_decor_points, _config.loyalty_decor_cap)
+
+
 ## Applies one day to one member, then clears the daily flags.
 func apply_day(member: StaffMember) -> void:
-	var delta: int = pay_term(member) + care_term(member) + social_term(member)
+	var delta: int = pay_term(member) + care_term(member) + social_term(member) + decor_term()
 	member.loyalty = clampi(member.loyalty + delta, _config.loyalty_min, _config.loyalty_max)
 	if member.loyalty < _config.informer_below:
 		member.informer = true

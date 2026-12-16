@@ -236,6 +236,24 @@
       "purpose": "Runners take a break here to refill Recreation, so they stay loyal. ",
       "slot_label": "Places",
       "required_piece": "dice_table"
+    },
+    "hallway": {
+      "color": "#B59A6B",
+      "display_name": "Hallway",
+      "min_size": [
+        1,
+        2
+      ],
+      "cost_per_tile": 3,
+      "supplies_per_tile": 0,
+      "unique": false,
+      "tier": 0,
+      "unlocked": true,
+      "removable": true,
+      "purpose": "A corridor you dress: lights show intruders, benches and banners lift Loyalty, rugs hush the floor, crates hold Supplies.",
+      "size_rule": "Paint over dug floor, one or more tiles wide, any length.",
+      "default_floor": "dug_flagstone",
+      "blocked_floors": []
     }
   },
   "reason_texts": {

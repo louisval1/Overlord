@@ -5,7 +5,7 @@
       "short_names": {
         "guildmasters_table": "Table", "bone_bunks": "Bunks", "cellar_kitchen": "Kitchen",
         "fences_hoard": "Hoard", "cartographers_crypt": "Crypt", "watchers_nook": "Nook",
-        "long_table": "Long table", "holding_cells": "Cells", "crown_and_rat": "Crown & Rat"
+        "long_table": "Long table", "holding_cells": "Cells", "crown_and_rat": "Crown & Rat", "hallway": "Hallway"
       },
       "stand_in_icons": {
         "guildmasters_table": "trestle_table", "bone_bunks": "bunk", "cellar_kitchen": "hearth",
