@@ -46,6 +46,7 @@ var _door_model: DoorPanelModel
 var _door_panel: DoorPanel
 var _intruders: IntruderController
 var _barrier_palette: BarrierPalette
+var _training: TrainingService
 var _intruder_config: IntruderConfig
 var _intruder_view: IntruderView
 var _repair_jobs: RepairJobs
@@ -237,6 +238,7 @@ func _ready() -> void:
 	_clock.tick.connect(_on_post_tick)
 	_wire_intruders(breach_resolver, barrier_catalog, sim_config, economy_config, room_catalog, hud_values)
 	_wire_barrier_palette(breach_resolver, barrier_catalog)
+	_wire_training(staff_config, sim_config)
 	_holding = HoldingService.new(HoldingConfig.load_file(), _registry, _furniture_registry, CombatRng.new())
 	_hud.bind_holding(_holding.captives_in_room)
 	_wire_sight_and_alerts(sim_config)
@@ -676,6 +678,34 @@ func debug_repair_jobs() -> RepairJobs:
 ## The barrier palette panel, for tests.
 func debug_barrier_palette() -> BarrierPalette:
 	return _barrier_palette
+
+
+## M45-T1: retraining. The job site is a finished zone of the role's room type; a Lookout may
+## also train at a hallway Guard post (slower) while the Crown and Rat is not built.
+func _wire_training(staff_config: StaffConfig, sim_config: SimConfig) -> void:
+	_training = TrainingService.new(staff_config, _roster_service.roster, _wallet, sim_config.ticks_per_second)
+	_training.site_source = func(role: StringName) -> Dictionary:
+		var block: Dictionary = staff_config.training_of(role)
+		for room: PlacedRoom in _registry.rooms_of_type(StringName(String(block.get("room", "")))):
+			if room.is_complete():
+				return {"ok": true, "mult": 1.0, "reason": &""}
+		if String(block.get("fallback_site", "")) == "guard_post":
+			for id: int in _posts.ids():
+				if _posts.kind_of(id) == PostRegistry.GUARD:
+					return {"ok": true, "mult": float(block.get("fallback_minutes_mult", 1.5)), "reason": &""}
+		return {"ok": false, "mult": 1.0, "reason": TrainingService.REASON_NO_SITE}
+	_staff.bind_training(_training)
+	_training.finished.connect(func(member_id: int, _role: StringName) -> void:
+		var member: StaffMember = _member_by_id(member_id)
+		if member != null and _engagement != null:
+			_engagement.refresh_role(member))
+	_clock.tick.connect(func(count: int) -> void: _training.advance(count))
+	_staff_panel.bind_training(_training, staff_config)
+
+
+## The retrain service, for tests.
+func debug_training() -> TrainingService:
+	return _training
 
 
 ## M45-S03c: the barrier palette. Its weakest-link line plans the burglar's cheapest route
@@ -1145,6 +1175,16 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			if not _staff_panel.is_open():
 				_staff_panel.toggle()
 			_staff_panel.show_tab(StaffPanel.JOBS if arg.get_slice("=", 1) == "jobs" else StaffPanel.RECRUITMENT)
+		elif arg.begins_with("--evidence-guard-post="):
+			var gp: PackedStringArray = arg.get_slice("=", 1).split(",")
+			_posts.add_guard(Vector2i(int(gp[0]), int(gp[1])))
+		elif arg.begins_with("--evidence-train="):
+			# role[,ticks]: trains the first crew member into that role, then advances that many ticks (default 0).
+			var tp: PackedStringArray = arg.get_slice("=", 1).split(",")
+			var first: Array[StaffMember] = _roster_service.roster.members()
+			if not first.is_empty():
+				_training.start(first[0].id, StringName(tp[0]))
+				_training.advance(int(tp[1]) if tp.size() > 1 else 0)
 		elif arg.begins_with("--evidence-funds="):
 			_wallet.spend(maxi(_wallet.funds - int(arg.get_slice("=", 1)), 0))
 		elif arg.begins_with("--evidence-priority="):

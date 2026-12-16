@@ -52,6 +52,7 @@ var _registry: RoomRegistry # build jobs raise built_tiles here (null until bind
 var _barriers: BarrierRegistry # doors notified when a Runner crosses them (null = none)
 var _door_control: DoorControl
 var _orders: OrderRunner # player orders (M45-S07); null = none
+var _training: TrainingService
 var _patrol: PatrolBehaviour # idle guard autopilot; null = none
 var _eligibility: JobEligibility # which job types each role may take
 var _engagement: Engagement # fights and stances (M45-S08); null = none
@@ -160,6 +161,11 @@ func cancel_orders(worker_id: int) -> bool:
 ## Binds the idle guard patrol (bind orders first).
 func bind_patrol(patrol: PatrolBehaviour) -> void:
 	_patrol = patrol
+
+
+## Gives the controller the retrain service: a member in training is off duty (M45-T1).
+func bind_training(training: TrainingService) -> void:
+	_training = training
 
 
 ## What a unit is doing, for the selection card: &"guarding", &"fighting",
@@ -365,6 +371,9 @@ func _step() -> void:
 	for member: StaffMember in workers:
 		if _engagement != null and _engagement.step(member):
 			continue # Downed or fighting in place (Hold)
+		if _training != null and _training.is_training(member.id):
+			_hold_for_training(member)
+			continue # off duty while retraining
 		if _orders != null and _orders.step(member):
 			continue # under player orders: no job work, no need trips
 		if _seeker != null:
@@ -399,6 +408,13 @@ func _handle_map_changes() -> void:
 			_free_worker(job.claimed_by)
 			_board.release(job.id)
 		_board.complete_unworked(job.id)
+
+
+## A trainee gives up any job and stands still until the timer ends.
+func _hold_for_training(member: StaffMember) -> void:
+	if member.job_id != StaffMember.NO_JOB:
+		_board.release(member.job_id)
+	_free_worker(member.id)
 
 
 ## Starts a need trip (releasing the job) or advances the running one.
