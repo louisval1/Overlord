@@ -9,7 +9,7 @@ import bone_bunks as b
 from mathutils import Vector
 
 zones = b.ROOT / "assets/models/zones"
-accents = dict(table=b.paper, bunks=b.material("Timber dust","70584A"),
+accents = dict(table=None, bunks=b.material("Timber dust","70584A"),
                kitchen=b.material("Char","0D0C10"), cistern=b.teal,
                hoard=b.material("Gold leaf","C29750"), dug=None)
 stones = [b.material("Flagstone "+str(i),"1A1A1F",shade=k)

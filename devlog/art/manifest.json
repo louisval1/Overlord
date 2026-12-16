@@ -451,7 +451,7 @@
   "src": "assets/models/rooms/holding_cells/preview-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 1440,
   "h": 1230
  },
@@ -847,7 +847,7 @@
   "src": "assets/models/units/prisoners/burglar_chained.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 384,
   "h": 384
  },
@@ -859,7 +859,7 @@
   "src": "assets/models/units/prisoners/burglar_held.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 384,
   "h": 384
  },
@@ -871,7 +871,7 @@
   "src": "assets/models/units/prisoners/burglar_interrogated.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 384,
   "h": 384
  },
@@ -883,7 +883,7 @@
   "src": "assets/models/units/prisoners/visitor_chained.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 384,
   "h": 384
  },
@@ -895,7 +895,7 @@
   "src": "assets/models/units/prisoners/visitor_held.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 384,
   "h": 384
  },
@@ -907,7 +907,7 @@
   "src": "assets/models/units/prisoners/visitor_interrogated.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 384,
   "h": 384
  },
@@ -919,7 +919,7 @@
   "src": "assets/models/units/prisoners/watchman_chained.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 384,
   "h": 384
  },
@@ -931,7 +931,7 @@
   "src": "assets/models/units/prisoners/watchman_held.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 384,
   "h": 384
  },
@@ -943,7 +943,7 @@
   "src": "assets/models/units/prisoners/watchman_interrogated.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 384,
   "h": 384
  },
@@ -1135,7 +1135,7 @@
   "src": "assets/models/zones/holding_cells/floor_tile.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 256,
   "h": 256
  },
@@ -1147,7 +1147,7 @@
   "src": "assets/models/zones/holding_cells/wall_corner_inner.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 256,
   "h": 256
  },
@@ -1159,7 +1159,7 @@
   "src": "assets/models/zones/holding_cells/wall_corner_outer.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 256,
   "h": 256
  },
@@ -1171,7 +1171,7 @@
   "src": "assets/models/zones/holding_cells/wall_straight.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 256,
   "h": 256
  },
@@ -1196,7 +1196,7 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-15T20:05:28-05:00",
-  "w": 896,
+  "w": 1792,
   "h": 896
  },
  {
@@ -1735,7 +1735,7 @@
   "src": "assets/ui/furniture_thumbs/cell_bars_straight.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 128,
   "h": 128
  },
@@ -1759,7 +1759,7 @@
   "src": "assets/ui/furniture_thumbs/cell_door_open.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 128,
   "h": 128
  },
@@ -1975,7 +1975,7 @@
   "src": "assets/ui/furniture_thumbs/interrogation_table.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 128,
   "h": 128
  },
@@ -2191,7 +2191,7 @@
   "src": "assets/ui/furniture_thumbs/ransom_ledger_desk.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 128,
   "h": 128
  },
@@ -2359,7 +2359,7 @@
   "src": "assets/ui/furniture_thumbs/shackle_wall.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 128,
   "h": 128
  },
@@ -2467,7 +2467,7 @@
   "src": "assets/ui/furniture_thumbs/straw_pallet.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 128,
   "h": 128
  },
@@ -3835,7 +3835,7 @@
   "src": "assets/ui/icons/prisoners/captured.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 64,
   "h": 64
  },
@@ -3847,7 +3847,7 @@
   "src": "assets/ui/icons/prisoners/double_agent.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 64,
   "h": 64
  },
@@ -3859,7 +3859,7 @@
   "src": "assets/ui/icons/prisoners/escape_risk.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 64,
   "h": 64
  },
@@ -3871,7 +3871,7 @@
   "src": "assets/ui/icons/prisoners/executed.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 64,
   "h": 64
  },
@@ -3883,7 +3883,7 @@
   "src": "assets/ui/icons/prisoners/interrogate.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 64,
   "h": 64
  },
@@ -3895,7 +3895,7 @@
   "src": "assets/ui/icons/prisoners/ransom.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 64,
   "h": 64
  },
@@ -3907,7 +3907,7 @@
   "src": "assets/ui/icons/prisoners/recruit.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 64,
   "h": 64
  },
@@ -3919,7 +3919,7 @@
   "src": "assets/ui/icons/prisoners/released.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 64,
   "h": 64
  },
@@ -4027,7 +4027,7 @@
   "src": "assets/ui/icons/rooms/holding_cells.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:01:30-05:00",
   "w": 64,
   "h": 64
  },
