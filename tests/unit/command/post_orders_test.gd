@@ -180,3 +180,24 @@ func test_select_same_role_and_hold() -> void:
 	assert_bool(command.selection.contains(c.id)).is_false()
 	assert_int(command.hold_selected()).is_equal(2)
 	assert_str(String(command.status_of(a.id))).is_equal("guarding")
+
+
+func test_released_unit_is_not_taken_back_by_a_post() -> void:
+	var w := CommandWorld.new()
+	var look: StaffMember = _lookout(w)
+	var posts := PostRegistry.new()
+	posts.add_guard(Vector2i(6, 3))
+	var parts: Dictionary = _mode(w, posts)
+	var command: CommandController = parts["command"]
+	var mode: CommandMode = parts["mode"]
+	var assigner := PostAssigner.new(posts, w.controller, w.roster)
+	assigner.update()
+	assert_bool(w.runner.is_ordered(look.id)).is_true()
+	command.selection.select_one(look.id)
+	var mode2 := CommandMode.new(command, posts, assigner, w.nav)
+	mode2.release_selected()
+	assert_bool(w.runner.is_ordered(look.id)).is_false()
+	assigner.update()
+	assert_bool(w.runner.is_ordered(look.id)).is_false() # stays on autopilot
+	assert_bool(assigner.assign_unit(look.id, posts.ids()[0])).is_true() # by hand it works again
+	assert_bool(mode != null).is_true()

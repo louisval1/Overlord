@@ -1,25 +1,13 @@
 class_name PatrolOrderHandler
 extends OrderHandler
 ## Patrol order: walk the waypoints in a loop until another order replaces it (never ends
-## by itself, except FAILED when no waypoint can be reached). Fights like Guard does.
-
-var _engagement: Engagement
-
-
-func _init(engagement: Engagement = null) -> void:
-	_engagement = engagement
+## by itself, except FAILED when no waypoint can be reached). Engagement puts an auto
+## Attack or Capture in front of it when an intruder comes near (see Engagement._guard_step).
 
 
 func step(runner: OrderRunner, member: StaffMember, queue: OrderQueue, order: Order) -> int:
 	if order.waypoints.is_empty():
 		return Order.Result.FAILED
-	var reaction: Order = _engagement.guard_reaction(member) if _engagement != null else null
-	if reaction != null:
-		queue.orders.insert(0, reaction)
-		queue.path = []
-		queue.phase = 0
-		queue.goal = GridMath.INVALID_CELL
-		return Order.Result.RUNNING
 	if queue.phase == 0:
 		var tried: int = 0
 		while tried < order.waypoints.size():

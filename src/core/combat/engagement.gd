@@ -62,8 +62,6 @@ func bind_runner(runner: OrderRunner) -> void:
 	_runner = runner
 	runner.register(Order.Type.ATTACK, AttackOrderHandler.new(self))
 	runner.register(Order.Type.CAPTURE, CaptureOrderHandler.new(self))
-	runner.register(Order.Type.GUARD, GuardOrderHandler.new(self))
-	runner.register(Order.Type.PATROL, PatrolOrderHandler.new(self))
 
 
 ## The unit's Combatant (built on first use from its role's combat block).
@@ -139,7 +137,7 @@ func step(member: StaffMember) -> bool:
 			defender_recovered.emit(member.id)
 		return true
 	if _runner != null and _runner.is_ordered(member.id):
-		return false
+		return _guard_step(member, c)
 	if not Stance.engages(c.stance):
 		var adj: Intruder = _nearest(member.cell, 1)
 		if adj == null:
@@ -161,27 +159,29 @@ func step(member: StaffMember) -> bool:
 	return false
 
 
-## Guard and Patrol hook (one call per tick while a unit stands post): a Capture or Kill unit
-## with an intruder within `engage_radius` gets back an auto Attack or Capture order for the
-## handler to put in front of its post order; a Hold unit fights an adjacent intruder in place.
-## Null when there is nothing to react to.
-func guard_reaction(member: StaffMember) -> Order:
-	var c: Combatant = combatant_of(member)
-	if not c.can_fight():
-		return null
+## A unit under a Guard or Patrol order engages from its guard cell: the auto order goes in
+## front of the Guard (anchor = guard cell); Hold units fight adjacent only.
+## Other orders are left alone. True when the unit fought in place.
+func _guard_step(member: StaffMember, c: Combatant) -> bool:
+	var queue: OrderQueue = _runner.queue_of(member.id)
+	var front: Order = queue.front() if queue != null else null
+	if front == null or (front.type != Order.Type.GUARD and front.type != Order.Type.PATROL):
+		return false
 	if not Stance.engages(c.stance):
 		var adj: Intruder = _nearest(member.cell, 1)
-		if adj != null:
-			fight(member, c, adj, Stance.source_of(c.stance))
-		return null
+		if adj == null:
+			return false
+		member.state = StaffMember.IDLE
+		fight(member, c, adj, Stance.source_of(c.stance))
+		return true
 	var target: Intruder = _nearest(member.cell, _command.engage_radius)
 	if target == null:
-		return null
-	var kind: Order.Type = Order.Type.ATTACK if c.stance == Stance.KILL else Order.Type.CAPTURE
-	var order: Order = Order.against(kind, target.id)
+		return false
+	var order: Order = Order.against(Order.Type.ATTACK if c.stance == Stance.KILL else Order.Type.CAPTURE, target.id)
 	order.auto = true
-	order.anchor = member.cell
-	return order
+	order.anchor = front.cell if front.type == Order.Type.GUARD else member.cell
+	queue.push_front(order)
+	return false
 
 
 ## One fight tick of `member` against `it` (rolls once per roll interval).

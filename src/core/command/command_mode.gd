@@ -115,6 +115,14 @@ func finish_patrol() -> bool:
 	return true
 
 
+## Esc or Auto: clears the selected units' orders so they return to autopilot, and keeps
+## posts from taking them back by themselves. Returns how many had orders.
+func release_selected() -> int:
+	for unit_id: int in _command.selection.ids():
+		_assigner.exempt(unit_id)
+	return _command.cancel_selected_orders()
+
+
 ## Sends the selected units to a post; with nothing selected it stays open for Lookouts.
 func _man_post(post_id: int) -> void:
 	for unit_id: int in _command.selection.ids():

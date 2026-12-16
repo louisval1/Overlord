@@ -52,6 +52,8 @@ var _registry: RoomRegistry # build jobs raise built_tiles here (null until bind
 var _barriers: BarrierRegistry # doors notified when a Runner crosses them (null = none)
 var _door_control: DoorControl
 var _orders: OrderRunner # player orders (M45-S07); null = none
+var _patrol: PatrolBehaviour # idle guard autopilot; null = none
+var _eligibility: JobEligibility # which job types each role may take
 var _engagement: Engagement # fights and stances (M45-S08); null = none
 var _barrier_jobs: BarrierBuildJobs # barrier build jobs finish here (null = none)
 var _furniture: FurnitureRegistry # furniture build jobs mark pieces built here (null = none)
@@ -78,6 +80,7 @@ func _init(
 	_wallet = wallet
 	_dug_kind = dug_kind
 	_staff_cfg = staff_config
+	_eligibility = JobEligibility.new(staff_config)
 	_ticks_per_second = maxi(sim_config.ticks_per_second, 1)
 	_ticks_per_cell = maxi(_whole_ticks(float(_ticks_per_second) / maxf(staff_config.move_speed, 0.01)), 1)
 	_map.cell_changed.connect(_on_cell_changed)
@@ -89,6 +92,7 @@ func bind_needs(needs: Needs, registry: RoomRegistry, room_catalog: RoomCatalog,
 		economy: EconomyConfig, sim_config: SimConfig) -> void:
 	_needs = needs
 	_staff_cfg = staff_config # the data file carries the info-line texts
+	_eligibility = JobEligibility.new(staff_config)
 	_registry = registry
 	_coin_per_dug_cell = economy.stub_coin_per_dug_cell
 	_economy = economy
@@ -145,6 +149,35 @@ func give_order(worker_id: int, order: Order, append: bool = false) -> bool:
 func cancel_orders(worker_id: int) -> bool:
 	var member: StaffMember = _member(worker_id)
 	return member != null and _orders != null and _orders.cancel(member)
+
+
+## Binds the idle guard patrol (bind orders first).
+func bind_patrol(patrol: PatrolBehaviour) -> void:
+	_patrol = patrol
+
+
+## What a unit is doing, for the selection card: &"guarding", &"fighting",
+## &"carrying", &"patrolling" or &"" (jobs, plain moves, need trips).
+func behaviour_of(worker_id: int) -> StringName:
+	if _member(worker_id) == null:
+		return &""
+	if _orders != null and _orders.is_ordered(worker_id):
+		var front: Order = _orders.queue_of(worker_id).front()
+		if front == null:
+			return &""
+		match front.type:
+			Order.Type.GUARD:
+				return &"guarding"
+			Order.Type.ATTACK, Order.Type.CAPTURE:
+				return &"fighting"
+			Order.Type.CARRY:
+				return &"carrying"
+		return &""
+	if _seeker != null and _seeker.is_busy(worker_id):
+		return &""
+	if _patrol != null and _patrol.is_patrolling(worker_id):
+		return &"patrolling"
+	return &""
 
 
 ## The order runner (null until bind_orders).
@@ -228,6 +261,8 @@ func position_of(worker_id: int) -> Vector2:
 		position += _seeker.walk_offset(worker_id)
 	elif _orders != null and _orders.is_ordered(worker_id):
 		position += _orders.walk_offset(worker_id)
+	elif _patrol != null and member.state == StaffMember.WALKING:
+		position += _patrol.walk_offset(worker_id)
 	return position
 
 
@@ -328,6 +363,8 @@ func _step() -> void:
 			continue # under player orders: no job work, no need trips
 		if _seeker != null:
 			_step_needs(member)
+		if _patrol != null and not (_seeker != null and _seeker.is_busy(member.id)) and _patrol.patrol_step(member):
+			continue # idle guard on patrol
 		match member.state:
 			StaffMember.WALKING:
 				_walk(member)
@@ -376,7 +413,8 @@ func _step_needs(member: StaffMember) -> void:
 func _select_round(workers: Array[StaffMember]) -> void:
 	var idle: Array[StaffMember] = []
 	for member: StaffMember in workers:
-		if member.state == StaffMember.IDLE and not (_orders != null and _orders.is_ordered(member.id)):
+		if member.state == StaffMember.IDLE and not (_orders != null and _orders.is_ordered(member.id)) \
+			and _eligibility.takes_any(member.role):
 			idle.append(member)
 	if idle.is_empty() or _board.count(Job.OPEN) == 0:
 		return
@@ -394,7 +432,8 @@ func _select_round(workers: Array[StaffMember]) -> void:
 
 
 func _select_and_claim(member: StaffMember) -> void:
-	var job_id: int = JobSelector.choose(member.cell, _board, _priorities, _nav, _unreachable)
+	var job_id: int = JobSelector.choose(member.cell, _board, _priorities, _nav, _unreachable,
+		func(job_type: StringName) -> bool: return _eligibility.allows(member.role, job_type))
 	_announce_unreachable()
 	if job_id == -1 or not _board.claim(job_id, member.id):
 		return
@@ -543,3 +582,8 @@ func _on_cell_changed(cell: Vector2i, _old_kind: StringName, _new_kind: StringNa
 func _on_job_cancelled(_job: Job, freed_worker: int) -> void:
 	if freed_worker != Job.NO_WORKER:
 		_free_worker(freed_worker)
+
+
+## Replaces the job eligibility (which job types each role may take); tests and tools.
+func bind_job_eligibility(eligibility: JobEligibility) -> void:
+	_eligibility = eligibility

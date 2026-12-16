@@ -31,6 +31,7 @@ const DEFAULT_BINDINGS: Dictionary = {
 	&"sim_speed_2": [KEY_F2],
 	&"sim_speed_3": [KEY_F3],
 	&"debug_spawn_f5": [KEY_F5],
+	&"order_guard": [KEY_Y], # arms the Guard order for the selected crew
 	&"cancel": [KEY_ESCAPE, {"mouse": MOUSE_BUTTON_RIGHT}],
 }
 

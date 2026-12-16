@@ -2,7 +2,7 @@ class_name CommandBar
 extends VBoxContainer
 ## The unit half of the bottom bar (unit-control rework). Shows when crew are selected: a
 ## portrait strip (role colour, name, Grit, what the unit is doing) and the command row
-## Move, Attack, Guard, Patrol, Hold, Stance and Done. A command button arms the command;
+## Move, Attack, Guard, Patrol, Hold, Auto (back to autopilot), Stance and Done. A command button arms the command;
 ## the armed label says what the next click does and that Esc cancels. Portrait click
 ## selects that unit (Shift toggles it), double-click selects every unit of its role.
 ## The bar only asks CommandMode and CommandController to act; it owns no game state.
@@ -61,6 +61,12 @@ func setup(model: SelectionCardModel, command: CommandController, mode: CommandM
 	hold.pressed.connect(func() -> void: _on_hold())
 	row.add_child(hold)
 	_buttons[&"hold"] = hold
+	var auto: Button = _make_button(&"auto")
+	auto.pressed.connect(func() -> void:
+		_mode.cancel()
+		_mode.release_selected())
+	row.add_child(auto)
+	_buttons[&"auto"] = auto
 	_stance_button = _make_button(&"stance")
 	_stance_button.pressed.connect(cycle_stance)
 	row.add_child(_stance_button)

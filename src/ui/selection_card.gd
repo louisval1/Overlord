@@ -74,6 +74,22 @@ func setup(model: SelectionCardModel, command: CommandController, texts: Diction
 	stop.focus_mode = Control.FOCUS_NONE
 	stop.pressed.connect(func() -> void: _command.cancel_selected_orders())
 	orders.add_child(stop)
+	var guard := Button.new()
+	guard.name = "Order_guard"
+	guard.text = String(texts.get("order_guard", "Guard [Y]"))
+	guard.focus_mode = Control.FOCUS_NONE
+	guard.pressed.connect(func() -> void:
+		if _command.arm_guard():
+			_hint.text = String(_texts.get("hint_guard", "")))
+	orders.add_child(guard)
+	var patrol := Button.new()
+	patrol.name = "Order_patrol"
+	patrol.text = String(texts.get("order_patrol", "Patrol"))
+	patrol.focus_mode = Control.FOCUS_NONE
+	patrol.pressed.connect(func() -> void:
+		_command.send_selected_to_patrol()
+		_hint.text = "")
+	orders.add_child(patrol)
 	_hint = Label.new()
 	_hint.add_theme_color_override("font_color", UiPalette.TEXT_DIM)
 	column.add_child(_hint)
@@ -208,13 +224,20 @@ func _build_entry(e: Dictionary) -> Control:
 	initial.add_theme_font_size_override("font_size", 26)
 	square.add_child(initial)
 	box.add_child(square)
-	for line: String in [String(e["name"]), String(e["role"]),
-			String(_texts.get("sel_grit", "Grit %d/%d")) % [int(e["grit"]), int(e["max_grit"])], String(e["stance_text"])]:
+	for line: String in _entry_lines(e):
 		var l := Label.new()
 		l.text = line
 		l.add_theme_font_size_override("font_size", 12)
 		box.add_child(l)
 	return box
+
+
+func _entry_lines(e: Dictionary) -> Array[String]:
+	var lines: Array[String] = [String(e["name"]), String(e["role"]),
+		String(_texts.get("sel_grit", "Grit %d/%d")) % [int(e["grit"]), int(e["max_grit"])], String(e["stance_text"])]
+	if String(e.get("behaviour_text", "")) != "":
+		lines.append(String(e["behaviour_text"]))
+	return lines
 
 
 func _box_style() -> StyleBox:

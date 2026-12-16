@@ -795,9 +795,10 @@ func _sync_prisoner_screen() -> void:
 
 ## Builds the selection card, box-select frame and hover cursor text (M45-S12).
 ## member_of: (id) -> StaffMember. engagement: Engagement (combatant_of, set_stance).
-func bind_selection_card(command: CommandController, member_of: Callable, engagement: Object) -> void:
+func bind_selection_card(command: CommandController, member_of: Callable, engagement: Object,
+		behaviour_of: Callable = Callable()) -> void:
 	_selection_card = SelectionCard.new()
-	_selection_model = SelectionCardModel.new(command.selection, member_of, engagement, _texts)
+	_selection_model = SelectionCardModel.new(command.selection, member_of, engagement, _texts, behaviour_of)
 	_selection_card.setup(_selection_model, command, _texts, _panel_style(UiPalette.NAVY, UiPalette.TEAL))
 	_root.add_child(_selection_card)
 

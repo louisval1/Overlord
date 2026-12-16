@@ -37,6 +37,8 @@ func _init(nav_grid: NavGrid, barrier_registry: BarrierRegistry, doors: DoorCont
 	register(Order.Type.MOVE, MoveOrderHandler.new())
 	register(Order.Type.SEAL, DoorOrderHandler.new(true))
 	register(Order.Type.UNSEAL, DoorOrderHandler.new(false))
+	register(Order.Type.GUARD, GuardOrderHandler.new())
+	register(Order.Type.PATROL, PatrolOrderHandler.new())
 
 
 ## Registers (or replaces) the handler for an order type.

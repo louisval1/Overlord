@@ -42,7 +42,8 @@ func step(runner: OrderRunner, member: StaffMember, queue: OrderQueue, order: Or
 
 ## Ends the order; an auto order sends the unit back to where it stood.
 func _finish(member: StaffMember, queue: OrderQueue, order: Order) -> int:
-	if order.auto and member.cell != order.anchor:
+	var guarding: bool = queue.orders.size() > 1 and queue.orders[1].type == Order.Type.GUARD
+	if order.auto and member.cell != order.anchor and not guarding: # a guard walks itself back
 		queue.push(Order.move(order.anchor), true)
 	member.state = StaffMember.IDLE
 	return Order.Result.DONE

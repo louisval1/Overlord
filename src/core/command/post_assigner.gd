@@ -12,6 +12,7 @@ const LOOKOUT := &"lookout"
 var _posts: PostRegistry
 var _staff: StaffController
 var _roster: StaffRoster
+var _exempt: Dictionary = {} # unit id -> true: the player released it, so posts leave it alone
 
 
 func _init(posts: PostRegistry, staff: StaffController, roster: StaffRoster) -> void:
@@ -36,11 +37,23 @@ func update() -> int:
 	return filled
 
 
+## The player released this unit (Esc or Auto): it goes back to autopilot and is not given
+## a post by itself until it is assigned one by hand.
+func exempt(unit_id: int) -> void:
+	_exempt[unit_id] = true
+	_posts.unassign(unit_id)
+
+
+func is_exempt(unit_id: int) -> bool:
+	return _exempt.has(unit_id)
+
+
 ## Puts one unit on a post now (manual assignment). False when the order was refused.
 func assign_unit(unit_id: int, post_id: int) -> bool:
 	var order: Order = _posts.order_for(post_id)
 	if order == null or not _staff.give_order(unit_id, order, false):
 		return false
+	_exempt.erase(unit_id)
 	_posts.assign(unit_id, post_id)
 	return true
 
@@ -62,6 +75,6 @@ func _works_post(queue: OrderQueue, post_id: int) -> bool:
 
 func _idle_lookout(runner: OrderRunner) -> StaffMember:
 	for member: StaffMember in _roster.members():
-		if member.role == LOOKOUT and not runner.is_ordered(member.id) and _posts.post_of(member.id) == -1:
+		if member.role == LOOKOUT and not runner.is_ordered(member.id) and _posts.post_of(member.id) == -1 and not _exempt.has(member.id):
 			return member
 	return null

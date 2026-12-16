@@ -301,10 +301,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if not _command_right_click((event as InputEventMouseButton).position):
 			_tools.press_secondary(_cell_under_mouse((event as InputEventMouseButton).position))
+	elif event.is_action_pressed(&"order_guard"):
+		_command_mode.arm(CommandMode.Kind.GUARD) # Y: the same armed Guard as the bar's button
 	elif event.is_action_pressed(&"cancel"):
 		if _command_mode != null and _command_mode.cancel():
 			return # Esc first disarms a command waiting for its click
-		_command.cancel_selected_orders() # Esc clears the selected crew's orders
+		_command_mode.release_selected() # Esc clears the selected crew's orders (back to autopilot)
 		_tools.cancel()
 	elif event.is_action_pressed(&"tool_select"):
 		_tools.set_tool(ToolController.Tool.SELECT)
@@ -330,7 +332,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"tool_door"):
 		_tools.set_tool(ToolController.Tool.DOOR)
 	elif event.is_action_pressed(&"door_auto"):
-		if _door_model.is_valid():
+		if _door_model.is_valid() and _door_model.is_door():
 			_door_model.cycle_to_auto()
 			_door_panel.refresh()
 
@@ -499,7 +501,7 @@ func _handle_edge_press(screen_position: Vector2) -> bool:
 				return true
 		ToolController.Tool.SELECT:
 			var rec: BarrierRecord = _barriers.at_edge(EdgeMath.cell_a(edge), EdgeMath.cell_b(edge))
-			if float(pick["dist"]) < EDGE_PICK_METRES and rec != null and rec.is_door():
+			if float(pick["dist"]) < EDGE_PICK_METRES and rec != null:
 				_tools.cancel() # clears any tile selection first
 				_door_panel.show_door(rec.id)
 				return true
@@ -629,10 +631,13 @@ func debug_repair_jobs() -> RepairJobs:
 ## The entrance is construction.json entrance_cell, else the walkable cell
 ## farthest from the Table (or the spawn cell before a Table exists).
 func _wire_intruders(resolver: BreachResolver, barrier_catalog: BarrierCatalog, sim_config: SimConfig,
-		economy_config: EconomyConfig, room_catalog: RoomCatalog, _hud_values: Dictionary) -> void:
+		economy_config: EconomyConfig, room_catalog: RoomCatalog, hud_values: Dictionary) -> void:
 	_intruder_config = IntruderConfig.load_file()
 	_repair_jobs = RepairJobs.new(_board, _barriers, barrier_catalog, _wallet)
 	_repair_jobs.bind_clock(_clock)
+	_door_model.bind_repairs(_repair_jobs)
+	_repair_jobs.repair_queued.connect(func(_i: int) -> void: _door_panel.refresh())
+	_repair_jobs.repaired.connect(func(_i: int) -> void: _door_panel.refresh())
 	var combat: CombatConfig = CombatConfig.load_file()
 	_intruders = IntruderController.new(_nav, _barriers, resolver, barrier_catalog, _intruder_config, combat,
 		CombatRng.new(combat.rng_seed), sim_config.ticks_per_second)
@@ -647,11 +652,19 @@ func _wire_intruders(resolver: BreachResolver, barrier_catalog: BarrierCatalog, 
 		_intruders.roster, func() -> Array[StaffMember]: return _roster_service.roster.members(),
 		Callable(_intruders, "down"), sim_config.ticks_per_second)
 	_staff.bind_engagement(engagement)
-	_hud.bind_selection_card(_command, Callable(self, "_member_by_id"), engagement)
+	_hud.bind_selection_card(_command, Callable(self, "_member_by_id"), engagement, Callable(_staff, "behaviour_of"))
 	_hud.bind_command_bar(_command_mode, _command)
 	_intruders.engagement = engagement
 	engagement.recover = Callable(_intruders, "recover")
 	_engagement = engagement
+	var patrol_config: CommandConfig = CommandConfig.load_file()
+	var patrol := PatrolBehaviour.new(_staff.orders(), patrol_config, PatrolPlanner.new(patrol_config.patrol_order))
+	patrol.rooms_source = func() -> Array[PlacedRoom]: return _registry.rooms()
+	patrol.entrance_source = func() -> Vector2i: return _intruders.entrance
+	_staff.bind_patrol(patrol)
+	var guard_texts: Dictionary = hud_values.get("texts", {})
+	_command.guard_armed_changed.connect(func(armed: bool) -> void:
+		_hud.show_status(String(guard_texts.get("guard_armed_status", "")) if armed else ""))
 	_command.smart.intruder_resolver = Callable(engagement, "intruder_order_at")
 	_intruder_view = IntruderView.new()
 	_intruder_view.name = "IntruderView"
@@ -843,7 +856,7 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			_hud.open_palette_for(zone, zone_rooms[0].id if not zone_rooms.is_empty() else -1)
 		elif arg.begins_with("--evidence-preview="):
 			_evidence_room(arg.get_slice("=", 1), false)
-		elif arg.begins_with("--evidence-hire=") or arg.begins_with("--evidence-designate=") \
+		elif arg.begins_with("--evidence-hire=") or arg.begins_with("--evidence-hire-role=") or arg.begins_with("--evidence-designate=") \
 				or arg.begins_with("--evidence-pocket=") or arg.begins_with("--evidence-ticks=") \
 				or arg.begins_with("--evidence-select-worker=") or arg.begins_with("--evidence-captive="):
 			_evidence_staff(arg)
@@ -866,7 +879,7 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			var want: int = int(arg.get_slice("=", 1))
 			_wallet.spend_supplies(maxi(_wallet.supplies - want, 0))
 			_wallet.credit_supplies(maxi(want - _wallet.supplies, 0))
-		elif arg.begins_with("--evidence-wall=") or arg.begins_with("--evidence-door=") or arg.begins_with("--evidence-door-panel="):
+		elif arg.begins_with("--evidence-wall=") or arg.begins_with("--evidence-door=") or arg.begins_with("--evidence-door-panel=") or arg.begins_with("--evidence-break="):
 			_evidence_barrier(arg)
 		elif arg.begins_with("--evidence-spawn-intruder="):
 			# type[,ticks]: spawns an intruder at the entrance and runs the intruders that many ticks (default 40).
@@ -944,7 +957,9 @@ func _evidence_furniture(spec: String, apply: bool) -> void:
 
 func _evidence_staff(arg: String) -> void:
 	var value: String = arg.get_slice("=", 1)
-	if arg.begins_with("--evidence-hire="):
+	if arg.begins_with("--evidence-hire-role="):
+		_evidence_staff("--evidence-hire=1,%s" % value)
+	elif arg.begins_with("--evidence-hire="):
 		var hire_role: StringName = StringName(value.get_slice(",", 1)) if value.contains(",") else &""
 		for _i: int in int(value.get_slice(",", 0)):
 			var pool: Array = _roster_service.pool.candidates()
@@ -1022,9 +1037,11 @@ func _evidence_barrier(arg: String) -> void:
 	if p.size() < 3:
 		return
 	var door_edge := Vector3i(int(p[0]), int(p[1]), 0 if p[2] == "e" else 1)
-	if arg.begins_with("--evidence-door-panel="):
+	if arg.begins_with("--evidence-door-panel=") or arg.begins_with("--evidence-break="):
 		var found: BarrierRecord = _barriers.at_edge(EdgeMath.cell_a(door_edge), EdgeMath.cell_b(door_edge))
 		if found != null:
+			if arg.begins_with("--evidence-break="):
+				_barriers.apply_damage(found.id, 100000)
 			_door_panel.show_door(found.id)
 		return
 	if p.size() < 5:

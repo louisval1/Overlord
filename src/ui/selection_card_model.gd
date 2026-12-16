@@ -9,10 +9,13 @@ var _selection: SelectionModel
 var _member_of: Callable
 var _engagement: Object
 var _texts: Dictionary
+var _behaviour_of: Callable # (id) -> StringName; optional
 
 
 ## selection: the command selection. member_of: (id) -> StaffMember or null.
-func _init(selection: SelectionModel, member_of: Callable, engagement: Object, texts: Dictionary) -> void:
+func _init(selection: SelectionModel, member_of: Callable, engagement: Object, texts: Dictionary,
+		behaviour_of: Callable = Callable()) -> void:
+	_behaviour_of = behaviour_of
 	_selection = selection
 	_member_of = member_of
 	_engagement = engagement
@@ -35,8 +38,14 @@ func entries() -> Array[Dictionary]:
 			"max_grit": c.max_grit,
 			"stance": c.stance,
 			"stance_text": String(_texts.get("stance_%s" % c.stance, String(c.stance).capitalize())),
+			"behaviour": _behaviour(id),
+			"behaviour_text": String(_texts.get("behaviour_%s" % _behaviour(id), "")),
 		})
 	return out
+
+
+func _behaviour(id: int) -> StringName:
+	return _behaviour_of.call(id) if _behaviour_of.is_valid() else &""
 
 
 ## Sets the stance of every selected unit. Returns how many changed.
