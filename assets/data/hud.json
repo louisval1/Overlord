@@ -1,7 +1,7 @@
 {
   "_doc": "HUD strings. Zone panel: room_title_size, room_slots_*, room_stations, room_supplies_cap, room_space. Furniture palette: palette_*, piece_*. texts = player-facing strings (%s / %d are filled in by the HUD); the controls hint must fit left of the info panel. Resource bar: label_coin, label_supplies.",
   "texts": {
-    "controls_hint": "WASD/edge: pan  Wheel: zoom  Q/E: rotate  1-4: tools  F: furniture  B: wall  N: door  (wall/door tool: 1-5 tier, [ ] cycle)  U: door to Auto  R: rotate piece  Space: pause  F1-F3: speed  Dig tool: left-drag marks, right-drag clears  Esc: cancel",
+    "controls_hint": "WASD/edge: pan  Wheel: zoom  Q/E: rotate  Z: select  X: dig  T: place zone  Del: remove (deletes a selected zone)  F: furniture  B: wall  N: door  (wall/door tool: 1-5 tier, [ ] cycle)  U: door to Auto  R: rotate piece  Space: pause  F1-F3: speed  Dig tool: left-drag marks, right-drag clears  Right-click with crew selected: order (floor Move, door Seal/Unseal)  Esc: cancel",
     "worker_skill": "Skill: %.2f",
     "worker_state": "State: %s",
     "worker_job": "Job: %s",

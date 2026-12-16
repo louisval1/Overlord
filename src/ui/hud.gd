@@ -38,10 +38,10 @@ const PLACE_BAD_COLOR := UiPalette.SIGNAL_RED
 
 ## Toolbar layout: tool, button text, shortcut hint, enabled yet.
 const TOOLBAR: Array = [
-	[ToolController.Tool.SELECT, "Select", "1", true],
-	[ToolController.Tool.DIG, "Dig", "2", true],
-	[ToolController.Tool.PLACE_ROOM, "Place room", "3", true],
-	[ToolController.Tool.REMOVE, "Remove", "4", true],
+	[ToolController.Tool.SELECT, "Select", "Z", true],
+	[ToolController.Tool.DIG, "Dig", "X", true],
+	[ToolController.Tool.PLACE_ROOM, "Place room", "T", true],
+	[ToolController.Tool.REMOVE, "Remove", "Del", true],
 	[ToolController.Tool.FURNITURE, "Furniture", "F", true],
 	[ToolController.Tool.WALL, "Wall", "B", true],
 	[ToolController.Tool.DOOR, "Door", "N", true],

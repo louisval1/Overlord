@@ -29,7 +29,7 @@ func test_hired_worker_digs_a_designated_drag() -> void:
 		assert_bool(result["ok"]).is_true()
 	assert_int(service.roster.count()).is_equal(3)
 	var viewport: Viewport = main.get_viewport()
-	runner.simulate_key_pressed(KEY_2)
+	runner.simulate_key_pressed(KEY_X)
 	await runner.await_input_processed()
 	var start: Vector2 = viewport.get_visible_rect().size * 0.5
 	var finish: Vector2 = start + Vector2(220.0, 90.0)

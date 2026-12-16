@@ -18,6 +18,8 @@ var dig_mode: StringName = MODE_INSTANT
 var build_seconds_per_tile: float = 3.0
 ## Cell where workers appear (INVALID_CELL = none configured).
 var spawn_cell: Vector2i = GridMath.INVALID_CELL
+## Cell where intruders arrive and leave (INVALID_CELL = use the farthest walkable cell from the Table).
+var entrance_cell: Vector2i = GridMath.INVALID_CELL
 
 
 ## Loads the config; missing keys keep their defaults (and push an error).
@@ -37,4 +39,7 @@ static func load_file(path: String = PATH) -> ConstructionConfig:
 		config.spawn_cell = Vector2i(int((spawn as Array)[0]), int((spawn as Array)[1]))
 	else:
 		push_error("ConstructionConfig: %s has no valid 'spawn_cell' [x, y]" % path)
+	var entrance: Variant = data.get("entrance_cell", null)
+	if entrance is Array and (entrance as Array).size() == 2:
+		config.entrance_cell = Vector2i(int((entrance as Array)[0]), int((entrance as Array)[1]))
 	return config

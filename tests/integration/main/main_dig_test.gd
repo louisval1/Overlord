@@ -23,7 +23,7 @@ func test_key_2_then_drag_digs_rock_into_floor() -> void:
 	var main: Node = runner.scene()
 	main._construction.dig_mode = ConstructionConfig.MODE_INSTANT # this test covers the instant tool
 	var viewport: Viewport = main.get_viewport()
-	runner.simulate_key_pressed(KEY_2)
+	runner.simulate_key_pressed(KEY_X)
 	await runner.await_input_processed()
 	assert_int(main._tools.current_tool()).is_equal(ToolController.Tool.DIG)
 	var start: Vector2 = viewport.get_visible_rect().size * 0.5
@@ -56,7 +56,7 @@ func test_escape_during_drag_cancels_without_digging() -> void:
 	var main: Node = runner.scene()
 	main._construction.dig_mode = ConstructionConfig.MODE_INSTANT # instant tool under test
 	var viewport: Viewport = main.get_viewport()
-	runner.simulate_key_pressed(KEY_2)
+	runner.simulate_key_pressed(KEY_X)
 	await runner.await_input_processed()
 	var start := viewport.get_visible_rect().size * 0.5
 	var floors_before: int = main._map.count_kind(&"floor")
@@ -75,7 +75,7 @@ func test_click_on_toolbar_does_not_dig() -> void:
 	await runner.simulate_frames(5)
 	var main: Node = runner.scene()
 	var viewport: Viewport = main.get_viewport()
-	runner.simulate_key_pressed(KEY_2)
+	runner.simulate_key_pressed(KEY_X)
 	await runner.await_input_processed()
 	var toolbar: Control = main.get_node("Hud/Root/ToolbarArea/Toolbar")
 	assert_int(toolbar.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
@@ -110,7 +110,7 @@ func test_toolbar_buttons_switch_tool_and_place_and_remove_buttons_are_enabled()
 	assert_int(main._tools.current_tool()).is_equal(ToolController.Tool.REMOVE)
 	dig.pressed.emit()
 	assert_int(main._tools.current_tool()).is_equal(ToolController.Tool.DIG)
-	runner.simulate_key_pressed(KEY_1)
+	runner.simulate_key_pressed(KEY_Z)
 	await runner.await_input_processed()
 	assert_int(main._tools.current_tool()).is_equal(ToolController.Tool.SELECT)
 

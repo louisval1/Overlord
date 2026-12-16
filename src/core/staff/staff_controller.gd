@@ -51,6 +51,7 @@ var _stations: StationService # shift yields (GT-07); null when not bound
 var _registry: RoomRegistry # build jobs raise built_tiles here (null until bind_needs)
 var _barriers: BarrierRegistry # doors notified when a Runner crosses them (null = none)
 var _door_control: DoorControl
+var _orders: OrderRunner # player orders (M45-S07); null = none
 var _barrier_jobs: BarrierBuildJobs # barrier build jobs finish here (null = none)
 var _furniture: FurnitureRegistry # furniture build jobs mark pieces built here (null = none)
 var _staff_cfg: StaffConfig # info-line texts (set in _init)
@@ -106,6 +107,47 @@ func bind_barriers(barriers: BarrierRegistry, door_control: DoorControl, jobs: B
 	_barriers = barriers
 	_door_control = door_control
 	_barrier_jobs = jobs
+
+
+## Binds the order runner (M45-S07): ordered crew skip jobs and need seeking.
+func bind_orders(runner: OrderRunner) -> void:
+	_orders = runner
+	runner.crossing = Callable(self, "_notify_crossing")
+	runner.reclaim = Callable(self, "_reclaim_after_orders")
+
+
+## Gives a crew member an order: releases its job (remembered, reclaimed after)
+## and its need trip. `append` queues behind existing orders. Works while paused.
+func give_order(worker_id: int, order: Order, append: bool = false) -> bool:
+	var member: StaffMember = _member(worker_id)
+	if member == null or _orders == null or not _orders.issue(worker_id, order, append, member.job_id):
+		return false
+	if member.job_id != StaffMember.NO_JOB:
+		_board.release(member.job_id)
+	if _seeker != null:
+		_seeker.release_member(worker_id)
+	member.asleep = false
+	_free_worker(worker_id)
+	return true
+
+
+## Esc: clears a unit's orders. True if it had any.
+func cancel_orders(worker_id: int) -> bool:
+	var member: StaffMember = _member(worker_id)
+	return member != null and _orders != null and _orders.cancel(member)
+
+
+## The order runner (null until bind_orders).
+func orders() -> OrderRunner:
+	return _orders
+
+
+## Orders finished: take the remembered job back if still open, else idle.
+func _reclaim_after_orders(member: StaffMember, job_id: int) -> void:
+	_runs.erase(member.id)
+	var job: Job = _board.get_job(job_id) if job_id != StaffMember.NO_JOB else null
+	if job != null and job.status == Job.OPEN and not _unreachable.has(job_id) and _board.claim(job_id, member.id):
+		_begin_claimed(member, job_id)
 
 
 ## Spec 3.3: a Runner about to step through a door edge opens it for the auto-close window.
@@ -174,6 +216,8 @@ func position_of(worker_id: int) -> Vector2:
 		position += (next - position) * (float(run.step_ticks) / float(_ticks_per_cell))
 	elif member.state == StaffMember.SEEKING and _seeker != null:
 		position += _seeker.walk_offset(worker_id)
+	elif _orders != null and _orders.is_ordered(worker_id):
+		position += _orders.walk_offset(worker_id)
 	return position
 
 
@@ -268,6 +312,8 @@ func _step() -> void:
 	var workers: Array[StaffMember] = _roster.members() # hire order == ascending id
 	_tick_count += 1
 	for member: StaffMember in workers:
+		if _orders != null and _orders.step(member):
+			continue # under player orders: no job work, no need trips
 		if _seeker != null:
 			_step_needs(member)
 		match member.state:
@@ -318,7 +364,7 @@ func _step_needs(member: StaffMember) -> void:
 func _select_round(workers: Array[StaffMember]) -> void:
 	var idle: Array[StaffMember] = []
 	for member: StaffMember in workers:
-		if member.state == StaffMember.IDLE:
+		if member.state == StaffMember.IDLE and not (_orders != null and _orders.is_ordered(member.id)):
 			idle.append(member)
 	if idle.is_empty() or _board.count(Job.OPEN) == 0:
 		return
@@ -340,6 +386,11 @@ func _select_and_claim(member: StaffMember) -> void:
 	_announce_unreachable()
 	if job_id == -1 or not _board.claim(job_id, member.id):
 		return
+	_begin_claimed(member, job_id)
+
+
+## Plans the route for a job the member just claimed and starts walking.
+func _begin_claimed(member: StaffMember, job_id: int) -> void:
 	var job: Job = _board.get_job(job_id)
 	var route: Array[Vector2i] = JobSelector.route_for(job, _nav, member.cell)
 	if route.size() < 2:

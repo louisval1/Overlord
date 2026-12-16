@@ -18,6 +18,12 @@
       "kinds": { "ore_vein": 6.0 },
       "supplies_yield": 10
     },
+    "repair_barrier": {
+      "display_name": "Repair door or wall",
+      "default_level": "Low",
+      "kinds": {},
+      "supplies_yield": 0
+    },
     "sort_hoard": {
       "display_name": "Sort Hoard (temporary)",
       "default_level": "Low",

@@ -57,6 +57,21 @@ func intruder_speed() -> float:
 	return maxf(0.01, float(_cfg.get("intruder_speed", 2.0)))
 
 
+## Seconds between pick attempts (T_a).
+func attempt_seconds() -> float:
+	return maxf(0.1, float(_cfg.get("attempt_seconds", 3.0)))
+
+
+## Noise radius of a failed pick attempt (spec 4.2: 2).
+func failed_pick_noise() -> int:
+	return int(_cfg.get("failed_pick_noise", 2))
+
+
+## Seconds a ram spends winding up before its damage starts.
+func ram_windup_seconds() -> float:
+	return float(_cfg.get("ram_base_seconds", 6.0))
+
+
 ## Party size used when planning (units that can attack together).
 func units_of(type_id: StringName) -> int:
 	return int(_t(type_id, "units", 1.0))
