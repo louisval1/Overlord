@@ -23,6 +23,7 @@ var _speed_buttons: Array[Button] = []
 var _speed_row: HBoxContainer
 var _tab_rows: Dictionary = {} # tab id -> HBoxContainer of that tab's buttons
 var _tab_buttons: Dictionary = {}
+var _info_scroll: ScrollContainer # the info text scrolls when it is taller than the free space
 var _room_scroll: ScrollContainer # the Zones list scrolls when the window is too short for it
 var _room_list: VBoxContainer
 var _left_dock: VBoxContainer # stacked top-left panels (steps, zones): they flow, so cannot overlap
@@ -114,9 +115,10 @@ func _make_dock(dock_name: String, preset: Control.LayoutPreset, left_or_right: 
 	return dock
 
 
-## Hides or shows the whole top-left stack (a wide centre panel such as Staff takes the room).
+## Hides or shows both side stacks (a wide centre panel such as Staff takes the room).
 func set_left_dock_visible(shown: bool) -> void:
 	_left_dock.visible = shown
+	_right_dock.visible = shown
 
 
 ## Puts a panel in the top-left stack (index -1 = after the others). Hidden panels take no room.
@@ -260,7 +262,7 @@ func bind_construction(service: ConstructionService) -> void:
 func bind_furniture_palette(palette: FurniturePalette) -> void:
 	_palette_panel = FurniturePalettePanel.new()
 	_palette_panel.setup(palette, _texts, _panel_style(UiPalette.NAVY, UiPalette.TEAL), _economy.lamp_bonus_per_piece if _economy != null else 0.0)
-	_root.add_child(_palette_panel)
+	dock_left(_palette_panel)
 	_palette_panel.piece_chosen.connect(_tools.select_piece)
 	_tools.furniture_piece_selected.connect(func(piece_id: StringName, _rot: int) -> void: _palette_panel.set_active_piece(piece_id))
 	if _wallet != null:
@@ -290,16 +292,26 @@ func _refresh_palette() -> void:
 
 ## Shows, retargets or hides the palette from the tool and the selected zone.
 ## The Zones list shows on the Rooms tab, except while the furniture palette is open (it takes its place).
-## Keeps the Zones list above the toolbar: it takes the height that is free and scrolls beyond it.
-func _fit_room_scroll() -> void:
-	if _room_scroll == null or not _room_picker.visible:
-		return
+## Height between a control's top edge and the toolbar (the room panels may use this much).
+func _free_height_below(control: Control) -> float:
 	var area: Control = find_child("ToolbarArea", true, false)
 	if area == null:
-		return
-	var content: Vector2 = _room_list.get_combined_minimum_size()
-	var free: float = area.get_global_rect().position.y - _room_scroll.get_global_rect().position.y - 14.0
-	_room_scroll.custom_minimum_size = Vector2(content.x + 14.0, clampf(minf(content.y, free), 60.0, content.y))
+		return 9999.0
+	return area.get_global_rect().position.y - control.get_global_rect().position.y - 14.0
+
+
+## Keeps the tall panels above the toolbar: each takes the height that is free and scrolls beyond it.
+func _fit_room_scroll() -> void:
+	_sync_room_picker()
+	if _room_scroll != null and _room_picker.visible:
+		var content: Vector2 = _room_list.get_combined_minimum_size()
+		var free: float = _free_height_below(_room_scroll)
+		_room_scroll.custom_minimum_size = Vector2(content.x + 14.0, clampf(minf(content.y, free), 60.0, content.y))
+	if _info_scroll != null:
+		var body: float = _info_body.get_combined_minimum_size().y
+		_info_scroll.custom_minimum_size.y = clampf(minf(body, _free_height_below(_info_scroll)), 40.0, maxf(body, 40.0))
+	if _palette_panel != null and _palette_panel.visible:
+		_palette_panel.fit_height(_free_height_below(_palette_panel.scroll()))
 
 
 func _process(_delta: float) -> void:
@@ -309,7 +321,7 @@ func _process(_delta: float) -> void:
 func _sync_room_picker() -> void:
 	if _room_picker == null:
 		return
-	var furnishing: bool = _tools != null and _tools.current_tool() == ToolController.Tool.FURNITURE
+	var furnishing: bool = (_tools != null and _tools.current_tool() == ToolController.Tool.FURNITURE) or (_palette_panel != null and _palette_panel.is_open())
 	_room_picker.visible = _tab == &"rooms" and not furnishing
 
 
@@ -842,7 +854,13 @@ func _build_info_panel() -> Control:
 	_info_body = _label("", UiPalette.TEXT)
 	_info_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info_body.custom_minimum_size = Vector2(238, 0)
-	column.add_child(_info_body)
+	_info_scroll = ScrollContainer.new()
+	_info_scroll.name = "InfoScroll"
+	_info_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_info_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_info_scroll)
+	_info_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_info_scroll.add_child(_info_body)
 	return panel
 
 

@@ -33,10 +33,6 @@ func setup(palette: FurniturePalette, texts: Dictionary, style: StyleBox, lamp_b
 	_texts = texts
 	name = "FurniturePalette"
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	grow_vertical = Control.GROW_DIRECTION_BEGIN
-	offset_left = 12.0
-	offset_bottom = -12.0
 	custom_minimum_size = Vector2(340, 0)
 	add_theme_stylebox_override("panel", style)
 	var column := VBoxContainer.new()
@@ -60,6 +56,18 @@ func setup(palette: FurniturePalette, texts: Dictionary, style: StyleBox, lamp_b
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_hint)
 	visible = false
+
+
+## The list's scroll area (so the HUD can measure the space under it).
+func scroll() -> ScrollContainer:
+	return get_node("VBoxContainer/Scroll") if has_node("VBoxContainer/Scroll") else find_child("Scroll", true, false) as ScrollContainer
+
+
+## Shrinks the list to the height the HUD says is free (it scrolls beyond that).
+func fit_height(free: float) -> void:
+	var s: ScrollContainer = scroll()
+	if s != null:
+		s.custom_minimum_size.y = clampf(minf(LIST_HEIGHT, free - 40.0), 60.0, LIST_HEIGHT)
 
 
 ## Opens the palette for a zone type. room_id (-1 = none) lets "needs piece" be checked.
