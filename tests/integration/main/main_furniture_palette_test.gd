@@ -84,7 +84,7 @@ func test_selecting_a_zone_opens_its_palette_and_esc_returns_to_select() -> void
 
 func test_left_list_is_zones_with_hint_and_no_zero_supplies_part() -> void:
 	var main: Node = await _main()
-	var picker: Control = main.get_node("Hud/Root/RoomPicker")
+	var picker: Control = main.get_node("Hud/Root/LeftDock/RoomPicker")
 	assert_str(picker.get_child(0).get_child(0).text).is_equal("Zones")
 	assert_str(picker.find_child("ZonesHint", true, false).text).is_equal("Paint a zone, then place furniture inside")
 	assert_str((picker.find_child("Room_bone_bunks", true, false) as Button).text).not_contains("Supp")

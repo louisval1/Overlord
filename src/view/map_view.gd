@@ -21,6 +21,7 @@ const BAD_CELL_ALPHA: float = 0.7
 
 ## Kind id -> its MultiMeshInstance3D layer (absent when no cell has the kind).
 var _layers: Dictionary = {}
+var _art_cache: Dictionary = {} # kind -> Array[Mesh]
 var _map: MapData
 var _catalog: TileCatalog
 var _hover_marker: MeshInstance3D
@@ -239,12 +240,17 @@ func bad_cell_count() -> int:
 
 ## Number of block instances currently drawn for a kind (0 if none).
 func layer_instance_count(kind: StringName) -> int:
-	var layer: MultiMeshInstance3D = _layers.get(kind)
-	return 0 if layer == null else layer.multimesh.instance_count
+	var layer: Node3D = _layers.get(kind)
+	if layer == null:
+		return 0
+	var total: int = 0
+	for child: Node in layer.get_children():
+		total += (child as MultiMeshInstance3D).multimesh.instance_count
+	return total
 
 
-## The MultiMeshInstance3D drawing a kind, or null (for tests).
-func layer_node(kind: StringName) -> MultiMeshInstance3D:
+## The node holding a kind's MultiMesh variants, or null (for tests).
+func layer_node(kind: StringName) -> Node3D:
 	return _layers.get(kind)
 
 
@@ -318,7 +324,7 @@ func _on_cell_changed(cell: Vector2i, old_kind: StringName, new_kind: StringName
 ## Replaces one kind's layer: the old node leaves the tree at once (so the
 ## new one keeps the clean name) and is freed afterwards.
 func _rebuild_layer(kind: StringName) -> void:
-	var old: MultiMeshInstance3D = _layers.get(kind)
+	var old: Node3D = _layers.get(kind)
 	if old != null:
 		remove_child(old)
 		old.queue_free()
@@ -334,25 +340,69 @@ func _add_kind_layer(kind: StringName) -> void:
 				cells.append(Vector2i(x, y))
 	if cells.is_empty():
 		return
+	var meshes: Array[Mesh] = _art_meshes(kind)
+	if meshes.is_empty():
+		meshes.append(_block_mesh(kind))
+	# Cells pick a model variant by a fixed hash so the pattern is stable between rebuilds.
+	var groups: Array = []
+	for i: int in meshes.size():
+		groups.append([] as Array[Vector2i])
+	for c: Vector2i in cells:
+		(groups[posmod(c.x * 73856093 ^ c.y * 19349663, meshes.size())] as Array).append(c)
+	var holder := Node3D.new()
+	holder.name = "Layer_%s" % kind
 	var block_height: float = _catalog.height_of(kind)
+	for g: int in meshes.size():
+		var group: Array = groups[g]
+		if group.is_empty():
+			continue
+		var multimesh := MultiMesh.new()
+		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.mesh = meshes[g]
+		multimesh.instance_count = group.size()
+		for i: int in group.size():
+			# Art meshes sit on y = 0; the placeholder box is centred on its height.
+			var lift: float = 0.0 if _uses_art(kind) else block_height * 0.5
+			multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, GridMath.cell_to_world(group[i], lift)))
+		var instance := MultiMeshInstance3D.new()
+		instance.name = "Variant_%d" % g
+		instance.multimesh = multimesh
+		holder.add_child(instance)
+	add_child(holder)
+	_layers[kind] = holder
+
+
+func _uses_art(kind: StringName) -> bool:
+	return not _art_meshes(kind).is_empty()
+
+
+## Meshes of the kind's glTF tiles (empty when it has none or they fail to load).
+func _art_meshes(kind: StringName) -> Array[Mesh]:
+	if _art_cache.has(kind):
+		return (_art_cache[kind] as Array[Mesh]).duplicate()
+	var out: Array[Mesh] = []
+	for path: Variant in _catalog.art_of(kind):
+		var scene := _load_scene(String(path))
+		if scene == null:
+			continue
+		var root: Node = scene.instantiate()
+		var found: Array[Node] = root.find_children("*", "MeshInstance3D", true, false)
+		if not found.is_empty():
+			out.append((found[0] as MeshInstance3D).mesh)
+		root.free()
+	_art_cache[kind] = out
+	return out.duplicate()
+
+
+func _block_mesh(kind: StringName) -> BoxMesh:
 	var footprint: float = 1.0 - (ROCK_INSET if _catalog.is_solid(kind) else FLOOR_INSET)
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(footprint, block_height, footprint)
+	mesh.size = Vector3(footprint, _catalog.height_of(kind), footprint)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = _catalog.color_of(kind)
 	material.roughness = 0.9
 	mesh.material = material
-	var multimesh := MultiMesh.new()
-	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.mesh = mesh
-	multimesh.instance_count = cells.size()
-	for i: int in cells.size():
-		multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, GridMath.cell_to_world(cells[i], block_height * 0.5)))
-	var instance := MultiMeshInstance3D.new()
-	instance.name = "Layer_%s" % kind
-	instance.multimesh = multimesh
-	add_child(instance)
-	_layers[kind] = instance
+	return mesh
 
 
 func _make_marker(color: Color, alpha: float) -> MeshInstance3D:

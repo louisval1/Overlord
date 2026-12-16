@@ -200,6 +200,7 @@ func _ready() -> void:
 	_hud.bind_furniture_palette(FurniturePalette.new(furniture_catalog, _furniture_registry, _wallet))
 	_staff_panel = StaffPanel.new()
 	_hud.add_overlay(_staff_panel)
+	_staff_panel.visibility_changed.connect(func() -> void: _hud.set_left_dock_visible(not _staff_panel.visible))
 	var panel_values: Dictionary = DataFile.load_dict(StaffPanel.PATH)
 	_staff_panel.bind(panel_values, _roster_service.roster, _roster_service.pool, staff_config,
 		_jobs_config, _priorities, _wallet)
@@ -217,7 +218,7 @@ func _ready() -> void:
 	_tools.barrier_preview_cleared.connect(_barrier_view.hide_preview)
 	_door_model = DoorPanelModel.new(_barriers, _door_control, barrier_catalog, barrier_texts)
 	_door_panel = DoorPanel.new()
-	_hud.add_overlay(_door_panel)
+	_hud.dock_right(_door_panel)
 	_door_model.bind_wallet(_wallet)
 	_door_model.bind_defenders(staff_config.defender_roles())
 	_door_model.bind_zones(_registry, room_catalog, DoorGroups.new(_barriers, _door_control))
@@ -587,7 +588,7 @@ func _bind_zone_edit_ui(texts: Dictionary) -> void:
 	delete_button.pressed.connect(func() -> void:
 		if not _tools.request_delete_zone() and _tools.picked_zone() == -1 and _registry.room_at(_tools.selected_cell) == null:
 			_hud.show_status(String(texts.get("delete_none", ""))))
-	var view_button: Button = _hud.add_toolbar_button("TopDownButton", String(texts.get("top_down_button", "Top-down [V]")), &"extras")
+	var view_button: Button = _hud.add_toolbar_button("TopDownButton", String(texts.get("top_down_button", "Top-down [V]")), &"extras", PlaceholderIcons.top_down())
 	view_button.pressed.connect(func() -> void: _camera_rig.toggle_top_down())
 	_tools.resize_preview.connect(_map_view.show_place_preview)
 	_tools.zone_picked.connect(func(id: int) -> void:
@@ -705,6 +706,7 @@ func _wire_clarity(hud_values: Dictionary, room_catalog: RoomCatalog) -> void:
 	_clarity.setup(hud_values, _clock, tests)
 	_clarity.covered_by = func() -> bool: return _staff_panel != null and _staff_panel.is_open()
 	_hud.add_overlay(_clarity)
+	_hud.dock_left(_clarity.header(), 0)
 
 
 ## The clarity overlay, for tests.
@@ -756,7 +758,7 @@ func _wire_barrier_palette(resolver: BreachResolver, barrier_catalog: BarrierCat
 		return IntruderRoute.new(_nav, _barriers, resolver).plan(_intruders.entrance, goals[0], &"burglar")
 	_barrier_palette = BarrierPalette.new()
 	_barrier_palette.setup(_tools, barrier_catalog, resolver, _barriers, route_source, style)
-	_hud.add_overlay(_barrier_palette)
+	_hud.dock_right(_barrier_palette)
 
 
 ## M45-S05/S03k: intruder controller, repair jobs, entrance and the intruder view.
@@ -1134,6 +1136,8 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			if rp.size() == 2:
 				_tools.set_tool(ToolController.Tool.SELECT)
 				_tools.click(Vector2i(int(rp[0]), int(rp[1])))
+		elif arg.begins_with("--evidence-tab="):
+			_hud.show_tab(StringName(arg.get_slice("=", 1)))
 		elif arg.begins_with("--evidence-tool="):
 			match arg.get_slice("=", 1):
 				"dig": _tools.set_tool(ToolController.Tool.DIG)

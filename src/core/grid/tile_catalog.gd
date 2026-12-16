@@ -84,5 +84,10 @@ func is_diggable(id: StringName) -> bool:
 
 ## Definition of a kind; an empty Dictionary (so callers fall back to safe
 ## defaults) for an id the catalog does not know.
+## Model paths for the kind (glTF tiles, 1 m footprint, base at y = 0); empty = draw a placeholder block.
+func art_of(id: StringName) -> Array:
+	return _def(id).get("art", [])
+
+
 func _def(id: StringName) -> Dictionary:
 	return _defs.get(id, {})

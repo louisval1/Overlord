@@ -21,6 +21,7 @@ func test_hired_worker_digs_a_designated_drag() -> void:
 	var runner := scene_runner(MAIN_SCENE)
 	await runner.simulate_frames(5)
 	var main: Node = runner.scene()
+	main._camera_rig.set_process(false) # a held pan key left by an earlier test must not move the view mid-drag
 	assert_str(String(main._construction.dig_mode)).is_equal("designate")
 	MainTableHelper.place_table_and_map_table(main)
 	var service: RosterService = main.debug_roster_service()

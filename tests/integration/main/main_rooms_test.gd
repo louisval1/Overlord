@@ -41,7 +41,7 @@ func test_place_table_then_bunks_then_remove_it() -> void:
 	runner.simulate_key_pressed(KEY_T)
 	await runner.await_input_processed()
 	assert_int(main._tools.current_tool()).is_equal(ToolController.Tool.PLACE_ROOM)
-	var picker: Control = main.get_node("Hud/Root/RoomPicker")
+	var picker: Control = main.get_node("Hud/Root/LeftDock/RoomPicker")
 	assert_int(picker.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
 	var cc_button: Button = picker.find_child("Room_guildmasters_table", true, false)
 	assert_str(cc_button.text).is_equal("Guildmaster's Table  3x3+  %d/tile" % catalog.cost_per_tile(&"guildmasters_table"))
@@ -86,7 +86,7 @@ func test_click_on_room_picker_does_not_place() -> void:
 	var viewport: Viewport = main.get_viewport()
 	runner.simulate_key_pressed(KEY_T)
 	await runner.await_input_processed()
-	var picker: Control = main.get_node("Hud/Root/RoomPicker")
+	var picker: Control = main.get_node("Hud/Root/LeftDock/RoomPicker")
 	var title_spot: Vector2 = picker.get_global_rect().position + Vector2(3.0, 3.0)
 	var funds: int = main._wallet.funds
 	_push_button(viewport, title_spot, true)

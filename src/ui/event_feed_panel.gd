@@ -41,8 +41,8 @@ func _init() -> void:
 	name = "EventFeedPanel"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	offset_left = -(282.0 + PANEL_WIDTH)
-	offset_right = -282.0
+	offset_left = -(Hud.RIGHT_DOCK_WIDTH + 8.0 + PANEL_WIDTH)
+	offset_right = -(Hud.RIGHT_DOCK_WIDTH + 8.0)
 	offset_top = 112.0
 	_column = VBoxContainer.new()
 	_column.name = "Lines"
