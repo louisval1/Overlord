@@ -9,7 +9,7 @@ extends RefCounted
 
 const AMBER := &"amber"
 const RED := &"red"
-const LEVELS := {&"seen": AMBER, &"heard": AMBER, &"table": RED, &"escape": RED, &"no_slot": RED, &"trapped": RED}
+const LEVELS := {&"seen": AMBER, &"heard": AMBER, &"bell": AMBER, &"table": RED, &"escape": RED, &"no_slot": RED, &"trapped": RED}
 
 var _config: CommandConfig
 var _feed: EventFeed
@@ -37,6 +37,12 @@ func on_seen(intruder_id: int, cell: Vector2i) -> bool:
 		return false
 	_seen[intruder_id] = true
 	_emit(&"seen", cell)
+	return true
+
+
+## A bell tripwire rang at `cell`: one amber per crossing (the bell re-arms itself, so no extra limit).
+func on_bell(cell: Vector2i) -> bool:
+	_emit(&"bell", cell)
 	return true
 
 

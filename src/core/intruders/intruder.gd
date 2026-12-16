@@ -41,3 +41,6 @@ var last_plan_tick: int = 0
 ## Chosen goal target cell (INVALID while the goal is unknown) and whether the route is only an exploration walk.
 var target: Vector2i = GridMath.INVALID_CELL
 var partial: bool = false
+## M45-S04: seconds left Netted (cannot move; 0 = free) and the cells where it saw a net fire (it avoids them).
+var netted_left: float = 0.0
+var avoid_cells: Dictionary = {}

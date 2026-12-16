@@ -60,6 +60,8 @@ var _post_ticks: int = 0
 var _ticks_per_second_for_posts: int = 10
 var _sight: SightService # who is seen (M45-S06)
 var _alerts: AlertService
+var _traps: TrapRegistry # M45-S04
+var _trap_jobs: TrapJobs
 var _feed: EventFeed
 var _holding: HoldingService # captive slots and escape rolls (M45-S10)
 var _engagement: Engagement # crew fights (M45-S08)
@@ -229,6 +231,7 @@ func _ready() -> void:
 	_hud.bind_holding(_holding.captives_in_room)
 	_wire_sight_and_alerts(sim_config)
 	_wire_capture(sim_config)
+	_wire_traps(sim_config, breach_resolver)
 	_apply_evidence_args(OS.get_cmdline_user_args())
 
 
@@ -737,6 +740,43 @@ func _scan_sight() -> void:
 		return
 	for room: PlacedRoom in _registry.rooms_of_type(_service.room_catalog().command_center_id()):
 		_alerts.scan_table(room.rect, near_table)
+
+
+## M45-S04: bell and net traps. Crossings come from the intruder controller;
+## a ring raises an amber alert and marks the intruder seen, a net holds the
+## intruder, drops its Nerve and reveals it. Runners build and reset them.
+func _wire_traps(sim_config: SimConfig, _breach: BreachResolver) -> void:
+	var catalog: TrapCatalog = TrapCatalog.load_file()
+	var rules := TrapRules.new(_map, _catalog, catalog, _registry, _barriers, _nav)
+	_traps = TrapRegistry.new(catalog, rules, _map, _wallet)
+	_trap_jobs = TrapJobs.new(_board, _traps)
+	_staff.bind_traps(_trap_jobs)
+	_intruders.avoid_cost = catalog.avoid_cost
+	_intruders.cell_entered.connect(func(id: int, cell: Vector2i) -> void: _traps.on_cell_entered(id, cell))
+	var resolver := CombatResolver.new(CombatConfig.load_file(), CombatRng.new())
+	_traps.net_fired.connect(func(cell: Vector2i, id: int, seconds: float) -> void:
+		var it: Intruder = _intruders.roster.get_intruder(id)
+		if it != null and _intruders.net(id, cell, seconds):
+			resolver.on_trap_fired(it.combatant)
+		if _sight != null:
+			_sight.reveal_trap(id))
+	_traps.bell_rang.connect(func(cell: Vector2i, id: int, _reveal: float) -> void:
+		if _alerts != null:
+			_alerts.on_bell(cell)
+		if _sight != null:
+			_sight.reveal_trap(id))
+	var tps: float = float(maxi(sim_config.ticks_per_second, 1))
+	_clock.tick.connect(func(count: int) -> void: _traps.advance(float(count) / tps))
+
+
+## Places a trap foundation (no tool yet). {ok, reason}.
+func place_trap(kind: StringName, cell: Vector2i) -> Dictionary:
+	return _traps.place(kind, cell)
+
+
+## TEMPORARY, tests only: the trap registry.
+func debug_traps() -> TrapRegistry:
+	return _traps
 
 
 ## TEMPORARY, tests only: sight, alerts and the event feed.

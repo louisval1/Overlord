@@ -188,7 +188,8 @@ func _guard_step(member: StaffMember, c: Combatant) -> bool:
 func fight(member: StaffMember, c: Combatant, it: Intruder, source: StringName) -> void:
 	if not targetable(it) or not c.can_fight():
 		return
-	for r: Dictionary in _resolver.step(c, it.combatant, _dt, source):
+	var finishing: StringName = &"net" if it.netted_left > 0.0 else source # Netted: 100 percent alive
+	for r: Dictionary in _resolver.step(c, it.combatant, _dt, finishing):
 		if bool(r["downed"]):
 			_intruder_downed(it, source)
 			break
