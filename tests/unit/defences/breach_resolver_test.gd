@@ -86,7 +86,7 @@ func test_hidden_door_unfound_then_found() -> void:
 func test_sealed_rows() -> void:
 	var normal: BarrierRecord = _door(&"normal", &"sealed")
 	_check(normal, &"burglar", &"bash", 27.5, 6)
-	_no(normal, &"spy") # bribe is priced by S05e
+	_no(normal, &"spy") # no crew known: no bribe (S05e prices it)
 	_check(normal, &"watchman", &"bash", 7.3, 6)
 	_reg.remove(normal.id)
 	var secure: BarrierRecord = _door(&"secure", &"sealed")

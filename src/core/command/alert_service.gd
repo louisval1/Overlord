@@ -9,7 +9,7 @@ extends RefCounted
 
 const AMBER := &"amber"
 const RED := &"red"
-const LEVELS := {&"seen": AMBER, &"heard": AMBER, &"bell": AMBER, &"table": RED, &"escape": RED, &"no_slot": RED, &"trapped": RED, &"found_door": RED}
+const LEVELS := {&"seen": AMBER, &"heard": AMBER, &"bell": AMBER, &"bribe": AMBER, &"table": RED, &"escape": RED, &"no_slot": RED, &"trapped": RED, &"found_door": RED}
 
 var _config: CommandConfig
 var _feed: EventFeed
@@ -43,6 +43,12 @@ func on_seen(intruder_id: int, cell: Vector2i) -> bool:
 ## A bell tripwire rang at `cell`: one amber per crossing (the bell re-arms itself, so no extra limit).
 func on_bell(cell: Vector2i) -> bool:
 	_emit(&"bell", cell)
+	return true
+
+
+## A spy's bribe failed at `cell` (M45-S05e): one amber.
+func on_bribe_failed(cell: Vector2i) -> bool:
+	_emit(&"bribe", cell)
 	return true
 
 

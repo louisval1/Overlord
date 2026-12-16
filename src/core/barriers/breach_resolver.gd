@@ -3,12 +3,17 @@ extends RefCounted
 ## Pure breach pricing (design/walls-and-doors.md 4.1 to 4.3, story M45-S03b).
 ## For an intruder type and a barrier it prices pick, bash and ram and returns
 ## the cheapest method under the type's give-up limit. Numbers come from
-## defences.json `breach`. Bribe pricing is added by S05e.
+## defences.json `breach`. Bribe pricing (M45-S05e): a sealed door,
+## crew within `bribe.max_cells` on the far side, chance by door tier.
 
 const METHOD_FREE := &"free"
 const METHOD_PICK := &"pick"
 const METHOD_BASH := &"bash"
 const METHOD_RAM := &"ram"
+const METHOD_BRIBE := &"bribe"
+
+## Callable() -> Array of crew objects (each with a `cell`); empty Callable = no crew known.
+var crew_source: Callable = Callable()
 
 var _catalog: BarrierCatalog
 var _cfg: Dictionary = {}
@@ -97,6 +102,59 @@ func pick_chance(type_id: StringName, rec: BarrierRecord) -> float:
 	return clampf(raw, float(_cfg.get("pick_min", 5.0)), float(_cfg.get("pick_max", 95.0)))
 
 
+## Bribe block of defences.json `breach`.
+func _bribe(key: String, fallback: float) -> float:
+	var b: Variant = _cfg.get("bribe", {})
+	return float((b as Dictionary).get(key, fallback)) if b is Dictionary else fallback
+
+
+func bribe_try_seconds() -> float:
+	return maxf(0.1, _bribe("try_seconds", 4.0))
+
+
+func bribe_tries() -> int:
+	return maxi(1, int(_bribe("tries", 2.0)))
+
+
+func bribe_loyalty_cost() -> int:
+	return int(_bribe("loyalty_cost", 2.0))
+
+
+## Seconds the spy stays seen after a failed bribe.
+func bribe_reveal_seconds() -> float:
+	return _bribe("reveal_seconds", 30.0)
+
+
+## Bribe chance in percent: 0 unless the type may bribe and `rec` is a Sealed door of a bribable tier.
+func bribe_chance(type_id: StringName, rec: BarrierRecord) -> float:
+	var block: Variant = _types.get(type_id, null)
+	if rec == null or not rec.is_door() or rec.mode != BarrierRecord.MODE_SEALED or not (block is Dictionary and bool((block as Dictionary).get("bribe", false))):
+		return 0.0
+	var b: Variant = _cfg.get("bribe", {})
+	var table: Variant = (b as Dictionary).get("chance", {}) if b is Dictionary else {}
+	return float((table as Dictionary).get(String(rec.tier), 0.0)) if table is Dictionary else 0.0
+
+
+## Crew objects that can be bribed for `rec`: within bribe.max_cells (Chebyshev) of the far-side cell and
+## on the far side. `from_cell` is the intruder's cell (INVALID_CELL = either side counts, for planning).
+func bribe_crew(rec: BarrierRecord, from_cell: Vector2i = GridMath.INVALID_CELL) -> Array:
+	var out: Array = []
+	if rec == null or not crew_source.is_valid():
+		return out
+	var reach: int = int(_bribe("max_cells", 6.0))
+	for m: Variant in crew_source.call():
+		var c: Vector2i = m.cell
+		if from_cell == GridMath.INVALID_CELL:
+			if maxi(absi(c.x - rec.cell_a.x), absi(c.y - rec.cell_a.y)) <= reach or maxi(absi(c.x - rec.cell_b.x), absi(c.y - rec.cell_b.y)) <= reach:
+				out.append(m)
+			continue
+		var far: Vector2i = rec.cell_b if from_cell == rec.cell_a else rec.cell_a
+		var dir: Vector2i = far - (rec.cell_a if far == rec.cell_b else rec.cell_b)
+		if maxi(absi(c.x - far.x), absi(c.y - far.y)) <= reach and (c - far).x * dir.x + (c - far).y * dir.y >= 0:
+			out.append(m)
+	return out
+
+
 ## Seconds to bash through with `units` attackers (INF if impossible).
 func bash_seconds(type_id: StringName, rec: BarrierRecord, units: int = -1) -> float:
 	var power: float = _t(type_id, "bash_power", 0.0)
@@ -122,8 +180,9 @@ func ram_seconds(type_id: StringName, rec: BarrierRecord, units: int = -1) -> fl
 ## method, seconds (expected time of the method), chance (percent, pick only),
 ## noise (radius), cost (seconds + noise_weight * noise), reason (&"" when ok;
 ## &"hidden", &"impossible" or &"over_limit"). A null or passable barrier is
-## free. `units` -1 means the type's planning party size.
-func price(type_id: StringName, rec: BarrierRecord, units: int = -1) -> Dictionary:
+## free. `units` -1 means the type's planning party size. A bribe is offered for a Sealed door when
+## bribe_crew(rec, from_cell) is not empty (seconds = try seconds / chance, no noise).
+func price(type_id: StringName, rec: BarrierRecord, units: int = -1, from_cell: Vector2i = GridMath.INVALID_CELL) -> Dictionary:
 	var out: Dictionary = {"ok": true, "free": false, "method": METHOD_FREE, "seconds": 0.0,
 		"chance": 100.0, "noise": 0, "cost": 0.0, "reason": &""}
 	if _is_free(rec):
@@ -147,6 +206,9 @@ func price(type_id: StringName, rec: BarrierRecord, units: int = -1) -> Dictiona
 	if not is_inf(ram):
 		options.append({"method": METHOD_RAM, "seconds": ram, "chance": 100.0,
 			"noise": bash_noise + int(_cfg.get("ram_noise_bonus", 4))})
+	var bribe: float = bribe_chance(type_id, rec)
+	if bribe > 0.0 and not bribe_crew(rec, from_cell).is_empty():
+		options.append({"method": METHOD_BRIBE, "seconds": bribe_try_seconds() / (bribe / 100.0), "chance": bribe, "noise": 0})
 	if options.is_empty():
 		return _blocked(out, &"impossible")
 	var best: Dictionary = {}
@@ -170,8 +232,8 @@ func price(type_id: StringName, rec: BarrierRecord, units: int = -1) -> Dictiona
 
 ## Route cost of the barrier in seconds (method cost incl. noise); INF when the
 ## intruder cannot or will not breach it; 0 when free.
-func route_cost(type_id: StringName, rec: BarrierRecord, units: int = -1) -> float:
-	var p: Dictionary = price(type_id, rec, units)
+func route_cost(type_id: StringName, rec: BarrierRecord, units: int = -1, from_cell: Vector2i = GridMath.INVALID_CELL) -> float:
+	var p: Dictionary = price(type_id, rec, units, from_cell)
 	return float(p["cost"]) if bool(p["ok"]) else INF
 
 
