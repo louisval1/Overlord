@@ -407,7 +407,7 @@ Fantasy catacombs: damp vaulted brick, bone niches, dripping wax, rope, canvas, 
 1. ~~Recreation on or off?~~ **Decided: on.** Louis asked for it.
 2. **Separate Guard role, or Lookouts as the defenders?** Lookouts are the defenders in the slice. Keep unless the retest says otherwise.
 3. **Pacing check at minute 18 to 25.** Doors, a net and the first burglar come within eight minutes. Playtest it before moving anything.
-4. **Name clash:** the lore bible's "Corin Teague" and "Teague Ashby" share a surname part. Narrative director to settle.
+4. ~~Name clash~~ **Settled:** Corin Teague was renamed **Corin Mabry** (PR 85), so it no longer clashes with Teague Ashby.
 5. ~~Lookout training place~~ **Decided: the Rat Pit.**
 6. **Does the Hallway zone block or help the weakest-link line?** Not decided.
 
