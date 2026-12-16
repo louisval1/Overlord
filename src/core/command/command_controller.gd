@@ -8,6 +8,7 @@ var selection: SelectionModel
 var smart: SmartOrder
 var _staff: StaffController
 var _roster: StaffRoster
+var _nav: NavGrid
 ## True while the next map left-click sets the guard cell (Guard button or Y).
 var guard_armed: bool = false
 
@@ -28,6 +29,7 @@ func _init(staff: StaffController, roster: StaffRoster, nav: NavGrid, config: Co
 	_staff = staff
 	_roster = roster
 	selection = SelectionModel.new(config.selection_max, func(id: int) -> bool: return _is_crew(roster, id))
+	_nav = nav
 	smart = SmartOrder.new(nav)
 	_group_count = config.group_count
 	_double_ms = config.group_double_press_ms
@@ -43,12 +45,51 @@ func click_cell(cell: Vector2i) -> void:
 
 
 ## Orders every selected unit. `append` (Shift) queues. Returns units ordered.
+## A Move order for a group is spread over the free walkable tiles around the
+## clicked one (one unit per tile, nearest first), so units never stack.
 func order_selected(order: Order, append: bool = false) -> int:
+	var ids: Array[int] = selection.ids()
+	var slots: Array[Vector2i] = []
+	if order.type == Order.Type.MOVE and ids.size() > 1:
+		slots = formation_cells(_nav, order.cell, ids.size())
 	var count: int = 0
-	for id: int in selection.ids():
-		if _staff.give_order(id, order, append):
+	var free: Array[Vector2i] = slots.duplicate()
+	for id: int in ids:
+		var unit_order: Order = order
+		if not free.is_empty():
+			var from: Vector2i = _staff.visible_cell_of(id)
+			var best: int = 0
+			for i: int in range(free.size()):
+				if Vector2(free[i] - from).length() < Vector2(free[best] - from).length():
+					best = i
+			unit_order = Order.move(free[best])
+			free.remove_at(best)
+		if _staff.give_order(id, unit_order, append):
 			count += 1
 	return count
+
+
+## `count` distinct walkable cells nearest to `centre` (the centre first when
+## walkable), filling outwards in rings. Fewer come back when space runs out.
+static func formation_cells(nav: NavGrid, centre: Vector2i, count: int, radius: int = 6) -> Array[Vector2i]:
+	var cands: Array[Vector2i] = []
+	for dx: int in range(-radius, radius + 1):
+		for dy: int in range(-radius, radius + 1):
+			var cell := Vector2i(centre.x + dx, centre.y + dy)
+			if nav.is_walkable(cell):
+				cands.append(cell)
+	cands.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da: float = Vector2(a - centre).length_squared()
+		var db: float = Vector2(b - centre).length_squared()
+		if da != db:
+			return da < db
+		return a.y * 1000 + a.x < b.y * 1000 + b.x)
+	var out: Array[Vector2i] = []
+	for c: Vector2i in cands:
+		if out.size() >= count:
+			break
+		out.append(c)
+	return out
 
 
 ## Esc: clears the selected units' orders. Returns units that had orders.

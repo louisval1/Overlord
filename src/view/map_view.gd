@@ -466,6 +466,9 @@ func _draw_existing_rooms() -> void:
 		_on_room_added(room)
 
 
+const LABEL_SPLIT_PX := 28.0
+
+
 func _on_room_added(room: PlacedRoom) -> void:
 	if _room_nodes.has(room.id):
 		return
@@ -484,7 +487,10 @@ func _on_room_added(room: PlacedRoom) -> void:
 	label.outline_size = 12
 	label.outline_modulate = UiPalette.CHARCOAL
 	label.modulate = UiPalette.TEXT
-	label.position = centre + Vector3(0.0, floor_top + 1.3, 0.0)
+	# Name and build/capacity labels share one world point and are split in screen
+	# pixels, so they never overlap from any camera angle (iso or top-down).
+	label.position = centre + Vector3(0.0, floor_top + 1.0, 0.0)
+	label.offset = Vector2(0.0, LABEL_SPLIT_PX)
 	node.add_child(label)
 	add_child(node)
 	_room_nodes[room.id] = node
@@ -494,7 +500,8 @@ func _on_room_added(room: PlacedRoom) -> void:
 ## Foundation (incomplete) or finished body: art, or slab fallback.
 func _add_body(node: Node3D, room: PlacedRoom, centre: Vector3, floor_top: float) -> void:
 	if not room.is_complete():
-		node.add_child(_make_foundation(room, centre, floor_top))
+		var ghosted: bool = _add_art(node, room, centre, floor_top, true)
+		node.add_child(_make_foundation(room, centre, floor_top, ghosted))
 		var build := Label3D.new()
 		build.name = "BuildLabel"
 		build.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -503,14 +510,15 @@ func _add_body(node: Node3D, room: PlacedRoom, centre: Vector3, floor_top: float
 		build.outline_size = 12
 		build.outline_modulate = UiPalette.CHARCOAL
 		build.modulate = _look["color"]
-		build.position = centre + Vector3(0.0, floor_top + 0.75, 0.0) # below the name label (+1.3) so they never overlap
+		build.position = centre + Vector3(0.0, floor_top + 1.0, 0.0)
+		build.offset = Vector2(0.0, -LABEL_SPLIT_PX) # below the name label in screen space
 		node.add_child(build)
 		_update_build_label(node, room)
 	elif not _add_art(node, room, centre, floor_top):
 		node.add_child(_make_slab(room, centre, floor_top))
 
 
-func _make_foundation(room: PlacedRoom, centre: Vector3, floor_top: float) -> MeshInstance3D:
+func _make_foundation(room: PlacedRoom, centre: Vector3, floor_top: float, ghosted: bool = false) -> MeshInstance3D:
 	var area: Rect2i = room.rect
 	var slab := MeshInstance3D.new()
 	slab.name = "Foundation"
@@ -519,7 +527,10 @@ func _make_foundation(room: PlacedRoom, centre: Vector3, floor_top: float) -> Me
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(_look["tint"], float(_look["alpha"]))
+	var alpha: float = float(_look["alpha"])
+	if ghosted:
+		alpha *= 0.3 # the ghosted floor art shows through
+	material.albedo_color = Color(_look["tint"], alpha)
 	mesh.material = material
 	slab.mesh = mesh
 	slab.position = centre + Vector3(0.0, floor_top + ROOM_SLAB_HEIGHT * 0.5, 0.0)
@@ -538,7 +549,9 @@ func _on_room_completed(room: PlacedRoom) -> void:
 	var node: Node3D = _room_nodes.get(room.id)
 	if node == null or not node.has_node("Foundation"):
 		return
-	for child_name: String in ["Foundation", "BuildLabel"]:
+	for child_name: String in ["Foundation", "BuildLabel", "GhostArt"]:
+		if not node.has_node(child_name):
+			continue
 		var child: Node = node.get_node(child_name)
 		node.remove_child(child)
 		child.queue_free()
@@ -550,7 +563,7 @@ func _on_room_completed(room: PlacedRoom) -> void:
 
 ## Builds the room's glTF floor under `node` (stretched to the rect). Returns
 ## false (adding nothing) when the type has no art block or the model fails to load.
-func _add_art(node: Node3D, room: PlacedRoom, centre: Vector3, floor_top: float) -> bool:
+func _add_art(node: Node3D, room: PlacedRoom, centre: Vector3, floor_top: float, ghost: bool = false) -> bool:
 	var art: Dictionary = _room_catalog.art_of(room.type_id)
 	if art.is_empty():
 		return false
@@ -561,7 +574,7 @@ func _add_art(node: Node3D, room: PlacedRoom, centre: Vector3, floor_top: float)
 	var fp: Vector2 = art["footprint"]
 	var rotated: bool = (area.size.y > area.size.x) != (fp.y > fp.x)
 	var art_root := Node3D.new()
-	art_root.name = "Art"
+	art_root.name = "GhostArt" if ghost else "Art"
 	art_root.position = centre + Vector3(0.0, floor_top, 0.0)
 	node.add_child(art_root)
 	var floor_node: Node3D = floor_scene.instantiate()
@@ -571,7 +584,22 @@ func _add_art(node: Node3D, room: PlacedRoom, centre: Vector3, floor_top: float)
 	else:
 		floor_node.basis = Basis.from_scale(Vector3(area.size.x / fp.x, 1.0, area.size.y / fp.y))
 	art_root.add_child(floor_node)
+	if ghost:
+		var material := StandardMaterial3D.new()
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.albedo_color = Color(_look["tint"], 0.55)
+		for m: MeshInstance3D in _mesh_list(floor_node):
+			m.material_override = material
 	return true
+
+
+func _mesh_list(root: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	if root is MeshInstance3D:
+		out.append(root as MeshInstance3D)
+	for child: Node in root.get_children():
+		out.append_array(_mesh_list(child))
+	return out
 
 
 func _load_scene(path: String) -> PackedScene:
