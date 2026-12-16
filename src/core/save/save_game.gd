@@ -5,9 +5,9 @@ extends RefCounted
 ## registries are empty, so nothing has to be removed first, and every signal the views
 ## and job creators listen to fires as the pieces come back.
 ##
-## Saved: map, zones (with build progress), furniture, walls and doors, Coin and Supplies,
-## the clock, and crew with their needs. NOT saved: jobs in progress (build jobs come back
-## from the zones; dig marks are lost), intruders and captives, orders, training, door
+## Saved: map, zones (with build progress), furniture, walls and doors, dig marks, Coin and
+## Supplies, the clock, and crew with their needs. NOT saved: other jobs in progress (build
+## jobs come back from the zones), intruders and captives, orders, training, door
 ## timers. The game refuses to save while an intruder is on the map.
 
 const VERSION := 1
@@ -46,10 +46,16 @@ func capture() -> Dictionary:
 		crew.append({"id": m.id, "name": m.name, "role": String(m.role), "x": m.cell.x, "y": m.cell.y,
 			"skill": m.skill, "owed": m.owed, "days_late": m.days_late, "food": m.food, "rest": m.rest,
 			"recreation": m.recreation, "loyalty": m.loyalty, "informer": m.informer})
+	var dig_marks: Array = []
+	if _ctx.has("board"):
+		var board: JobBoard = _ctx["board"]
+		for job: Job in board.with_status(Job.OPEN) + board.with_status(Job.CLAIMED):
+			if job.kind != &"":
+				dig_marks.append([job.cell.x, job.cell.y])
 	var wallet: Wallet = _ctx["wallet"]
 	var clock: SimClock = _ctx["clock"]
 	return {"version": VERSION, "map": map.to_dict(), "rooms": rooms, "furniture": furniture,
-		"barriers": barriers, "crew": crew,
+		"barriers": barriers, "crew": crew, "dig_marks": dig_marks,
 		"wallet": {"funds": wallet.funds, "supplies": wallet.supplies},
 		"clock": {"ticks": clock.total_ticks(), "speed": clock.speed()}}
 
@@ -81,6 +87,11 @@ func apply(data: Dictionary) -> Dictionary:
 	var roster: StaffRoster = _ctx["roster"]
 	for c: Dictionary in data.get("crew", []):
 		roster.restore_member(c)
+	if _ctx.has("board") and _ctx.has("jobs_config") and _ctx.has("tile_catalog"):
+		var marks: Array[Vector2i] = []
+		for m: Variant in data.get("dig_marks", []):
+			marks.append(Vector2i(int((m as Array)[0]), int((m as Array)[1])))
+		JobDesignation.designate(_ctx["board"], map, _ctx["tile_catalog"], _ctx["jobs_config"], marks)
 	var w: Dictionary = data.get("wallet", {})
 	(_ctx["wallet"] as Wallet).restore(int(w.get("funds", 0)), int(w.get("supplies", 0)))
 	var k: Dictionary = data.get("clock", {})

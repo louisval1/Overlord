@@ -19,6 +19,8 @@ func test_round_trip_restores_base_economy_and_crew() -> void:
 	var door: BarrierRecord = a._barriers.add(Vector2i(31, 8), Vector2i(31, 9), &"door", &"normal", true)
 	assert_object(door).is_not_null()
 	door.hp -= 3
+	var marked: Array[Vector2i] = [Vector2i(38, 6)]
+	a._on_designated(marked)
 	var funds: int = a._wallet.funds
 	var supplies: int = a._wallet.supplies
 	var data: Dictionary = SaveGame.new(a._save_context()).capture()
@@ -55,6 +57,7 @@ func test_round_trip_restores_base_economy_and_crew() -> void:
 	# The foundation's build jobs come back from the zone (one per tile, none for built tiles).
 	var open_jobs: int = b.debug_board().count(Job.OPEN) + b.debug_board().count(Job.CLAIMED)
 	assert_int(open_jobs).is_greater(0)
+	assert_object(b.debug_board().active_job_at(Vector2i(38, 6))).is_not_null() # the dig mark came back
 
 
 func test_a_save_from_another_version_is_refused() -> void:

@@ -709,7 +709,8 @@ func _wire_save_load() -> void:
 
 func _save_context() -> Dictionary:
 	return {"map": _map, "rooms": _registry, "furniture": _furniture_registry, "furniture_catalog": _furniture_catalog,
-		"barriers": _barriers, "wallet": _wallet, "clock": _clock, "roster": _roster_service.roster, "board": _board}
+		"barriers": _barriers, "wallet": _wallet, "clock": _clock, "roster": _roster_service.roster, "board": _board,
+		"jobs_config": _jobs_config, "tile_catalog": _catalog}
 
 
 ## Writes the save file. Refused while an intruder is on the map (raids are not saved).
