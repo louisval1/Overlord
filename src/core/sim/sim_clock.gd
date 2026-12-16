@@ -77,6 +77,13 @@ func advance(delta: float) -> int:
 	return count
 
 
+## Sets the elapsed ticks and speed (loading a save). No tick signal is sent.
+func restore(total_ticks_run: int, speed_index: int) -> void:
+	_total_ticks = maxi(total_ticks_run, 0)
+	_accumulator = 0.0
+	set_speed(speed_index)
+
+
 ## Total ticks run so far.
 func total_ticks() -> int:
 	return _total_ticks

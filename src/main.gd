@@ -37,6 +37,7 @@ var _jobs_config: JobsConfig
 var _staff: StaffController
 var _stations: StationService
 var _staff_panel: StaffPanel
+var _furniture_catalog: FurnitureCatalog
 var _staff_view: StaffView
 var _overlay: DesignationOverlay
 var _placer: BarrierPlacer
@@ -144,6 +145,7 @@ func _ready() -> void:
 	var needs := Needs.new(staff_config, sim_config.ticks_per_day)
 	_staff.bind_needs(needs, _registry, room_catalog, staff_config, economy_config, sim_config)
 	var furniture_catalog: FurnitureCatalog = FurnitureCatalog.load_file()
+	_furniture_catalog = furniture_catalog
 	_furniture_registry = FurnitureRegistry.new()
 	_furniture_service = FurnitureService.new(furniture_catalog, _furniture_registry, _registry, _wallet,
 		economy_config.refund_rate, economy_config.unfinished_refund_rate)
@@ -258,6 +260,8 @@ func _ready() -> void:
 	_wire_sight_and_alerts(sim_config)
 	_wire_capture(sim_config)
 	_wire_traps(sim_config, breach_resolver)
+	_wire_save_load()
+	_apply_pending_load()
 	_apply_evidence_args(OS.get_cmdline_user_args())
 
 
@@ -695,6 +699,48 @@ func debug_barrier_palette() -> BarrierPalette:
 
 
 ## Design review clarity pass: PAUSED banner, first-three-steps checklist and the help panel.
+## M8: Save and Load buttons. Load restarts the scene and the new game applies the file (SaveStore.pending).
+func _wire_save_load() -> void:
+	var save_button: Button = _hud.add_toolbar_button("SaveButton", "Save", &"extras")
+	save_button.pressed.connect(save_game)
+	var load_button: Button = _hud.add_toolbar_button("LoadButton", "Load", &"extras")
+	load_button.pressed.connect(load_game)
+
+
+func _save_context() -> Dictionary:
+	return {"map": _map, "rooms": _registry, "furniture": _furniture_registry, "furniture_catalog": _furniture_catalog,
+		"barriers": _barriers, "wallet": _wallet, "clock": _clock, "roster": _roster_service.roster, "board": _board}
+
+
+## Writes the save file. Refused while an intruder is on the map (raids are not saved).
+func save_game() -> bool:
+	if _intruders != null and not _intruders.roster.all().is_empty():
+		_hud.show_status("Can't save during a raid.")
+		return false
+	var ok: bool = SaveStore.write(SaveGame.new(_save_context()).capture())
+	_hud.show_status("Game saved." if ok else "Couldn't write the save file.")
+	return ok
+
+
+## Restarts the game from the save file.
+func load_game() -> void:
+	var data: Dictionary = SaveStore.read()
+	if data.is_empty():
+		_hud.show_status("No saved game yet.")
+		return
+	SaveStore.pending = data
+	get_tree().reload_current_scene()
+
+
+func _apply_pending_load() -> void:
+	if SaveStore.pending.is_empty():
+		return
+	var data: Dictionary = SaveStore.pending
+	SaveStore.pending = {}
+	var result: Dictionary = SaveGame.new(_save_context()).apply(data)
+	_hud.show_status(String(result["text"]))
+
+
 func _wire_clarity(hud_values: Dictionary, room_catalog: RoomCatalog) -> void:
 	var floors_at_start: int = _map.count_kind(StringName(_construction.dug_kind))
 	var tests: Array[Callable] = [

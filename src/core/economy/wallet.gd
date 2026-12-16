@@ -23,6 +23,14 @@ func _init(start_funds: int = 0, start_supplies: int = 0) -> void:
 	supplies = maxi(start_supplies, 0)
 
 
+## Sets both balances outright (loading a save); signals fire so the HUD follows.
+func restore(new_funds: int, new_supplies: int) -> void:
+	funds = maxi(new_funds, 0)
+	supplies = maxi(new_supplies, 0)
+	funds_changed.emit(funds)
+	supplies_changed.emit(supplies)
+
+
 ## True if the balance covers the amount.
 func can_afford(amount: int) -> bool:
 	return amount <= funds

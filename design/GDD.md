@@ -351,7 +351,7 @@ Wages and the first payday land at the end of the first in-game day (about minut
 | M5 | Research | Next, after the retest |
 | M6 | Visitors, Suspicion, raids, captive choices | Designed |
 | M7 | Supply runs, fences (removes the coin trickle) | Designed |
-| M8 | Save and load (JSON, versioned), settings, Windows export | Waits until after the retest. Every system already keeps its state in plain data. |
+| M8 | Save and load (JSON, versioned), settings, Windows export | **Save/Load v1 built** (Save and Load buttons): saves the map, zones with build progress, furniture, walls and doors, Coin and Supplies, the clock and crew with their needs. Not yet saved: dig marks, jobs in progress, intruders (saving is refused during a raid), orders and training. Settings and the Windows export are next. |
 | M9 | Final art, sound, polish, tutorial Directives, six events, the finale | Later |
 
 ### 14.2 How we work

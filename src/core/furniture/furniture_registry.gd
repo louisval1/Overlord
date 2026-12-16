@@ -29,6 +29,19 @@ func add(piece: FurniturePiece, room_id: int, origin: Vector2i, rotation: int,
 	return item
 
 
+## Adds a piece under a saved id (loading a save). Later ids continue after it.
+func restore(id: int, piece: FurniturePiece, room_id: int, origin: Vector2i, rotation: int,
+		built: bool, coin_paid: int, supplies_paid: int) -> PlacedFurniture:
+	_next_id = maxi(_next_id, id)
+	var item: PlacedFurniture = add(piece, room_id, origin, rotation, built, coin_paid, supplies_paid)
+	if item.id != id:
+		_items.erase(item.id)
+		item.id = id
+		_items[id] = item
+		_next_id = maxi(_next_id, id + 1)
+	return item
+
+
 ## Removes by id; false if unknown.
 func remove(id: int) -> bool:
 	var item: PlacedFurniture = _items.get(id, null)
