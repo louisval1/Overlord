@@ -7,7 +7,7 @@ extends RefCounted
 ## so the result is "shortest path within the shortlist" by design. Higher
 ## tiers are tried first; a tier with no reachable shortlisted job falls
 ## through to the next one. Pure: reads its arguments, changes nothing except
-## the optional `unreachable` set.
+## the optional `unreachable` set. `eligible` (job type id -> bool) filters by role.
 
 ## Jobs per priority tier that get a real path (spec 4.6).
 const SHORTLIST_SIZE: int = 8
@@ -18,7 +18,8 @@ const SHORTLIST_SIZE: int = 8
 ## it are skipped, and shortlisted jobs that A* cannot reach are added to it.
 ## The caller clears it when the map changes (spec 4.6).
 static func choose(
-	worker_cell: Vector2i, board: JobBoard, priorities: JobPriorities, nav: NavGrid, unreachable: Dictionary = {}
+	worker_cell: Vector2i, board: JobBoard, priorities: JobPriorities, nav: NavGrid, unreachable: Dictionary = {},
+	eligible: Callable = Callable()
 ) -> int:
 	if not nav.is_walkable(worker_cell):
 		return -1
@@ -27,6 +28,8 @@ static func choose(
 		var order: int = priorities.order_of(job.type_id)
 		if order <= 0 or unreachable.has(job.id) or not _workable(job, nav):
 			continue
+		if eligible.is_valid() and not bool(eligible.call(job.type_id)):
+			continue # the worker's role may not take this job type
 		if not tiers.has(order):
 			tiers[order] = [] as Array[Job]
 		(tiers[order] as Array[Job]).append(job)

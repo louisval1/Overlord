@@ -7,6 +7,10 @@ extends RefCounted
 var selection: SelectionModel
 var smart: SmartOrder
 var _staff: StaffController
+## True while the next map left-click sets the guard cell (Guard button or Y).
+var guard_armed: bool = false
+
+signal guard_armed_changed(armed: bool)
 
 
 func _init(staff: StaffController, roster: StaffRoster, nav: NavGrid, config: CommandConfig) -> void:
@@ -40,6 +44,40 @@ func cancel_selected_orders() -> int:
 		if _staff.cancel_orders(id):
 			count += 1
 	return count
+
+
+## Guard button or hotkey Y: the next map left-click is the guard cell. False
+## (and not armed) when nothing is selected.
+func arm_guard() -> bool:
+	if selection.is_empty():
+		return false
+	guard_armed = true
+	guard_armed_changed.emit(true)
+	return true
+
+
+## Esc while armed: cancels the arming. True if it was armed.
+func disarm_guard() -> bool:
+	if not guard_armed:
+		return false
+	guard_armed = false
+	guard_armed_changed.emit(false)
+	return true
+
+
+## A map left-click while armed: Guard order for every selected unit. True when
+## the click was used (armed).
+func consume_guard_click(cell: Vector2i) -> bool:
+	if not guard_armed:
+		return false
+	order_selected(Order.guard(cell), false)
+	disarm_guard()
+	return true
+
+
+## Patrol button: clears the selected units' orders so they return to patrol (or jobs).
+func send_selected_to_patrol() -> int:
+	return cancel_selected_orders()
 
 
 func _is_crew(roster: StaffRoster, id: int) -> bool:

@@ -31,6 +31,13 @@ func push(order: Order, append: bool) -> void:
 	orders.append(order)
 
 
+## Puts an order in front of the others (Engagement from a guard cell); the
+## running state restarts for the new front order.
+func push_front(order: Order) -> void:
+	orders.insert(0, order)
+	_reset_run()
+
+
 ## Drops every order and the running state (not resume_job_id).
 func clear() -> void:
 	orders.clear()

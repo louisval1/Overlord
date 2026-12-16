@@ -47,6 +47,10 @@ func test_full_raid_slice_from_table_to_ransom() -> void:
 		assert_str(String(m.role)).is_equal("lookout")
 		lookouts.append(m.id)
 	assert_int(lookouts.size()).is_equal(2)
+	# Lookouts now patrol by default; this slice (and its seeded fight) assumes they wait at the
+	# spawn cell, so each gets a Guard order there (a guard spot is the same as standing still).
+	for id: int in lookouts:
+		assert_bool(main.debug_staff().give_order(id, Order.guard(main._construction.spawn_cell))).is_true()
 
 	# 3. Fence's Hoard with a built chest.
 	var hoard_placed: PlacementResult = main._service.try_place(&"fences_hoard", HOARD_RECT)

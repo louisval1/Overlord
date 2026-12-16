@@ -58,6 +58,14 @@ static func against(kind: Type, unit_id: int) -> Order:
 	return o
 
 
+## Guard: walk to `cell` and stay there until another order or Esc.
+static func guard(at: Vector2i) -> Order:
+	var o := Order.new()
+	o.type = Type.GUARD
+	o.cell = at
+	return o
+
+
 ## Order id string as used in command.json "orders".
 func id() -> StringName:
 	return &"move" if type == Type.MOVE else StringName(String(Type.keys()[type]).to_lower())
