@@ -54,3 +54,8 @@ func test_every_state_has_hud_data() -> void:
 	var states: Dictionary = DataFile.load_dict("res://assets/data/hud.json")["status_icons"]["states"]
 	for id: StringName in StatusIcon.ALL:
 		assert_bool(states.has(String(id))).is_true()
+
+
+func test_taking_a_break_shows_the_unwinding_icon() -> void:
+	assert_str(_r(StaffMember.UNWINDING, &"", &"fun")).is_equal(StatusIcon.UNWINDING)
+	assert_bool(StatusIcon.ALL.has(StatusIcon.UNWINDING)).is_true()
