@@ -186,6 +186,10 @@ func _ready() -> void:
 	add_child(_staff_view)
 	_staff_view.bind(_roster_service.roster, _staff, _catalog.height_of(_construction.dug_kind),
 		staff_config.loyalty_warn_below, String(hud_values.get("loyalty_icon", "!")), hud_values.get("status_icons", {}), UnitPose.load_file())
+	var bark_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/barks.json"))
+	_staff_view.set_barks(CrewBarks.new(bark_data if bark_data is Dictionary else {}, {
+		"food_below": staff_config.food_seek_below, "rest_below": staff_config.rest_seek_below,
+		"loyalty_below": staff_config.loyalty_warn_below}))
 	_service.worker_cells_source = Callable(_staff, "worker_cells")
 	_service.room_placed.connect(_on_room_changed_placed)
 	_service.room_removed.connect(_on_room_changed_removed)
