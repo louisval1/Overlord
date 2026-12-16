@@ -1,6 +1,6 @@
 # AR-084: Guild banners and lair cosmetics
 
-- **Status:** requested
+- **Status:** approved
 - **Priority:** P3
 - **Intended use:** Light personalisation: the player picks a banner and a few cosmetics that show in the Table room and the hallway, and on save cards. Cosmetic only.
 - **Dimensions:** wall banners 1 x 2 m, rugs 2 x 2 and 1 x 2 m, others under 1 m
@@ -13,3 +13,5 @@
 - **Variants / states:** 8 guild sigils on banners (candle, lantern, key, rat, hand, rope knot, crown with a crack, drowned bell); 4 rugs (threadbare, patched, red wool, canal-blue); string of lanterns, hanging wreath of bones, a shrine candle shelf, a trophy hook (for a captured Watch helmet), a rat-skull mobile. Preview sheet.
 - **References (original only):** lore-bible Old Candle's guild traditions.
 - **Notes:** Must not look like faction banners (no Counting House seven-seal, no Watch blue-white).
+
+- **Delivery note:** 17 GLBs and preview.png in assets/models/cosmetics/, 17 furniture thumbnails and eight matching sigil icons. Threadbare and canal-blue are 1 x 2 m runners. Patched and red wool are 2 x 2 m. Blender checks passed for dimensions and triangle budgets.
