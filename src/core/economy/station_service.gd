@@ -36,6 +36,15 @@ func _init(board: JobBoard, registry: RoomRegistry, catalog: RoomCatalog, econom
 	refresh()
 
 
+var _research: ResearchService
+
+
+## Research stations only post shifts while a project is running.
+func bind_research(research: ResearchService) -> void:
+	_research = research
+	research.changed.connect(refresh)
+
+
 ## Station cells of a room: the first cell of each BUILT furniture piece that adds
 ## `stations` (Z5), in a working zone only (complete, required pieces built).
 ## Empty for a room without a station block.
@@ -50,6 +59,8 @@ func wants_shift(room: PlacedRoom) -> bool:
 	var station: Dictionary = _catalog.station_of(room.type_id)
 	if station.is_empty() or not room.is_complete():
 		return false
+	if station["resource"] == &"research":
+		return _research != null and _research.has_active()
 	return _wallet.supplies_cap < 0 or _wallet.supplies < _wallet.supplies_cap
 
 
@@ -102,6 +113,11 @@ func apply_shift(job: Job) -> void:
 	if station.is_empty() or station["job_type"] != job.type_id:
 		return
 	var units: int = int(station["yield_per_shift"])
+	if station["resource"] == &"research":
+		if _research != null:
+			_research.add_points(float(units))
+		refresh()
+		return
 	_wallet.credit_supplies(units)
 	refresh()
 

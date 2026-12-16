@@ -594,6 +594,8 @@ func _work(member: StaffMember) -> void:
 	var speed: float = _needs.work_multiplier(member) if _needs != null else 1.0
 	if job.floor_work and _light != null:
 		speed *= _light.multiplier_at(job.cell) # lit zones work a little faster
+	if job.type_id == &"dig" or job.type_id == &"mine":
+		speed *= 1.0 + ResearchService.bonus(&"dig_speed") # Better Picks, Shoring Frames
 	run.work_acc += speed
 	if run.work_acc >= 1.0 - _EPSILON:
 		run.work_acc -= 1.0

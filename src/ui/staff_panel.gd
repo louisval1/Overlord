@@ -364,13 +364,14 @@ func _add_training_controls(line: HBoxContainer, member_id: int, member_name: St
 	for role: StringName in _staff_config.trainable_roles():
 		var q: Dictionary = _training.quote(role)
 		var mins: int = int(ceil(float(q["ticks"]) / 60.0 / maxf(_ticks_per_second(), 1.0)))
-		var label: String = "Train %s: %d Coin, %d Supplies, %d min" % [_staff_config.role_name(role), q["coin"], q["supplies"], mins]
+		var label: String = "Train %s %dc %ds %dm" % [_staff_config.role_name(role), q["coin"], q["supplies"], mins]
 		var b := _button(label, 0)
 		b.name = "Train_%d_%s" % [member_id, role]
 		b.disabled = not bool(q["ok"])
+		var site: String = _title_case(String(_staff_config.training_of(role).get("room", "job_room")))
+		b.tooltip_text = "Train a %s: %d Coin, %d Supplies, %d min." % [_staff_config.role_name(role), q["coin"], q["supplies"], mins]
 		if b.disabled:
-			b.text += "  (needs a finished %s or a Guard post)" % _title_case(String(_staff_config.training_of(role).get("room", "job_room")))
-			b.tooltip_text = "Needs a finished %s or a Guard post" % _title_case(String(_staff_config.training_of(role).get("room", "job_room")))
+			b.tooltip_text += " Needs a finished %s%s." % [site, " or a Guard post" if _staff_config.training_of(role).has("fallback_site") else ""]
 		b.pressed.connect(func() -> void: _training.start(member_id, role))
 		line.add_child(b)
 

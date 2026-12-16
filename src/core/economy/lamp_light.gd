@@ -28,7 +28,8 @@ static func bonus_for_units(units: int, per_piece: float, cap: float) -> float:
 func bonus(room: PlacedRoom) -> float:
 	if room == null:
 		return 0.0
-	return bonus_for_units(_catalog.furniture_sum(room, "lamps"), _config.lamp_bonus_per_piece, _config.lamp_bonus_cap)
+	var base: float = bonus_for_units(_catalog.furniture_sum(room, "lamps"), _config.lamp_bonus_per_piece, _config.lamp_bonus_cap)
+	return base * (1.0 + ResearchService.bonus(&"lamp_bonus")) # Lamp Oil Blends
 
 
 ## Speed multiplier (1.0 + bonus) of the room with this id; 1.0 when unknown.

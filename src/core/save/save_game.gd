@@ -57,7 +57,8 @@ func capture() -> Dictionary:
 	return {"version": VERSION, "map": map.to_dict(), "rooms": rooms, "furniture": furniture,
 		"barriers": barriers, "crew": crew, "dig_marks": dig_marks,
 		"wallet": {"funds": wallet.funds, "supplies": wallet.supplies},
-		"clock": {"ticks": clock.total_ticks(), "speed": clock.speed()}}
+		"clock": {"ticks": clock.total_ticks(), "speed": clock.speed()},
+		"research": (_ctx["research"] as ResearchService).capture() if _ctx.has("research") else {}}
 
 
 ## Applies a save onto a fresh game. Returns {ok, text}; on a bad file nothing is changed.
@@ -94,6 +95,8 @@ func apply(data: Dictionary) -> Dictionary:
 		JobDesignation.designate(_ctx["board"], map, _ctx["tile_catalog"], _ctx["jobs_config"], marks)
 	var w: Dictionary = data.get("wallet", {})
 	(_ctx["wallet"] as Wallet).restore(int(w.get("funds", 0)), int(w.get("supplies", 0)))
+	if _ctx.has("research") and data.has("research"):
+		(_ctx["research"] as ResearchService).restore(data["research"])
 	var k: Dictionary = data.get("clock", {})
 	(_ctx["clock"] as SimClock).restore(int(k.get("ticks", 0)), int(k.get("speed", 1)))
 	return {"ok": true, "text": "Loaded."}

@@ -75,7 +75,7 @@ func test_fallback_site_is_slower_and_data_driven() -> void:
 
 
 func test_refusals_for_poor_busy_non_runner_and_not_live_roles() -> void:
-	assert_str(String(_training.start(_runner().id, &"tinker")["reason"])).is_equal("not_live")
+	assert_str(String(_training.start(_runner().id, &"cutpurse")["reason"])).is_equal("not_live")
 	assert_str(String(_training.start(99, &"lookout")["reason"])).is_equal("no_member")
 	_training.start(_runner().id, &"lookout")
 	assert_str(String(_training.start(_runner().id, &"lookout")["reason"])).is_equal("already_training")

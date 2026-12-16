@@ -229,6 +229,17 @@ static func panels(bot: QaBot) -> void:
 		await bot.frames(3)
 		bot.expect(main._registry.room_at(spot.position) == null, "a selected zone can be deleted from the keyboard", "the Bunks zone is still there after Delete, Delete")
 
+	bot.begin("Research window")
+	if await bot.press("ResearchButton", "open the Research window"):
+		await bot.press("Project_better_picks", "read a project")
+		await look(bot, "25-research-window")
+		await bot.press("Research_Action", "start the project")
+		bot.expect(main._research.active() == &"better_picks", "Start begins the project")
+		await look(bot, "26-research-running")
+		await bot.key(KEY_ESCAPE)
+		bot.expect(not main._research_panel.is_open(), "Esc closes the Research window")
+		main._research.cancel()
+
 	bot.begin("help button")
 	var help: Button = bot.find_button("?")
 	if help != null:
