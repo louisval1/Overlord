@@ -77,6 +77,7 @@ don't need a request; requests are for art that replaces them.
 | AR-090 | More crew idles and social poses | polish | approved (delivered) |
 | AR-091 | Prisoners, cells and interrogation kit | polish | approved (delivered) |
 | AR-092 | Fix Table zone floor tile (remove yellow squiggles) | bugfix | approved (delivered) |
+| AR-093 | Status board avatars: hooded figures by department, five states | polish | requested |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 
