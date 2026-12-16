@@ -1,6 +1,6 @@
 # AR-079: Counting House Vault finale and great raid units
 
-- **Status:** requested
+- **Status:** approved
 - **Priority:** P3 (M9 finale)
 - **Intended use:** The three-stage win: dig to the Counting House Vault, steal the Crown Ledger, survive the Watch's great raid (GDD 11). Also the rival Gilt Hands crew.
 - **Dimensions:** props 1 to 2 m, units 1.8 m, under 2k triangles
@@ -13,3 +13,4 @@
 - **Variants / states:** Vault pieces: round vault door (closed, open), Crown Ledger plinth with the ledger (present, taken), gold bar stacks, strongboxes, counting desk, iron grille, chandelier, banner of the Counting House. Watch great raid: `pikeman`, `shield_bearer`, `ram_crew` (two-person ram carrier), `inspector` (magistrate in a long coat), each idle, walk_a, walk_b, strike, downed, bound. Gilt Hands: `gilt_thug`, `gilt_lockpick`, each idle, walk_a, walk_b, strike, downed, bound. Preview sheets.
 - **References (original only):** lore-bible Counting House and Gilt Hands entries; existing AR-041 Watch units for consistency.
 - **Notes:** The ledger must read from far away (gold cover, crown mark).
+- **Delivery:** 2026-12-16. 11 modular vault GLBs including two strongboxes, 36 static rigged poses, four preview sheets and a 5 x 5 layout PNG. Blender 5.3 scripts counting_house_vault.py and great_raid.py. Verified 216 to 1,712 triangles per GLB. Layout floor is preview-only.
