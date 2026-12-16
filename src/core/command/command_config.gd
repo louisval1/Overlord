@@ -1,0 +1,83 @@
+class_name CommandConfig
+extends RefCounted
+## Typed view of assets/data/command.json (design/m45-intruders-and-command.md
+## sections 7, 9). Fallback to spec values with error log; never crashes.
+
+const PATH := "res://assets/data/command.json"
+const DEFAULTS := {
+	"selection_max": 40, "seal_seconds": 3.0, "unseal_seconds": 1.0, "marker_fade_seconds": 1.0, "group_count": 5,
+	"stances": ["capture", "kill", "hold"], "default_stance": "hold",
+	"engage_radius": 4, "leash": 8,
+	"orders": ["move", "attack", "capture", "seal", "unseal", "guard"],
+	"feed": {"max_visible": 6, "fade_seconds": 12.0},
+	"pings": {"amber": "#ffb000", "red": "#e02020"},
+	"suspicion_deltas": {"watch_killed": 8, "watch_held_per_day": 2, "burglar_killed": 2,
+		"spy_killed": 2, "ransom": 4, "release_watchman": -4},
+	"kill_witness_radius": 6, "kill_witness_loyalty": -1,
+}
+
+var selection_max: int
+var group_count: int
+var seal_seconds: float
+var unseal_seconds: float
+var marker_fade_seconds: float
+var default_stance: StringName
+var engage_radius: int
+var leash: int
+var feed_max_visible: int
+var feed_fade_seconds: float
+var kill_witness_radius: int
+var kill_witness_loyalty: int
+var _stances: Array[StringName] = []
+var _orders: Array[StringName] = []
+var _pings: Dictionary
+var _suspicion: Dictionary
+
+
+static func load_file(path: String = PATH) -> CommandConfig:
+	return CommandConfig.new(ConfigMerge.load_over(path, DEFAULTS))
+
+
+static func from_json_text(text: String) -> CommandConfig:
+	return CommandConfig.new(ConfigMerge.from_text(text, DEFAULTS, "command.json"))
+
+
+func _init(data: Dictionary = DEFAULTS) -> void:
+	selection_max = int(data["selection_max"])
+	group_count = int(data["group_count"])
+	seal_seconds = float(data["seal_seconds"])
+	unseal_seconds = float(data["unseal_seconds"])
+	marker_fade_seconds = float(data["marker_fade_seconds"])
+	default_stance = StringName(String(data["default_stance"]))
+	engage_radius = int(data["engage_radius"])
+	leash = int(data["leash"])
+	feed_max_visible = int(data["feed"].get("max_visible", 6))
+	feed_fade_seconds = float(data["feed"].get("fade_seconds", 12.0))
+	kill_witness_radius = int(data["kill_witness_radius"])
+	kill_witness_loyalty = int(data["kill_witness_loyalty"])
+	for s: Variant in data["stances"]:
+		_stances.append(StringName(String(s)))
+	for o: Variant in data["orders"]:
+		_orders.append(StringName(String(o)))
+	_pings = data["pings"]
+	_suspicion = data["suspicion_deltas"]
+
+
+## Stance ids (capture, kill, hold).
+func stances() -> Array[StringName]:
+	return _stances.duplicate()
+
+
+## Order ids.
+func orders() -> Array[StringName]:
+	return _orders.duplicate()
+
+
+## Ping colour string for &"amber" or &"red".
+func ping_color(level: StringName) -> String:
+	return String(_pings.get(String(level), "#ffffff"))
+
+
+## Intended Suspicion change for an event kind (0 if unknown).
+func suspicion_delta(kind: StringName) -> int:
+	return int(_suspicion.get(String(kind), 0))

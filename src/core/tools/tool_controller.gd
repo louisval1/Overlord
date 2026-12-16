@@ -366,6 +366,13 @@ func picked_zone() -> int:
 	return _picked_room
 
 
+## True when Delete would target a zone (a picked zone, or a selected cell inside one).
+func has_zone_target() -> bool:
+	if _rooms == null or _service == null:
+		return false
+	return _picked_room != -1 or _service.room_at(selected_cell) != null
+
+
 ## Delete the picked (else selected) zone. The first call arms it and emits
 ## delete_confirm_requested with the refund; the second call on the same zone
 ## deletes it. Returns true when a zone was deleted.

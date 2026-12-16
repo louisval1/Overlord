@@ -15,14 +15,13 @@ const DEFAULT_BINDINGS: Dictionary = {
 	&"cam_zoom_in": [{"mouse": MOUSE_BUTTON_WHEEL_UP}, KEY_EQUAL, KEY_KP_ADD],
 	&"cam_zoom_out": [{"mouse": MOUSE_BUTTON_WHEEL_DOWN}, KEY_MINUS, KEY_KP_SUBTRACT],
 	&"select": [{"mouse": MOUSE_BUTTON_LEFT}],
-	&"tool_select": [KEY_1],
-	&"tool_dig": [KEY_2],
-	&"tool_place": [KEY_3],
-	&"tool_remove": [KEY_4],
+	&"tool_select": [KEY_Z],
+	&"tool_dig": [KEY_X],
+	&"tool_place": [KEY_T],
 	&"tool_furniture": [KEY_F],
 	&"rotate_piece": [KEY_R],
 	&"tool_resize": [KEY_G],
-	&"zone_delete": [KEY_DELETE],
+	&"zone_delete": [KEY_DELETE], # selected zone: delete it (two presses); nothing selected: Remove tool
 	&"tool_wall": [KEY_B],
 	&"tool_door": [KEY_N],
 	&"door_auto": [KEY_U],
@@ -30,6 +29,7 @@ const DEFAULT_BINDINGS: Dictionary = {
 	&"sim_speed_1": [KEY_F1],
 	&"sim_speed_2": [KEY_F2],
 	&"sim_speed_3": [KEY_F3],
+	&"debug_spawn_f5": [KEY_F5],
 	&"cancel": [KEY_ESCAPE, {"mouse": MOUSE_BUTTON_RIGHT}],
 }
 

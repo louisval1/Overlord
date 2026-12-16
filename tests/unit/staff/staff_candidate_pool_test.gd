@@ -77,3 +77,10 @@ func test_clock_day_change_refreshes_through_the_service() -> void:
 	assert_int(service.pool.count()).is_equal(2)
 	clock.advance(0.5) # tick 10: day 2
 	assert_int(service.pool.count()).is_equal(3)
+
+
+func test_pool_offers_every_live_role_to_every_candidate() -> void:
+	var pool := CandidatePool.new(StaffFixtures.config())
+	assert_array(pool.offered_roles()).contains_exactly([&"runner", &"lookout"])
+	for c: Candidate in pool.candidates():
+		assert_array(c.roles).contains_exactly([&"runner", &"lookout"])

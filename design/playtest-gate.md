@@ -84,3 +84,17 @@ Known gaps: breach and intruder behaviour is M4.5; Sealed sets instantly for now
 2. Press G (Resize) and drag a zone edge out, then in. Expanding charges only the new tiles. Shrinking refunds the cut tiles, but is refused where furniture stands ("Move or remove the furniture in the cut tiles first").
 3. Select a zone and press Delete twice (or click Delete zone twice): the zone, its furniture and its build jobs go, with a refund (100% unbuilt, 50% built).
 Known gaps: card pictures are renders of the models until Codex's icons (AR-052) land; resize handles are the zone's edge cells, not drawn handles.
+
+## 8. Retest 5 checklist (M4.5 raid slice)
+
+Play at https://louisval1.github.io/Overlord/ or run `res://src/main.tscn` in Godot.
+1. Place a Guildmaster's Table zone and build it. Hire 2 Lookouts in the Staff panel.
+2. Dig and place a Holding Cells zone. Click it: the furniture menu opens. Add a cell door and a cot.
+3. Place a Fence's Hoard and put a chest in it.
+4. Press B and wall the Hoard off from the entrance, then press N and put a normal door in the wall.
+5. Press F5 to spawn a burglar. Watch it walk in and work on the door.
+6. Box-select the 2 Lookouts (drag in Select mode, Z) and right-click the burglar.
+7. Watch it go down, get bound and carried to the cot. Do the Lookouts go back to their jobs?
+8. Select the Holding Cells zone to open the prisoner screen and pick Ransom or Release. Does Coin change?
+9. Replace the door with a vault door, press F5 again, and watch the burglar give up.
+10. Can you tell which door stopped the burglar, and why?

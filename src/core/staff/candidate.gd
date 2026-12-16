@@ -6,3 +6,5 @@ var id: int = 0
 var name: String = ""
 ## Rolled once, rounded to 2 decimals.
 var skill: float = 1.0
+## Live roles this person can be hired as (set by the pool; M45-S01b).
+var roles: Array[StringName] = []

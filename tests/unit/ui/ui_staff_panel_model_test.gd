@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 const STAFF_JSON := """{
 	"default_role": "runner",
-	"roles": {"runner": {"display_name": "Runner", "live": true}},
+	"roles": {"runner": {"display_name": "Runner", "wage": 4, "live": true}, "lookout": {"display_name": "Lookout", "wage": 6, "live": true}},
 	"roster_cap": 1, "hire_fee": 100, "move_speed": 2.0, "candidate_count": 3,
 	"skill_min": 1.0, "skill_max": 1.0, "rng_seed": 7, "names": ["A", "B", "C"],
 	"texts": {"roster_full": "Full", "cannot_afford": "Poor", "no_such_candidate": "Gone", "no_candidates": "None"}
@@ -73,3 +73,15 @@ func test_roster_row_warns_below_loyalty_threshold() -> void:
 	assert_bool(rows[0]["warn"]).is_true()
 	assert_str(rows[0]["text"]).contains("LOW 39")
 	assert_bool(rows[1]["warn"]).is_false()
+
+
+func test_rows_offer_role_choice_with_different_wages_default_first() -> void:
+	var s: Array = _setup(500)
+	var rows: Array[Dictionary] = StaffPanelModel.candidate_rows(s[2], s[3], s[0], {"hire_as": "%s|%d"})
+	var roles: Array = rows[0]["roles"]
+	assert_int(roles.size()).is_equal(2)
+	assert_str(String(roles[0]["role"])).is_equal("runner")
+	assert_str(String(roles[1]["role"])).is_equal("lookout")
+	assert_int(roles[0]["wage"]).is_equal(4)
+	assert_int(roles[1]["wage"]).is_equal(6)
+	assert_str(roles[1]["label"]).is_equal("Lookout|6")

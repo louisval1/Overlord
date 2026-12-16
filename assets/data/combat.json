@@ -1,0 +1,27 @@
+{
+  "_doc": "Combat tuning (design/m45-intruders-and-command.md section 4). roll_interval_seconds = each attacker rolls once per this many seconds. hit_chance_base/hit_chance_divisor/hit_chance_min/hit_chance_max: hit percent = clamp(base + (my_fight - their_fight) / divisor, min, max). damage = Grit lost per hit by weapon id. alive_chance = chance (0..1) a Downed intruder lives, by the source of the finishing blow (unknown source counts as capture). hurt_fraction = Hurt at or under this share of max Grit. downed_recover_seconds = a Downed unit stands up after this long unbound; defenders recover with defender_recover_grit_fraction of max Grit, intruders with intruder_recover_grit and intruder_recover_nerve (then flee). bind_seconds/carry_speed_mult = binding and carrying a Downed intruder; two_carrier_speed_mult when two carry. nerve: first_hurt, ally_downed, trap_fired are added once per event, crowd_per_extra_hostile per extra hostile within crowd_radius cells; flee_at_or_below = Nerve at or under this flees. rng_seed seeds the combat dice.",
+  "rng_seed": 20260415,
+  "roll_interval_seconds": 1.0,
+  "hit_chance_base": 50.0,
+  "hit_chance_divisor": 2.0,
+  "hit_chance_min": 10.0,
+  "hit_chance_max": 90.0,
+  "damage": { "cudgel": 2, "knife": 2, "sword": 3 },
+  "alive_chance": { "capture": 0.9, "kill": 0.15, "net": 1.0 },
+  "hurt_fraction": 0.5,
+  "downed_recover_seconds": 60.0,
+  "defender_recover_grit_fraction": 0.5,
+  "intruder_recover_grit": 3,
+  "intruder_recover_nerve": 10,
+  "bind_seconds": 3.0,
+  "carry_speed_mult": 0.5,
+  "two_carrier_speed_mult": 1.0,
+  "nerve": {
+    "first_hurt": -15,
+    "ally_downed": -10,
+    "trap_fired": -10,
+    "crowd_per_extra_hostile": -5,
+    "crowd_radius": 3,
+    "flee_at_or_below": 20
+  }
+}

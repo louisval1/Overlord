@@ -6,6 +6,8 @@ extends RefCounted
 var registry: BarrierRegistry
 var _catalog: BarrierCatalog
 var _control: DoorControl
+## Optional intruder pricing; roles named `intruder_<type_id>` use it.
+var intruder: IntruderWalkability
 
 
 func _init(barriers: BarrierRegistry, catalog: BarrierCatalog, control: DoorControl) -> void:
@@ -17,6 +19,10 @@ func _init(barriers: BarrierRegistry, catalog: BarrierCatalog, control: DoorCont
 ## Cost multiplier of crossing `record` for crew of `role` (1.0 = free cell
 ## step; INF = solid). A null record is a free edge.
 func pass_cost(role: StringName, record: BarrierRecord) -> float:
+	if IntruderWalkability.is_intruder_role(role):
+		if intruder == null:
+			return 1.0
+		return intruder.pass_cost(IntruderWalkability.type_of(role), record)
 	if record == null or record.state == BarrierRecord.STATE_FOUNDATION:
 		return 1.0
 	if not _control.crew_may_pass(record, role):

@@ -1,8 +1,9 @@
 {
-  "_doc": "Construction tuning. dug_kind = tile kind a dug cell becomes (must exist in tiles.json). status_seconds = how long the HUD status line (e.g. 'Dug 5 tiles') stays visible. build_seconds_per_tile = seconds a Runner needs per room tile at skill 1.0. dig_mode = 'instant' (drag digs now) or 'designate' (drag reports cells for the job board). spawn_cell = [x, y] where workers appear; must be walkable.",
+  "_doc": "Construction tuning. dug_kind = tile kind a dug cell becomes (must exist in tiles.json). status_seconds = how long the HUD status line (e.g. 'Dug 5 tiles') stays visible. build_seconds_per_tile = seconds a Runner needs per room tile at skill 1.0. dig_mode = 'instant' (drag digs now) or 'designate' (drag reports cells for the job board). spawn_cell = [x, y] where workers appear; must be walkable. entrance_cell = [x, y] where intruders arrive and leave (walkable; omit to use the walkable cell farthest from the Table).",
   "dug_kind": "floor",
   "status_seconds": 3.0,
   "build_seconds_per_tile": 3.0,
   "dig_mode": "designate",
-  "spawn_cell": [32, 7]
+  "spawn_cell": [32, 7],
+  "entrance_cell": [31, 1]
 }

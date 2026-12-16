@@ -104,6 +104,8 @@ static func _add_text(key: String, units: int, economy: EconomyConfig, texts: Di
 static func _slots_line(room: PlacedRoom, catalog: RoomCatalog, texts: Dictionary, ctx: Dictionary, label: String) -> String:
 	var used: int = int(ctx.get("occupied", 0))
 	var total: int = int(ctx.get("slots", 0))
+	if catalog.slot_key(room.type_id) == &"holding_slots" and texts.has("room_slots_cells"):
+		return _t(texts, "room_slots_cells") % [label, used, total] # "Cells: 1/2"
 	var word: String = catalog.slot_piece_word(room.type_id)
 	if word != "" and texts.has("room_slots_pieces"):
 		return _t(texts, "room_slots_pieces") % [label, used, total, catalog.furniture_count(room, String(catalog.slot_key(room.type_id))), word]

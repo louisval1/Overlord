@@ -172,6 +172,15 @@ func set_state(id: int, new_state: StringName) -> void:
 	edge_changed.emit(rec.cell_a, rec.cell_b)
 
 
+## Marks a hidden door Found (or not) and refreshes its edge.
+func set_found(id: int, value: bool = true) -> void:
+	var rec: BarrierRecord = get_record(id)
+	if rec == null or rec.found == value:
+		return
+	rec.found = value
+	edge_changed.emit(rec.cell_a, rec.cell_b)
+
+
 ## Reduces HP; at 0 a door becomes Broken, a wall Rubble.
 func apply_damage(id: int, amount: int) -> void:
 	var rec: BarrierRecord = get_record(id)
@@ -179,9 +188,26 @@ func apply_damage(id: int, amount: int) -> void:
 		return
 	rec.hp = maxi(0, rec.hp - amount)
 	barrier_damaged.emit(id, rec.hp)
+	edge_changed.emit(rec.cell_a, rec.cell_b) # breach cost depends on current HP
 	if rec.hp == 0:
 		set_state(id, BarrierRecord.STATE_BROKEN if rec.is_door() else BarrierRecord.STATE_RUBBLE)
 		barrier_broken.emit(id)
+
+
+## Restores a Broken door or Rubble wall (all leaves of the piece) to full HP,
+## Closed (Open for an Open-mode door). False if nothing needed repair.
+func repair(id: int) -> bool:
+	var rec: BarrierRecord = get_record(id)
+	if rec == null:
+		return false
+	var done: bool = false
+	for leaf: BarrierRecord in members(rec):
+		if leaf.state != BarrierRecord.STATE_BROKEN and leaf.state != BarrierRecord.STATE_RUBBLE:
+			continue
+		leaf.hp = _catalog.hp(leaf.kind, leaf.tier)
+		set_state(leaf.id, BarrierRecord.STATE_OPEN if leaf.is_door() and leaf.mode == BarrierRecord.MODE_OPEN else BarrierRecord.STATE_CLOSED)
+		done = true
+	return done
 
 
 func _edge_free(a: Vector2i, b: Vector2i) -> bool:

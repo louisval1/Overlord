@@ -26,9 +26,13 @@ var _loyalty_warn_below: int = 0 # 0 = never show Loyalty
 var _room_catalog: RoomCatalog
 var _economy: EconomyConfig
 var _seeker: NeedSeeking
+var _holding_used: Callable # room id -> captives held (M45-S10)
 var _room_ctx: Dictionary = {} # static room-panel numbers (wage, eat seconds, ...)
 var _texts: Dictionary = {} # player-facing strings from hud.json "texts"
 var _palette_panel: FurniturePalettePanel
+var _prisoner_screen: PrisonerScreen
+var _selection_card: SelectionCard
+const HOLDING_ZONE := &"holding_cells"
 var _sel_zone: StringName = &"" # zone type of the selected room ("" = none)
 var _sel_room_id: int = -1
 
@@ -38,10 +42,10 @@ const PLACE_BAD_COLOR := UiPalette.SIGNAL_RED
 
 ## Toolbar layout: tool, button text, shortcut hint, enabled yet.
 const TOOLBAR: Array = [
-	[ToolController.Tool.SELECT, "Select", "1", true],
-	[ToolController.Tool.DIG, "Dig", "2", true],
-	[ToolController.Tool.PLACE_ROOM, "Place room", "3", true],
-	[ToolController.Tool.REMOVE, "Remove", "4", true],
+	[ToolController.Tool.SELECT, "Select", "Z", true],
+	[ToolController.Tool.DIG, "Dig", "X", true],
+	[ToolController.Tool.PLACE_ROOM, "Place room", "T", true],
+	[ToolController.Tool.REMOVE, "Remove", "Del", true],
 	[ToolController.Tool.FURNITURE, "Furniture", "F", true],
 	[ToolController.Tool.WALL, "Wall", "B", true],
 	[ToolController.Tool.DOOR, "Door", "N", true],
@@ -120,6 +124,11 @@ func bind_wallet(wallet: Wallet) -> void:
 ## Enables the room info panel and the top-bar tooltips. Call after setup()
 ## and bind_wallet(). `seeker` may be null (no slot counts). ctx carries
 ## wage, eat_seconds, mine_supplies, kitchen_room (see RoomInfoText).
+## Zone panel hook: `used_in_room` takes a room id and returns the captives held there.
+func bind_holding(used_in_room: Callable) -> void:
+	_holding_used = used_in_room
+
+
 func bind_room_info(room_catalog: RoomCatalog, economy: EconomyConfig, seeker: NeedSeeking, ctx: Dictionary) -> void:
 	_room_catalog = room_catalog
 	_economy = economy
@@ -214,6 +223,7 @@ func _refresh_palette() -> void:
 
 ## Shows, retargets or hides the palette from the tool and the selected zone.
 func _sync_palette() -> void:
+	_sync_prisoner_screen()
 	if _palette_panel == null or _tools == null:
 		return
 	var tool: ToolController.Tool = _tools.current_tool()
@@ -301,6 +311,8 @@ func _live_ctx(room: PlacedRoom) -> Dictionary:
 	if _seeker != null:
 		ctx["occupied"] = _seeker.occupied(room.id)
 		ctx["slots"] = _seeker.slots(room)
+	if _holding_used.is_valid() and room.type_id == &"holding_cells":
+		ctx["occupied"] = int(_holding_used.call(room.id)) # captives held in this zone (M45-S10)
 	if _wallet != null:
 		ctx["supplies"] = _wallet.supplies
 		ctx["supplies_cap"] = maxi(_wallet.supplies_cap, 0)
@@ -601,3 +613,49 @@ func _panel_style(background: Color, border: Color) -> StyleBoxFlat:
 	style.set_content_margin_all(10)
 	style.set_corner_radius_all(3)
 	return style
+
+
+## Builds the prisoner screen (M45-S13b). It opens when a Holding Cells zone is selected.
+## service: PrisonerService (options_for / decide). captives: () -> Array[Captive].
+## info_of: (captive id) -> {grit, max_grit}. Call after setup().
+func bind_prisoners(service: Object, captives: Callable = Callable(), info_of: Callable = Callable()) -> void:
+	_prisoner_screen = PrisonerScreen.new()
+	_prisoner_screen.setup(PrisonerScreenModel.new(service, captives, info_of, _texts), _texts, _panel_style(UiPalette.NAVY, UiPalette.AMBER))
+	_root.add_child(_prisoner_screen)
+	if service != null and service.has_signal("prisoner_decided"):
+		service.connect("prisoner_decided", func(_id: int, _option: StringName) -> void: _prisoner_screen.refresh())
+	_sync_prisoner_screen()
+
+
+## The prisoner screen (null until bind_prisoners), for tests.
+func prisoner_screen() -> PrisonerScreen:
+	return _prisoner_screen
+
+
+## Opens the prisoner screen without a selected zone (evidence runs, tests).
+func open_prisoner_screen() -> void:
+	if _prisoner_screen != null:
+		_prisoner_screen.open()
+
+
+func _sync_prisoner_screen() -> void:
+	if _prisoner_screen == null:
+		return
+	if _sel_zone == HOLDING_ZONE:
+		if not _prisoner_screen.is_open():
+			_prisoner_screen.open()
+	else:
+		_prisoner_screen.close()
+
+
+## Builds the selection card, box-select frame and hover cursor text (M45-S12).
+## member_of: (id) -> StaffMember. engagement: Engagement (combatant_of, set_stance).
+func bind_selection_card(command: CommandController, member_of: Callable, engagement: Object) -> void:
+	_selection_card = SelectionCard.new()
+	_selection_card.setup(SelectionCardModel.new(command.selection, member_of, engagement, _texts), command, _texts, _panel_style(UiPalette.NAVY, UiPalette.TEAL))
+	_root.add_child(_selection_card)
+
+
+## The selection card (null until bind_selection_card), for tests.
+func selection_card() -> SelectionCard:
+	return _selection_card

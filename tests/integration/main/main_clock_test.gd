@@ -74,7 +74,7 @@ func test_clicking_a_speed_button_does_not_select_or_dig_behind_it() -> void:
 	await runner.simulate_frames(5)
 	var main: Node = runner.scene()
 	var viewport: Viewport = main.get_viewport()
-	runner.simulate_key_pressed(KEY_2) # dig tool
+	runner.simulate_key_pressed(KEY_X) # dig tool
 	await runner.await_input_processed()
 	var button: Button = main.get_node("Hud/Root/TopBar").find_child("Speed_3", true, false)
 	var point: Vector2 = button.get_global_rect().get_center()

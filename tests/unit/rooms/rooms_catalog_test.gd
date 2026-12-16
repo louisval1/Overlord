@@ -2,11 +2,11 @@ extends GdUnitTestSuite
 ## RoomCatalog and the shipped rooms.json.
 
 
-func test_shipped_file_has_four_unlocked_types() -> void:
+func test_shipped_file_has_five_unlocked_types() -> void:
 	var catalog := RoomsFixtures.rooms()
 	var ids: Array[StringName] = catalog.unlocked_ids()
-	assert_int(ids.size()).is_equal(4)
-	for id: StringName in [&"guildmasters_table", &"bone_bunks", &"cellar_kitchen", &"fences_hoard"]:
+	assert_int(ids.size()).is_equal(5)
+	for id: StringName in [&"guildmasters_table", &"bone_bunks", &"cellar_kitchen", &"fences_hoard", &"holding_cells"]:
 		assert_bool(catalog.is_unlocked(id)).is_true()
 
 
@@ -19,7 +19,7 @@ func test_locked_types_are_reported_locked_with_tier() -> void:
 	# The Crown and Rat (GT-12) is locked at tier 0 until the gate says KEEP.
 	assert_bool(catalog.has_type(&"crown_and_rat")).is_true()
 	assert_bool(catalog.is_unlocked(&"crown_and_rat")).is_false()
-	assert_int(catalog.type_ids().size()).is_equal(8)
+	assert_int(catalog.type_ids().size()).is_equal(9)
 
 
 func test_shipped_values() -> void:
@@ -57,7 +57,7 @@ func test_invalid_json_returns_null() -> void:
 
 
 func test_catalog_has_eight_room_types_and_five_roles() -> void:
-	assert_int(RoomsFixtures.rooms().type_ids().size()).is_equal(8)
+	assert_int(RoomsFixtures.rooms().type_ids().size()).is_equal(9)
 	var staff := StaffConfig.load_file()
 	assert_int(staff.role_ids().size()).is_equal(5)
 	assert_str(String(staff.default_role)).is_equal("runner")

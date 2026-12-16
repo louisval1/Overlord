@@ -153,6 +153,26 @@
       "removable": true,
       "purpose": "Not yet in use."
     },
+    "holding_cells": {
+      "tiles_per_slot": 1,
+      "slot_key": "holding_slots",
+      "color": "#6E5A7A",
+      "display_name": "Holding Cells",
+      "min_size": [2, 2],
+      "cost_per_tile": 5,
+      "supplies_per_tile": 0,
+      "unique": false,
+      "tier": 0,
+      "unlocked": true,
+      "removable": true,
+      "art": {
+        "floor": "res://assets/models/rooms/holding_cells/floor_tile.glb",
+        "footprint": [1, 1]
+      },
+      "size_rule": "Build a cell door, then cots and shackle posts: +1 cell each.",
+      "purpose": "Captured intruders are held here. Each cot or shackle post gives one cell, once the cell door is built. A captive with no cell is tied where it fell and may slip free.",
+      "slot_label": "Cells"
+    },
     "crown_and_rat": {
       "tiles_per_slot": 1,
       "slot_key": "recreation_slots",

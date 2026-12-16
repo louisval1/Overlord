@@ -72,13 +72,13 @@ func test_member_hired_signal_and_unique_ids() -> void:
 	assert_array(ids).is_equal([1, 2])
 
 
-func test_staff_config_declares_five_roles_only_runner_live() -> void:
+func test_staff_config_declares_five_roles_runner_and_lookout_live() -> void:
 	var config := StaffConfig.load_file()
 	assert_int(config.role_ids().size()).is_equal(5)
 	assert_bool(config.is_live(&"runner")).is_true()
 	for role: StringName in config.role_ids():
-		if role != &"runner":
-			assert_bool(config.is_live(role)).is_false()
+		var expect_live: bool = role == &"runner" or role == &"lookout"
+		assert_bool(config.is_live(role)).is_equal(expect_live)
 	assert_int(config.roster_cap).is_equal(60)
 	assert_int(config.hire_fee).is_equal(100)
 	assert_float(config.move_speed).is_equal(2.0)
@@ -147,3 +147,37 @@ func test_shipped_staff_data_has_no_crew_rule_and_a_no_table_text() -> void:
 	var config := StaffConfig.load_file()
 	assert_str(config.text("no_table")).is_equal("Place the Guildmaster's Table to hire")
 	assert_bool("crew_base" in DataFile.load_dict(StaffConfig.PATH)).is_false()
+
+
+func test_hire_as_lookout_sets_role_and_charges_the_same_fee() -> void:
+	var wallet := Wallet.new(500)
+	var roster := StaffFixtures.roster(wallet)
+	var result: Dictionary = roster.hire(StaffFixtures.pool_of(roster).candidates()[0], &"lookout")
+	assert_bool(result["ok"]).is_true()
+	assert_str(String((result["member"] as StaffMember).role)).is_equal("lookout")
+	assert_int(wallet.funds).is_equal(400)
+
+
+func test_hire_without_role_is_a_runner() -> void:
+	var roster := StaffFixtures.roster(Wallet.new(500))
+	var result: Dictionary = roster.hire(StaffFixtures.pool_of(roster).candidates()[0])
+	assert_str(String((result["member"] as StaffMember).role)).is_equal("runner")
+
+
+func test_tinker_and_unknown_roles_are_unhireable_and_cost_nothing() -> void:
+	var wallet := Wallet.new(500)
+	var roster := StaffFixtures.roster(wallet)
+	var pool := StaffFixtures.pool_of(roster)
+	for role: StringName in [&"tinker", &"nobody"]:
+		var result: Dictionary = roster.hire(pool.candidates()[0], role)
+		assert_bool(result["ok"]).is_false()
+		assert_str(String(result["reason"])).is_equal("role_not_hireable")
+	assert_int(wallet.funds).is_equal(500)
+	assert_int(pool.count()).is_equal(3)
+
+
+func test_real_staff_json_has_live_lookout_with_wage_6_and_tinker_off() -> void:
+	var config: StaffConfig = StaffConfig.load_file()
+	assert_bool(config.is_live(&"lookout")).is_true()
+	assert_int(config.wage_of(&"lookout")).is_equal(6)
+	assert_bool(config.is_live(&"tinker")).is_false()
