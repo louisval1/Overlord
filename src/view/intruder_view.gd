@@ -36,6 +36,11 @@ func unit_count() -> int:
 	return _units.size()
 
 
+## The pose or clip key an intruder shows now (for tests).
+func pose_of(id: int) -> StringName:
+	return _units[id]["pose"] if _units.has(id) else &""
+
+
 ## The unit root of an intruder (for tests), or null.
 func unit_of(id: int) -> Node3D:
 	var data: Dictionary = _units.get(id, {})
@@ -135,6 +140,21 @@ func _add(it: Intruder) -> void:
 			model.free()
 			model = Node3D.new()
 			model.name = "Model"
+	elif def.get("poses", {}) is Dictionary and (def.get("poses", {}) as Dictionary).has("idle"):
+		# No animated rig: static poses only (idle, walk_a, walk_b, strike, downed, bound, carried).
+		var idle_scene: PackedScene = _scene(String((def["poses"] as Dictionary)["idle"]))
+		var probe: Node3D = idle_scene.instantiate() as Node3D if idle_scene != null else null
+		if probe != null:
+			model.add_child(probe)
+			var h: float = _height_of(model, probe)
+			var s: float = height / h if h > 0.001 else 1.0
+			_scale[it.type_id] = s
+			model.scale = Vector3.ONE * s
+			model.set_meta("facing_deg", float(def.get("facing_deg", 0.0)))
+			model.remove_child(probe)
+			probe.free()
+			data["pose_mode"] = true
+			ok = true
 	if ok:
 		var poses: Dictionary = def.get("poses", {})
 		for pose: String in poses:
@@ -232,6 +252,28 @@ func _place(it: Intruder, delta: float) -> void:
 	_apply(it, data, walking)
 
 
+## Static-pose intruders (no rig): shows one pose file at a time. Walking alternates walk_a and walk_b.
+func _apply_static(data: Dictionary, key: StringName, walking: bool) -> void:
+	var poses: Dictionary = data["poses"]
+	var want: StringName = &"idle"
+	match key:
+		&"sneak", &"walk":
+			want = (&"walk_a" if int(float(data["age"]) / 0.25) % 2 == 0 else &"walk_b") if walking else &"idle"
+		&"breach":
+			want = &"strike"
+		&"downed":
+			want = &"downed"
+		&"bound", &"captive":
+			want = &"bound"
+		&"carried":
+			want = &"carried"
+	if not poses.has(want):
+		want = &"idle"
+	data["pose"] = want
+	for k: StringName in poses:
+		(poses[k] as Node3D).visible = k == want
+
+
 ## Mode -> clip key (idle, walk, sneak, breach, downed, captive) or a static pose key.
 func _apply(it: Intruder, data: Dictionary, walking: bool) -> void:
 	var key: StringName = &"idle"
@@ -252,6 +294,9 @@ func _apply(it: Intruder, data: Dictionary, walking: bool) -> void:
 			key = &"captive"
 	data["pose"] = key
 	var poses: Dictionary = data["poses"]
+	if data.get("pose_mode", false):
+		_apply_static(data, key, walking)
+		return
 	var rig: Node3D = data["rig"]
 	var use_pose: bool = poses.has(key) and (key == &"bound" or key == &"carried")
 	if rig != null:
