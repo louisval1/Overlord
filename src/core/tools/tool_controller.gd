@@ -50,7 +50,23 @@ signal furniture_placed(placed: PlacedFurniture)
 ## A furniture placement was refused, with the player-facing text.
 signal placement_refused(text: String)
 
-enum Tool { SELECT, DIG, PLACE_ROOM, REMOVE, FURNITURE, WALL, DOOR }
+enum Tool { SELECT, DIG, PLACE_ROOM, REMOVE, FURNITURE, WALL, DOOR, RESIZE }
+
+## RESIZE tool: a zone was picked (-1 = none).
+signal zone_picked(room_id: int)
+## RESIZE drag: the dragged rectangle and what resizing to it would do (green / red).
+signal resize_preview(rect: Rect2i, result: PlacementResult)
+## A zone was resized (room, rectangle before, net Coin change).
+signal zone_resized(room: PlacedRoom, old_rect: Rect2i, coin_delta: int)
+## Delete was pressed once: press it again to confirm. Carries the refund shown.
+signal delete_confirm_requested(room: PlacedRoom, coin_refund: int, supplies_refund: int)
+## A zone was deleted (room, Coin refund, Supplies refund).
+signal zone_deleted(room: PlacedRoom, coin_refund: int, supplies_refund: int)
+
+var _rooms: RoomService
+var _picked_room: int = -1
+var _resize_handle := Vector2i.ZERO
+var _delete_armed: int = -1
 
 ## WALL / DOOR tools: the edges a drag or click would build (EdgeMath edges) and
 ## whether every one is valid.
@@ -111,6 +127,9 @@ func set_tool(tool: Tool) -> void:
 	if tool == _tool:
 		return
 	_end_drag()
+	_delete_armed = -1
+	if _tool == Tool.RESIZE:
+		_pick_zone(-1)
 	if _tool == Tool.FURNITURE:
 		furniture_preview_cleared.emit()
 	if _tool == Tool.WALL or _tool == Tool.DOOR:
@@ -118,6 +137,10 @@ func set_tool(tool: Tool) -> void:
 		barrier_preview_cleared.emit()
 	_tool = tool
 	tool_changed.emit(tool)
+	if tool == Tool.RESIZE and _rooms != null and _service != null:
+		var current: PlacedRoom = _service.room_at(selected_cell)
+		if current != null:
+			_pick_zone(current.id) # Select a zone, press G: it is the picked one
 	if tool == Tool.WALL or tool == Tool.DOOR:
 		barrier_tier_changed.emit(barrier_kind(), tier())
 	if tool == Tool.PLACE_ROOM and _room_type == &"" and _service != null:
@@ -229,6 +252,8 @@ func press(cell: Vector2i) -> void:
 			_remove_at(cell)
 		Tool.FURNITURE:
 			_place_furniture(cell)
+		Tool.RESIZE:
+			_press_resize(cell)
 
 
 ## Pointer moved while the primary button is held: resizes the dig rectangle.
@@ -247,6 +272,9 @@ func release(cell: Vector2i) -> void:
 		return
 	if cell != GridMath.INVALID_CELL:
 		_drag_cell = cell
+	if _tool == Tool.RESIZE:
+		_release_resize()
+		return
 	var rect: Rect2i = _drag_rect()
 	var placing: bool = _tool == Tool.PLACE_ROOM
 	_end_drag()
@@ -290,6 +318,10 @@ func cancel() -> void:
 	if _tool == Tool.WALL or _tool == Tool.DOOR:
 		set_tool(Tool.SELECT) # leaving the barrier tools with Esc / right-click
 		return
+	if _delete_armed != -1 or _picked_room != -1:
+		_delete_armed = -1
+		_pick_zone(-1)
+		return
 	_select(GridMath.INVALID_CELL)
 
 
@@ -324,6 +356,129 @@ func release_secondary(cell: Vector2i) -> void:
 		cancel()
 
 
+## Wires zone editing (RESIZE tool, delete).
+func bind_rooms(rooms: RoomService) -> void:
+	_rooms = rooms
+
+
+## The zone the RESIZE tool holds (-1 = none).
+func picked_zone() -> int:
+	return _picked_room
+
+
+## Delete the picked (else selected) zone. The first call arms it and emits
+## delete_confirm_requested with the refund; the second call on the same zone
+## deletes it. Returns true when a zone was deleted.
+func request_delete_zone() -> bool:
+	if _rooms == null or _service == null:
+		return false
+	var room: PlacedRoom = null
+	if _picked_room != -1:
+		room = _rooms_registry_get(_picked_room)
+	elif _service.room_at(selected_cell) != null:
+		room = _service.room_at(selected_cell)
+	if room == null:
+		return false
+	if _delete_armed != room.id:
+		_delete_armed = room.id
+		var back: Dictionary = _rooms.delete_refund(room.id)
+		delete_confirm_requested.emit(room, int(back["coin"]), int(back["supplies"]))
+		return false
+	_delete_armed = -1
+	var outcome: Dictionary = _rooms.delete(room.id)
+	if not bool(outcome["ok"]):
+		action_failed.emit(String(outcome["text"]))
+		return false
+	_pick_zone(-1)
+	zone_deleted.emit(room, int(outcome["coin"]), int(outcome["supplies"]))
+	return true
+
+
+func _rooms_registry_get(id: int) -> PlacedRoom:
+	return _rooms.room(id) if _rooms != null else null
+
+
+func _pick_zone(room_id: int) -> void:
+	if room_id != _picked_room:
+		_delete_armed = -1
+	_picked_room = room_id
+	zone_picked.emit(room_id)
+
+
+## RESIZE press: an edge or corner cell (or the cell just outside it) of the
+## picked zone starts a resize drag; any other zone's cell picks that zone.
+func _press_resize(cell: Vector2i) -> void:
+	if _rooms == null or _service == null or not _map.in_bounds(cell):
+		return
+	var picked: PlacedRoom = _rooms_registry_get(_picked_room) if _picked_room != -1 else null
+	if picked != null:
+		var handle: Vector2i = _handle_at(picked.rect, cell)
+		if handle != Vector2i.ZERO:
+			_dragging = true
+			_resize_handle = handle
+			_drag_anchor = cell
+			_drag_cell = cell
+			_emit_drag()
+			return
+	var hit: PlacedRoom = _service.room_at(cell)
+	_pick_zone(hit.id if hit != null else -1)
+
+
+## Which edges a cell grabs: x -1 left / 1 right, y -1 top / 1 bottom, 0 none.
+## A cell on the edge row or one tile outside it grabs it; corners grab both.
+static func _handle_at(rect: Rect2i, cell: Vector2i) -> Vector2i:
+	if cell.x < rect.position.x - 1 or cell.x > rect.end.x or cell.y < rect.position.y - 1 or cell.y > rect.end.y:
+		return Vector2i.ZERO
+	var hx: int = 0
+	if cell.x <= rect.position.x:
+		hx = -1
+	elif cell.x >= rect.end.x - 1:
+		hx = 1
+	var hy: int = 0
+	if cell.y <= rect.position.y:
+		hy = -1
+	elif cell.y >= rect.end.y - 1:
+		hy = 1
+	return Vector2i(hx, hy)
+
+
+## The rectangle the active resize drag shows.
+func _resize_rect() -> Rect2i:
+	var room: PlacedRoom = _rooms_registry_get(_picked_room)
+	if room == null:
+		return Rect2i()
+	var x0: int = room.rect.position.x
+	var x1: int = room.rect.end.x
+	var y0: int = room.rect.position.y
+	var y1: int = room.rect.end.y
+	if _resize_handle.x < 0:
+		x0 = mini(_drag_cell.x, x1 - 1)
+	elif _resize_handle.x > 0:
+		x1 = maxi(_drag_cell.x + 1, x0 + 1)
+	if _resize_handle.y < 0:
+		y0 = mini(_drag_cell.y, y1 - 1)
+	elif _resize_handle.y > 0:
+		y1 = maxi(_drag_cell.y + 1, y0 + 1)
+	return Rect2i(x0, y0, x1 - x0, y1 - y0)
+
+
+func _release_resize() -> void:
+	var rect: Rect2i = _resize_rect()
+	var id: int = _picked_room
+	_end_drag()
+	if rect.size == Vector2i.ZERO or id == -1:
+		return
+	var room: PlacedRoom = _rooms_registry_get(id)
+	if room == null or rect == room.rect:
+		return
+	var old: Rect2i = room.rect
+	var outcome: Dictionary = _rooms.resize(id, rect)
+	if bool(outcome["ok"]):
+		zone_resized.emit(room, old, int(outcome["coin_delta"]))
+	else:
+		action_failed.emit(String(outcome["text"]))
+
+
 func _drag_rect() -> Rect2i:
 	return CellRect.from_cells(_drag_anchor, _drag_cell, _map.size())
 
@@ -351,6 +506,10 @@ func _remove_at(cell: Vector2i) -> void:
 
 
 func _emit_drag() -> void:
+	if _tool == Tool.RESIZE:
+		var shown: Rect2i = _resize_rect()
+		resize_preview.emit(shown, _rooms.validate_resize(_picked_room, shown))
+		return
 	var rect: Rect2i = _drag_rect()
 	if _clearing:
 		clear_drag_changed.emit(rect)

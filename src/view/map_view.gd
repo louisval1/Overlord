@@ -73,10 +73,12 @@ func bind_rooms(registry: RoomRegistry, room_catalog: RoomCatalog) -> void:
 		_registry.room_completed.disconnect(_on_room_completed)
 		_registry.room_added.disconnect(_on_room_added)
 		_registry.room_removed.disconnect(_on_room_removed)
+		_registry.room_resized.disconnect(_on_room_resized)
 	_registry = registry
 	_room_catalog = room_catalog
 	_registry.room_added.connect(_on_room_added)
 	_registry.room_removed.connect(_on_room_removed)
+	_registry.room_resized.connect(_on_room_resized)
 	_registry.room_completed.connect(_on_room_completed)
 	if _look.is_empty():
 		load_look()
@@ -556,6 +558,12 @@ func _meshes_under(root: Node) -> Array[MeshInstance3D]:
 	for child: Node in root.get_children():
 		out.append_array(_meshes_under(child))
 	return out
+
+
+## A resized zone: rebuild its floor, label and props at the new rectangle.
+func _on_room_resized(room: PlacedRoom, _old_rect: Rect2i) -> void:
+	_on_room_removed(room)
+	_on_room_added(room)
 
 
 func _on_room_removed(room: PlacedRoom) -> void:

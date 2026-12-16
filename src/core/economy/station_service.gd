@@ -29,6 +29,7 @@ func _init(board: JobBoard, registry: RoomRegistry, catalog: RoomCatalog, econom
 	registry.room_added.connect(func(_r: PlacedRoom) -> void: refresh())
 	registry.room_completed.connect(func(_r: PlacedRoom) -> void: refresh())
 	registry.room_removed.connect(_on_room_removed)
+	registry.room_resized.connect(func(_r: PlacedRoom, _old: Rect2i) -> void: refresh())
 	catalog.furniture_changed.connect(func() -> void: refresh())
 	wallet.funds_changed.connect(func(_f: int) -> void: refresh())
 	wallet.supplies_changed.connect(func(_s: int) -> void: refresh())

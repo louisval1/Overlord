@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 const FLOOR := "bbbbbbbbbbbbbbbbbb\nb................b\nb................b\nb................b\nb.......sssss....b\nbbbbbbbbbbbbbbbbbb\n"
 const KITCHEN := Rect2i(10, 1, 3, 3) # hearth + 2 trestle tables: 4 seats
-const BUNKS := Rect2i(14, 1, 3, 2) # 3 built bunks: 3 beds
+const BUNKS := Rect2i(14, 1, 3, 2) # 2 built bunks: 2 beds each = 4 beds
 const HOUR := 250
 
 
@@ -122,12 +122,12 @@ func test_tired_runner_sleeps_in_bunks_until_rested() -> void:
 
 func test_full_bunks_mean_sleeping_in_place_at_half_rate() -> void:
 	var world: StaffWorld = _world()
-	world.add_bunks(BUNKS, 3)
-	var members: Array[StaffMember] = world.hire(4)
+	world.add_bunks(BUNKS, 2)
+	var members: Array[StaffMember] = world.hire(5)
 	for m: StaffMember in members:
 		m.rest = 20.0
 	world.step(200)
-	var fourth: StaffMember = members[3]
+	var fourth: StaffMember = members[4]
 	assert_str(String(fourth.state)).is_equal("sleeping")
 	assert_vector(fourth.cell).is_equal(Vector2i(1, 1))
 	assert_float(fourth.rest).is_equal_approx(20.0 + 200.0 * 0.5 * 400.0 / 6000.0, 0.3)
@@ -153,21 +153,21 @@ func test_three_tired_runners_take_three_different_bunk_cells() -> void:
 	assert_int(cells.size()).is_equal(3)
 
 
-func test_fourth_tired_runner_uses_a_second_bunks_when_first_is_full() -> void:
+func test_third_tired_runner_uses_a_second_bunk_when_first_is_full() -> void:
 	var world: StaffWorld = _world()
-	var first: PlacedRoom = world.add_bunks(BUNKS, 3)
-	var second: PlacedRoom = world.add_bunks(Rect2i(1, 2, 3, 2), 3)
-	var members: Array[StaffMember] = _tired(world, 4)
+	var first: PlacedRoom = world.add_bunks(BUNKS, 1)
+	var second: PlacedRoom = world.add_bunks(Rect2i(1, 2, 3, 2), 1)
+	var members: Array[StaffMember] = _tired(world, 3)
 	world.step(1)
 	var seeker: NeedSeeking = world.controller.seeker()
-	assert_int(seeker.occupied(first.id) + seeker.occupied(second.id)).is_equal(4)
-	assert_int(maxi(seeker.occupied(first.id), seeker.occupied(second.id))).is_equal(3)
+	assert_int(seeker.occupied(first.id) + seeker.occupied(second.id)).is_equal(3)
+	assert_int(maxi(seeker.occupied(first.id), seeker.occupied(second.id))).is_equal(2) # a bunk = 2 beds
 	assert_int(mini(seeker.occupied(first.id), seeker.occupied(second.id))).is_equal(1)
 	world.step(300)
 	var cells: Dictionary = {}
 	for m: StaffMember in members:
 		cells[m.cell] = true
-	assert_int(cells.size()).is_equal(4)
+	assert_int(cells.size()).is_equal(3)
 
 
 func test_removing_the_room_frees_its_reservations() -> void:

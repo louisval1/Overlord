@@ -9,6 +9,9 @@ signal room_added(room: PlacedRoom)
 signal room_completed(room: PlacedRoom)
 ## Emitted after a room was removed.
 signal room_removed(room: PlacedRoom)
+## Emitted after a room's rectangle changed (zone expand / shrink); old_rect is
+## the rectangle before. Views, nav, build jobs and stores recompute on it.
+signal room_resized(room: PlacedRoom, old_rect: Rect2i)
 
 var _rooms: Dictionary = {}
 var _by_cell: Dictionary = {}
@@ -45,6 +48,22 @@ func remove_room(id: int) -> bool:
 	for cell: Vector2i in room.cells():
 		_by_cell.erase(cell)
 	room_removed.emit(room)
+	return true
+
+
+## Gives a room a new rectangle (RoomService validates first). Updates the cell
+## index and emits room_resized. Returns false if there is no such room.
+func resize_room(id: int, new_rect: Rect2i) -> bool:
+	if not _rooms.has(id):
+		return false
+	var room: PlacedRoom = _rooms[id]
+	var old: Rect2i = room.rect
+	for cell: Vector2i in room.cells():
+		_by_cell.erase(cell)
+	room.rect = new_rect.abs()
+	for cell: Vector2i in room.cells():
+		_by_cell[cell] = room
+	room_resized.emit(room, old)
 	return true
 
 

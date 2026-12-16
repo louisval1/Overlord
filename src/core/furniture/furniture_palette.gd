@@ -2,7 +2,7 @@ class_name FurniturePalette
 extends RefCounted
 ## Palette rows for a zone type (design/zones-and-furniture.md section 3 step 3).
 ## Pure logic: each row is a Dictionary
-## {piece: FurniturePiece, id, display_name, coin, supplies, required,
+## {piece: FurniturePiece, id, display_name, coin, supplies, required, needs_name,
 ##  disabled: bool, reason: String}. Reason texts come from furniture.json.
 
 var _catalog: FurnitureCatalog
@@ -23,6 +23,10 @@ func piece_palette_for(zone_type_id: StringName, room_id: int = -1) -> Array[Dic
 	var rows: Array[Dictionary] = []
 	for p: FurniturePiece in _catalog.pieces_for_zone(zone_type_id):
 		var reason: String = ""
+		var needs_name: String = ""
+		if p.needs != &"":
+			var needed_piece: FurniturePiece = _catalog.get_piece(p.needs)
+			needs_name = needed_piece.display_name if needed_piece != null else String(p.needs)
 		if p.needs != &"" and room_id >= 0 and not _registry.room_has_piece(room_id, p.needs):
 			var needed: FurniturePiece = _catalog.get_piece(p.needs)
 			reason = _catalog.reason_text(&"needs_piece", [needed.display_name if needed != null else String(p.needs)])
@@ -31,5 +35,5 @@ func piece_palette_for(zone_type_id: StringName, room_id: int = -1) -> Array[Dic
 		elif not _wallet.can_afford_supplies(p.supplies):
 			reason = _catalog.reason_text(&"cannot_afford_supplies", [p.supplies])
 		rows.append({"piece": p, "id": p.id, "display_name": p.display_name, "coin": p.coin,
-			"supplies": p.supplies, "required": p.required, "disabled": reason != "", "reason": reason})
+			"supplies": p.supplies, "required": p.required, "needs_name": needs_name, "disabled": reason != "", "reason": reason})
 	return rows

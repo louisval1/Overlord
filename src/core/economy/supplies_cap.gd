@@ -19,6 +19,7 @@ func _init(config: EconomyConfig, registry: RoomRegistry, wallet: Wallet, catalo
 	registry.room_added.connect(_on_rooms_changed)
 	registry.room_removed.connect(_on_rooms_changed)
 	registry.room_completed.connect(_on_rooms_changed)
+	registry.room_resized.connect(func(r: PlacedRoom, _old: Rect2i) -> void: _on_rooms_changed(r))
 	if catalog != null:
 		catalog.furniture_changed.connect(_apply)
 	_apply()

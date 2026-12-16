@@ -21,6 +21,8 @@ const DEFAULT_BINDINGS: Dictionary = {
 	&"tool_remove": [KEY_4],
 	&"tool_furniture": [KEY_F],
 	&"rotate_piece": [KEY_R],
+	&"tool_resize": [KEY_G],
+	&"zone_delete": [KEY_DELETE],
 	&"tool_wall": [KEY_B],
 	&"tool_door": [KEY_N],
 	&"door_auto": [KEY_U],

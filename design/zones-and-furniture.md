@@ -17,7 +17,7 @@ Footprint is in tiles (W x D). Costs are Coin + Supplies, paid when you place it
 |---|---|---|---|---|
 | Table | map_table **(required, 1)** | 2x1 | 0 + 0 | Hiring and wages work |
 | Table | chair, wall_map, portrait | 1x1 | 5 + 0 | Looks only |
-| Bunks | bunk **(required)** | 1x2 | 20 + 2 | +1 bed |
+| Bunks | bunk **(required)** | 1x2 | 20 + 2 | +2 beds (a double-decker bunk) |
 | Bunks | footlocker, candle_shelf | 1x1 | 5 + 0 | Looks only |
 | Kitchen | hearth **(required, 1)** | 2x1 | 30 + 3 | Kitchen can serve meals |
 | Kitchen | trestle_table | 2x1 | 15 + 2 | +2 seats |

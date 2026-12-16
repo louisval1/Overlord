@@ -24,6 +24,7 @@ var _furniture_registry: FurnitureRegistry
 var _furniture_service: FurnitureService
 var _furniture_jobs: FurnitureBuildJobs
 var _service: ConstructionService
+var _room_service: RoomService
 var _clock: SimClock
 var _economy: EconomyController
 var _roster_service: RosterService
@@ -143,6 +144,13 @@ func _ready() -> void:
 	_service.room_placed.connect(_on_room_changed_placed)
 	_service.room_removed.connect(_on_room_changed_removed)
 	_tools = ToolController.new(_map, _catalog, _construction, _service, _furniture_service, _furniture_registry)
+	_room_service = RoomService.new(_map, _catalog, room_catalog, _registry, _wallet, _furniture_registry,
+		_furniture_service, _board, EconomyConfig.load_file().refund_rate, EconomyConfig.load_file().unfinished_refund_rate)
+	_room_service.worker_cells_source = Callable(_staff, "worker_cells")
+	_room_service.reservation_release = Callable(needs, "release_room")
+	_room_service.room_resized.connect(func(room: PlacedRoom, old: Rect2i, _d: int) -> void: _refresh_nav(room.rect.merge(old)))
+	_room_service.room_deleted.connect(func(room: PlacedRoom, _c: int, _s: int) -> void: _refresh_nav(room.rect))
+	_tools.bind_rooms(_room_service)
 	_hud.bind_tools(_tools, _construction.status_seconds)
 	_hud.bind_construction(_service)
 	_hud.bind_furniture_palette(FurniturePalette.new(furniture_catalog, _furniture_registry, _wallet))
@@ -167,6 +175,7 @@ func _ready() -> void:
 	_door_panel = DoorPanel.new()
 	_hud.add_overlay(_door_panel)
 	_door_panel.bind(_door_model, _barriers, barrier_texts)
+	_bind_zone_edit_ui(barrier_texts)
 	_tools.designated.connect(_on_designated)
 	_tools.clear_requested.connect(_on_clear_requested)
 	_tools.clear_drag_changed.connect(_map_view.show_clear_preview)
@@ -253,6 +262,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tools.rotate_piece()
 	elif event.is_action_pressed(&"tool_wall"):
 		_tools.set_tool(ToolController.Tool.WALL)
+	elif event.is_action_pressed(&"tool_resize"):
+		_tools.set_tool(ToolController.Tool.RESIZE)
+	elif event.is_action_pressed(&"zone_delete"):
+		_tools.request_delete_zone()
 	elif event.is_action_pressed(&"tool_door"):
 		_tools.set_tool(ToolController.Tool.DOOR)
 	elif event.is_action_pressed(&"door_auto"):
@@ -326,6 +339,27 @@ func _on_designated(cells: Array[Vector2i]) -> void:
 ## Right-drag with the Dig tool: cancel every designation in the rectangle.
 func _on_clear_requested(rect: Rect2i) -> void:
 	JobDesignation.clear(_board, rect)
+
+
+## Zone editing UI: toolbar buttons, preview and status lines (strings in hud.json).
+func _bind_zone_edit_ui(texts: Dictionary) -> void:
+	var resize_button: Button = _hud.add_toolbar_button("ResizeButton", String(texts.get("resize_button", "Resize [G]")))
+	resize_button.pressed.connect(func() -> void: _tools.set_tool(ToolController.Tool.RESIZE))
+	var delete_button: Button = _hud.add_toolbar_button("DeleteZoneButton", String(texts.get("delete_button", "Delete zone")))
+	delete_button.pressed.connect(func() -> void:
+		if not _tools.request_delete_zone() and _tools.picked_zone() == -1 and _registry.room_at(_tools.selected_cell) == null:
+			_hud.show_status(String(texts.get("delete_none", ""))))
+	_tools.resize_preview.connect(_map_view.show_place_preview)
+	_tools.zone_picked.connect(func(id: int) -> void:
+		var room: PlacedRoom = _registry.get_room(id)
+		if room != null:
+			_hud.show_status(String(texts.get("zone_picked", "%s")) % _service.room_catalog().display_name(room.type_id)))
+	_tools.zone_resized.connect(func(_r: PlacedRoom, _o: Rect2i, delta: int) -> void:
+		_hud.show_status(String(texts.get("zone_resized", "")) % delta))
+	_tools.delete_confirm_requested.connect(func(room: PlacedRoom, coin: int, supplies: int) -> void:
+		_hud.show_status(String(texts.get("delete_confirm", "")) % [_service.room_catalog().display_name(room.type_id), coin, supplies]))
+	_tools.zone_deleted.connect(func(room: PlacedRoom, coin: int, _s: int) -> void:
+		_hud.show_status(String(texts.get("zone_deleted", "")) % [_service.room_catalog().display_name(room.type_id), coin]))
 
 
 func _on_room_changed_placed(room: PlacedRoom) -> void:
@@ -606,6 +640,17 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 		elif arg == "--evidence-complete":
 			for done: PlacedRoom in _registry.rooms():
 				done.build_all()
+		elif arg.begins_with("--evidence-resize="):
+			# x,y,x2,y2: picks the zone at x,y and leaves a resize drag to x2,y2 in progress
+			# (preview shown); x,y must be an edge or corner cell of the zone. Add `,apply` to release it.
+			var rp: PackedStringArray = arg.get_slice("=", 1).split(",")
+			if rp.size() >= 4:
+				_tools.set_tool(ToolController.Tool.RESIZE)
+				_tools.press(Vector2i(int(rp[0]), int(rp[1])))
+				_tools.press(Vector2i(int(rp[0]), int(rp[1])))
+				_tools.drag_to(Vector2i(int(rp[2]), int(rp[3])))
+				if rp.size() >= 5 and rp[4] == "apply":
+					_tools.release(Vector2i(int(rp[2]), int(rp[3])))
 		elif arg.begins_with("--evidence-remove="):
 			var cell_parts: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if cell_parts.size() == 2:

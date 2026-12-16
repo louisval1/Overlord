@@ -88,3 +88,30 @@ func test_left_list_is_zones_with_hint_and_no_zero_supplies_part() -> void:
 	assert_str(picker.get_child(0).get_child(0).text).is_equal("Zones")
 	assert_str(picker.find_child("ZonesHint", true, false).text).is_equal("Paint a zone, then place furniture inside")
 	assert_str((picker.find_child("Room_bone_bunks", true, false) as Button).text).not_contains("Supp")
+
+
+func test_select_click_opens_the_palette_for_the_clicked_zone_only() -> void:
+	var main: Node = await _main()
+	var hud: Hud = main.debug_hud()
+	var tools: ToolController = main.debug_tools()
+	assert_bool(main._service.try_place(&"guildmasters_table", Rect2i(29, 5, 3, 3)).ok).is_true()
+	assert_bool(main._service.try_place(&"bone_bunks", Rect2i(32, 5, 2, 3)).ok).is_true()
+	tools.set_tool(ToolController.Tool.SELECT)
+	tools.click(Vector2i(33, 6))
+	assert_bool(hud.palette_panel().is_open()).is_true()
+	assert_str(hud.palette_panel().zone_type()).is_equal(&"bone_bunks")
+	assert_object(hud.palette_panel().row_button(&"bunk")).is_not_null()
+	assert_object(hud.palette_panel().row_button(&"chair")).is_null()
+	assert_str(hud.palette_panel().row_button(&"bunk").text).contains("+2 beds")
+	tools.click(Vector2i(30, 6)) # another zone retargets it
+	assert_str(hud.palette_panel().zone_type()).is_equal(&"guildmasters_table")
+	assert_object(hud.palette_panel().row_button(&"chair")).is_not_null()
+
+
+func test_cards_have_a_thumbnail_and_scroll_container() -> void:
+	var main: Node = await _main()
+	var hud: Hud = main.debug_hud()
+	hud.open_palette_for(&"bone_bunks")
+	var panel: FurniturePalettePanel = hud.palette_panel()
+	assert_object(panel.row_button(&"bunk").icon).is_not_null()
+	assert_object(panel.find_child("Scroll", true, false)).is_instanceof(ScrollContainer)
