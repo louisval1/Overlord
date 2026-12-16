@@ -270,6 +270,10 @@ online services of any kind.
 
 ## 14. Art direction
 
+**Style D, detailed realistic (chosen 2026-12-16)** is the look for the whole
+game (`design/unit-styles/`, roll-out AR-099). It replaces the low-poly,
+flat-material rule below.
+
 Fantasy catacombs: damp vaulted brick, bone niches, dripping wax, rope, canvas,
 rough timber. Small warm candle pools in the dark; when the Watch comes, cold
 blue-white light sweeps the tunnels.
