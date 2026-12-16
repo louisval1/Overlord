@@ -297,7 +297,7 @@ func _free_height_below(control: Control) -> float:
 	var area: Control = find_child("ToolbarArea", true, false)
 	if area == null:
 		return 9999.0
-	return area.get_global_rect().position.y - control.get_global_rect().position.y - 14.0
+	return area.get_global_rect().position.y - control.get_global_rect().position.y - 14.0 - 16.0 # gap + the panel frame below it
 
 
 ## Keeps the tall panels above the toolbar: each takes the height that is free and scrolls beyond it.
@@ -780,14 +780,8 @@ func style_button(button: Button, active: bool) -> void:
 	button.custom_minimum_size.x = ceilf(width)
 
 
-func _button_style(active: bool) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = UiPalette.AMBER if active else UiPalette.NAVY
-	style.border_color = UiPalette.AMBER if active else UiPalette.TEAL
-	style.set_border_width_all(1)
-	style.set_content_margin_all(8)
-	style.set_corner_radius_all(3)
-	return style
+func _button_style(active: bool) -> StyleBox:
+	return UiChrome.button("gold" if active else "slate", "normal")
 
 
 func _on_funds_changed(funds: int) -> void:
@@ -872,14 +866,8 @@ func _label(text: String, color: Color) -> Label:
 	return label
 
 
-func _panel_style(background: Color, border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(background, 0.92)
-	style.border_color = border
-	style.set_border_width_all(1)
-	style.set_content_margin_all(10)
-	style.set_corner_radius_all(3)
-	return style
+func _panel_style(background: Color, _border: Color) -> StyleBox:
+	return UiChrome.panel("dark" if background == UiPalette.CHARCOAL else "slate")
 
 
 ## Builds the prisoner screen (M45-S13b). It opens when a Holding Cells zone is selected.

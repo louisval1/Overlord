@@ -226,11 +226,5 @@ func _line(text: String) -> Label:
 	return label
 
 
-func _style(background: Color, border: Color, alpha: float = 0.92) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(background, alpha)
-	style.border_color = border
-	style.set_border_width_all(1)
-	style.set_content_margin_all(10)
-	style.set_corner_radius_all(3)
-	return style
+func _style(_background: Color, _border: Color, _alpha: float = 0.92) -> StyleBox:
+	return UiChrome.panel("slate")
