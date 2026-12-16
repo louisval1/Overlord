@@ -1,5 +1,7 @@
 # Walls and doors (canonical design)
 
+> **Current design lives in [the GDD](GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Status: DRAFT for Louis. Owner: game designer. This page is the single source of truth for every wall, door, door state, door control and breach rule. The M4.5 spec (`design/m45-intruders-and-command.md` section 5a) is now a short summary that points here; the art request is `design/asset-requests/AR-048-wall-and-door-tier-variants.md` (AR-046 and AR-047 are superseded). Every number is a starting value that lives in `assets/data/defences.json`, never in code. Time: 10 ticks per second. Sizes are relative effort (XS, S, M, L), never days.
 
 Sources read: the M4.5 spec, `live-defence-pass.md` and `dungeon-builder-pass.md` (doors, traps, layout), `design/m4-economy-and-needs.md` (Coin, Supplies, Loyalty), AR-025, AR-030, AR-046 to AR-048, and the code (`NavGrid`, `Walkability`, `MapData`, `StaffController`).

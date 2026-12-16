@@ -8,8 +8,8 @@
     "sergeant": { "display_name": "Watch sergeant", "grit": 12, "fight": 60, "nerve": 70, "speed": 1.8, "weapon": "sword", "goal": "hidden_door", "goal_seconds": 0.0, "max_seconds": 240.0, "leaves_when": ["found_door", "timeout", "patrol_downed_or_fled"], "recruitable": true, "provisional": true }
   },
   "schedule": [
-    { "day": 2, "hour": 8, "type": "burglar", "count": 1 },
-    { "day": 4, "hour": 8, "type": "burglar", "count": 1 }
+    { "day": 3, "hour": 20, "type": "burglar", "count": 1 },
+    { "day": 5, "hour": 8, "type": "burglar", "count": 1 }
   ],
   "schedule_later": [
     { "day": 3, "hour": 14, "type": "spy", "count": 1 },

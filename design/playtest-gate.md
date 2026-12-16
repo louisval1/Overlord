@@ -1,5 +1,7 @@
 # Playtest Gate: The Undercroft core concept
 
+> **Current design lives in [the GDD](GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Status: OPEN, waiting on Louis. Gate = M0-M4 + room art + the 3 additions below.
 Judges the brief's kill condition: is digging, building and running the lair fun on
 its own, before any threat arrives?

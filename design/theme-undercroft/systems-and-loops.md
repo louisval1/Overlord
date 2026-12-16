@@ -2,6 +2,8 @@
 
 # The Undercroft: Systems and Loops (expansion draft v0.1)
 
+> **Current design lives in [the GDD](../GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Audience: Louis. Status: proposal for your review, not merged into the design bible. Nothing in the existing files has been edited. Section 15 lists what would need to change if you adopt this.
 
 Everything here assumes you pick **The Undercroft** from `design/theme-options.md`. Numbers are **starting tuning knobs**, not truths: they live in data files (per the coding standards) and you will change them after playtests. Where a number matters, it is written once in a table so you can find it later.

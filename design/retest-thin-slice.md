@@ -1,4 +1,4 @@
-# Retest: the thin slice (about 15 minutes)
+# Retest: the thin slice (about 30 minutes)
 
 Play at https://louisval1.github.io/Overlord/ (or open the project in Godot 4.8 and run `res://src/main.tscn`).
 Press `?` (or `/`) any time for the controls and what the bubbles mean.
@@ -8,7 +8,7 @@ Press `?` (or `/`) any time for the controls and what the bubbles mean.
 3. **Pause.** Press Space: a PAUSED banner and a darker screen. Press again to go on.
 4. **Rings.** Crew have a teal ring, intruders a red one. Can you tell units from floor now?
 5. **Defence.** Defence tab: one Door tier (Normal), one Net trap, walls. Retrain a Runner into a Lookout (Crew, Staff, Train; needs a Guard post, key G). Hire a second Lookout.
-6. **The test.** At about minute 10 (day 2, 08:00) one burglar comes. Does your layout catch it? Capture it, then Ransom or Recruit it from the prisoner screen.
+6. **The test.** At about minute 25 (day 3, 20:00) one unarmed burglar comes. To skip ahead, press F5 to spawn him now. Does your layout catch him? Capture him, then Ransom or Recruit him from the prisoner screen.
 7. **Tell me:** Was building fun before the burglar came? Was anything unclear in the first three minutes? Did anything overlap or hide the map?
 
 Not in this slice on purpose: spies, the Watch, extra door tiers, the Bell trap, supply runs.

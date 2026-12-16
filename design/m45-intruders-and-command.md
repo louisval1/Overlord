@@ -1,5 +1,7 @@
 # Milestone 4.5 spec: intruders and command
 
+> **Current design lives in [the GDD](GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Status: DRAFT for Louis. FROZEN until Louis signs the playtest gate (`design/playtest-gate.md` section 3); written so work can start the day he does. Rigor minimal: this page replaces a GDD. Sources: `design/theme-undercroft/live-defence-pass.md` (sections 1 to 5, 7; the status note there wins over its muster model), `dungeon-builder-pass.md` 2.4 to 2.6, roadmap row 4.5, `design/m4-economy-and-needs.md`, `design/m3-staff-and-jobs.md`, zones draft (`/tmp/ref/zones-and-furniture.md`, pending after the gate). Every number below is a starting value in data, never in code. Time: 10 ticks per second, 1 day = 6000 ticks (`sim.json`).
 
 **Done when:** a burglar walks your layout, you see it, you box-select two Lookouts, they net or cudgel it and carry it to a cell, you pick Ransom on the prisoner screen, and both Lookouts walk back to their jobs on their own. A layout with traps and zero orders should still stop a lone burglar most of the time.

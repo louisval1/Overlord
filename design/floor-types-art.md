@@ -1,5 +1,7 @@
 # Floor types: art direction (Undercroft)
 
+> **Current design lives in [the GDD](GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Status: DRAFT for Louis. Art director proposal. Louis's examples (tile, brick, wood, dirt) were "only examples", so this set keeps those four ideas but renames them to fit the catacombs. Builds on AR-025 (delivered `floor_tile.glb` per zone, 126 triangles, 1 x 1 x 0.1 m).
 
 ## 1. The set (7 floors)

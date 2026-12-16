@@ -1,6 +1,8 @@
 # Opening Directives: the first ten
 
-Status: DRAFT for Louis. Not approved by narrative-director. Canon: `lore-bible.md` 3.4, 6.3, 10; `game-brief.md` First minute.
+> **Current design lives in [the GDD](../GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
+Status: DRAFT for Louis; pacing set 2026-12-16 so the first burglar test lands near minute 25. Not approved by narrative-director. Canon: `lore-bible.md` 3.4, 6.3, 10; `game-brief.md` First minute.
 
 Osric Vale, "Old Candle", speaks as a remembered saying, never as a modern tutorial. Briefing lines are under 25 words.
 Only features that exist now are taught: digging, zones, furniture, hiring, doors and walls, net trap, burglar,
@@ -11,17 +13,17 @@ Holding Cells, command bar. No wages, research or supply runs.
 | Id | Teaches | Approx. minute |
 |---|---|---|
 | D01 | Digging (new system) | 0 |
-| D02 | Zones and furniture: Bone Bunks and a bunk (new system) | 6 |
-| D03 | Kitchen zone and hearth (reuse of D02) | 12 |
-| D04 | Hoard zone and chest (reuse of D02) | 16 |
-| D05 | Hiring at the Table: Runners and a Lookout (new system) | 19 |
-| D06 | Doors and walls (new system) | 29 |
-| D07 | Net trap (new system) | 39 |
-| D08 | First burglar (safe test) | 47 |
-| D09 | Command bar: select, move, guard, patrol (new system) | 57 |
-| D10 | Holding Cells and capture (new system) | 67 |
+| D02 | Zones and furniture: Bone Bunks and a bunk (new system) | 4 |
+| D03 | Kitchen zone and hearth (reuse of D02) | 8 |
+| D04 | Hoard zone and chest (reuse of D02) | 11 |
+| D05 | Hiring at the Table: Runners and a Lookout (new system) | 14 |
+| D06 | Doors and walls (new system) | 17 |
+| D07 | Net trap (new system) | 21 |
+| D08 | First burglar (safe test) | 25 |
+| D09 | Command bar: select, move, guard, patrol (new system) | 33 |
+| D10 | Holding Cells and capture (new system) | 42 |
 
-One new system per about ten minutes. D03 and D04 only reuse the zone and furniture pattern from D02.
+Early on, a new system arrives about every 4 to 5 minutes (digging, zones, hiring, doors, net), then slows to about 8 to 10 minutes for the command bar and cells. D03 and D04 only reuse the zone and furniture pattern from D02.
 Each directive waits for the previous one to complete; times are targets, never timers.
 
 ---
@@ -77,7 +79,7 @@ Each directive waits for the previous one to complete; times are targets, never 
 - **Teaches:** traps go on corridor cells; crew are never harmed; a Runner resets a sprung net.
 
 ## D08. The Greedy Hand
-- **Trigger:** net built and armed; a lone burglar arrives at least 6 minutes after that, never on a fixed clock.
+- **Trigger:** net built and armed; a lone burglar arrives at least 3 minutes after that, never on a fixed clock.
 - **Briefing:** "A thief comes down the stair. Let your layout do the talking. Watch, and learn what he does."
 - **Player does:** watches the burglar walk the real map into the net; may pause and look.
 - **Completion:** "No blood without need. The net did the work. Fetch him gently."
@@ -102,9 +104,7 @@ Each directive waits for the previous one to complete; times are targets, never 
 ---
 
 ## Notes for Louis and narrative-director
-- **Pacing conflict:** the game brief puts the first test (a two-man Watch probe walking into a net) at minute 20 to 26.
-  This sheet spaces new systems about ten minutes apart, so the safe test lands near minute 47 and uses one unarmed burglar,
-  not a Watch probe. Please decide, or move D06 and D07 earlier and accept a faster pace.
+- **Pacing (decided by Louis 2026-12-16):** the first test lands near minute 25, as the brief says, using one unarmed burglar rather than a two-man Watch probe. The cost is a faster early ramp than the one-new-system-per-10-minutes rule, so playtest for overload and slow D06 and D07 if it is too much.
 - **Patrol:** `m45-intruders-and-command.md` section 7 lists Move, Attack, Capture, Seal and Guard but not Patrol.
   D09 assumes a Patrol exists as the brief and request say; verify before shipping the line.
 - **Hiring:** the Table must be built (required map_table) and D05 assumes it is placed from the start.

@@ -1,5 +1,7 @@
 # Recreation: a mental break from the workday (Louis, 2026-12-16)
 
+> **Current design lives in [the GDD](GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Status: DRAFT, decided for Louis except the 3 choices in section 9. Creative director pass 2026-12-16: item list cut to 9 lean pieces, Rat Pit added as a recreation piece and the Lookout training site, darts refined, two Undercroft pieces added (Dumb-Show Booth, Quiet Lamp niche), role likes added. Builds on `m4-economy-and-needs.md` (needs, Loyalty), `gate-tuning.md` section F (unmet needs cost Loyalty), `zones-and-furniture.md` (zones, furniture), `floors-and-hallways.md` (floors, hallway decor, noise), design bible section 5 (retraining) and `m45-intruders-and-command.md` section 4 (fight rolls). Sizes are XS to L. Every number is a starting value in data. Loyalty stays the single happiness stat: Recreation is a **need that feeds Loyalty**, not a second mood meter. The feature sits behind one data switch (`staff.json.needs.recreation_enabled`, default false) and stays off until the gate says KEEP.
 
 ## 1. The Recreation need

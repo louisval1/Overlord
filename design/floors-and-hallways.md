@@ -1,5 +1,7 @@
 # Floors and hallways (Louis, 2026-12-16)
 
+> **Current design lives in [the GDD](GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Status: DRAFT, decided for Louis except the 3 choices in section 6. Builds on `design/floor-types-art.md` (art director), `design/zones-and-furniture.md` (zones, furniture), `design/walls-and-doors.md` and `design/m45-intruders-and-command.md`. Sizes are XS to L. Every number is a starting value in data. Like all M4.5 work it waits for the playtest gate KEEP.
 
 ## 1. Floors (every number lives in `assets/data/floors.json`)

@@ -1,5 +1,7 @@
 # Gate tuning: Louis playtest 1 fixes (verdict TUNE)
 
+> **Current design lives in [the GDD](GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Status: DRAFT for Louis. Scope: readability and crew-work fixes only; still at the
 gate (`playtest-gate.md`), no M4.5 work. All numbers and text live in data.
 

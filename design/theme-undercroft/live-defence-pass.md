@@ -2,6 +2,8 @@
 
 # The Undercroft: Live Defence Pass
 
+> **Current design lives in [the GDD](../GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Audience: Louis. Author: creative director. Status: proposal. It edits no other file.
 Direction from Louis: the game is fully live. Intruders walk the real map in real time. There is no after-action report and no abstract result strip. You see intruders in your lair, select your own guards, lookouts and crew, and order them to capture or kill.
 Sources read: `dungeon-builder-pass.md` (2.4 to 2.6, section 3), `systems-and-loops.md` sections 3 and 4, `design/m3-staff-and-jobs.md`, `production/milestones/m3-report.md`, and the principles and exclusions in `design/game-brief.md` and `design/design-bible.md`.

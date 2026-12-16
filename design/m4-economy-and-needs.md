@@ -1,5 +1,7 @@
 # Milestone 4 spec: coin, lamp oil, supplies, wages and needs
 
+> **Current design lives in [the GDD](GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Status: DRAFT for Louis. Rigor minimal: this page replaces a GDD. Sources: roadmap
 row 4; design-bible §3-§6; systems-and-loops §4.1-4.2, §5.1, §5.6, §6.1, §6.4, §15.3-15.4;
 lore-bible §8. Every number lives in data, never in code. Time: 1 day = `sim.ticks_per_day`

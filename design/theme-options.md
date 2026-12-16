@@ -1,5 +1,7 @@
 # Overlord: Five Fantasy Theme Options
 
+> **Current design lives in [the GDD](GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Louis, this document lays out five ways to give the game a fantasy identity in place of the retro-futuristic one. They all follow the same rules you set. The game is fantasy. There is no public cover business on the surface any more. Every visitor who comes down into your base has a reason to be there that makes sense in the story world. The important thing to know before reading: **the game underneath stays the same in all five.** You still dig, lay out rooms, hire staff who do jobs on their own, juggle resources, research upgrades, deal with visitors and run missions out in the wider world. What changes is the story around the base, the look, the names, and above all the **pressure meter**. That is the single number that rises as you get greedy or careless and brings trouble to your door. It plays the part "Heat" plays in the current brief. Each pitch below is written out in full so you can compare them side by side. At the end I recommend one (The Undercroft) and list exactly what would change in the game brief.
 
 ## The five at a glance
