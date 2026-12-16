@@ -1,7 +1,7 @@
-# AR-050: Extra rock block variants (texture variety)
+# AR-051: Extra rock block variants (texture variety)
 
 - **Status:** requested
-- **Priority:** P1. Louis: the underground outside zones reads as flat grey squares. Floor variety (earth, flagstone, wet, bones) is now covered by AR-049 (floor types, 3 tiles each). This request is ROCK ONLY: more block variants beside the two soft-rock blocks of AR-026, so big rock masses do not look tiled.
+- **Priority:** P1. Louis: the underground outside zones reads as flat grey squares. Floor variety (earth, flagstone, wet, bones) is now covered by AR-050 (floor types, 3 tiles each). This request is ROCK ONLY: more block variants beside the two soft-rock blocks of AR-026, so big rock masses do not look tiled.
 - **Intended use:** The undug rock mass. The game picks a variant per cell, so every rock block must butt against AR-026 blocks and each other in any rotation. Mood: damp catacomb earth, wet stone, old bones and rubble, dark and low contrast so zones and furniture still pop.
 - **Dimensions:** Rock blocks 1 x 1 m footprint, 1.5 m tall, exactly like AR-026
 - **Grid footprint:** 1 x 1; origin bottom-centre, facing -Z
