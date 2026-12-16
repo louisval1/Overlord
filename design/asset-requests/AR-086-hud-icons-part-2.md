@@ -1,6 +1,7 @@
 # AR-086: HUD icons part 2: minimap, finance, clock, system and keys
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery:** 28 transparent sRGB PNGs, atlas_hud.png and preview.png with a 24 px strip. Clock hand pivots at (64, 64). Keep the spacebar at native width for hint text.
 - **Priority:** P2
 - **Intended use:** Remaining small HUD art: minimap frame and markers, income and expense arrows for resource tooltips, day and night clock face, notification bell, system buttons (save, load, settings, quit, help), audio and video setting icons, keycap shapes for key hints, and speed control framing.
 - **Dimensions:** 48 or 64 px icons, minimap frame 256 x 256, clock 128 x 128
