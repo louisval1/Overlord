@@ -433,15 +433,27 @@
  },
  {
   "id": "assets-models-rooms-holding-cells-model-preview",
-  "title": "Holding cells",
+  "title": "Holding cells (model)",
   "category": "Rooms and zones",
   "sub": "Room models",
   "src": "assets/models/rooms/holding_cells/model-preview.png",
   "ext": "webp",
   "small": false,
   "added": "2026-12-15T20:05:28-05:00",
-  "w": 1120,
+  "w": 960,
   "h": 960
+ },
+ {
+  "id": "assets-models-rooms-holding-cells-preview-sheet",
+  "title": "Holding cells (preview)",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/holding_cells/preview-sheet.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1440,
+  "h": 1230
  },
  {
   "id": "assets-models-rooms-kennel-model-preview",
@@ -643,7 +655,7 @@
   "src": "assets/models/units/crew/cutpurse_social.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:16-05:00",
   "w": 1920,
   "h": 1440
  },
@@ -667,7 +679,7 @@
   "src": "assets/models/units/crew/fixer_social.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:16-05:00",
   "w": 1920,
   "h": 1440
  },
@@ -703,7 +715,7 @@
   "src": "assets/models/units/crew/runner_social.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:16-05:00",
   "w": 1920,
   "h": 1440
  },
@@ -739,7 +751,7 @@
   "src": "assets/models/units/crew/thug_social.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:16-05:00",
   "w": 1920,
   "h": 1440
  },
@@ -763,7 +775,7 @@
   "src": "assets/models/units/crew/tinker_social.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:16-05:00",
   "w": 1920,
   "h": 1440
  },
@@ -826,6 +838,114 @@
   "added": "2026-12-16T09:01:00-05:00",
   "w": 1560,
   "h": 1190
+ },
+ {
+  "id": "assets-models-units-prisoners-burglar-chained",
+  "title": "Burglar chained",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/prisoners/burglar_chained.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 384,
+  "h": 384
+ },
+ {
+  "id": "assets-models-units-prisoners-burglar-held",
+  "title": "Burglar held",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/prisoners/burglar_held.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 384,
+  "h": 384
+ },
+ {
+  "id": "assets-models-units-prisoners-burglar-interrogated",
+  "title": "Burglar interrogated",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/prisoners/burglar_interrogated.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 384,
+  "h": 384
+ },
+ {
+  "id": "assets-models-units-prisoners-visitor-chained",
+  "title": "Visitor chained",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/prisoners/visitor_chained.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 384,
+  "h": 384
+ },
+ {
+  "id": "assets-models-units-prisoners-visitor-held",
+  "title": "Visitor held",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/prisoners/visitor_held.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 384,
+  "h": 384
+ },
+ {
+  "id": "assets-models-units-prisoners-visitor-interrogated",
+  "title": "Visitor interrogated",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/prisoners/visitor_interrogated.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 384,
+  "h": 384
+ },
+ {
+  "id": "assets-models-units-prisoners-watchman-chained",
+  "title": "Watchman chained",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/prisoners/watchman_chained.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 384,
+  "h": 384
+ },
+ {
+  "id": "assets-models-units-prisoners-watchman-held",
+  "title": "Watchman held",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/prisoners/watchman_held.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 384,
+  "h": 384
+ },
+ {
+  "id": "assets-models-units-prisoners-watchman-interrogated",
+  "title": "Watchman interrogated",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/prisoners/watchman_interrogated.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 384,
+  "h": 384
  },
  {
   "id": "assets-models-units-story-story-first",
@@ -1006,6 +1126,54 @@
   "added": "2026-12-15T20:05:28-05:00",
   "w": 896,
   "h": 896
+ },
+ {
+  "id": "assets-models-zones-holding-cells-floor-tile",
+  "title": "Floor tile",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/holding_cells/floor_tile.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 256,
+  "h": 256
+ },
+ {
+  "id": "assets-models-zones-holding-cells-wall-corner-inner",
+  "title": "Wall corner inner",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/holding_cells/wall_corner_inner.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 256,
+  "h": 256
+ },
+ {
+  "id": "assets-models-zones-holding-cells-wall-corner-outer",
+  "title": "Wall corner outer",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/holding_cells/wall_corner_outer.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 256,
+  "h": 256
+ },
+ {
+  "id": "assets-models-zones-holding-cells-wall-straight",
+  "title": "Wall straight",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/holding_cells/wall_straight.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 256,
+  "h": 256
  },
  {
   "id": "assets-models-zones-kitchen-model-preview",
@@ -1560,6 +1728,18 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-cell-bars-straight",
+  "title": "Cell bars straight",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/cell_bars_straight.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-cell-door",
   "title": "Cell door",
   "category": "UI icons",
@@ -1568,6 +1748,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-15T21:59:46-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-cell-door-open",
+  "title": "Cell door open",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/cell_door_open.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -1776,6 +1968,18 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-interrogation-table",
+  "title": "Interrogation table",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/interrogation_table.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-kennel-gate-closed",
   "title": "Kennel gate closed",
   "category": "UI icons",
@@ -1980,6 +2184,18 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-ransom-ledger-desk",
+  "title": "Ransom ledger desk",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/ransom_ledger_desk.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-rat-pit",
   "title": "Rat pit",
   "category": "UI icons",
@@ -2136,6 +2352,18 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-shackle-wall",
+  "title": "Shackle wall",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/shackle_wall.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-shrine-candle-shelf",
   "title": "Shrine candle shelf",
   "category": "UI icons",
@@ -2228,6 +2456,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-16T05:58:41-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-straw-pallet",
+  "title": "Straw pallet",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/straw_pallet.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -3588,6 +3828,102 @@
   "h": 64
  },
  {
+  "id": "assets-ui-icons-prisoners-captured",
+  "title": "Captured",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/prisoners/captured.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-prisoners-double-agent",
+  "title": "Double agent",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/prisoners/double_agent.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-prisoners-escape-risk",
+  "title": "Escape risk",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/prisoners/escape_risk.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-prisoners-executed",
+  "title": "Executed",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/prisoners/executed.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-prisoners-interrogate",
+  "title": "Interrogate",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/prisoners/interrogate.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-prisoners-ransom",
+  "title": "Ransom",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/prisoners/ransom.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-prisoners-recruit",
+  "title": "Recruit",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/prisoners/recruit.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "id": "assets-ui-icons-prisoners-released",
+  "title": "Released",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/prisoners/released.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
+ },
+ {
   "id": "assets-ui-icons-resources-atlas-resources",
   "title": "Resources",
   "category": "UI icons",
@@ -3682,6 +4018,18 @@
   "added": "2026-12-16T06:39:53-05:00",
   "w": 1254,
   "h": 1254
+ },
+ {
+  "id": "assets-ui-icons-rooms-holding-cells",
+  "title": "Holding cells",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/rooms/holding_cells.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 64,
+  "h": 64
  },
  {
   "id": "assets-ui-icons-rooms-kennel",
