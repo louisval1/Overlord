@@ -41,3 +41,14 @@ func test_no_crown_and_rat_marks_nowhere_to_unwind() -> void:
 	a.recreation = 20.0
 	world.step(5)
 	assert_bool(a.no_unwind_today).is_true()
+
+
+func test_each_piece_has_its_own_recreation_rate() -> void:
+	var world: StaffWorld = _world()
+	var room: PlacedRoom = world.add_crown(CROWN)
+	var barrel: PlacedFurniture = world.place_furniture(room, &"ale_barrel", CROWN.position + Vector2i(3, 0))
+	var beside_barrel: Vector2i = barrel.cells()[0] + Vector2i(1, 0)
+	assert_float(world.room_catalog.recreation_rate_at(room, beside_barrel, 1.0)).is_equal_approx(100.0 / 60.0, 0.001)
+	assert_float(world.room_catalog.recreation_rate_at(room, CROWN.position + Vector2i(0, 3), 1.0)).is_equal_approx(70.0 / 60.0, 0.001)
+	# a cell no recreation piece serves gets the fallback
+	assert_float(world.room_catalog.recreation_rate_at(room, CROWN.position + Vector2i(4, 4), 1.0)).is_equal(1.0)

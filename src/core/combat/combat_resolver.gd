@@ -108,7 +108,8 @@ func is_fleeing(c: Combatant) -> bool:
 func tick_downed(c: Combatant, delta: float) -> bool:
 	if c.health_state != Combatant.Health.DOWNED or c.downed_fate == Combatant.FATE_DEAD:
 		return false
-	c.downed_seconds += delta
+	var heal: float = 1.0 if c.is_intruder else 1.0 + ResearchService.bonus(&"heal_speed")
+	c.downed_seconds += delta * heal
 	if c.downed_seconds < _config.downed_recover_seconds:
 		return false
 	if c.is_intruder:

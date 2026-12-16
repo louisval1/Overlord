@@ -97,7 +97,7 @@ func pick_chance(type_id: StringName, rec: BarrierRecord) -> float:
 	var skill: float = _t(type_id, "pick_skill", 0.0)
 	if not bool(d.get("pickable", false)) or skill <= 0.0:
 		return 0.0
-	var raw: float = 100.0 - float(d.get("lock_rating", 0.0)) * mode_fraction(rec) \
+	var raw: float = 100.0 - float(d.get("lock_rating", 0.0)) * (1.0 + ResearchService.bonus(&"lock_bonus")) * mode_fraction(rec) \
 		+ (skill - float(_cfg.get("pick_skill_base", 40.0))) * float(_cfg.get("pick_skill_weight", 0.5))
 	return clampf(raw, float(_cfg.get("pick_min", 5.0)), float(_cfg.get("pick_max", 95.0)))
 

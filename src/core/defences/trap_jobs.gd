@@ -36,7 +36,7 @@ func _post(cell: Vector2i) -> void:
 	if not _registry.is_built(cell):
 		job = _board.add(BuildJobs.TYPE_ID, cell, &"", _registry.catalog().number(_registry.kind_at(cell), "build_seconds", 4.0))
 	elif _registry.is_sprung(cell):
-		job = _board.add(RESET_TYPE, cell, &"", _registry.catalog().number(TrapCatalog.NET, "reset_seconds", 5.0))
+		job = _board.add(RESET_TYPE, cell, &"", _registry.catalog().number(TrapCatalog.NET, "reset_seconds", 5.0) * maxf(0.1, 1.0 - ResearchService.bonus(&"trap_reset_cut")))
 		if job != null:
 			job.floor_work = true
 	if job == null and not _pending.has(cell):
