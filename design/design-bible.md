@@ -270,6 +270,10 @@ online services of any kind.
 
 ## 14. Art direction
 
+**Units (chosen 2026-12-16): style D, detailed realistic**
+(`design/unit-styles/style-d-detailed.png`, request AR-097). For units this
+replaces the low-poly, flat-material rule below.
+
 Fantasy catacombs: damp vaulted brick, bone niches, dripping wax, rope, canvas,
 rough timber. Small warm candle pools in the dark; when the Watch comes, cold
 blue-white light sweeps the tunnels.
