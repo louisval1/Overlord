@@ -82,6 +82,7 @@ var _capture_flow: CaptureFlow # bind and carry (M45-S08b)
 var _prisoners: PrisonerService # ransom and release (M45-S11)
 var _holding_ticks: int = 0
 var _crew_drag := false # a left press under a build tool that started on crew (or Shift): box/click-select crew
+var _game_menu: GameMenu
 var _press_screen := Vector2.ZERO # where the primary button went down (box select)
 
 
@@ -381,8 +382,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"order_guard"):
 		_command_mode.arm(CommandMode.Kind.GUARD) # Y: the same armed Guard as the bar's button
 	elif event.is_action_pressed(&"cancel"):
+		if _game_menu.is_open():
+			_game_menu.close()
+			return
 		if _command_mode != null and _command_mode.cancel():
 			return # Esc first disarms a command waiting for its click
+		if _staff_panel.is_open():
+			_staff_panel.close() # then the Crew window
+			return
+		if _tools.current_tool() == ToolController.Tool.SELECT and _command.selection.is_empty() \
+				and _tools.selected_cell == GridMath.INVALID_CELL and not _hud.palette_panel().is_open():
+			_game_menu.open() # nothing left to cancel: Esc opens the menu
+			return
 		_command_mode.release_selected() # Esc clears the selected crew's orders (back to autopilot)
 		_tools.cancel()
 	elif event.is_action_pressed(&"tool_select"):
@@ -666,7 +677,7 @@ func _bind_zone_edit_ui(texts: Dictionary) -> void:
 	delete_button.pressed.connect(func() -> void:
 		if not _tools.request_delete_zone() and _tools.picked_zone() == -1 and _registry.room_at(_tools.selected_cell) == null:
 			_hud.show_status(String(texts.get("delete_none", ""))))
-	var view_button: Button = _hud.add_toolbar_button("TopDownButton", String(texts.get("top_down_button", "Top-down [V]")), &"extras", PlaceholderIcons.top_down())
+	var view_button: Button = _hud.add_topbar_button("TopDownButton", String(texts.get("top_down_button", "Top-down [V]")), PlaceholderIcons.top_down())
 	view_button.pressed.connect(func() -> void: _camera_rig.toggle_top_down())
 	_tools.resize_preview.connect(_map_view.show_place_preview)
 	_tools.zone_picked.connect(func(id: int) -> void:
@@ -775,10 +786,13 @@ func debug_barrier_palette() -> BarrierPalette:
 ## Design review clarity pass: PAUSED banner, first-three-steps checklist and the help panel.
 ## M8: Save and Load buttons. Load restarts the scene and the new game applies the file (SaveStore.pending).
 func _wire_save_load() -> void:
-	var save_button: Button = _hud.add_toolbar_button("SaveButton", "Save", &"extras")
-	save_button.pressed.connect(save_game)
-	var load_button: Button = _hud.add_toolbar_button("LoadButton", "Load", &"extras")
-	load_button.pressed.connect(load_game)
+	_game_menu = GameMenu.new()
+	_hud.add_overlay(_game_menu)
+	_game_menu.setup(_clock, _hud.panel_style_for_menu(), Callable(_hud, "style_button"))
+	_game_menu.save_requested.connect(save_game)
+	_game_menu.load_requested.connect(load_game)
+	var menu_button: Button = _hud.add_topbar_button("MenuButton", "Menu [Esc]")
+	menu_button.pressed.connect(_game_menu.open)
 
 
 func _save_context() -> Dictionary:
@@ -1352,6 +1366,8 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			var mp: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if mp.size() == 3:
 				_staff.give_order(int(mp[0]), Order.move(Vector2i(int(mp[1]), int(mp[2]))))
+		elif arg == "--evidence-menu":
+			_game_menu.open()
 		elif arg.begins_with("--evidence-order-group="): # smart group Move of the selection: x,y
 			var gp: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if gp.size() == 2:

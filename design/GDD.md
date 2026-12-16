@@ -44,7 +44,7 @@ How to read it: each section says what the idea is, then **Built** (playable now
 | **Loyalty is the single happiness stat.** Rest, food, recreation, pay, comfort and decor all feed it. There is no separate morale or mood. | Section 7 |
 | **Recreation** is in (Louis asked for it). A third need that feeds Loyalty, with The Crown and Rat and the Rat Pit. **Runners train into Thugs in the Rat Pit.** | Sections 6, 7 |
 | Crew roles come from **retraining** Runners or **hiring** specialists at a higher wage. | Section 6 |
-| **Command bar** (Move, Attack, Guard, Patrol, Hold, Capture/Kill), map-painted guard posts and numbered patrol waypoints, and a **tabbed toolbar** (Build, Rooms, Defence, Crew). | Section 9, 12 |
+| **Command bar** (Move, Attack, Guard, Patrol, Hold, Capture/Kill), map-painted guard posts and numbered patrol waypoints, and a **tabbed toolbar** (Dig, Zones, Defence, Crew). | Section 9, 12 |
 | **Phase gates.** Pause feature work at testable points and get Louis's playtest sign-off before building much more. | Section 14 |
 | **No human-day estimates.** Sizes are XS to L or real build minutes. | Section 14 |
 | **The first burglar arrives around minute 25** of a first session. | Section 13 |
@@ -303,7 +303,7 @@ About 18 projects in three branches: **Arcane Lore** (omens, sealed doors, the S
 ## 12. Interface
 
 - **Top bar:** Coin and Supplies (hover for what comes in and goes out), the clock and speed. Suspicion appears with M6.
-- **Tabbed toolbar:** Build, Rooms, Defence, Crew. Each tab is a short row of tools with an icon and a short label. Resize and Delete appear only when a zone is selected. When units are selected, the same bar switches to the **command bar** (section 9.3).
+- **Tabbed toolbar (Louis, 2026-12-16, menu option C):** tabs by task: **Dig, Zones, Defence, Crew**. **Select and Remove** sit at the left of the bar for every tab. Selecting a zone opens its **furniture menu** (any tool but Dig), with Resize and Delete zone beside it. Defence holds Wall, Door and Trap only; **Guard post and Patrol route are Thug commands** on the command bar. The Crew tab opens **Hire & Jobs**, which closes on Esc, on a tab switch and when crew are selected. **Top-down** and **Menu** sit in the top bar; **Esc** cancels the armed tool, then closes the Crew window, then opens the game menu (Resume, Save, Load), which pauses the game. Buttons take keyboard focus with a visible outline. When units are selected, the bar switches to the **command bar** (section 9.3), showing only the commands the selected roles can use.
 - **Right panel:** whatever is selected: a zone breakdown, a door panel, a crew card with Food, Rest, Loyalty and stances, or the prisoner screen.
 - **Alerts:** a corner event feed, pings on the map, Tab cycles alerts.
 - **Time:** pause (Space), 1x, 2x, 3x (F1 to F3). Auto-pause options are Designed.

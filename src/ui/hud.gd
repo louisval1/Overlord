@@ -50,6 +50,8 @@ const TOP_BAR_CLEAR := 68.0 # docks start below the framed top bar
 const HOLDING_ZONE := &"holding_cells"
 var _sel_zone: StringName = &"" # zone type of the selected room ("" = none)
 var _sel_room_id: int = -1
+var _global_row: HBoxContainer # Select and Remove, left of the tabs' tools
+var _topbar_row: HBoxContainer # right end of the top bar: Top-down, Menu
 
 ## Cost / reason line colours while previewing a placement.
 const PLACE_OK_COLOR := UiPalette.TEAL
@@ -57,9 +59,9 @@ const PLACE_BAD_COLOR := UiPalette.SIGNAL_RED
 
 ## Toolbar layout: tool, button text, shortcut hint, enabled yet, tab.
 const TOOLBAR: Array = [
-	[ToolController.Tool.SELECT, "Select", "Z", true, &"build"],
+	[ToolController.Tool.SELECT, "Select", "Z", true, &"global"],
 	[ToolController.Tool.DIG, "Dig", "X", true, &"build"],
-	[ToolController.Tool.REMOVE, "Remove", "Del", true, &"build"],
+	[ToolController.Tool.REMOVE, "Remove", "Del", true, &"global"],
 	[ToolController.Tool.PLACE_ROOM, "Place room", "T", true, &"rooms"],
 	[ToolController.Tool.FURNITURE, "Furniture", "F", true, &"rooms"],
 	[ToolController.Tool.WALL, "Wall", "B", true, &"defence"],
@@ -68,6 +70,8 @@ const TOOLBAR: Array = [
 ]
 ## Icons that live outside TOOL_ICON_DIR: icon name -> texture path.
 const ICON_OVERRIDES := {"tool_trap": "res://assets/ui/icons/alerts/trap_fired.png"}
+## Shown button text where it differs from the tool name (node names stay stable for tests).
+const TOOL_LABELS := {ToolController.Tool.PLACE_ROOM: "Zone"}
 ## Tab ids in order; the button text is hud.json "tab_<id>".
 const TABS: Array[StringName] = [&"build", &"rooms", &"defence", &"crew"]
 const TOOL_ICON_DIR := "res://assets/ui/toolbar/"
@@ -338,7 +342,7 @@ func _sync_palette() -> void:
 	if _palette_panel == null or _tools == null:
 		return
 	var tool: ToolController.Tool = _tools.current_tool()
-	if _sel_zone != &"" and (tool == ToolController.Tool.SELECT or tool == ToolController.Tool.FURNITURE):
+	if _sel_zone != &"" and (tool == ToolController.Tool.SELECT or tool == ToolController.Tool.FURNITURE or tool == ToolController.Tool.PLACE_ROOM):
 		if not _palette_panel.is_open() or _palette_panel.zone_type() != _sel_zone or _palette_panel.room_id() != _sel_room_id:
 			open_palette_for(_sel_zone, _sel_room_id)
 	elif tool == ToolController.Tool.FURNITURE:
@@ -360,7 +364,7 @@ func add_toolbar_button(button_name: String, text: String, group: StringName = &
 		button.custom_minimum_size = Vector2(0, 36)
 	button.name = button_name
 	button.text = text
-	button.focus_mode = Control.FOCUS_NONE
+	button.focus_mode = Control.FOCUS_ALL
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
 	var row: HBoxContainer = _extras_row
 	if group == &"zone":
@@ -368,6 +372,27 @@ func add_toolbar_button(button_name: String, text: String, group: StringName = &
 	elif _tab_rows.has(group):
 		row = _tab_rows[group]
 	row.add_child(button)
+	style_button(button, false)
+	return button
+
+
+## The framed panel style for pop-up menus.
+func panel_style_for_menu() -> StyleBox:
+	return _panel_style(UiPalette.NAVY, UiPalette.TEAL)
+
+
+## Adds a button to the right end of the top bar (Top-down, Menu).
+func add_topbar_button(button_name: String, text: String, icon: Texture2D = null) -> Button:
+	var button := Button.new()
+	button.name = button_name
+	button.text = text
+	if icon != null:
+		button.icon = icon
+		button.expand_icon = false
+		button.add_theme_constant_override("icon_max_width", 24)
+	button.focus_mode = Control.FOCUS_ALL
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	_topbar_row.add_child(button)
 	style_button(button, false)
 	return button
 
@@ -636,7 +661,7 @@ func _build_toolbar() -> Control:
 		var tab_button := Button.new()
 		tab_button.name = "Tab_%s" % tab
 		tab_button.text = _text("tab_%s" % tab) if _texts.has("tab_%s" % tab) else String(tab).capitalize()
-		tab_button.focus_mode = Control.FOCUS_NONE
+		tab_button.focus_mode = Control.FOCUS_ALL
 		tab_button.mouse_filter = Control.MOUSE_FILTER_STOP
 		tab_button.pressed.connect(show_tab.bind(tab))
 		tab_row.add_child(tab_button)
@@ -654,6 +679,16 @@ func _build_toolbar() -> Control:
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(row)
 		_tab_rows[tab] = row
+	_global_row = HBoxContainer.new()
+	_global_row.name = "GlobalTools" # Select and Remove: used with every tab, so always at the left
+	_global_row.add_theme_constant_override("separation", 8)
+	_global_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(_global_row)
+	content.move_child(_global_row, 0)
+	var divider := VSeparator.new()
+	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(divider)
+	content.move_child(divider, 1)
 	_zone_row = HBoxContainer.new()
 	_zone_row.name = "ZoneButtons"
 	_zone_row.add_theme_constant_override("separation", 8)
@@ -669,14 +704,16 @@ func _build_toolbar() -> Control:
 		var id: ToolController.Tool = entry[0]
 		var button := Button.new()
 		button.name = "Tool_%s" % entry[1]
-		button.text = ("%s [%s]" % [entry[1], entry[2]]) if entry[2] != "" else String(entry[1])
-		button.focus_mode = Control.FOCUS_NONE
+		var shown: String = String(TOOL_LABELS.get(id, entry[1]))
+		button.text = ("%s [%s]" % [shown, entry[2]]) if entry[2] != "" else shown
+		button.focus_mode = Control.FOCUS_ALL
 		button.mouse_filter = Control.MOUSE_FILTER_STOP
 		button.disabled = not bool(entry[3])
 		button.pressed.connect(_on_tool_button.bind(id))
 		_apply_icon(button, "tool_%s" % String(entry[1]).to_lower().replace(" ", "_"))
 		_tool_buttons[id] = button
-		(_tab_rows[entry[4]] as HBoxContainer).add_child(button)
+		var target: HBoxContainer = _global_row if entry[4] == &"global" else (_tab_rows[entry[4]] as HBoxContainer)
+		target.add_child(button)
 	show_tab(&"build")
 	return column
 
@@ -717,15 +754,6 @@ func bind_command_bar(mode: CommandMode, command: CommandController) -> void:
 	(_tools_view.get_parent() as Control).add_child(_command_bar)
 	if _selection_card != null:
 		_selection_card.set_panel_enabled(false)
-	for entry: Array in [["Post_Guard", &"guard_post", CommandMode.Kind.GUARD], ["Post_Patrol", &"patrol_route", CommandMode.Kind.PATROL]]:
-		var kind: CommandMode.Kind = entry[2]
-		var button: Button = add_toolbar_button(String(entry[0]), String(_texts.get("btn_%s" % entry[1], String(entry[1]))), &"defence")
-		button.tooltip_text = String(_texts.get("btn_%s_tip" % entry[1], ""))
-		_apply_icon(button, "tool_%s" % entry[1])
-		button.pressed.connect(func() -> void:
-			if _tools != null and _tools.current_tool() != ToolController.Tool.SELECT:
-				_tools.set_tool(ToolController.Tool.SELECT)
-			_command_mode.arm(kind))
 	mode.refused.connect(func(reason: String) -> void: show_status(_text(reason)))
 	mode.changed.connect(_sync_bottom_bar)
 	command.selection.changed.connect(_sync_bottom_bar)
@@ -784,6 +812,11 @@ func style_button(button: Button, active: bool) -> void:
 	button.add_theme_color_override("font_color", colour)
 	button.add_theme_color_override("font_hover_color", colour)
 	button.add_theme_color_override("font_pressed_color", UiPalette.CHARCOAL)
+	var focus := StyleBoxFlat.new() # keyboard focus: a bright outline, not colour alone
+	focus.draw_center = false
+	focus.set_border_width_all(3)
+	focus.border_color = UiPalette.TEXT
+	button.add_theme_stylebox_override("focus", focus)
 	var font: Font = button.get_theme_font("font")
 	var size: int = button.get_theme_font_size("font_size")
 	var width: float = font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 2.0 * 8.0 + 2.0
@@ -835,6 +868,11 @@ func _build_top_bar() -> Control:
 	speeds.add_theme_constant_override("separation", 4)
 	row.add_child(speeds)
 	_speed_row = speeds
+	_topbar_row = HBoxContainer.new()
+	_topbar_row.name = "TopBarButtons"
+	_topbar_row.add_theme_constant_override("separation", 6)
+	_topbar_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_topbar_row)
 	return bar
 
 

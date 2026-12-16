@@ -297,6 +297,9 @@ func release(cell: Vector2i) -> void:
 	var placing: bool = _tool == Tool.PLACE_ROOM
 	_end_drag()
 	if placing:
+		if _service != null and rect.size == Vector2i.ONE and _service.room_at(rect.position) != null:
+			_select(rect.position) # a click on an existing zone selects it (its furniture menu opens)
+			return
 		if _service != null:
 			var result: PlacementResult = _service.try_place(_room_type, rect)
 			if not result.ok:
