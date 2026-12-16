@@ -16,7 +16,10 @@ var _status_seconds: float = 0.0
 var _root: Control
 var _place_line: Label
 var _service: ConstructionService
+## Windows narrower than this hide the zone buttons in the bar.
+const ZONE_BAR_MIN_WIDTH := 1280.0
 var _room_buttons: Dictionary = {}
+var _zone_bar_buttons: Dictionary = {} # zone type -> its button in the Zones tab of the bar
 var _clock: SimClock
 var _clock_label: Label
 var _speed_buttons: Array[Button] = []
@@ -564,6 +567,9 @@ func _on_room_removed(room: PlacedRoom, refund: int) -> void:
 
 
 func _on_room_type_selected(type_id: StringName) -> void:
+	for zid: StringName in _zone_bar_buttons:
+		var zb := _zone_bar_buttons[zid] as Button
+		style_button(zb, zid == type_id)
 	for id: StringName in _room_buttons:
 		var button := _room_buttons[id] as Button
 		var active: bool = id == type_id
@@ -625,7 +631,59 @@ func _build_room_picker(catalog: RoomCatalog) -> Control:
 			button.add_theme_color_override("font_disabled_color", UiPalette.TEXT_DIM)
 		_room_buttons[id] = button
 		_room_list.add_child(button)
+	_build_zone_bar(catalog)
 	return panel
+
+
+## Zone type buttons (icon plus short name) in the Zones tab of the bar. The room picker
+## stays in the dock for costs and sizes; both pick the same zone type.
+func _build_zone_bar(catalog: RoomCatalog) -> void:
+	if not _tab_rows.has(&"rooms") or _zone_bar_buttons.size() > 0:
+		return
+	var cfg: Dictionary = _texts.get("zone_bar", {})
+	var names: Dictionary = cfg.get("short_names", {})
+	var stand_in: Dictionary = cfg.get("stand_in_icons", {})
+	var grid := GridContainer.new()
+	grid.name = "ZoneTypes"
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 4)
+	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(_tab_rows[&"rooms"] as HBoxContainer).add_child(grid)
+	# On narrow windows the bar has no room for them; the Zones list in the dock does the same job.
+	var fit := func() -> void: grid.visible = get_viewport().get_visible_rect().size.x >= ZONE_BAR_MIN_WIDTH
+	get_viewport().size_changed.connect(fit)
+	fit.call()
+	for id: StringName in catalog.type_ids():
+		var button := Button.new()
+		button.name = "ZoneType_%s" % id
+		button.text = String(names.get(String(id), catalog.display_name(id)))
+		button.tooltip_text = catalog.display_name(id)
+		button.focus_mode = Control.FOCUS_ALL
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
+		button.expand_icon = false
+		button.add_theme_constant_override("icon_max_width", 24)
+		var icon: Texture2D = _zone_icon(id, stand_in)
+		if icon != null:
+			button.icon = icon
+		button.custom_minimum_size = Vector2(0, 34)
+		if catalog.is_unlocked(id):
+			button.pressed.connect(_on_room_button.bind(id))
+		else:
+			button.disabled = true
+			button.tooltip_text += " (locked)"
+		grid.add_child(button)
+		style_button(button, false)
+		_zone_bar_buttons[id] = button
+
+
+## The zone's own icon (assets/ui/icons/rooms/<id>.png), else a furniture thumbnail stand-in.
+func _zone_icon(id: StringName, stand_in: Dictionary) -> Texture2D:
+	var own := "res://assets/ui/icons/rooms/%s.png" % id
+	if ResourceLoader.exists(own):
+		return load(own) as Texture2D
+	var thumb := "res://assets/ui/furniture_thumbs/%s.png" % String(stand_in.get(String(id), ""))
+	return load(thumb) as Texture2D if ResourceLoader.exists(thumb) else null
 
 
 func _on_status_timeout() -> void:
@@ -727,6 +785,10 @@ func _build_toolbar() -> Control:
 		_tool_buttons[id] = button
 		var target: HBoxContainer = _global_row if entry[4] == &"global" else (_tab_rows[entry[4]] as HBoxContainer)
 		target.add_child(button)
+	for row_node: Node in [_global_row] + _tab_rows.values():
+		(row_node as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER # the zone grid is taller than the tool buttons
+		for child: Node in row_node.get_children():
+			(child as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	show_tab(&"build")
 	return column
 

@@ -1,6 +1,18 @@
 {
   "_doc": "HUD strings. Zone panel: room_title_size, room_slots_*, room_stations, room_supplies_cap, room_space. Furniture palette: palette_*, piece_*. texts = player-facing strings (%s / %d are filled in by the HUD); the controls hint must fit left of the info panel. Resource bar: label_coin, label_supplies.",
   "texts": {
+    "zone_bar": {
+      "short_names": {
+        "guildmasters_table": "Table", "bone_bunks": "Bunks", "cellar_kitchen": "Kitchen",
+        "fences_hoard": "Hoard", "cartographers_crypt": "Crypt", "watchers_nook": "Nook",
+        "long_table": "Long table", "holding_cells": "Cells", "crown_and_rat": "Crown & Rat"
+      },
+      "stand_in_icons": {
+        "guildmasters_table": "trestle_table", "bone_bunks": "bunk", "cellar_kitchen": "hearth",
+        "fences_hoard": "chest_closed", "cartographers_crypt": "map_table", "watchers_nook": "lamp_rack",
+        "long_table": "bench", "crown_and_rat": "dice_table"
+      }
+    },
     "paused_banner": "PAUSED  (Space to resume)",
     "first_steps_title": "First steps",
     "help_title": "Controls",
