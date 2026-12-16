@@ -153,7 +153,7 @@ func test_walking_runner_plays_walk_clip_and_faces_travel_direction() -> void:
 	for _i: int in 40:
 		world.controller.tick(1)
 		view.refresh(0.05)
-	assert_float(wrapf(view.model_of(1).rotation.y, -PI, PI)).is_equal_approx(PI * 0.5, 0.1)
+	assert_float(wrapf(view.model_of(1).rotation.y, -PI, PI)).is_equal_approx(wrapf(PI * 0.5 + deg_to_rad(float(view.model_of(1).get_meta("facing_deg", 0.0))), -PI, PI), 0.1)
 
 
 func test_unknown_role_without_default_falls_back_to_capsule() -> void:
