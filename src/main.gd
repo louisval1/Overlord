@@ -67,6 +67,8 @@ var _ticks_per_second_for_posts: int = 10
 var _sight: SightService # who is seen (M45-S06)
 var _alerts: AlertService
 var _traps: TrapRegistry # M45-S04
+var _directive_tracker: DirectiveTracker
+var _intruders_gone: int = 0 # intruders that left, were netted or were caught (Directive D08)
 var _trap_jobs: TrapJobs
 var _trap_view: TrapView
 var _feed: EventFeed
@@ -758,6 +760,60 @@ func _wire_clarity(hud_values: Dictionary, room_catalog: RoomCatalog) -> void:
 	_clarity.covered_by = func() -> bool: return _staff_panel != null and _staff_panel.is_open()
 	_hud.add_overlay(_clarity)
 	_hud.dock_left(_clarity.header(), 0)
+	_wire_directives()
+
+
+## Opening Directives (design/theme-undercroft/opening-directives.md): shown under the First
+## steps list, each one waiting for the one before it.
+func _wire_directives() -> void:
+	var config: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/directives.json"))
+	if not config is Dictionary:
+		return
+	var floors_at_start: int = _map.count_kind(StringName(_construction.dug_kind))
+	_directive_tracker = DirectiveTracker.new(config, func(probe: String, arg: String) -> int:
+		return _directive_probe(probe, arg, floors_at_start))
+	_directive_tracker.update(0.0, false)
+	var panel := DirectivePanel.new()
+	panel.setup(_directive_tracker, String((config as Dictionary).get("title", "Directive")))
+	_hud.dock_left(panel, 1)
+
+
+func _directive_probe(probe: String, arg: String, floors_at_start: int) -> int:
+	match probe:
+		"dug_cells":
+			return _map.count_kind(StringName(_construction.dug_kind)) - floors_at_start
+		"rooms":
+			return _registry.complete_rooms_of_type(StringName(arg)).size()
+		"furniture":
+			var n: int = 0
+			for item: PlacedFurniture in _furniture_registry.all():
+				if item.built and String(item.piece_id) == arg:
+					n += 1
+			return n
+		"crew":
+			var n: int = 0
+			for m: StaffMember in _roster_service.roster.members():
+				if arg.is_empty() or String(m.role) == arg:
+					n += 1
+			return n
+		"doors":
+			var n: int = 0
+			for rec: BarrierRecord in _barriers.all():
+				if rec.kind == &"door" and rec.state != BarrierRecord.STATE_FOUNDATION:
+					n += 1
+			return n
+		"traps":
+			var n: int = 0
+			if _traps != null:
+				for cell: Vector2i in _traps.cells():
+					if _traps.is_built(cell):
+						n += 1
+			return n
+		"intruders_gone":
+			return _intruders_gone
+		"posts":
+			return _posts.ids().size() if _posts != null else 0
+	return 0
 
 
 ## The clarity overlay, for tests.
@@ -829,6 +885,8 @@ func _wire_intruders(resolver: BreachResolver, barrier_catalog: BarrierCatalog, 
 	var goals := IntruderGoals.new(_registry, _furniture_registry, economy_config.hoard_room, room_catalog.command_center_id())
 	goals.bind_barriers(_barriers, _intruder_config.hidden_range())
 	_intruders.bind_goals(goals)
+	_intruders.netted.connect(func(_id: int, _cell: Vector2i, _secs: float) -> void: _intruders_gone += 1)
+	_intruders.intruder_left.connect(func(_id: int, _reason: StringName) -> void: _intruders_gone += 1)
 	var entrance: Vector2i = _construction.entrance_cell
 	if entrance == GridMath.INVALID_CELL or not _nav.is_walkable(entrance):
 		entrance = IntruderController.farthest_walkable(_nav, _map.size(), _construction.spawn_cell)
