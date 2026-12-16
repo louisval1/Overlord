@@ -354,6 +354,7 @@ func _add_kind_layer(kind: StringName) -> void:
 	var holder := Node3D.new()
 	holder.name = "Layer_%s" % kind
 	var block_height: float = _catalog.height_of(kind)
+	var solid_art: bool = _uses_art(kind) and _catalog.is_solid(kind)
 	for g: int in meshes.size():
 		var group: Array = groups[g]
 		if group.is_empty():
@@ -365,7 +366,12 @@ func _add_kind_layer(kind: StringName) -> void:
 		for i: int in group.size():
 			# Art meshes sit on y = 0; the placeholder box is centred on its height.
 			var lift: float = 0.0 if _uses_art(kind) else block_height * 0.5
-			multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, GridMath.cell_to_world(group[i], lift)))
+			var turn := 0
+			if solid_art:
+				# Rock turns by quarter turns per cell (stable hash) so the pattern never reads as wallpaper.
+				var cc: Vector2i = group[i]
+				turn = posmod((cc.x * 2654435761) ^ (cc.y * 40503) ^ (cc.x * cc.y * 97), 4)
+			multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, turn * PI * 0.5), GridMath.cell_to_world(group[i], lift)))
 		var instance := MultiMeshInstance3D.new()
 		instance.name = "Variant_%d" % g
 		instance.multimesh = multimesh
@@ -467,6 +473,7 @@ func _draw_existing_rooms() -> void:
 
 
 const LABEL_SPLIT_PX := 28.0
+const LABEL_PIXEL_SIZE := 0.0012
 
 
 func _on_room_added(room: PlacedRoom) -> void:
@@ -482,7 +489,8 @@ func _on_room_added(room: PlacedRoom) -> void:
 	label.name = "Name"
 	label.text = _room_catalog.display_name(room.type_id)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.pixel_size = 0.008
+	label.fixed_size = true # same size on screen at any zoom
+	label.pixel_size = LABEL_PIXEL_SIZE
 	label.font_size = 48
 	label.outline_size = 12
 	label.outline_modulate = UiPalette.CHARCOAL
@@ -505,7 +513,8 @@ func _add_body(node: Node3D, room: PlacedRoom, centre: Vector3, floor_top: float
 		var build := Label3D.new()
 		build.name = "BuildLabel"
 		build.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		build.pixel_size = 0.008
+		build.fixed_size = true
+		build.pixel_size = LABEL_PIXEL_SIZE
 		build.font_size = 40
 		build.outline_size = 12
 		build.outline_modulate = UiPalette.CHARCOAL

@@ -99,6 +99,8 @@ func _update_marker() -> void:
 		_marker.mesh = disc
 		add_child(_marker)
 	_marker.position = Vector3(_ctrl.entrance.x + 0.5, _floor_top + 0.02, _ctrl.entrance.y + 0.5)
+	# Only marks the door while a raid is on: otherwise it is a stray yellow half-disc in the rock.
+	_marker.visible = not _units.is_empty()
 
 
 func _model_def(type_id: StringName) -> Dictionary:

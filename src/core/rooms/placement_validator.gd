@@ -49,13 +49,7 @@ static func validate(type_id: StringName, rect: Rect2i, map: MapData, tile_catal
 	if not occupied.is_empty():
 		result.bad_cells = occupied
 		return _fail(result, room_catalog, &"overlap")
-	var stood_on: Array[Vector2i] = []
-	for cell: Vector2i in worker_cells:
-		if area.has_point(cell) and (own == null or not own.rect.has_point(cell)):
-			stood_on.append(cell)
-	if not stood_on.is_empty():
-		result.bad_cells = stood_on
-		return _fail(result, room_catalog, &"blocked_by_worker")
+	# Crew standing in the rectangle never block a zone: zones are floor paint.
 	var min_size: Vector2i = room_catalog.min_size(type_id)
 	var fits: bool = (area.size.x >= min_size.x and area.size.y >= min_size.y) \
 		or (area.size.x >= min_size.y and area.size.y >= min_size.x)
