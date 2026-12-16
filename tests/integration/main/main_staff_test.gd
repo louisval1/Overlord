@@ -32,8 +32,10 @@ func test_hired_worker_digs_a_designated_drag() -> void:
 	var viewport: Viewport = main.get_viewport()
 	runner.simulate_key_pressed(KEY_X)
 	await runner.await_input_processed()
-	var start: Vector2 = viewport.get_visible_rect().size * 0.5
-	var finish: Vector2 = start + Vector2(220.0, 90.0)
+	var drag: Dictionary = MainDragHelper.rock_drag(main)
+	assert_bool(drag.is_empty()).is_false()
+	var start: Vector2 = drag["start"]
+	var finish: Vector2 = drag["finish"]
 	var rect: Rect2i = CellRect.from_cells(main._cell_under_mouse(start), main._cell_under_mouse(finish), main._map.size())
 	var diggable: int = DigRules.count_diggable(main._map, main._catalog, rect)
 	assert_int(diggable).is_greater(0)

@@ -33,8 +33,10 @@ func test_key_2_then_drag_digs_rock_into_floor() -> void:
 	runner.simulate_key_pressed(KEY_X)
 	await runner.await_input_processed()
 	assert_int(main._tools.current_tool()).is_equal(ToolController.Tool.DIG)
-	var start: Vector2 = viewport.get_visible_rect().size * 0.5
-	var finish: Vector2 = start + Vector2(220.0, 90.0)
+	var drag: Dictionary = MainDragHelper.rock_drag(main)
+	assert_bool(drag.is_empty()).is_false()
+	var start: Vector2 = drag["start"]
+	var finish: Vector2 = drag["finish"]
 	var a: Vector2i = main._cell_under_mouse(start)
 	var b: Vector2i = main._cell_under_mouse(finish)
 	var rect: Rect2i = CellRect.from_cells(a, b, main._map.size())
@@ -66,13 +68,16 @@ func test_escape_during_drag_cancels_without_digging() -> void:
 	var viewport: Viewport = main.get_viewport()
 	runner.simulate_key_pressed(KEY_X)
 	await runner.await_input_processed()
-	var start := viewport.get_visible_rect().size * 0.5
+	var drag: Dictionary = MainDragHelper.rock_drag(main)
+	assert_bool(drag.is_empty()).is_false()
+	var start: Vector2 = drag["start"]
+	var far: Vector2 = drag["finish"]
 	var floors_before: int = main._map.count_kind(&"floor")
 	_push_button(viewport, start, true)
-	_push_motion(viewport, start + Vector2(120.0, 60.0))
+	_push_motion(viewport, far)
 	runner.simulate_key_pressed(KEY_ESCAPE)
 	await runner.await_input_processed()
-	_push_button(viewport, start + Vector2(120.0, 60.0), false)
+	_push_button(viewport, far, false)
 	await runner.simulate_frames(2)
 	assert_bool(main._tools.is_dragging()).is_false()
 	assert_int(main._map.count_kind(&"floor")).is_equal(floors_before)
