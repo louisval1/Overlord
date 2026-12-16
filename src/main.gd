@@ -5,6 +5,7 @@ extends Node3D
 const TILES_PATH := "res://assets/data/tiles.json"
 const MAP_PATH := "res://assets/data/maps/start_map.txt"
 const CAMERA_PATH := "res://assets/data/camera.json"
+const CREW_PICK_PX := 32.0 # screen pixels: a press this close to a crew member picks them under any tool
 const HUD_PATH := "res://assets/data/hud.json"
 ## How close (metres) a click must be to a cell edge to pick a door or barrier on it.
 const EDGE_PICK_METRES := 0.25
@@ -80,6 +81,7 @@ var _engagement: Engagement # crew fights (M45-S08)
 var _capture_flow: CaptureFlow # bind and carry (M45-S08b)
 var _prisoners: PrisonerService # ransom and release (M45-S11)
 var _holding_ticks: int = 0
+var _crew_drag := false # a left press under a build tool that started on crew (or Shift): box/click-select crew
 var _press_screen := Vector2.ZERO # where the primary button went down (box select)
 
 
@@ -295,6 +297,10 @@ func _input(event: InputEvent) -> void:
 		return
 	var button: InputEventMouseButton = event
 	if event.is_action_released(&"select"):
+		if _crew_drag:
+			_crew_drag = false
+			_crew_release(button.position)
+			return
 		_command_box_release(button.position)
 		if _is_barrier_tool():
 			_tools.release_edge(_edge_under_mouse(button.position)["edge"])
@@ -336,6 +342,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_press_screen = (event as InputEventMouseButton).position
 		if _command_mode != null and _command_mode.is_armed():
 			_command_mode.click(_cell_under_mouse(_press_screen), Input.is_key_pressed(KEY_SHIFT))
+			return
+		if _crew_press_wanted(_press_screen):
+			_crew_drag = true # selects crew without leaving the active build tool
 			return
 		if not _handle_edge_press((event as InputEventMouseButton).position):
 			_tools.press(_cell_under_mouse((event as InputEventMouseButton).position))
@@ -458,6 +467,50 @@ func _command_right_click(screen_position: Vector2) -> bool:
 	return true
 
 
+## Screen position of a crew member's body (for picking).
+func _member_screen_point(member_id: int) -> Vector2:
+	var at: Vector2 = _staff.position_of(member_id)
+	return _camera_rig.camera.unproject_position(Vector3(at.x + 0.5, _floor_top + 0.4, at.y + 0.5))
+
+
+## Under a build tool, a left press on a crew member (or with Shift held) selects
+## crew instead of using the tool, so the Select tool is never needed first.
+func _crew_press_wanted(screen_position: Vector2) -> bool:
+	if _tools.current_tool() == ToolController.Tool.SELECT or _roster_service == null:
+		return false
+	if Input.is_key_pressed(KEY_SHIFT):
+		return true
+	return _crew_near(screen_position) >= 0
+
+
+## Id of the crew member drawn within CREW_PICK_PX of the point, or -1.
+func _crew_near(screen_position: Vector2) -> int:
+	var best := -1
+	var best_d := CREW_PICK_PX
+	for member: StaffMember in _roster_service.roster.members():
+		var d: float = _member_screen_point(member.id).distance_to(screen_position)
+		if d < best_d:
+			best_d = d
+			best = member.id
+	return best
+
+
+## Release of a crew press made under a build tool: click selects one, drag boxes.
+func _crew_release(screen_position: Vector2) -> void:
+	if _hud.selection_card() != null:
+		_hud.selection_card().show_box(Vector2.ZERO, Vector2.ZERO, false)
+	if _press_screen.distance_to(screen_position) < 8.0:
+		var id: int = _crew_near(screen_position)
+		if id >= 0:
+			_command.selection.select_one(id)
+		return
+	var rect: Rect2 = Rect2(_press_screen, Vector2.ZERO).expand(screen_position)
+	var points: Dictionary = {}
+	for member: StaffMember in _roster_service.roster.members():
+		points[member.id] = _member_screen_point(member.id)
+	_command.selection.box_select(rect, points)
+
+
 ## Left button released after a drag with the Select tool: box-select crew.
 func _command_box_release(screen_position: Vector2) -> void:
 	if _hud.selection_card() != null:
@@ -494,7 +547,7 @@ func _update_command_cursor(screen_position: Vector2) -> void:
 	if card == null:
 		return
 	var select_tool: bool = _tools.current_tool() == ToolController.Tool.SELECT
-	card.show_box(_press_screen, screen_position, select_tool and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _press_screen.distance_to(screen_position) >= 8.0)
+	card.show_box(_press_screen, screen_position, (select_tool or _crew_drag) and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _press_screen.distance_to(screen_position) >= 8.0)
 	if _command.selection.is_empty() or not select_tool:
 		card.set_hover("", screen_position)
 		return
@@ -1287,6 +1340,10 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			var mp: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if mp.size() == 3:
 				_staff.give_order(int(mp[0]), Order.move(Vector2i(int(mp[1]), int(mp[2]))))
+		elif arg.begins_with("--evidence-order-group="): # smart group Move of the selection: x,y
+			var gp: PackedStringArray = arg.get_slice("=", 1).split(",")
+			if gp.size() == 2:
+				_command.order_selected(Order.move(Vector2i(int(gp[0]), int(gp[1]))))
 		elif arg.begins_with("--evidence-coin="):
 			var target: int = int(arg.get_slice("=", 1))
 			if target < _wallet.funds:

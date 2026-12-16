@@ -169,9 +169,14 @@ func _build_help(texts: Dictionary, states: Dictionary, legend: Dictionary) -> v
 	_help_button.focus_mode = Control.FOCUS_NONE
 	_help_button.custom_minimum_size = Vector2(32, 32)
 	_help_button.pressed.connect(toggle_help)
-	_help_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_header.add_child(_help_button)
-	_header.move_child(_help_button, 0)
+	# Bottom-left corner: clear of the top bar and the side docks.
+	_help_button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_help_button.offset_left = 12.0
+	_help_button.offset_top = -44.0
+	_help_button.offset_right = 44.0
+	_help_button.offset_bottom = -12.0
+	_help_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(_help_button)
 	_help = PanelContainer.new()
 	_help.name = "HelpPanel"
 	_help.set_anchors_preset(Control.PRESET_CENTER)

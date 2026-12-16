@@ -153,6 +153,7 @@ func _update_need_bubble(member: StaffMember, unit: Node3D, camera: Camera3D) ->
 	if sprite == null:
 		sprite = Sprite3D.new()
 		sprite.name = "NeedBubble"
+		sprite.no_depth_test = true # never clipped by rock walls
 		sprite.hframes = 8
 		sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		sprite.shaded = false

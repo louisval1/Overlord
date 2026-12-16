@@ -18,7 +18,7 @@ var _wallet: Wallet
 var _refund_rate: float
 var _unfinished_refund_rate: float
 ## Optional provider of the cells workers stand on: func() -> Array[Vector2i].
-## Placement over any of them is refused (blocked_by_worker). Invalid = none.
+## Retained for callers; zone placement is no longer blocked by crew standing there.
 var worker_cells_source: Callable = Callable()
 ## Optional hook func(room_id: int) called just before a room is removed, to
 ## remove its furniture with refunds (FurnitureService.remove_room_furniture).

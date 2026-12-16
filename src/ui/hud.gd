@@ -46,6 +46,7 @@ var _palette_panel: FurniturePalettePanel
 var _prisoner_screen: PrisonerScreen
 var _selection_card: SelectionCard
 var _selection_model: SelectionCardModel
+const TOP_BAR_CLEAR := 68.0 # docks start below the framed top bar
 const HOLDING_ZONE := &"holding_cells"
 var _sel_zone: StringName = &"" # zone type of the selected room ("" = none)
 var _sel_room_id: int = -1
@@ -83,8 +84,8 @@ func setup(values: Dictionary) -> void:
 	_root = root
 	add_child(root)
 	root.add_child(_build_top_bar())
-	_left_dock = _make_dock("LeftDock", Control.PRESET_TOP_LEFT, 12.0, 56.0)
-	_right_dock = _make_dock("RightDock", Control.PRESET_TOP_RIGHT, -12.0, 52.0)
+	_left_dock = _make_dock("LeftDock", Control.PRESET_TOP_LEFT, 12.0, TOP_BAR_CLEAR)
+	_right_dock = _make_dock("RightDock", Control.PRESET_TOP_RIGHT, -12.0, TOP_BAR_CLEAR)
 	_right_dock.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	root.add_child(_left_dock)
 	root.add_child(_right_dock)

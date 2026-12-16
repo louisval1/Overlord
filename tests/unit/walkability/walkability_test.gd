@@ -28,16 +28,12 @@ func test_room_cell_not_walkable_when_type_says_so() -> void:
 	assert_bool(rule.is_walkable(Vector2i(5, 5))).is_true()
 
 
-func test_placement_refused_when_worker_in_rectangle() -> void:
+func test_placement_allowed_when_worker_in_rectangle() -> void:
 	var map := RoomsFixtures.map_of(RoomsFixtures.OPEN_MAP)
 	var workers: Array[Vector2i] = [Vector2i(4, 1)]
 	var result := PlacementValidator.validate(&"fences_hoard", Rect2i(3, 0, 2, 2), map, RoomsFixtures.tiles(),
 		RoomsFixtures.rooms(), RoomsFixtures.registry_with_cc(), Wallet.new(100000, 100000), workers)
-	assert_bool(result.ok).is_false()
-	assert_str(String(result.reason)).is_equal("blocked_by_worker")
-	assert_str(result.text).is_not_empty()
-	assert_str(result.text).is_not_equal("blocked_by_worker")
-	assert_array(result.bad_cells).is_equal([Vector2i(4, 1)])
+	assert_bool(result.ok).is_true()
 
 
 func test_placement_allowed_when_worker_outside_rectangle() -> void:
@@ -55,8 +51,8 @@ func test_service_uses_worker_cells_source() -> void:
 		RoomsFixtures.registry_with_cc(), wallet, 0.5)
 	service.worker_cells_source = func() -> Array[Vector2i]: return [Vector2i(3, 0)]
 	var result := service.try_place(&"fences_hoard", Rect2i(3, 0, 2, 2))
-	assert_str(String(result.reason)).is_equal("blocked_by_worker")
-	assert_int(wallet.funds).is_equal(100000)
+	assert_bool(result.ok).is_true()
+	assert_int(wallet.funds).is_less(100000)
 
 
 func test_supplies_stub_credit_and_spend() -> void:
