@@ -30,7 +30,7 @@ def bridge(a,c,mat):
         b.face([a[i-1],a[i],c[i],c[i-1]],mat)
 
 
-for zone,accent in accents.items():
+def floor_tile(zone, accent):
     b.OUT = zones / zone
     b.OUT.mkdir(parents=True,exist_ok=True)
     # Continuous border, identical midpoints on all sides. All relief is inset.
@@ -53,4 +53,9 @@ for zone,accent in accents.items():
         chip = orient([(-.354,-.31),(-.25,-.28),(-.222,-.243),(-.332,-.285)],.1)
         bridge(top,chip,stones[i])
         b.face(chip,accent if accent and i in (0,2) else stones[i])
-    b.export("floor_tile",(0,0,0))
+    return b.export("floor_tile",(0,0,0))
+
+
+if __name__ == "__main__":
+    for zone, accent in accents.items():
+        floor_tile(zone, accent)
