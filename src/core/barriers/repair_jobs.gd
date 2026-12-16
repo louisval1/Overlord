@@ -43,6 +43,22 @@ func bind_clock(clock: SimClock) -> void:
 			retry_pending())
 
 
+## Player order (panel Repair button): posts the repair job now for a broken
+## barrier. True if a repair job is open afterwards; false when it cannot be paid
+## yet (it then waits in `pending` and retries) or the barrier needs no repair.
+func request(barrier_id: int) -> bool:
+	_pending.erase(barrier_id)
+	_post(barrier_id)
+	return has_job_for(barrier_id)
+
+
+## "none", "queued" (a Runner will do it) or "waiting" (for money).
+func status_of(barrier_id: int) -> StringName:
+	if has_job_for(barrier_id):
+		return &"queued"
+	return &"waiting" if _pending.has(barrier_id) else &"none"
+
+
 ## Barrier ids waiting for money.
 func pending() -> Array[int]:
 	return _pending.duplicate()

@@ -10,6 +10,7 @@ var _control: DoorControl
 var _catalog: BarrierCatalog
 var _texts: Dictionary
 var _id: int = -1
+var _repairs: RepairJobs
 
 
 func _init(registry: BarrierRegistry, control: DoorControl, catalog: BarrierCatalog, texts: Dictionary = {}) -> void:
@@ -17,6 +18,49 @@ func _init(registry: BarrierRegistry, control: DoorControl, catalog: BarrierCata
 	_control = control
 	_catalog = catalog
 	_texts = texts
+
+
+## Binds the repair jobs so the panel can order and show repairs.
+func bind_repairs(repairs: RepairJobs) -> void:
+	_repairs = repairs
+
+
+## True while the selection is a broken or rubble barrier (door or wall).
+func needs_repair() -> bool:
+	var rec: BarrierRecord = _record()
+	return rec != null and (rec.state == BarrierRecord.STATE_BROKEN or rec.state == BarrierRecord.STATE_RUBBLE)
+
+
+## Repair line: button text with cost, e.g. "Repair (3 Coin, 2 Supplies)".
+func repair_text() -> String:
+	var rec: BarrierRecord = _record()
+	if rec == null or _repairs == null:
+		return ""
+	var cost: Dictionary = _repairs.cost_of(rec)
+	return String(_texts.get("door_repair", "Repair (%d Coin, %d Supplies)")) % [cost["coin"], cost["supplies"]]
+
+
+## "A Runner will repair it", "Waiting for Coin" or "".
+func repair_status_text() -> String:
+	if _repairs == null or _id < 0:
+		return ""
+	match _repairs.status_of(_id):
+		&"queued":
+			return String(_texts.get("door_repair_queued", "A Runner will repair it"))
+		&"waiting":
+			return String(_texts.get("door_repair_waiting", "Waiting for Coin to repair"))
+	return ""
+
+
+## Orders the repair now. False if nothing to repair or it must wait for money.
+func request_repair() -> bool:
+	return _repairs != null and needs_repair() and _repairs.request(_id)
+
+
+## True for a door (wall panels hide the door controls).
+func is_door() -> bool:
+	var rec: BarrierRecord = _record()
+	return rec != null and rec.is_door()
 
 
 ## Selects a door by id (-1 clears).
@@ -29,10 +73,9 @@ func door_id() -> int:
 	return _id
 
 
-## True while the selection is a live door.
+## True while the selection is a live door or wall.
 func is_valid() -> bool:
-	var rec: BarrierRecord = _record()
-	return rec != null and rec.is_door()
+	return _record() != null
 
 
 ## Title, e.g. "Secure door".
@@ -40,6 +83,8 @@ func title() -> String:
 	var rec: BarrierRecord = _record()
 	if rec == null:
 		return ""
+	if not rec.is_door():
+		return String(_texts.get("wall_tier_%s" % rec.tier, "%s wall" % String(rec.tier).capitalize()))
 	return String(_texts.get("door_tier_%s" % rec.tier, "%s door" % String(rec.tier).capitalize()))
 
 
