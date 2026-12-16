@@ -89,5 +89,10 @@ func art_of(id: StringName) -> Array:
 	return _def(id).get("art", [])
 
 
+## 0..1 darkness laid over a kind's art (tiles.json "shade"; 0 = none), so undug rock reads darker.
+func shade_of(id: StringName) -> float:
+	return clampf(float(_def(id).get("shade", 0.0)), 0.0, 0.8)
+
+
 func _def(id: StringName) -> Dictionary:
 	return _defs.get(id, {})
