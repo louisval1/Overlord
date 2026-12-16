@@ -20,8 +20,9 @@ func _init(config: CommandConfig, crew_source: Callable, is_lit: Callable = Call
 
 
 ## Reveals an intruder because a trap fired on it.
-func reveal_trap(intruder_id: int) -> void:
-	_revealed[intruder_id] = _config.sight_trap_reveal_seconds
+## `seconds` < 0 uses sight.trap_reveal_seconds.
+func reveal_trap(intruder_id: int, seconds: float = -1.0) -> void:
+	_revealed[intruder_id] = seconds if seconds >= 0.0 else _config.sight_trap_reveal_seconds
 
 
 ## Ages trap reveals by `delta` seconds.

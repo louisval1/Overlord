@@ -28,6 +28,10 @@ signal breach_started(id: int, barrier_id: int, method: StringName)
 signal breach_finished(id: int, barrier_id: int, method: StringName)
 signal tailgated(id: int, barrier_id: int)
 signal gave_up(id: int)
+## A spy's bribe worked: the bribed crew member lost Loyalty; the door is unsealed (silently).
+signal bribed(id: int, barrier_id: int, crew_id: int)
+## A spy's bribe failed (all tries): the cell it stands at and how long it stays seen. Main raises amber.
+signal bribe_failed(id: int, cell: Vector2i, reveal_seconds: float)
 signal loot_taken(id: int, cell: Vector2i)
 signal intruder_left(id: int, reason: StringName)
 ## An intruder arrived on `cell` (M45-S04 traps listen here). Never fired for crew.
@@ -92,6 +96,7 @@ var _goals: IntruderGoals
 var _schedule: IntruderSchedule
 var _clock: SimClock
 var _dt: float
+var _stepping: Intruder # the intruder whose breach step is running (bribe signals)
 var _tick_count: int = 0
 ## Bumped whenever a barrier edge changes; an intruder replans once it holds an older version.
 var _world_version: int = 0
@@ -111,6 +116,10 @@ func _init(nav: NavGrid, registry: BarrierRegistry, resolver: BreachResolver, ca
 	_dt = 1.0 / float(maxi(ticks_per_second, 1))
 	_runner = BreachRunner.new(resolver, registry, rng)
 	_hidden = HiddenSearch.new(config, rng)
+	_runner.bribed.connect(_on_bribed)
+	_runner.bribe_failed.connect(func(_b: int, cell: Vector2i) -> void:
+		if _stepping != null:
+			bribe_failed.emit(_stepping.id, cell, _resolver.bribe_reveal_seconds()))
 	_runner.noise.connect(func(cell: Vector2i, radius: int) -> void: breach_noise.emit(cell, radius))
 	set_omniscient(config.omniscient)
 	registry.edge_changed.connect(func(_a: Vector2i, _b: Vector2i) -> void: _world_version += 1)
@@ -122,6 +131,13 @@ func set_omniscient(on: bool) -> void:
 	var route := IntruderRoute.new(_nav, _registry, _resolver)
 	knowledge = KnowledgeSource.new(route) if on else IntruderKnowledge.new(route, _nav, _registry, _resolver, _config)
 	knowledge.avoid_cost = avoid_cost
+
+
+## Gives spies their bribe: the door control that unseals (source `bribe`) and a Callable returning
+## the crew (objects with `cell`, `id`, `loyalty`).
+func bind_bribe(doors: DoorControl, crew_source: Callable) -> void:
+	_runner.bind_doors(doors)
+	_resolver.crew_source = crew_source
 
 
 func bind_goals(goals: IntruderGoals) -> void:
@@ -384,7 +400,11 @@ func _step(it: Intruder, dt: float) -> void:
 				_search(it, dt)
 				return
 			it.goal_left -= dt
-			if it.goal_left <= 0.0:
+			if it.goal_left <= 0.0 and _goal_id(it) == &"table":
+				it.reason = &"spied" # the spy only looks: no loot
+				_set_mode(it, LEAVING)
+				_plan_exit(it)
+			elif it.goal_left <= 0.0:
 				it.has_loot = true
 				it.reason = &"loot"
 				loot_taken.emit(it.id, it.cell)
@@ -628,7 +648,7 @@ func _may_cross(it: Intruder, a: Vector2i, b: Vector2i) -> bool:
 		if lead != null and lead.id != it.id and maxi(absi(lead.cell.x - a.x), absi(lead.cell.y - a.y)) <= grp.follow_cells + 1:
 			return false # a follower waits while the leader works the barrier
 		units = grp.units_near(it, roster)
-	var attempt: Dictionary = _runner.begin(it.type_id, rec, units)
+	var attempt: Dictionary = _runner.begin(it.type_id, rec, units, a)
 	if attempt.is_empty():
 		_replan(it)
 		return false
@@ -655,8 +675,15 @@ func _breach(it: Intruder, dt: float) -> void:
 		_set_mode(it, it.resume)
 		return
 	var attempt: Dictionary = it.breach
+	_stepping = it
 	var result: StringName = _runner.step(attempt, dt)
+	_stepping = null
 	if result == BreachRunner.WORKING:
+		return
+	if result == BreachRunner.FAILED and attempt["method"] == BreachResolver.METHOD_BRIBE and int(attempt["tries_left"]) <= 0:
+		it.breach = {}
+		_set_mode(it, it.resume)
+		_give_up(it) # a failed bribe: seen, and the spy leaves
 		return
 	it.breach = {}
 	_set_mode(it, it.resume)
@@ -673,3 +700,10 @@ func _breach(it: Intruder, dt: float) -> void:
 		breach_finished.emit(it.id, id, attempt["method"])
 	else:
 		_replan(it)
+
+
+func _on_bribed(barrier_id: int, crew: Object) -> void:
+	var crew_id: int = int(crew.get("id"))
+	crew.set("loyalty", clampi(int(crew.get("loyalty")) - _resolver.bribe_loyalty_cost(), 0, 100))
+	if _stepping != null:
+		bribed.emit(_stepping.id, barrier_id, crew_id)

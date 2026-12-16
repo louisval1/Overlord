@@ -667,6 +667,7 @@ func _wire_intruders(resolver: BreachResolver, barrier_catalog: BarrierCatalog, 
 		entrance = IntruderController.farthest_walkable(_nav, _map.size(), _construction.spawn_cell)
 	_intruders.entrance = entrance
 	_intruders.bind_clock(_clock)
+	_intruders.bind_bribe(_door_control, func() -> Array: return _roster_service.roster.members())
 	# M45-S08: stances, engagement, Attack and Capture orders.
 	var engagement := Engagement.new(combat, CommandConfig.load_file(), CombatResolver.new(combat, CombatRng.new(combat.rng_seed)),
 		_intruders.roster, func() -> Array[StaffMember]: return _roster_service.roster.members(),
@@ -724,6 +725,9 @@ func _wire_sight_and_alerts(sim_config: SimConfig) -> void:
 	_sight = SightService.new(cfg, crew, Callable(LightQuery.new(_registry, _service.room_catalog()), "is_lit"))
 	_feed = EventFeed.new(cfg.feed_max_kept)
 	_alerts = AlertService.new(cfg, _feed, func() -> int: return _clock.total_ticks(), sim_config.ticks_per_second)
+	_intruders.bribe_failed.connect(func(id: int, cell: Vector2i, seconds: float) -> void:
+		_alerts.on_bribe_failed(cell)
+		_sight.reveal_trap(id, seconds))
 	var tps: float = float(maxi(sim_config.ticks_per_second, 1))
 	_clock.tick.connect(func(count: int) -> void:
 		_sight.advance(float(count) / tps)

@@ -415,6 +415,7 @@
  },
  "breach": {
   "_doc": "design/walls-and-doors.md 4.1 to 4.3. attempt_seconds T_a; pick chance = clamp(100 - lock*m + (skill - pick_skill_base) * pick_skill_weight, pick_min, pick_max); ram_base_seconds and ram_noise_bonus; ram_min_hp (a ram is only brought to barriers with at least this much effective HP, so secure doors stay a bash per table 4.3); intruder_speed in cells per second (tailgate and route time). Per type: pick_skill, bash_power, ram_power (HP/s per attacker), ram_min_units, max_attackers, units (party size used for route planning), bribe (priced by S05e), give_up_breach_seconds, noise_weight.",
+  "bribe": { "_doc": "design/walls-and-doors.md 4.3 (S05e). A spy may bribe a crew member to unbar a SEALED door: needs crew within max_cells on the far side, try_seconds per try, tries tries, chance in percent by door tier (other tiers not bribable). Success unseals silently and costs that crew member loyalty_cost Loyalty; failure raises an amber alert and the spy is seen for reveal_seconds.", "try_seconds": 4.0, "tries": 2, "max_cells": 6, "loyalty_cost": 2, "reveal_seconds": 30.0, "chance": { "normal": 30, "secure": 20, "double": 20 } },
   "attempt_seconds": 3.0,
   "pick_min": 5.0,
   "pick_max": 95.0,

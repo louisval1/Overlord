@@ -44,6 +44,11 @@ func door_swing_delay() -> float:
 ## Changes the mode of a door (and its double-door partner). False if it is
 ## not a door, Broken, the mode is not allowed for the tier, or sealing a
 ## double door with a broken leaf ("Repair first").
+## The tier's default mode (what unsealing returns a door to).
+func default_mode_of(rec: BarrierRecord) -> StringName:
+	return _catalog.default_mode(rec.tier)
+
+
 func set_mode(id: int, mode: StringName, source: StringName = &"player") -> bool:
 	var rec: BarrierRecord = _registry.get_record(id)
 	if rec == null or not rec.is_door() or not _catalog.allowed_modes(rec.tier).has(mode):
