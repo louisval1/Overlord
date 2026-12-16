@@ -129,7 +129,7 @@ func test_capsules_stay_over_their_tile_at_all_four_rotations() -> void:
 	for _i: int in 4:
 		main._camera_rig.rotate_step(1)
 		await runner.simulate_frames(40)
-		var base: Vector3 = view.capsule_of(1).global_position - Vector3(0.0, StaffView.HEIGHT * 0.5, 0.0)
+		var base: Vector3 = view.capsule_of(1).global_position # unit root stands at its feet
 		var screen: Vector2 = main._camera_rig.camera.unproject_position(base)
 		assert_that(main._cell_under_mouse(screen)).is_equal(staff.cell_of(1))
 

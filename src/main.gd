@@ -139,7 +139,7 @@ func _ready() -> void:
 	_staff_view.name = "StaffView"
 	add_child(_staff_view)
 	_staff_view.bind(_roster_service.roster, _staff, _catalog.height_of(_construction.dug_kind),
-		staff_config.loyalty_warn_below, String(hud_values.get("loyalty_icon", "!")), hud_values.get("status_icons", {}))
+		staff_config.loyalty_warn_below, String(hud_values.get("loyalty_icon", "!")), hud_values.get("status_icons", {}), UnitPose.load_file())
 	_service.worker_cells_source = Callable(_staff, "worker_cells")
 	_service.room_placed.connect(_on_room_changed_placed)
 	_service.room_removed.connect(_on_room_changed_removed)
