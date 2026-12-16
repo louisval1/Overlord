@@ -1,6 +1,7 @@
 # AR-080: Guardian rooms: Kennel, Ossuary Niche, Flooded Trench
 
-- **Status:** requested
+- **Status:** approved
+- **Delivery:** Kennel 2 x 2 (AR-065 idle mastiff shown for scale), Ossuary Niche 1 x 3, Flooded Trench 2 x 3 (three 2 x 1 channel segments). Delivered 17 furniture GLBs with 128 px thumbnails, three AR-025 floor tiles, three room icons and three model previews. Maximum 1,528 triangles. Both water materials export as BLEND. Run Blender 5.3 with `-b --factory-startup -P tools/asset-pipeline/blender/guardian_rooms.py -- first`, then repeat with `-- second`.
 - **Priority:** P3 (M6)
 - **Intended use:** Guardians live in rooms and fittings (dungeon-builder-pass guardians section): cellar mastiffs need a Kennel room, the Restless need an ossuary niche, canal eels need a flooded trench. Each needs a zone kit and pieces like the other rooms (AR-019 to AR-035 style).
 - **Dimensions:** Kennel 2 x 2, Ossuary Niche 1 x 3, Flooded Trench 1 x 3 or 2 x 3 (say which in the note); pieces under 2k triangles
