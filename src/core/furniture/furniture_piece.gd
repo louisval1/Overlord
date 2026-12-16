@@ -21,6 +21,8 @@ var build_seconds: float = 6.0
 var missing_text: String = ""
 ## Looks only.
 var decor: bool = false
+## Blocks walking once built (tables, chests). Beds, benches and chairs are usable and stay walkable.
+var solid: bool = false
 ## The raw data entry, for per-piece keys read by a feature (recreation_per_minute,
 ## slot_kinds, max_per_zone, training_for ...) so data is not hardcoded here.
 var data: Dictionary = {}
@@ -50,5 +52,6 @@ static func from_dict(zone: StringName, d: Dictionary) -> FurniturePiece:
 	piece.build_seconds = maxf(float(d.get("build_seconds", 6.0)), 0.0)
 	piece.missing_text = String(d.get("missing_text", ""))
 	piece.decor = bool(d.get("decor", false))
+	piece.solid = bool(d.get("solid", false))
 	piece.data = d.duplicate(true)
 	return piece
