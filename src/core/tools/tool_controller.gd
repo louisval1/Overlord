@@ -50,7 +50,7 @@ signal furniture_placed(placed: PlacedFurniture)
 ## A furniture placement was refused, with the player-facing text.
 signal placement_refused(text: String)
 
-enum Tool { SELECT, DIG, PLACE_ROOM, REMOVE, FURNITURE, WALL, DOOR, RESIZE, TRAP }
+enum Tool { SELECT, DIG, PLACE_ROOM, REMOVE, FURNITURE, WALL, DOOR, RESIZE, TRAP, FLOOR }
 
 ## RESIZE tool: a zone was picked (-1 = none).
 signal zone_picked(room_id: int)
@@ -89,6 +89,13 @@ signal trap_placed(kind: StringName, cell: Vector2i)
 ## A trap was removed with this refund.
 signal trap_removed_refund(cell: Vector2i, coin: int, supplies: int)
 
+## FLOOR tool: floors were painted (status text with the price).
+signal floor_painted(text: String)
+## FLOOR tool: the floor to paint changed.
+signal floor_chosen(floor_id: StringName)
+
+var _floor_painter: FloorPainter
+var _floor_id: StringName = &""
 var _traps: TrapRegistry
 var _trap_texts: Dictionary = {}
 var _trap_index: int = 0
@@ -272,6 +279,12 @@ func press(cell: Vector2i) -> void:
 			_press_resize(cell)
 		Tool.TRAP:
 			_place_trap(cell)
+		Tool.FLOOR:
+			if _map.in_bounds(cell) and _floor_painter != null:
+				_dragging = true
+				_drag_anchor = cell
+				_drag_cell = cell
+				_emit_drag()
 
 
 ## Pointer moved while the primary button is held: resizes the dig rectangle.
@@ -295,7 +308,12 @@ func release(cell: Vector2i) -> void:
 		return
 	var rect: Rect2i = _drag_rect()
 	var placing: bool = _tool == Tool.PLACE_ROOM
+	var painting: bool = _tool == Tool.FLOOR
+	var anchor: Vector2i = _drag_anchor
 	_end_drag()
+	if painting:
+		_paint_floor(rect, anchor)
+		return
 	if placing:
 		if _service != null and rect.size == Vector2i.ONE and _service.room_at(rect.position) != null:
 			_select(rect.position) # a click on an existing zone selects it (its furniture menu opens)
@@ -555,6 +573,15 @@ func _emit_drag() -> void:
 	if _tool == Tool.PLACE_ROOM:
 		place_preview.emit(rect, _service.validate(_room_type, rect))
 		return
+	if _tool == Tool.FLOOR:
+		var q: Dictionary = _floor_quote(rect)
+		var shown := PlacementResult.new()
+		shown.ok = bool(q["ok"])
+		shown.text = String(q["text"])
+		shown.cost = int(q["coin"])
+		shown.supplies_cost = int(q["supplies"])
+		place_preview.emit(rect, shown)
+		return
 	drag_changed.emit(rect, DigRules.count_diggable(_map, _catalog, rect))
 
 
@@ -803,3 +830,57 @@ func _select(cell: Vector2i) -> void:
 		selection_cleared.emit()
 	else:
 		cell_selected.emit(CellInfo.from_map(cell, _map, _catalog))
+
+
+## Wires the FLOOR tool.
+func bind_floors(painter: FloorPainter) -> void:
+	_floor_painter = painter
+	var ids: Array[StringName] = painter.catalog().ids()
+	if _floor_id == &"" and not ids.is_empty():
+		_floor_id = ids[0]
+
+
+## Chooses the floor the FLOOR tool paints and switches to the tool.
+func select_floor(floor_id: StringName) -> void:
+	if _floor_painter == null or not _floor_painter.catalog().has_floor(floor_id):
+		return
+	_floor_id = floor_id
+	floor_chosen.emit(floor_id)
+	set_tool(Tool.FLOOR)
+
+
+func floor_id() -> StringName:
+	return _floor_id
+
+
+## The zone under the rectangle's anchor and the part of the rectangle inside it.
+func _floor_target(rect: Rect2i, anchor: Vector2i) -> Dictionary:
+	var room: PlacedRoom = _service.room_at(anchor) if _service != null else null
+	var cells: Array[Vector2i] = []
+	if room != null:
+		for y: int in range(rect.position.y, rect.end.y):
+			for x: int in range(rect.position.x, rect.end.x):
+				var c := Vector2i(x, y)
+				if room.rect.has_point(c):
+					cells.append(c)
+	return {"room": room, "cells": cells}
+
+
+func _floor_quote(rect: Rect2i) -> Dictionary:
+	var t: Dictionary = _floor_target(rect, _drag_anchor)
+	if t["room"] == null:
+		return {"ok": false, "text": "Start on a finished zone.", "coin": 0, "supplies": 0}
+	return _floor_painter.quote(t["room"], t["cells"], _floor_id)
+
+
+func _paint_floor(rect: Rect2i, anchor: Vector2i) -> void:
+	var t: Dictionary = _floor_target(rect, anchor)
+	if t["room"] == null:
+		action_failed.emit("Start on a finished zone.")
+		return
+	var r: Dictionary = _floor_painter.paint(t["room"], t["cells"], _floor_id)
+	if bool(r["ok"]):
+		floor_painted.emit("%s on %d tiles: %d Coin, %d Supplies." % [_floor_painter.catalog().display_name(_floor_id),
+			(r["changed"] as Array).size(), int(r["coin"]), int(r["supplies"])])
+	else:
+		action_failed.emit(String(r["text"]))

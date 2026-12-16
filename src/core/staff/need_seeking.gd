@@ -37,6 +37,8 @@ var _retry_food: Dictionary = {} # member id -> tick
 var _retry_rest: Dictionary = {}
 var _retry_fun: Dictionary = {}
 var _tps: int = 10
+## Floors (set by the game): Barge plank in Bunks speeds sleep by 10 percent.
+var floor_painter: FloorPainter
 var _reserved: Dictionary = {} # room id -> {slot cell -> member id} (GT-01, design/gate-tuning.md E)
 
 
@@ -217,6 +219,8 @@ func _eat(member: StaffMember, s: _Session) -> bool:
 
 func _sleep(member: StaffMember, s: _Session) -> bool:
 	var rate: float = _staff.sleep_in_place_mult if s.room_id == -1 else _mult(s.room_id)
+	if s.room_id != -1 and floor_painter != null:
+		rate *= floor_painter.rest_multiplier(_registry.get_room(s.room_id), s.slot_cell) # plank under the bunks
 	member.asleep = true # Rest does not decay while asleep
 	_needs.sleep_tick(member, 1, rate)
 	if member.asleep:

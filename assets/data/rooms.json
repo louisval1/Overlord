@@ -23,7 +23,11 @@
         ]
       },
       "size_rule": "Place the map table: hiring and wages work.",
-      "purpose": "Your command post. Runners are hired and paid from here. It cannot be removed."
+      "purpose": "Your command post. Runners are hired and paid from here. It cannot be removed.",
+      "default_floor": "barge_plank",
+      "blocked_floors": [
+        "packed_earth"
+      ]
     },
     "bone_bunks": {
       "tiles_per_slot": 2,
@@ -50,7 +54,9 @@
       "size_rule": "Place bunks: +2 beds each.",
       "purpose": "Tired Runners sleep here to refill Rest. Each bunk you place gives two beds.",
       "slot_label": "Beds",
-      "slot_piece_word": "bunks"
+      "slot_piece_word": "bunks",
+      "default_floor": "packed_earth",
+      "blocked_floors": []
     },
     "cellar_kitchen": {
       "tiles_per_slot": 2,
@@ -76,7 +82,9 @@
       },
       "size_rule": "Place a hearth, then trestle tables and benches: +2 seats each.",
       "purpose": "Hungry Runners eat here, using Supplies. Each trestle table or bench gives 2 seats.",
-      "slot_label": "Seats"
+      "slot_label": "Seats",
+      "default_floor": "herringbone_brick",
+      "blocked_floors": []
     },
     "fences_hoard": {
       "color": "#5C6068",
@@ -106,7 +114,11 @@
         "resource": "supplies",
         "shift_seconds": 30,
         "yield_per_shift": 1
-      }
+      },
+      "default_floor": "chequer_tile",
+      "blocked_floors": [
+        "wet_slate"
+      ]
     },
     "cartographers_crypt": {
       "color": "#8FE3DA",
@@ -129,7 +141,9 @@
         "resource": "research",
         "shift_seconds": 30,
         "yield_per_shift": 5
-      }
+      },
+      "default_floor": "herringbone_brick",
+      "blocked_floors": []
     },
     "watchers_nook": {
       "color": "#1E8C82",
@@ -166,7 +180,10 @@
       "slot_key": "holding_slots",
       "color": "#6E5A7A",
       "display_name": "Holding Cells",
-      "min_size": [2, 2],
+      "min_size": [
+        2,
+        2
+      ],
       "cost_per_tile": 5,
       "supplies_per_tile": 0,
       "unique": false,
@@ -175,11 +192,19 @@
       "removable": true,
       "art": {
         "floor": "res://assets/models/rooms/holding_cells/floor_tile.glb",
-        "footprint": [1, 1]
+        "footprint": [
+          1,
+          1
+        ]
       },
       "size_rule": "Build a cell door, then cots and shackle posts: +1 cell each.",
       "purpose": "Captured intruders are held here. Each cot or shackle post gives one cell, once the cell door is built. A captive with no cell is tied where it fell and may slip free.",
-      "slot_label": "Cells"
+      "slot_label": "Cells",
+      "default_floor": "wet_slate",
+      "blocked_floors": [
+        "herringbone_brick",
+        "chequer_tile"
+      ]
     },
     "crown_and_rat": {
       "tiles_per_slot": 1,

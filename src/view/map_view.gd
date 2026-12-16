@@ -86,6 +86,45 @@ func bind_rooms(registry: RoomRegistry, room_catalog: RoomCatalog) -> void:
 	_draw_existing_rooms()
 
 
+## Draws painted floors over finished zones and follows the painter. Call after bind_rooms().
+func bind_floors(painter: FloorPainter) -> void:
+	_floor_painter = painter
+	painter.floors_changed.connect(_redraw_floors)
+
+
+var _floor_painter: FloorPainter
+
+
+## Rebuilds the painted-floor tiles of one zone (flat tinted tiles, one per painted cell).
+func _redraw_floors(room: PlacedRoom) -> void:
+	var node: Node3D = _room_nodes.get(room.id)
+	if node == null:
+		return
+	if node.has_node("PaintedFloor"):
+		var old: Node = node.get_node("PaintedFloor")
+		node.remove_child(old)
+		old.queue_free()
+	if _floor_painter == null or room.floors.is_empty() or not room.is_complete():
+		return
+	var holder := Node3D.new()
+	holder.name = "PaintedFloor"
+	var top: float = _floor_top() + ROOM_SLAB_HEIGHT + MARKER_LIFT
+	for cell: Vector2i in room.floors:
+		if not room.rect.has_point(cell):
+			continue
+		var tile := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.98, 0.02, 0.98)
+		var material := StandardMaterial3D.new()
+		material.albedo_color = _floor_painter.catalog().tint(room.floors[cell])
+		material.roughness = 1.0
+		mesh.material = material
+		tile.mesh = mesh
+		tile.position = Vector3(cell.x + 0.5, top, cell.y + 0.5)
+		holder.add_child(tile)
+	node.add_child(holder)
+
+
 ## Draws every placed piece from its glb and follows the registry; the
 ## placement ghost is driven by show_furniture_preview(). Call after
 ## bind_rooms().
@@ -507,6 +546,7 @@ func _on_room_added(room: PlacedRoom) -> void:
 	add_child(node)
 	_room_nodes[room.id] = node
 	node.set_meta("tint_color", _room_catalog.color_of(room.type_id))
+	_redraw_floors(room)
 
 
 ## Foundation (incomplete) or finished body: art, or slab fallback.

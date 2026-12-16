@@ -21,6 +21,14 @@ func _init(context: Dictionary) -> void:
 	_ctx = context
 
 
+## Painted floors of a room as "x,y" -> floor id (JSON-safe).
+static func _floors_out(room: PlacedRoom) -> Dictionary:
+	var out: Dictionary = {}
+	for cell: Vector2i in room.floors:
+		out["%d,%d" % [cell.x, cell.y]] = String(room.floors[cell])
+	return out
+
+
 ## The save as a Dictionary.
 func capture() -> Dictionary:
 	var map: MapData = _ctx["map"]
@@ -28,7 +36,8 @@ func capture() -> Dictionary:
 	for room: PlacedRoom in (_ctx["rooms"] as RoomRegistry).rooms():
 		rooms.append({"id": room.id, "type": String(room.type_id),
 			"x": room.rect.position.x, "y": room.rect.position.y, "w": room.rect.size.x, "h": room.rect.size.y,
-			"price": room.price_paid, "supplies": room.supplies_paid, "built": room.built_tiles})
+			"price": room.price_paid, "supplies": room.supplies_paid, "built": room.built_tiles,
+			"floors": _floors_out(room)})
 	var furniture: Array = []
 	for item: PlacedFurniture in (_ctx["furniture"] as FurnitureRegistry).all():
 		furniture.append({"id": item.id, "piece": String(item.piece_id), "room": item.room_id,
@@ -75,6 +84,13 @@ func apply(data: Dictionary) -> Dictionary:
 		rooms.restore_room(int(r["id"]), StringName(r["type"]),
 			Rect2i(int(r["x"]), int(r["y"]), int(r["w"]), int(r["h"])), int(r["price"]), int(r["supplies"]), int(r["built"]))
 		_drop_built_tile_jobs(rooms.get_room(int(r["id"])))
+		var saved_floors: Dictionary = r.get("floors", {})
+		for key: String in saved_floors:
+			var xy: PackedStringArray = key.split(",")
+			if xy.size() == 2:
+				rooms.get_room(int(r["id"])).floors[Vector2i(int(xy[0]), int(xy[1]))] = StringName(String(saved_floors[key]))
+		if _ctx.has("floor_painter") and not saved_floors.is_empty():
+			(_ctx["floor_painter"] as FloorPainter).floors_changed.emit(rooms.get_room(int(r["id"])))
 	var furniture: FurnitureRegistry = _ctx["furniture"]
 	var catalog: FurnitureCatalog = _ctx["furniture_catalog"]
 	for f: Dictionary in data.get("furniture", []):

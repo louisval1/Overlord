@@ -142,9 +142,11 @@ Furniture is walkable in this version (no path rework). State art such as an occ
 
 Clicking a zone shows its purpose, its state (`Building 4/9`, `Working`, or the missing piece in red), a line per item with what it adds ("Bunks: 5 pieces, 10 beds, 7 in use"), space used, and rates computed from data. The top bar tooltips for Coin and Supplies list what comes in and what goes out.
 
-### 5.4 Floors and hallways (Designed)
+### 5.4 Floors and hallways (Floors V1 built, hallways Designed)
 
-Seven floor types (dug flagstone, packed earth, barge plank, herringbone brick, wet slate, chequer tile, bone-chip cobble) can be painted per cell with a floor brush (key F). A zone's default floor is free; others cost Coin and Supplies per tile and a Runner repaints them. Effects are small: barge plank in Bunks speeds rest by 10 percent. Floors also set **step noise** (0 to 3): an intruder walking a noisy floor is *heard* by awake crew nearby, so a quiet earth corridor is cheap but gives no warning and a bone-cobble corridor is an alarm floor. Hallway decor (lights, benches, banners) adds light and a little Loyalty. See `design/floors-and-hallways.md`.
+**Built (Floors V1):** the **Floor tool** (Dig tab, key O) with a floor picker; drag a rectangle starting on a finished zone. Only the tiles that change are charged (Coin and Supplies, Supplies rounded up per paint), the zone's default floor is free, no refund when a floor is replaced, and some zones refuse some floors (`blocked_floors` in `rooms.json`). Barge plank in Bunks gives 1.10x rest. Floors are saved per tile. Painting is instant for now: the Runner `repaint_floor` job, the ghost, art tiles and step noise are **Later**; the view uses flat tinted tiles until the floor art arrives.
+
+Seven floor types (dug flagstone, packed earth, barge plank, herringbone brick, wet slate, chequer tile, bone-chip cobble) can be painted per cell with a floor brush (key O). A zone's default floor is free; others cost Coin and Supplies per tile and a Runner repaints them. Effects are small: barge plank in Bunks speeds rest by 10 percent. Floors also set **step noise** (0 to 3): an intruder walking a noisy floor is *heard* by awake crew nearby, so a quiet earth corridor is cheap but gives no warning and a bone-cobble corridor is an alarm floor. Hallway decor (lights, benches, banners) adds light and a little Loyalty. See `design/floors-and-hallways.md`.
 
 ---
 
