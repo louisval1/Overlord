@@ -262,40 +262,41 @@ def build():
         bpy.data.actions.remove(action)
 
 
-previews = {}
-scene.render.fps = 24
-for unit in ('watchman','sergeant'):
-    officer = unit=='sergeant'
-    for pose in ('idle','walk_a','walk_b','strike','search','downed','bound','carried'):
-        walking = pose.startswith('walk')
-        bound,search = pose=='bound',pose=='search'
-        build()
+if __name__ == '__main__':
+    previews = {}
+    scene.render.fps = 24
+    for unit in ('watchman','sergeant'):
+        officer = unit=='sergeant'
+        for pose in ('idle','walk_a','walk_b','strike','search','downed','bound','carried'):
+            walking = pose.startswith('walk')
+            bound,search = pose=='bound',pose=='search'
+            build()
 
-for i,angle in enumerate((-38,28,142)):
-    for mesh in previews['sergeant' if i==1 else 'watchman']:
-        view = bpy.data.objects.new('Patrol',mesh)
-        scene.collection.objects.link(view)
-        view.location = ((i-1)*1.22,.4 if i==1 else -.12,0)
-        view.rotation_euler.z = radians(angle)
-bpy.ops.mesh.primitive_plane_add(size=200)
-bpy.context.object.data.materials.append(materials['soot'])
-scene.world = bpy.data.worlds.new('Vault')
-scene.world.color = (.22,.25,.32)
-for pos,power,tint in [((-3,4,5),560,(.84,.91,1)),((3,3,4),310,(.76,.88,1)),
-                       ((0,-3,4),710,(.68,.82,1))]:
-    bpy.ops.object.light_add(type='AREA',location=pos)
-    lamp = bpy.context.object
-    lamp.data.energy,lamp.data.size,lamp.data.color = power,4,tint
-    lamp.rotation_euler = (Vector((0,0,.8))-lamp.location).to_track_quat('-Z','Y').to_euler()
-bpy.ops.object.camera_add(location=(0,6,5.18))
-scene.camera = bpy.context.object
-scene.camera.rotation_euler = Vector((0,-6,-4.2)).to_track_quat('-Z','Y').to_euler()
-scene.camera.data.type = 'ORTHO'
-scene.camera.data.ortho_scale = 4.48
-scene.render.engine = 'CYCLES'
-scene.cycles.samples = 10
-scene.cycles.use_denoising = True
-scene.render.resolution_x,scene.render.resolution_y = 1440,900
-scene.render.resolution_percentage = 100
-scene.render.filepath = str(OUT / 'model-preview.png')
-bpy.ops.render.render(write_still=True)
+    for i,angle in enumerate((-38,28,142)):
+        for mesh in previews['sergeant' if i==1 else 'watchman']:
+            view = bpy.data.objects.new('Patrol',mesh)
+            scene.collection.objects.link(view)
+            view.location = ((i-1)*1.22,.4 if i==1 else -.12,0)
+            view.rotation_euler.z = radians(angle)
+    bpy.ops.mesh.primitive_plane_add(size=200)
+    bpy.context.object.data.materials.append(materials['soot'])
+    scene.world = bpy.data.worlds.new('Vault')
+    scene.world.color = (.22,.25,.32)
+    for pos,power,tint in [((-3,4,5),560,(.84,.91,1)),((3,3,4),310,(.76,.88,1)),
+                           ((0,-3,4),710,(.68,.82,1))]:
+        bpy.ops.object.light_add(type='AREA',location=pos)
+        lamp = bpy.context.object
+        lamp.data.energy,lamp.data.size,lamp.data.color = power,4,tint
+        lamp.rotation_euler = (Vector((0,0,.8))-lamp.location).to_track_quat('-Z','Y').to_euler()
+    bpy.ops.object.camera_add(location=(0,6,5.18))
+    scene.camera = bpy.context.object
+    scene.camera.rotation_euler = Vector((0,-6,-4.2)).to_track_quat('-Z','Y').to_euler()
+    scene.camera.data.type = 'ORTHO'
+    scene.camera.data.ortho_scale = 4.48
+    scene.render.engine = 'CYCLES'
+    scene.cycles.samples = 10
+    scene.cycles.use_denoising = True
+    scene.render.resolution_x,scene.render.resolution_y = 1440,900
+    scene.render.resolution_percentage = 100
+    scene.render.filepath = str(OUT / 'model-preview.png')
+    bpy.ops.render.render(write_still=True)
