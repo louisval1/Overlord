@@ -1,6 +1,6 @@
 # AR-053: The Crown and Rat (recreation room): 9 furniture pieces with the Rat Pit, zone kit and 5 icons
 
-- **Status:** requested (list revised by the creative director pass, 2026-12-16: card nook, wall bench, tally slate and minstrel corner cut; Rat Pit, Dumb-Show Booth and Quiet Lamp Niche added; dart lane refined)
+- **Status:** delivered (list revised by the creative director pass, 2026-12-16: card nook, wall bench, tally slate and minstrel corner cut; Rat Pit, Dumb-Show Booth and Quiet Lamp Niche added; dart lane refined)
 - **Intended use:** Furniture for the Recreation zone, The Crown and Rat, where crew take a mental break and where Runners train as Lookouts at the Rat Pit (design/recreation.md sections 3, 4 and 4.2). Pieces are placed from the furniture palette and walked on, so each must read at far zoom and stay under 1.4 m (the 3D view cuts walls at 1.4 m).
 - **Dimensions (W x D x H, m):** see the table.
 - **Grid footprint:** as listed. Floor pieces use exact footprints with a centred pivot that rotates cleanly in 90 degree steps (AR-025). The overhead piece is 1 x 1 and takes no floor space.
@@ -29,3 +29,28 @@
   - `assets/ui/status_icons/unwinding.png` (Runner on a break), `bored.png` (Recreation low, no break yet), `tipsy.png` (swaying mug) and `bruised.png` (a closed fist with a small star, no blood); `atlas.png` regenerated with the four new icons appended on a second row (512 x 128) after the existing eight.
 - **References (original only):** old cellar taverns, guild halls, bare-knuckle prize rings in cellars, Punch-and-Judy style street booths, bone-dice and knucklebone sets, ossuary benches, chapel votive niches, ship's-barrel racks. No other games' assets.
 - **Notes:** Floors are the darkest layer; keep contrast with furniture. The Rat Pit's sawdust mat must stay darker than the furniture but lighter than the floor so the ring reads at far zoom. Pieces must read from all four camera rotations. Furniture thumbnails for these 9 pieces are drawn by the AR-052 pipeline (add them to that list when this request is approved). Wire-up into Godot is Claude's job. Single Codex job, models and icons only, no concept stage. Branch `codex/crown-and-rat`. Set Status to `delivered` with triangle counts. Total: 10 furniture glb (incl. `ale_barrel_low`), 4 zone-kit glb, 2 previews, 5 icons.
+
+## Delivery
+
+Built with Blender 5.3 on `codex/crown-and-rat`. Counts include all hideable meshes.
+
+| GLB | Triangles |
+|---|---:|
+| dice_table | 868 |
+| rat_pit | 2380 |
+| dart_lane | 1104 |
+| ale_barrel | 1056 |
+| ale_barrel_low | 1056 |
+| puppet_booth | 1488 |
+| candle_stools | 1256 |
+| mending_bench | 428 |
+| lamp_niche | 588 |
+| string_lanterns | 528 |
+| floor_tile | 332 |
+| wall_straight | 604 |
+| wall_corner_outer | 1220 |
+| wall_corner_inner | 1220 |
+
+Both previews and five transparent icons delivered. Recreation occupies needs column four. Status row two contains unwinding, bored, tipsy and bruised in that order. Existing atlas cells are unchanged.
+
+Mount string_lanterns at 0.90 m above the floor for a 1.40 m top. Toggle its two flame children independently with `flame` and `flame_2`. Kitchen stools are separate preview props. Godot wiring and in-game validation remain with Claude.
