@@ -41,7 +41,8 @@ don't need a request; requests are for art that replaces them.
 | AR-043 | Selection ring and in-world order markers (icons are AR-031) | M4.5 | approved (delivered) |
 | AR-044 | Prisoner portrait frames, silhouettes, outcome icons | M4.5 | approved (delivered) |
 | AR-048 | Wall and door tier variants and states (supersedes the AR-046/047 lists once Louis approves) | M4.5 | approved (delivered) |
-| AR-049 | Furniture thumbnails (128 px, one per piece; placeholders rendered) | M4.5 | requested |
+| AR-050 | Floor types (7 floors x 3 variants, foundation ghost) and hallway furniture (10 pieces; sconce is AR-045) | M4.5 | requested |
+| AR-051 | Furniture thumbnails (128 px, one per piece; placeholders rendered) | M4.5 | requested |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 
@@ -113,3 +114,4 @@ Known: brick in all room and wall pieces reads slightly more orange than `#8A3B2
 - Doors: `assets/models/doors/` (new `door_secure_*`, `door_vault_*`, `door_normal_broken`, `door_double_frame` plus `door_double_leaf_*` per 1 m leaf, `hidden_door_frame_found`, and `barrier_foundation_1m`, a white untinted foundation slab 1 m x 0.5 m for the game to tint by tier). Older AR-030 doors stay (`door_closed/open/sealed` = normal tier). Open and broken states swing out to about 0.9 to 1.3 m depth, so their bounds are not centred; pivot is the hinge-side wall plane. The AR-030 `model-preview.png` was replaced by the door-set preview.
 - Walls: `assets/models/walls/` `wall_{timber,brick,reinforced,vault}_{straight,post,rubble}` (1 m span, 2.6 m tall; thickness 0.10, 0.12, 0.20, 0.30 m; posts about 0.3 m square; rubble 0.4 to 0.5 m tall).
 - Icons: `assets/ui/icons/barriers/` 5 door tiers, 4 wall tiers, 8 badges plus `atlas_barriers.png`.
+| AR-050 | Extra rock block variants (2 soft, 1 dripping, 1 hard) | M2 to M4.5 | requested |
