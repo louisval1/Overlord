@@ -20,6 +20,9 @@ var _controls: Dictionary = {
 var _seal: Dictionary = {"seconds": 3.0, "unseal_seconds": 1.0, "bonus_hp": 10}
 var _states: Dictionary = {"damaged_fraction": 0.5, "rubble_speed_mult": 0.5}
 var _refunds: Dictionary = {"built": 0.5, "unbuilt": 1.0}
+## Wall and door height in the 3D view, metres (defences.json `view_wall_height`;
+## the real models are 2.6 m, shortened so the iso camera stays readable).
+var view_wall_height: float = 1.4
 
 
 ## Builds a catalog from JSON text. Never null.
@@ -43,6 +46,7 @@ static func from_json_text(text: String) -> BarrierCatalog:
 			for k: Variant in src:
 				target[String(k)] = src[k]
 	var defaults: Variant = data.get("control_defaults", {})
+	catalog.view_wall_height = float(data.get("view_wall_height", catalog.view_wall_height))
 	if defaults is Dictionary:
 		for tier: Variant in defaults:
 			if defaults[tier] is Dictionary:

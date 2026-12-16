@@ -6,6 +6,8 @@ const TILES_PATH := "res://assets/data/tiles.json"
 const MAP_PATH := "res://assets/data/maps/start_map.txt"
 const CAMERA_PATH := "res://assets/data/camera.json"
 const HUD_PATH := "res://assets/data/hud.json"
+## How close (metres) a click must be to a cell edge to pick a door or barrier on it.
+const EDGE_PICK_METRES := 0.25
 
 var _catalog: TileCatalog
 var _map: MapData
@@ -36,6 +38,12 @@ var _stations: StationService
 var _staff_panel: StaffPanel
 var _staff_view: StaffView
 var _overlay: DesignationOverlay
+var _placer: BarrierPlacer
+var _barrier_jobs: BarrierBuildJobs
+var _barrier_view: BarrierView
+var _door_model: DoorPanelModel
+var _door_panel: DoorPanel
+var _floor_top: float = 0.0
 var _selected_room_cell: Vector2i = GridMath.INVALID_CELL # room cell whose panel is shown
 var _selected_worker: int = -1 # worker whose info the panel shows, or -1
 
@@ -90,10 +98,13 @@ func _ready() -> void:
 	_jobs_config = JobsConfig.load_file()
 	_board = JobBoard.new()
 	_priorities = JobPriorities.new(_jobs_config)
+	_barrier_jobs = BarrierBuildJobs.new(_board, _barriers, barrier_catalog)
 	_build_jobs = BuildJobs.new(_board, _registry, _construction.build_seconds_per_tile)
 	_staff = StaffController.new(_roster_service.roster, _board, _priorities, _nav, _map, _catalog,
 		_jobs_config, _wallet, staff_config, sim_config, _construction.dug_kind)
 	_staff.bind_clock(_clock)
+	_staff.bind_barriers(_barriers, _door_control, _barrier_jobs)
+	_barriers.edge_changed.connect(func(_a: Vector2i, _b: Vector2i) -> void: _staff.notify_nav_changed())
 	var economy_config: EconomyConfig = EconomyConfig.load_file()
 	var needs := Needs.new(staff_config, sim_config.ticks_per_day)
 	_staff.bind_needs(needs, _registry, room_catalog, staff_config, economy_config, sim_config)
@@ -141,6 +152,21 @@ func _ready() -> void:
 	_staff_panel.bind(panel_values, _roster_service.roster, _roster_service.pool, staff_config,
 		_jobs_config, _priorities, _wallet)
 	_staff_panel.attach_button(_hud.add_toolbar_button("StaffButton", String((panel_values.get("texts", {}) as Dictionary).get("toolbar_button", "Staff"))))
+	_placer = BarrierPlacer.new(_map, _catalog, _barriers, barrier_catalog, _wallet, _nav, _construction.spawn_cell)
+	var barrier_texts: Dictionary = hud_values.get("texts", {})
+	_tools.bind_barriers(_placer, barrier_texts)
+	_floor_top = _catalog.height_of(_construction.dug_kind)
+	_barrier_view = BarrierView.new()
+	_barrier_view.name = "BarrierView"
+	add_child(_barrier_view)
+	_barrier_view.bind(_barriers, barrier_catalog, _floor_top, {
+		"locked": barrier_texts.get("badge_locked", "L"), "sealed": barrier_texts.get("badge_sealed", "X")})
+	_tools.barrier_preview.connect(_barrier_view.show_preview)
+	_tools.barrier_preview_cleared.connect(_barrier_view.hide_preview)
+	_door_model = DoorPanelModel.new(_barriers, _door_control, barrier_catalog, barrier_texts)
+	_door_panel = DoorPanel.new()
+	_hud.add_overlay(_door_panel)
+	_door_panel.bind(_door_model, _barriers, barrier_texts)
 	_tools.designated.connect(_on_designated)
 	_tools.clear_requested.connect(_on_clear_requested)
 	_tools.clear_drag_changed.connect(_map_view.show_clear_preview)
@@ -177,6 +203,8 @@ func _input(event: InputEvent) -> void:
 		return
 	var button: InputEventMouseButton = event
 	if event.is_action_released(&"select"):
+		if _is_barrier_tool():
+			_tools.release_edge(_edge_under_mouse(button.position)["edge"])
 		_tools.release(_cell_under_mouse(button.position))
 	elif button.button_index == MOUSE_BUTTON_RIGHT and not button.pressed:
 		_tools.release_secondary(_cell_under_mouse(button.position))
@@ -185,12 +213,19 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _map == null:
 		return
+	if event is InputEventKey and _handle_barrier_key(event as InputEventKey):
+		return
 	if event is InputEventMouseMotion:
+		if _is_barrier_tool():
+			var edge: Vector3i = _edge_under_mouse((event as InputEventMouseMotion).position)["edge"]
+			_tools.hover_edge(edge)
+			_tools.drag_edge(edge)
 		var cell: Vector2i = _cell_under_mouse((event as InputEventMouseMotion).position)
 		_tools.hover(cell)
 		_tools.drag_to(cell)
 	elif event.is_action_pressed(&"select") and event is InputEventMouseButton:
-		_tools.press(_cell_under_mouse((event as InputEventMouseButton).position))
+		if not _handle_edge_press((event as InputEventMouseButton).position):
+			_tools.press(_cell_under_mouse((event as InputEventMouseButton).position))
 	elif event.is_action_pressed(&"sim_pause"):
 		_clock.toggle_pause()
 	elif event.is_action_pressed(&"sim_speed_1"):
@@ -216,6 +251,71 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tools.set_tool(ToolController.Tool.FURNITURE)
 	elif event.is_action_pressed(&"rotate_piece"):
 		_tools.rotate_piece()
+	elif event.is_action_pressed(&"tool_wall"):
+		_tools.set_tool(ToolController.Tool.WALL)
+	elif event.is_action_pressed(&"tool_door"):
+		_tools.set_tool(ToolController.Tool.DOOR)
+	elif event.is_action_pressed(&"door_auto"):
+		if _door_model.is_valid():
+			_door_model.cycle_to_auto()
+			_door_panel.refresh()
+
+
+func _is_barrier_tool() -> bool:
+	return _tools.current_tool() == ToolController.Tool.WALL or _tools.current_tool() == ToolController.Tool.DOOR
+
+
+## With the wall or door tool, keys 1-5 pick the tier and [ ] cycle it (they
+## override the 1-4 tool keys while the tool is active).
+func _handle_barrier_key(key: InputEventKey) -> bool:
+	if not key.pressed or key.echo or not _is_barrier_tool():
+		return false
+	var code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+	var index: int = int(code) - int(KEY_1)
+	if index >= 0 and index < 5:
+		_tools.set_tier_index(index)
+	elif code == KEY_BRACKETLEFT:
+		_tools.cycle_tier(-1)
+	elif code == KEY_BRACKETRIGHT:
+		_tools.cycle_tier(1)
+	else:
+		return false
+	get_viewport().set_input_as_handled()
+	return true
+
+
+## Nearest cell edge under the mouse: {"edge": Vector3i, "dist": metres}.
+func _edge_under_mouse(screen_position: Vector2) -> Dictionary:
+	var camera: Camera3D = _camera_rig.camera
+	var hit: Variant = Plane(Vector3.UP, _floor_top).intersects_ray(camera.project_ray_origin(screen_position), camera.project_ray_normal(screen_position))
+	if hit == null:
+		return {"edge": EdgeMath.NONE, "dist": INF}
+	var point: Vector3 = hit
+	return EdgeMath.nearest(point.x, point.z)
+
+
+## Edge clicks: wall/door tools start a line; Remove takes a barrier on the
+## edge; Select opens the door panel. True when the click was used.
+func _handle_edge_press(screen_position: Vector2) -> bool:
+	var pick: Dictionary = _edge_under_mouse(screen_position)
+	var edge: Vector3i = pick["edge"]
+	if edge == EdgeMath.NONE:
+		return false
+	match _tools.current_tool():
+		ToolController.Tool.WALL, ToolController.Tool.DOOR:
+			_tools.press_edge(edge)
+			return true
+		ToolController.Tool.REMOVE:
+			if float(pick["dist"]) < EDGE_PICK_METRES and _barriers.at_edge(EdgeMath.cell_a(edge), EdgeMath.cell_b(edge)) != null:
+				_tools.remove_edge(edge)
+				return true
+		ToolController.Tool.SELECT:
+			var rec: BarrierRecord = _barriers.at_edge(EdgeMath.cell_a(edge), EdgeMath.cell_b(edge))
+			if float(pick["dist"]) < EDGE_PICK_METRES and rec != null and rec.is_door():
+				_tools.cancel() # clears any tile selection first
+				_door_panel.show_door(rec.id)
+				return true
+	return false
 
 
 ## Dig drag in designate mode: one job per diggable cell (M3 spec 4.3).
@@ -285,6 +385,27 @@ func debug_hud() -> Hud:
 	return _hud
 
 
+## TEMPORARY, tests only: barrier registry, door control, door panel, view and nav.
+func debug_barriers() -> BarrierRegistry:
+	return _barriers
+
+
+func debug_door_control() -> DoorControl:
+	return _door_control
+
+
+func debug_door_panel() -> DoorPanel:
+	return _door_panel
+
+
+func debug_barrier_view() -> BarrierView:
+	return _barrier_view
+
+
+func debug_nav() -> NavGrid:
+	return _nav
+
+
 func debug_tools() -> ToolController:
 	return _tools
 
@@ -294,6 +415,7 @@ func _on_drag_changed(rect: Rect2i, diggable_count: int) -> void:
 
 
 func _on_cell_selected(info: CellInfo) -> void:
+	_door_panel.hide_panel()
 	_selected_worker = _staff.worker_at(info.cell)
 	info.worker = _staff.worker_info(_selected_worker) if _selected_worker >= 0 else null
 	info.room = _registry.room_at(info.cell)
@@ -328,6 +450,7 @@ func _refresh_room_panel() -> void:
 
 
 func _on_selection_cleared() -> void:
+	_door_panel.hide_panel()
 	_selected_room_cell = GridMath.INVALID_CELL
 	_selected_worker = -1
 	_map_view.show_selection(GridMath.INVALID_CELL)
@@ -450,6 +573,8 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			var want: int = int(arg.get_slice("=", 1))
 			_wallet.spend_supplies(maxi(_wallet.supplies - want, 0))
 			_wallet.credit_supplies(maxi(want - _wallet.supplies, 0))
+		elif arg.begins_with("--evidence-wall=") or arg.begins_with("--evidence-door=") or arg.begins_with("--evidence-door-panel="):
+			_evidence_barrier(arg)
 		elif arg.begins_with("--evidence-zoom="):
 			_camera_rig.camera.size = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--evidence-needs="):
@@ -559,3 +684,38 @@ func _evidence_room(spec: String, apply: bool) -> void:
 	_tools.select_room_type(type_id)
 	_tools.press(start)
 	_tools.drag_to(end)
+
+
+## --evidence-wall=x1,y1,x2,y2,tier[,f] builds a straight wall line (built, or a
+## Foundation ghost with f): a column of east edges when x1 == x2, else a row of
+## south edges. --evidence-door=x,y,e|s,tier,mode builds a door on the east or
+## south edge of that cell. --evidence-door-panel=x,y,e|s opens the door panel.
+func _evidence_barrier(arg: String) -> void:
+	var p: PackedStringArray = arg.get_slice("=", 1).split(",")
+	if arg.begins_with("--evidence-wall="):
+		if p.size() < 5:
+			return
+		var orient: int = 0 if int(p[0]) == int(p[2]) else 1
+		var built: bool = not (p.size() > 5 and p[5] == "f")
+		for e: Vector3i in EdgeMath.line(Vector3i(int(p[0]), int(p[1]), orient), Vector3i(int(p[2]), int(p[3]), orient)):
+			_barriers.add(EdgeMath.cell_a(e), EdgeMath.cell_b(e), &"wall", StringName(p[4]), built)
+		return
+	if p.size() < 3:
+		return
+	var door_edge := Vector3i(int(p[0]), int(p[1]), 0 if p[2] == "e" else 1)
+	if arg.begins_with("--evidence-door-panel="):
+		var found: BarrierRecord = _barriers.at_edge(EdgeMath.cell_a(door_edge), EdgeMath.cell_b(door_edge))
+		if found != null:
+			_door_panel.show_door(found.id)
+		return
+	if p.size() < 5:
+		return
+	var tier := StringName(p[3])
+	var rec: BarrierRecord
+	if _placer.catalog().leaves(&"door", tier) == 2:
+		var second: Vector3i = EdgeMath.next_along(door_edge, 1)
+		rec = _barriers.add_double(EdgeMath.cell_a(door_edge), EdgeMath.cell_b(door_edge), EdgeMath.cell_a(second), EdgeMath.cell_b(second), tier, true)
+	else:
+		rec = _barriers.add(EdgeMath.cell_a(door_edge), EdgeMath.cell_b(door_edge), &"door", tier, true)
+	if rec != null:
+		_door_control.set_mode(rec.id, StringName(p[4]))

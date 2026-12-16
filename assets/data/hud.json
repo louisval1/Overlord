@@ -1,7 +1,7 @@
 {
   "_doc": "HUD strings. Zone panel: room_title_size, room_slots_*, room_stations, room_supplies_cap, room_space. Furniture palette: palette_*, piece_*. texts = player-facing strings (%s / %d are filled in by the HUD); the controls hint must fit left of the info panel. Resource bar: label_coin, label_supplies.",
   "texts": {
-    "controls_hint": "WASD/edge: pan  Wheel: zoom  Q/E: rotate  1-4: tools  F: furniture  R: rotate piece  Space: pause  F1-F3: speed  Dig tool: left-drag marks, right-drag clears  Esc: cancel",
+    "controls_hint": "WASD/edge: pan  Wheel: zoom  Q/E: rotate  1-4: tools  F: furniture  B: wall  N: door  (wall/door tool: 1-5 tier, [ ] cycle)  U: door to Auto  R: rotate piece  Space: pause  F1-F3: speed  Dig tool: left-drag marks, right-drag clears  Esc: cancel",
     "worker_skill": "Skill: %.2f",
     "worker_state": "State: %s",
     "worker_job": "Job: %s",
@@ -64,7 +64,40 @@
     "bd_add_supplies_cap": "+%d Supplies cap",
     "bd_add_hiring": "+%d hiring",
     "bd_add_lamps": "lit +%d%%",
-    "tip_supplies": "Supplies feed your Runners.\nIn: +%d per ore vein mined.\nOut: %d per meal eaten.\nCap: %d, plus what Hoard furniture holds."
+    "tip_supplies": "Supplies feed your Runners.\nIn: +%d per ore vein mined.\nOut: %d per meal eaten.\nCap: %d, plus what Hoard furniture holds.",
+    "barrier_refuse_out_of_map": "Out of the map",
+    "barrier_refuse_rock": "Already rock",
+    "barrier_refuse_occupied": "That edge is occupied",
+    "barrier_refuse_no_route": "No route for a builder",
+    "barrier_refuse_no_funds": "Not enough funds",
+    "barrier_refuse_unknown_tier": "Unknown tier",
+    "barrier_refuse_double_needs_two": "A double door needs two free parallel edges",
+    "barrier_refuse_no_barrier": "Nothing to remove there",
+    "door_tier_normal": "Normal door",
+    "door_tier_secure": "Secure door",
+    "door_tier_vault": "Vault door",
+    "door_tier_double": "Double door",
+    "door_tier_hidden": "Hidden door",
+    "door_hp": "HP %d / %d",
+    "door_state": "State: %s",
+    "door_state_closed": "Closed",
+    "door_state_open": "Open",
+    "door_state_broken": "Broken",
+    "door_state_foundation": "Being built",
+    "door_mode_auto": "Auto",
+    "door_mode_open": "Open",
+    "door_mode_locked": "Locked",
+    "door_mode_sealed": "Sealed",
+    "door_roles": "Who may pass",
+    "door_unbar": "Crew may unbar",
+    "door_remove": "Remove",
+    "door_role_runner": "Runner",
+    "door_role_tinker": "Tinker",
+    "door_role_lookout": "Lookout",
+    "door_role_cutpurse": "Cutpurse",
+    "door_role_fixer": "Fixer",
+    "badge_locked": "L",
+    "badge_sealed": "X"
   },
   "loyalty_icon": "!",
   "status_icons": {
@@ -75,14 +108,38 @@
     "loyalty_gap": 0.25,
     "zoom_ref": 22.0,
     "states": {
-      "sleeping": { "letter": "Z", "color": "#4A6FD8" },
-      "eating": { "letter": "E", "color": "#3FA66B" },
-      "hungry": { "letter": "!", "color": "#D7263D" },
-      "building": { "letter": "B", "color": "#F2A541" },
-      "mining": { "letter": "M", "color": "#8C6A4A" },
-      "tending": { "letter": "T", "color": "#B8892E" },
-      "walking": { "letter": ">", "color": "#8A93A6" },
-      "idle": { "letter": "?", "color": "#5A5F6B" }
+      "sleeping": {
+        "letter": "Z",
+        "color": "#4A6FD8"
+      },
+      "eating": {
+        "letter": "E",
+        "color": "#3FA66B"
+      },
+      "hungry": {
+        "letter": "!",
+        "color": "#D7263D"
+      },
+      "building": {
+        "letter": "B",
+        "color": "#F2A541"
+      },
+      "mining": {
+        "letter": "M",
+        "color": "#8C6A4A"
+      },
+      "tending": {
+        "letter": "T",
+        "color": "#B8892E"
+      },
+      "walking": {
+        "letter": ">",
+        "color": "#8A93A6"
+      },
+      "idle": {
+        "letter": "?",
+        "color": "#5A5F6B"
+      }
     }
   }
 }

@@ -43,6 +43,8 @@ const TOOLBAR: Array = [
 	[ToolController.Tool.PLACE_ROOM, "Place room", "3", true],
 	[ToolController.Tool.REMOVE, "Remove", "4", true],
 	[ToolController.Tool.FURNITURE, "Furniture", "F", true],
+	[ToolController.Tool.WALL, "Wall", "B", true],
+	[ToolController.Tool.DOOR, "Door", "N", true],
 ]
 
 

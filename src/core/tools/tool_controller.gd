@@ -50,7 +50,23 @@ signal furniture_placed(placed: PlacedFurniture)
 ## A furniture placement was refused, with the player-facing text.
 signal placement_refused(text: String)
 
-enum Tool { SELECT, DIG, PLACE_ROOM, REMOVE, FURNITURE }
+enum Tool { SELECT, DIG, PLACE_ROOM, REMOVE, FURNITURE, WALL, DOOR }
+
+## WALL / DOOR tools: the edges a drag or click would build (EdgeMath edges) and
+## whether every one is valid.
+signal barrier_preview(edges: Array[Vector3i], ok: bool)
+## The barrier preview should disappear.
+signal barrier_preview_cleared
+## The tier of the wall or door tool changed.
+signal barrier_tier_changed(kind: StringName, tier: StringName)
+## Barrier pieces were placed (count of pieces).
+signal barriers_placed(count: int)
+
+var _placer: BarrierPlacer
+var _barrier_texts: Dictionary = {}
+var _tier_index: Dictionary = {&"wall": 0, &"door": 0}
+var _edge_anchor: Vector3i = EdgeMath.NONE
+var _edge_last: Vector3i = EdgeMath.NONE
 
 ## Currently selected cell (INVALID_CELL = none).
 var selected_cell := GridMath.INVALID_CELL
@@ -97,8 +113,13 @@ func set_tool(tool: Tool) -> void:
 	_end_drag()
 	if _tool == Tool.FURNITURE:
 		furniture_preview_cleared.emit()
+	if _tool == Tool.WALL or _tool == Tool.DOOR:
+		_edge_anchor = EdgeMath.NONE
+		barrier_preview_cleared.emit()
 	_tool = tool
 	tool_changed.emit(tool)
+	if tool == Tool.WALL or tool == Tool.DOOR:
+		barrier_tier_changed.emit(barrier_kind(), tier())
 	if tool == Tool.PLACE_ROOM and _room_type == &"" and _service != null:
 		var ids: Array[StringName] = _service.room_catalog().unlocked_ids()
 		if not ids.is_empty():
@@ -262,6 +283,13 @@ func cancel() -> void:
 		furniture_preview_cleared.emit()
 		furniture_piece_selected.emit(_piece_id, _rotation)
 		return
+	if _edge_anchor != EdgeMath.NONE:
+		_edge_anchor = EdgeMath.NONE
+		barrier_preview_cleared.emit()
+		return
+	if _tool == Tool.WALL or _tool == Tool.DOOR:
+		set_tool(Tool.SELECT) # leaving the barrier tools with Esc / right-click
+		return
 	_select(GridMath.INVALID_CELL)
 
 
@@ -341,6 +369,165 @@ func _end_drag() -> void:
 	_drag_anchor = GridMath.INVALID_CELL
 	_drag_cell = GridMath.INVALID_CELL
 	drag_ended.emit()
+
+
+## Wires the wall and door tools (placer) and the refusal texts (hud.json `texts`).
+func bind_barriers(placer: BarrierPlacer, texts: Dictionary) -> void:
+	_placer = placer
+	_barrier_texts = texts
+
+
+## &"wall" or &"door" for the active barrier tool, else &"".
+func barrier_kind() -> StringName:
+	if _tool == Tool.WALL:
+		return &"wall"
+	return &"door" if _tool == Tool.DOOR else &""
+
+
+## Tier ids of the active barrier tool (empty for other tools).
+func barrier_tier_ids() -> Array[StringName]:
+	if _placer == null or barrier_kind() == &"":
+		return [] as Array[StringName]
+	return _placer.catalog().tiers(barrier_kind())
+
+
+## The tier the active barrier tool builds (&"" if none).
+func tier() -> StringName:
+	var ids: Array[StringName] = barrier_tier_ids()
+	if ids.is_empty():
+		return &""
+	return ids[clampi(int(_tier_index[barrier_kind()]), 0, ids.size() - 1)]
+
+
+## Picks a tier by 0-based index (keys 1-5). False if out of range or no barrier tool.
+func set_tier_index(index: int) -> bool:
+	var ids: Array[StringName] = barrier_tier_ids()
+	if index < 0 or index >= ids.size():
+		return false
+	_tier_index[barrier_kind()] = index
+	barrier_tier_changed.emit(barrier_kind(), tier())
+	_refresh_edge_preview()
+	return true
+
+
+## Next / previous tier (keys ] and [), wrapping.
+func cycle_tier(step: int) -> void:
+	var ids: Array[StringName] = barrier_tier_ids()
+	if ids.is_empty():
+		return
+	set_tier_index(posmod(int(_tier_index[barrier_kind()]) + step, ids.size()))
+
+
+## Primary press on an edge with the WALL or DOOR tool: starts a line.
+func press_edge(e: Vector3i) -> void:
+	if not _barrier_ready() or e == EdgeMath.NONE:
+		return
+	_edge_anchor = e
+	_edge_last = e
+	_refresh_edge_preview()
+
+
+## Pointer over an edge (no button): shows the single-edge preview.
+func hover_edge(e: Vector3i) -> void:
+	if not _barrier_ready():
+		return
+	_edge_last = e
+	_refresh_edge_preview()
+
+
+## Pointer moved to another edge with the button held.
+func drag_edge(e: Vector3i) -> void:
+	if _edge_anchor == EdgeMath.NONE or e == _edge_last:
+		return
+	_edge_last = e
+	_refresh_edge_preview()
+
+
+## Primary release: places everything the preview showed.
+func release_edge(e: Vector3i) -> void:
+	if _edge_anchor == EdgeMath.NONE:
+		return
+	if e != EdgeMath.NONE:
+		_edge_last = e
+	var edges: Array[Vector3i] = _edges_for(_edge_anchor, _edge_last)
+	_edge_anchor = EdgeMath.NONE
+	barrier_preview_cleared.emit()
+	var kind: StringName = barrier_kind()
+	var placed: int = 0
+	var failure: StringName = &""
+	if kind == &"door" and _placer.catalog().leaves(kind, tier()) == 2:
+		if edges.size() == 2:
+			var res: Dictionary = _placer.place_double(tier(), EdgeMath.cell_a(edges[0]), EdgeMath.cell_b(edges[0]),
+				EdgeMath.cell_a(edges[1]), EdgeMath.cell_b(edges[1]))
+			placed = 1 if bool(res["ok"]) else 0
+			failure = res["reason"]
+		else:
+			failure = &"double_needs_two"
+	else:
+		for edge: Vector3i in edges:
+			var one: Dictionary = _placer.place(kind, tier(), EdgeMath.cell_a(edge), EdgeMath.cell_b(edge))
+			if bool(one["ok"]):
+				placed += 1
+			elif failure == &"":
+				failure = one["reason"]
+	if placed > 0:
+		barriers_placed.emit(placed)
+	if failure != &"":
+		action_failed.emit(String(_barrier_texts.get("barrier_refuse_%s" % failure, failure)))
+
+
+## Press and release on one edge.
+func click_edge(e: Vector3i) -> void:
+	press_edge(e)
+	release_edge(e)
+
+
+## Removes the barrier on an edge (refund rules). False if there is none.
+func remove_edge(e: Vector3i) -> bool:
+	if _placer == null or e == EdgeMath.NONE:
+		return false
+	return bool(_placer.remove_at(EdgeMath.cell_a(e), EdgeMath.cell_b(e))["ok"])
+
+
+func _barrier_ready() -> bool:
+	return _placer != null and (_tool == Tool.WALL or _tool == Tool.DOOR)
+
+
+## Edges a line from `anchor` to `last` builds: a wall line, one door, or two
+## parallel edges for a double door (the dragged pair, else the first free pair).
+func _edges_for(anchor: Vector3i, last: Vector3i) -> Array[Vector3i]:
+	var out: Array[Vector3i] = []
+	if barrier_kind() == &"wall":
+		return EdgeMath.line(anchor, last)
+	if _placer.catalog().leaves(&"door", tier()) != 2:
+		out.append(anchor)
+		return out
+	var pairs: Array = []
+	if last != anchor and last.z == anchor.z and EdgeMath.line(anchor, last).size() == 2:
+		pairs.append([anchor, last] as Array[Vector3i])
+	pairs.append([anchor, EdgeMath.next_along(anchor, 1)] as Array[Vector3i])
+	pairs.append([EdgeMath.next_along(anchor, -1), anchor] as Array[Vector3i])
+	for pair: Array[Vector3i] in pairs:
+		if bool(_placer.validate_double(tier(), EdgeMath.cell_a(pair[0]), EdgeMath.cell_b(pair[0]),
+				EdgeMath.cell_a(pair[1]), EdgeMath.cell_b(pair[1]))["ok"]):
+			return pair
+	return pairs[0]
+
+
+func _refresh_edge_preview() -> void:
+	if not _barrier_ready() or _edge_last == EdgeMath.NONE:
+		return
+	var edges: Array[Vector3i] = _edges_for(_edge_anchor if _edge_anchor != EdgeMath.NONE else _edge_last, _edge_last)
+	var ok: bool = not edges.is_empty()
+	if barrier_kind() == &"wall":
+		for edge: Vector3i in edges:
+			ok = ok and bool(_placer.validate(&"wall", tier(), EdgeMath.cell_a(edge), EdgeMath.cell_b(edge))["ok"])
+	elif edges.size() == 2:
+		ok = bool(_placer.validate_double(tier(), EdgeMath.cell_a(edges[0]), EdgeMath.cell_b(edges[0]),
+			EdgeMath.cell_a(edges[1]), EdgeMath.cell_b(edges[1]))["ok"])
+	else:
+		ok = bool(_placer.validate(&"door", tier(), EdgeMath.cell_a(edges[0]), EdgeMath.cell_b(edges[0]))["ok"])
+	barrier_preview.emit(edges, ok)
 
 
 func _select(cell: Vector2i) -> void:

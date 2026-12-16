@@ -1,5 +1,5 @@
 {
- "_doc": "Walls and doors (design/walls-and-doors.md sections 2, 3, 6). doors.<tier> and walls.<tier>: costs in Coin/Supplies, build_seconds, hp (per leaf for double), lock_rating, crew_speed_mult (door must swing: Auto/Locked), default_mode / allowed_modes / default_roles (roles are staff.json role ids; a role off the list sees the door as a wall). controls: seconds; auto_lock_fraction is the share of lock_rating an Auto door applies. seal: seconds and bonus hp. states.rubble_speed_mult 0.5 means rubble costs 1/0.5 = 2.0 to cross. refunds: share of cost returned on removal or replace. Breach/search keys belong to M4.5 batch 2.",
+ "_doc": "Walls and doors (design/walls-and-doors.md sections 2, 3, 6). doors.<tier> and walls.<tier>: costs in Coin/Supplies, build_seconds, hp (per leaf for double), lock_rating, crew_speed_mult (door must swing: Auto/Locked), default_mode / allowed_modes / default_roles (roles are staff.json role ids; a role off the list sees the door as a wall). controls: seconds; auto_lock_fraction is the share of lock_rating an Auto door applies. seal: seconds and bonus hp. states.rubble_speed_mult 0.5 means rubble costs 1/0.5 = 2.0 to cross. refunds: share of cost returned on removal or replace. Breach/search keys belong to M4.5 batch 2. view_wall_height: wall and door height in the 3D view, metres (models are 2.6 m).",
  "doors": {
   "normal": {
    "cost_coin": 12,
@@ -412,5 +412,6 @@
  "refunds": {
   "built": 0.5,
   "unbuilt": 1.0
- }
+ },
+ "view_wall_height": 1.4
 }
