@@ -7,6 +7,7 @@ extends RefCounted
 var selection: SelectionModel
 var smart: SmartOrder
 var _staff: StaffController
+var _roster: StaffRoster
 ## True while the next map left-click sets the guard cell (Guard button or Y).
 var guard_armed: bool = false
 
@@ -15,6 +16,7 @@ signal guard_armed_changed(armed: bool)
 
 func _init(staff: StaffController, roster: StaffRoster, nav: NavGrid, config: CommandConfig) -> void:
 	_staff = staff
+	_roster = roster
 	selection = SelectionModel.new(config.selection_max, func(id: int) -> bool: return _is_crew(roster, id))
 	smart = SmartOrder.new(nav)
 
@@ -45,6 +47,53 @@ func cancel_selected_orders() -> int:
 			count += 1
 	return count
 
+
+## Selects every crew unit of the same role as `id` (double-click on a portrait).
+## Returns how many were selected.
+func select_same_role(id: int) -> int:
+	var role: StringName = &""
+	for member: StaffMember in _roster.members():
+		if member.id == id:
+			role = member.role
+	var ids: Array[int] = []
+	for member: StaffMember in _roster.members():
+		if member.role == role:
+			ids.append(member.id)
+	return selection.set_ids(ids)
+
+
+## Hold: every selected unit guards the cell it stands on (no post is placed).
+func hold_selected() -> int:
+	var count: int = 0
+	for id: int in selection.ids():
+		var at: Vector2i = _staff.visible_cell_of(id)
+		if at != GridMath.INVALID_CELL and _staff.give_order(id, Order.guard(at), false):
+			count += 1
+	return count
+
+
+## What a unit is doing, for the portrait: idle, working, moving, attacking, guarding,
+## returning (walking to its post or back to it), patrolling.
+func status_of(id: int) -> StringName:
+	var member: StaffMember = null
+	for m: StaffMember in _roster.members():
+		if m.id == id:
+			member = m
+	if member == null:
+		return &""
+	var runner: OrderRunner = _staff.orders()
+	var queue: OrderQueue = runner.queue_of(id) if runner != null else null
+	var front: Order = queue.front() if queue != null else null
+	if front == null:
+		return &"working" if member.state == StaffMember.WORKING else &"idle"
+	match front.type:
+		Order.Type.GUARD:
+			return &"guarding" if member.cell == front.cell else &"returning"
+		Order.Type.PATROL:
+			return &"patrolling"
+		Order.Type.ATTACK, Order.Type.CAPTURE, Order.Type.BIND, Order.Type.CARRY:
+			return &"attacking"
+	return &"moving"
 
 ## Guard button or hotkey Y: the next map left-click is the guard cell. False
 ## (and not armed) when nothing is selected.

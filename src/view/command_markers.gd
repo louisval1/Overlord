@@ -17,6 +17,10 @@ var _rings: Dictionary = {} # unit id -> MeshInstance3D
 var _markers: Dictionary = {} # Order -> {"node": MeshInstance3D, "fade": float, "mat": StandardMaterial3D}
 var _ring_mesh: TorusMesh
 var _disc_mesh: CylinderMesh
+var _post_registry: PostRegistry
+var _post_mode: CommandMode
+var _post_nodes: Node3D # rebuilt whenever a post or the route being drawn changes
+var _posts_dirty: bool = true
 
 
 func bind(command: CommandController, staff: StaffController, floor_top: float, config: CommandConfig) -> void:
@@ -35,6 +39,88 @@ func bind(command: CommandController, staff: StaffController, floor_top: float, 
 	_disc_mesh.height = 0.02
 
 
+## Draws guard flags and numbered patrol waypoints from the registry, plus the route the
+## player is drawing right now. Call once after bind().
+func bind_posts(posts: PostRegistry, mode: CommandMode) -> void:
+	_post_registry = posts
+	_post_mode = mode
+	_post_nodes = Node3D.new()
+	_post_nodes.name = "Posts"
+	add_child(_post_nodes)
+	posts.changed.connect(func() -> void: _posts_dirty = true)
+	mode.changed.connect(func() -> void: _posts_dirty = true)
+
+
+## Number of post parts showing: one per flag and one per waypoint (for tests).
+func post_marker_count() -> int:
+	_rebuild_posts()
+	return _post_nodes.get_child_count() if _post_nodes != null else 0
+
+
+func _rebuild_posts() -> void:
+	if _post_nodes == null or not _posts_dirty:
+		return
+	_posts_dirty = false
+	for child: Node in _post_nodes.get_children():
+		_post_nodes.remove_child(child)
+		child.queue_free()
+	for id: int in _post_registry.ids():
+		var manned: bool = not _post_registry.units_of(id).is_empty()
+		var color: Color = RING_COLOR if manned else MARKER_COLOR
+		var cells: Array[Vector2i] = _post_registry.cells_of(id)
+		if _post_registry.kind_of(id) == PostRegistry.GUARD:
+			_add_flag(cells[0], color)
+		else:
+			for i: int in cells.size():
+				_add_waypoint(cells[i], i + 1, color)
+	var drawing: Array[Vector2i] = _post_mode.waypoints()
+	for i: int in drawing.size():
+		_add_waypoint(drawing[i], i + 1, Color(1.0, 1.0, 1.0))
+
+
+func _add_flag(cell: Vector2i, color: Color) -> void:
+	var group := Node3D.new()
+	group.position = Vector3(cell.x + 0.5, _floor_top + LIFT, cell.y + 0.5)
+	var pole := MeshInstance3D.new()
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.03
+	pole_mesh.bottom_radius = 0.03
+	pole_mesh.height = 1.1
+	pole.mesh = pole_mesh
+	pole.position = Vector3(0, 0.55, 0)
+	pole.material_override = _material(Color(0.8, 0.8, 0.8), 1.0)
+	group.add_child(pole)
+	var flag := MeshInstance3D.new()
+	var flag_mesh := BoxMesh.new()
+	flag_mesh.size = Vector3(0.45, 0.28, 0.03)
+	flag.mesh = flag_mesh
+	flag.position = Vector3(0.24, 0.95, 0)
+	flag.material_override = _material(color, 1.0)
+	group.add_child(flag)
+	_post_nodes.add_child(group)
+
+
+func _add_waypoint(cell: Vector2i, number: int, color: Color) -> void:
+	var group := Node3D.new()
+	group.position = Vector3(cell.x + 0.5, _floor_top + LIFT, cell.y + 0.5)
+	var disc := MeshInstance3D.new()
+	disc.mesh = _disc_mesh
+	disc.scale = Vector3(1.6, 1.0, 1.6)
+	disc.material_override = _material(color, 0.9)
+	group.add_child(disc)
+	var label := Label3D.new()
+	label.text = str(number)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.pixel_size = 0.012
+	label.font_size = 48
+	label.outline_size = 12
+	label.modulate = color
+	label.position = Vector3(0, 0.5, 0)
+	group.add_child(label)
+	_post_nodes.add_child(group)
+
+
 ## Number of selection rings showing (for tests).
 func ring_count() -> int:
 	return _rings.size()
@@ -50,6 +136,7 @@ func _process(delta: float) -> void:
 		return
 	_update_rings()
 	_update_markers(delta)
+	_rebuild_posts()
 
 
 func _update_rings() -> void:

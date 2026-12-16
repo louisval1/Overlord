@@ -53,6 +53,11 @@ var _selected_room_cell: Vector2i = GridMath.INVALID_CELL # room cell whose pane
 var _selected_worker: int = -1 # worker whose info the panel shows, or -1
 var _command: CommandController # crew selection and orders (M45-S07, S09)
 var _command_markers: CommandMarkers
+var _posts: PostRegistry # guard flags and patrol routes
+var _post_assigner: PostAssigner
+var _command_mode: CommandMode # the armed command of the bottom command bar
+var _post_ticks: int = 0
+var _ticks_per_second_for_posts: int = 10
 var _holding: HoldingService # captive slots and escape rolls (M45-S10)
 var _engagement: Engagement # crew fights (M45-S08)
 var _capture_flow: CaptureFlow # bind and carry (M45-S08b)
@@ -174,7 +179,7 @@ func _ready() -> void:
 	var panel_values: Dictionary = DataFile.load_dict(StaffPanel.PATH)
 	_staff_panel.bind(panel_values, _roster_service.roster, _roster_service.pool, staff_config,
 		_jobs_config, _priorities, _wallet)
-	_staff_panel.attach_button(_hud.add_toolbar_button("StaffButton", String((panel_values.get("texts", {}) as Dictionary).get("toolbar_button", "Staff"))))
+	_staff_panel.attach_button(_hud.add_toolbar_button("StaffButton", String((panel_values.get("texts", {}) as Dictionary).get("toolbar_button", "Staff")), &"crew"))
 	_placer = BarrierPlacer.new(_map, _catalog, _barriers, barrier_catalog, _wallet, _nav, _construction.spawn_cell)
 	var barrier_texts: Dictionary = hud_values.get("texts", {})
 	_tools.bind_barriers(_placer, barrier_texts)
@@ -210,6 +215,12 @@ func _ready() -> void:
 	_command_markers.name = "CommandMarkers"
 	add_child(_command_markers)
 	_command_markers.bind(_command, _staff, _floor_top, command_config)
+	_posts = PostRegistry.new()
+	_post_assigner = PostAssigner.new(_posts, _staff, _roster_service.roster)
+	_command_mode = CommandMode.new(_command, _posts, _post_assigner, _nav)
+	_command_markers.bind_posts(_posts, _command_mode)
+	_ticks_per_second_for_posts = maxi(sim_config.ticks_per_second, 1)
+	_clock.tick.connect(_on_post_tick)
 	_wire_intruders(breach_resolver, barrier_catalog, sim_config, economy_config, room_catalog, hud_values)
 	_holding = HoldingService.new(HoldingConfig.load_file(), _registry, _furniture_registry, CombatRng.new())
 	_hud.bind_holding(_holding.captives_in_room)
@@ -252,6 +263,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_spawn_f5") and _intruders != null:
 		_intruders.spawn(_intruder_config.debug_spawn_type(&"F5"))
 		return
+	if event is InputEventKey and _handle_command_key(event as InputEventKey):
+		return
 	if event is InputEventKey and _handle_barrier_key(event as InputEventKey):
 		return
 	if event is InputEventMouseMotion:
@@ -265,8 +278,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_command_cursor((event as InputEventMouseMotion).position)
 	elif event.is_action_pressed(&"select") and event is InputEventMouseButton:
 		_press_screen = (event as InputEventMouseButton).position
-		if _command.consume_guard_click(_cell_under_mouse(_press_screen)):
-			return # the click set the guard cell
+		if _command_mode != null and _command_mode.is_armed():
+			_command_mode.click(_cell_under_mouse(_press_screen), Input.is_key_pressed(KEY_SHIFT))
+			return
 		if not _handle_edge_press((event as InputEventMouseButton).position):
 			_tools.press(_cell_under_mouse((event as InputEventMouseButton).position))
 	elif event.is_action_pressed(&"sim_pause"):
@@ -279,14 +293,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		_clock.set_speed(3)
 	elif event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
 		# Right button: starts a clear drag with the Dig tool, else cancels as before.
+		if _command_mode != null and _command_mode.is_armed():
+			if _command_mode.kind() == CommandMode.Kind.PATROL and _command_mode.waypoints().size() >= 2:
+				_command_mode.finish_patrol()
+			else:
+				_command_mode.cancel()
+			return
 		if not _command_right_click((event as InputEventMouseButton).position):
 			_tools.press_secondary(_cell_under_mouse((event as InputEventMouseButton).position))
 	elif event.is_action_pressed(&"order_guard"):
-		_command.arm_guard()
+		_command_mode.arm(CommandMode.Kind.GUARD) # Y: the same armed Guard as the bar's button
 	elif event.is_action_pressed(&"cancel"):
-		if _command.disarm_guard():
-			return # Esc only cancels the armed Guard order
-		_command.cancel_selected_orders() # Esc clears the selected crew's orders
+		if _command_mode != null and _command_mode.cancel():
+			return # Esc first disarms a command waiting for its click
+		_command_mode.release_selected() # Esc clears the selected crew's orders (back to autopilot)
 		_tools.cancel()
 	elif event.is_action_pressed(&"tool_select"):
 		_tools.set_tool(ToolController.Tool.SELECT)
@@ -315,6 +335,36 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _door_model.is_valid() and _door_model.is_door():
 			_door_model.cycle_to_auto()
 			_door_panel.refresh()
+
+
+## Command-bar keys while crew are selected with the Select tool: M move, K attack, G guard
+## flag, P patrol, H hold, C stance, Enter finishes a patrol route. True when used.
+func _handle_command_key(key: InputEventKey) -> bool:
+	if _command_mode == null or not key.pressed or key.echo:
+		return false
+	if _command_mode.kind() == CommandMode.Kind.PATROL and (key.physical_keycode == KEY_ENTER or key.physical_keycode == KEY_KP_ENTER):
+		_command_mode.finish_patrol()
+		return true
+	if not _hud.shows_unit_commands():
+		return false
+	var bar: CommandBar = _hud.command_bar()
+	match key.physical_keycode:
+		KEY_M: _command_mode.arm(CommandMode.Kind.MOVE)
+		KEY_K: _command_mode.arm(CommandMode.Kind.ATTACK)
+		KEY_G: _command_mode.arm(CommandMode.Kind.GUARD)
+		KEY_P: _command_mode.arm(CommandMode.Kind.PATROL)
+		KEY_H: bar.command_button(&"hold").pressed.emit()
+		KEY_C: bar.cycle_stance()
+		_: return false
+	return true
+
+
+## Every second of game time: Lookouts man any unmanned guard flag or patrol route.
+func _on_post_tick(count: int) -> void:
+	_post_ticks += count
+	if _post_ticks >= _ticks_per_second_for_posts:
+		_post_ticks = 0
+		_post_assigner.update()
 
 
 ## Right-click with crew selected and the Select tool: the smart order (floor
@@ -384,6 +434,16 @@ func _update_command_cursor(screen_position: Vector2) -> void:
 ## TEMPORARY, tests only: the combat engagement (stances).
 func debug_engagement() -> Engagement:
 	return _engagement
+
+
+## TEMPORARY, tests only: guard flags and patrol routes.
+func debug_posts() -> PostRegistry:
+	return _posts
+
+
+## TEMPORARY, tests only: the armed command.
+func debug_command_mode() -> CommandMode:
+	return _command_mode
 
 
 ## TEMPORARY, tests only: selection and order controller.
@@ -460,13 +520,13 @@ func _on_clear_requested(rect: Rect2i) -> void:
 
 ## Zone editing UI: toolbar buttons, preview and status lines (strings in hud.json).
 func _bind_zone_edit_ui(texts: Dictionary) -> void:
-	var resize_button: Button = _hud.add_toolbar_button("ResizeButton", String(texts.get("resize_button", "Resize [G]")))
+	var resize_button: Button = _hud.add_toolbar_button("ResizeButton", String(texts.get("resize_button", "Resize [G]")), &"zone")
 	resize_button.pressed.connect(func() -> void: _tools.set_tool(ToolController.Tool.RESIZE))
-	var delete_button: Button = _hud.add_toolbar_button("DeleteZoneButton", String(texts.get("delete_button", "Delete zone")))
+	var delete_button: Button = _hud.add_toolbar_button("DeleteZoneButton", String(texts.get("delete_button", "Delete zone")), &"zone")
 	delete_button.pressed.connect(func() -> void:
 		if not _tools.request_delete_zone() and _tools.picked_zone() == -1 and _registry.room_at(_tools.selected_cell) == null:
 			_hud.show_status(String(texts.get("delete_none", ""))))
-	var view_button: Button = _hud.add_toolbar_button("TopDownButton", String(texts.get("top_down_button", "Top-down [V]")))
+	var view_button: Button = _hud.add_toolbar_button("TopDownButton", String(texts.get("top_down_button", "Top-down [V]")), &"extras")
 	view_button.pressed.connect(func() -> void: _camera_rig.toggle_top_down())
 	_tools.resize_preview.connect(_map_view.show_place_preview)
 	_tools.zone_picked.connect(func(id: int) -> void:
@@ -593,6 +653,7 @@ func _wire_intruders(resolver: BreachResolver, barrier_catalog: BarrierCatalog, 
 		Callable(_intruders, "down"), sim_config.ticks_per_second)
 	_staff.bind_engagement(engagement)
 	_hud.bind_selection_card(_command, Callable(self, "_member_by_id"), engagement, Callable(_staff, "behaviour_of"))
+	_hud.bind_command_bar(_command_mode, _command)
 	_intruders.engagement = engagement
 	engagement.recover = Callable(_intruders, "recover")
 	_engagement = engagement

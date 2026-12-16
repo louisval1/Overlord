@@ -8,7 +8,7 @@ const DEFAULTS := {
 	"selection_max": 40, "seal_seconds": 3.0, "unseal_seconds": 1.0, "marker_fade_seconds": 1.0, "group_count": 5,
 	"stances": ["capture", "kill", "hold"], "default_stance": "hold",
 	"engage_radius": 4, "leash": 8,
-	"orders": ["move", "attack", "capture", "seal", "unseal", "guard"],
+	"orders": ["move", "attack", "capture", "seal", "unseal", "guard", "patrol"],
 	"feed": {"max_visible": 6, "fade_seconds": 12.0},
 	"pings": {"amber": "#ffb000", "red": "#e02020"},
 	"suspicion_deltas": {"watch_killed": 8, "watch_held_per_day": 2, "burglar_killed": 2,

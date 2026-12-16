@@ -31,6 +31,7 @@ func _click(viewport: Viewport, control: Control) -> void:
 func _open(runner: GdUnitSceneRunner) -> StaffPanel:
 	var main: Node = runner.scene()
 	var panel: StaffPanel = main.debug_staff_panel()
+	main.debug_hud().show_tab(&"crew") # the Staff button lives on the Crew tab
 	_click(main.get_viewport(), main.find_child("StaffButton", true, false))
 	await runner.simulate_frames(3)
 	return panel

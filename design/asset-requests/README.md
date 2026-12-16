@@ -44,6 +44,7 @@ don't need a request; requests are for art that replaces them.
 | AR-050 | Floor types (7 floors x 3 variants, foundation ghost) and hallway furniture (10 pieces; sconce is AR-045) | M4.5 | approved (delivered) |
 | AR-052 | Furniture thumbnails (128 px, one per piece; placeholders rendered) | M4.5 | requested |
 | AR-053 | The Crown and Rat (recreation room): 9 furniture pieces with the Rat Pit, zone kit, Recreation icon and 4 Runner status icons | gate tuning (after KEEP) | approved (delivered) |
+| AR-054 | Tool bar and command bar icons (16 icons, 64 px) | unit controls | requested |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 

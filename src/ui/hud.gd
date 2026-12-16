@@ -21,7 +21,14 @@ var _clock: SimClock
 var _clock_label: Label
 var _speed_buttons: Array[Button] = []
 var _speed_row: HBoxContainer
-var _toolbar_row: HBoxContainer
+var _tab_rows: Dictionary = {} # tab id -> HBoxContainer of that tab's buttons
+var _tab_buttons: Dictionary = {}
+var _tab: StringName = &"build"
+var _zone_row: HBoxContainer # Resize and Delete zone: shown only while a zone is selected
+var _extras_row: HBoxContainer # always-visible buttons (view toggle)
+var _tools_view: Control
+var _command_bar: CommandBar
+var _command_mode: CommandMode
 var _loyalty_warn_below: int = 0 # 0 = never show Loyalty
 var _room_catalog: RoomCatalog
 var _economy: EconomyConfig
@@ -32,6 +39,7 @@ var _texts: Dictionary = {} # player-facing strings from hud.json "texts"
 var _palette_panel: FurniturePalettePanel
 var _prisoner_screen: PrisonerScreen
 var _selection_card: SelectionCard
+var _selection_model: SelectionCardModel
 const HOLDING_ZONE := &"holding_cells"
 var _sel_zone: StringName = &"" # zone type of the selected room ("" = none)
 var _sel_room_id: int = -1
@@ -40,16 +48,19 @@ var _sel_room_id: int = -1
 const PLACE_OK_COLOR := UiPalette.TEAL
 const PLACE_BAD_COLOR := UiPalette.SIGNAL_RED
 
-## Toolbar layout: tool, button text, shortcut hint, enabled yet.
+## Toolbar layout: tool, button text, shortcut hint, enabled yet, tab.
 const TOOLBAR: Array = [
-	[ToolController.Tool.SELECT, "Select", "Z", true],
-	[ToolController.Tool.DIG, "Dig", "X", true],
-	[ToolController.Tool.PLACE_ROOM, "Place room", "T", true],
-	[ToolController.Tool.REMOVE, "Remove", "Del", true],
-	[ToolController.Tool.FURNITURE, "Furniture", "F", true],
-	[ToolController.Tool.WALL, "Wall", "B", true],
-	[ToolController.Tool.DOOR, "Door", "N", true],
+	[ToolController.Tool.SELECT, "Select", "Z", true, &"build"],
+	[ToolController.Tool.DIG, "Dig", "X", true, &"build"],
+	[ToolController.Tool.REMOVE, "Remove", "Del", true, &"build"],
+	[ToolController.Tool.PLACE_ROOM, "Place room", "T", true, &"rooms"],
+	[ToolController.Tool.FURNITURE, "Furniture", "F", true, &"rooms"],
+	[ToolController.Tool.WALL, "Wall", "B", true, &"defence"],
+	[ToolController.Tool.DOOR, "Door", "N", true, &"defence"],
 ]
+## Tab ids in order; the button text is hud.json "tab_<id>".
+const TABS: Array[StringName] = [&"build", &"rooms", &"defence", &"crew"]
+const TOOL_ICON_DIR := "res://assets/ui/toolbar/"
 
 
 ## Builds the HUD from stub values.
@@ -224,6 +235,7 @@ func _refresh_palette() -> void:
 ## Shows, retargets or hides the palette from the tool and the selected zone.
 func _sync_palette() -> void:
 	_sync_prisoner_screen()
+	_sync_zone_buttons()
 	if _palette_panel == null or _tools == null:
 		return
 	var tool: ToolController.Tool = _tools.current_tool()
@@ -237,15 +249,21 @@ func _sync_palette() -> void:
 		_palette_panel.close()
 
 
-## Adds a button at the end of the bottom toolbar and returns it (for panels
-## opened from the toolbar). Call after setup().
-func add_toolbar_button(button_name: String, text: String) -> Button:
+## Adds a button to the bottom toolbar and returns it (for panels opened from the toolbar).
+## `group` is a tab id (build, rooms, defence, crew), `zone` (Resize and Delete zone, shown
+## only while a zone is selected) or `extras` (always shown). Call after setup().
+func add_toolbar_button(button_name: String, text: String, group: StringName = &"extras") -> Button:
 	var button := Button.new()
 	button.name = button_name
 	button.text = text
 	button.focus_mode = Control.FOCUS_NONE
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
-	_toolbar_row.add_child(button)
+	var row: HBoxContainer = _extras_row
+	if group == &"zone":
+		row = _zone_row
+	elif _tab_rows.has(group):
+		row = _tab_rows[group]
+	row.add_child(button)
 	return button
 
 
@@ -352,6 +370,12 @@ func clear_selection() -> void:
 
 func _on_tool_changed(tool: ToolController.Tool) -> void:
 	_sync_palette()
+	if tool != ToolController.Tool.SELECT and _command_mode != null:
+		_command_mode.cancel() # an armed command ends when another tool takes over
+	_sync_bottom_bar()
+	for entry: Array in TOOLBAR:
+		if entry[0] == tool and _tab_rows.has(entry[4]) and _tab != entry[4]:
+			show_tab(entry[4])
 	for id: ToolController.Tool in _tool_buttons:
 		var button := _tool_buttons[id] as Button
 		var active: bool = id == tool
@@ -481,11 +505,52 @@ func _build_toolbar() -> Control:
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.add_theme_stylebox_override("panel", _panel_style(UiPalette.CHARCOAL, UiPalette.TEAL))
 	column.add_child(panel)
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 8)
-	panel.add_child(row)
-	_toolbar_row = row
+	var body := VBoxContainer.new()
+	body.name = "ToolbarBody"
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(body)
+	var tools := VBoxContainer.new()
+	tools.name = "ToolsView"
+	tools.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(tools)
+	_tools_view = tools
+	var tab_row := HBoxContainer.new()
+	tab_row.name = "Tabs"
+	tab_row.add_theme_constant_override("separation", 4)
+	tab_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tools.add_child(tab_row)
+	for tab: StringName in TABS:
+		var tab_button := Button.new()
+		tab_button.name = "Tab_%s" % tab
+		tab_button.text = _text("tab_%s" % tab) if _texts.has("tab_%s" % tab) else String(tab).capitalize()
+		tab_button.focus_mode = Control.FOCUS_NONE
+		tab_button.mouse_filter = Control.MOUSE_FILTER_STOP
+		tab_button.pressed.connect(show_tab.bind(tab))
+		tab_row.add_child(tab_button)
+		_tab_buttons[tab] = tab_button
+	var content := HBoxContainer.new()
+	content.name = "ToolRow"
+	content.add_theme_constant_override("separation", 8)
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tools.add_child(content)
+	for tab: StringName in TABS:
+		var row := HBoxContainer.new()
+		row.name = "Row_%s" % tab
+		row.add_theme_constant_override("separation", 8)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(row)
+		_tab_rows[tab] = row
+	_zone_row = HBoxContainer.new()
+	_zone_row.name = "ZoneButtons"
+	_zone_row.add_theme_constant_override("separation", 8)
+	_zone_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_zone_row.visible = false
+	content.add_child(_zone_row)
+	_extras_row = HBoxContainer.new()
+	_extras_row.name = "Extras"
+	_extras_row.add_theme_constant_override("separation", 8)
+	_extras_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(_extras_row)
 	for entry: Array in TOOLBAR:
 		var id: ToolController.Tool = entry[0]
 		var button := Button.new()
@@ -495,9 +560,89 @@ func _build_toolbar() -> Control:
 		button.mouse_filter = Control.MOUSE_FILTER_STOP
 		button.disabled = not bool(entry[3])
 		button.pressed.connect(_on_tool_button.bind(id))
+		_apply_icon(button, "tool_%s" % String(entry[1]).to_lower().replace(" ", "_"))
 		_tool_buttons[id] = button
-		row.add_child(button)
+		(_tab_rows[entry[4]] as HBoxContainer).add_child(button)
+	show_tab(&"build")
 	return column
+
+
+## Shows one tab of the tool bar (Build, Rooms, Defence, Crew).
+func show_tab(tab: StringName) -> void:
+	if not _tab_rows.has(tab):
+		return
+	_tab = tab
+	for id: StringName in _tab_rows:
+		(_tab_rows[id] as Control).visible = id == tab
+		var b: Button = _tab_buttons[id]
+		b.add_theme_stylebox_override("normal", _button_style(id == tab))
+		b.add_theme_color_override("font_color", UiPalette.CHARCOAL if id == tab else UiPalette.TEXT)
+
+
+## The tab showing now (for tests).
+func current_tab() -> StringName:
+	return _tab
+
+
+## Adds the Defence tab's flag buttons and the unit command bar, and switches the bar to
+## unit commands while crew are selected. Call after bind_selection_card() and bind_tools().
+func bind_command_bar(mode: CommandMode, command: CommandController) -> void:
+	_command_mode = mode
+	_command_bar = CommandBar.new()
+	_command_bar.setup(_selection_model, command, mode, _texts)
+	(_tools_view.get_parent() as Control).add_child(_command_bar)
+	if _selection_card != null:
+		_selection_card.set_panel_enabled(false)
+	for entry: Array in [["Post_Guard", &"guard_post", CommandMode.Kind.GUARD], ["Post_Patrol", &"patrol_route", CommandMode.Kind.PATROL]]:
+		var kind: CommandMode.Kind = entry[2]
+		var button: Button = add_toolbar_button(String(entry[0]), String(_texts.get("btn_%s" % entry[1], String(entry[1]))), &"defence")
+		button.tooltip_text = String(_texts.get("btn_%s_tip" % entry[1], ""))
+		_apply_icon(button, "tool_%s" % entry[1])
+		button.pressed.connect(func() -> void:
+			if _tools != null and _tools.current_tool() != ToolController.Tool.SELECT:
+				_tools.set_tool(ToolController.Tool.SELECT)
+			_command_mode.arm(kind))
+	mode.refused.connect(func(reason: String) -> void: show_status(_text(reason)))
+	mode.changed.connect(_sync_bottom_bar)
+	command.selection.changed.connect(_sync_bottom_bar)
+	_sync_bottom_bar()
+
+
+## The unit command bar (null until bind_command_bar), for tests.
+func command_bar() -> CommandBar:
+	return _command_bar
+
+
+## True while the bottom bar shows unit commands instead of tools (for tests).
+func shows_unit_commands() -> bool:
+	return _command_bar != null and _command_bar.visible
+
+
+## True while Resize and Delete zone show (for tests).
+func zone_buttons_visible() -> bool:
+	return _zone_row.visible
+
+
+func _sync_bottom_bar() -> void:
+	if _command_bar == null or _tools_view == null:
+		return
+	var units: bool = _selection_card != null and _selection_card.selected_count() > 0
+	var select_tool: bool = _tools == null or _tools.current_tool() == ToolController.Tool.SELECT
+	_command_bar.visible = units and select_tool
+	_tools_view.visible = not _command_bar.visible
+
+
+func _sync_zone_buttons() -> void:
+	var tool: ToolController.Tool = _tools.current_tool() if _tools != null else ToolController.Tool.SELECT
+	_zone_row.visible = _sel_zone != &"" or tool == ToolController.Tool.RESIZE
+
+
+func _apply_icon(button: Button, icon_name: String) -> void:
+	var path: String = "%s%s.png" % [TOOL_ICON_DIR, icon_name]
+	if ResourceLoader.exists(path):
+		button.icon = load(path) as Texture2D
+		button.expand_icon = true
+		button.custom_minimum_size = Vector2(0, 36)
 
 
 func _on_tool_button(tool: ToolController.Tool) -> void:
@@ -653,7 +798,8 @@ func _sync_prisoner_screen() -> void:
 func bind_selection_card(command: CommandController, member_of: Callable, engagement: Object,
 		behaviour_of: Callable = Callable()) -> void:
 	_selection_card = SelectionCard.new()
-	_selection_card.setup(SelectionCardModel.new(command.selection, member_of, engagement, _texts, behaviour_of), command, _texts, _panel_style(UiPalette.NAVY, UiPalette.TEAL))
+	_selection_model = SelectionCardModel.new(command.selection, member_of, engagement, _texts, behaviour_of)
+	_selection_card.setup(_selection_model, command, _texts, _panel_style(UiPalette.NAVY, UiPalette.TEAL))
 	_root.add_child(_selection_card)
 
 

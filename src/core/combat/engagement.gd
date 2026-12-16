@@ -159,13 +159,13 @@ func step(member: StaffMember) -> bool:
 	return false
 
 
-## A unit under a Guard order engages from its guard cell: the auto order goes in
+## A unit under a Guard or Patrol order engages from its guard cell: the auto order goes in
 ## front of the Guard (anchor = guard cell); Hold units fight adjacent only.
 ## Other orders are left alone. True when the unit fought in place.
 func _guard_step(member: StaffMember, c: Combatant) -> bool:
 	var queue: OrderQueue = _runner.queue_of(member.id)
 	var front: Order = queue.front() if queue != null else null
-	if front == null or front.type != Order.Type.GUARD:
+	if front == null or (front.type != Order.Type.GUARD and front.type != Order.Type.PATROL):
 		return false
 	if not Stance.engages(c.stance):
 		var adj: Intruder = _nearest(member.cell, 1)
@@ -179,7 +179,7 @@ func _guard_step(member: StaffMember, c: Combatant) -> bool:
 		return false
 	var order: Order = Order.against(Order.Type.ATTACK if c.stance == Stance.KILL else Order.Type.CAPTURE, target.id)
 	order.auto = true
-	order.anchor = front.cell
+	order.anchor = front.cell if front.type == Order.Type.GUARD else member.cell
 	queue.push_front(order)
 	return false
 

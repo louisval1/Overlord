@@ -24,6 +24,7 @@ var _box: PanelContainer
 var _hover: Label
 var _timer: Timer
 var _signature: String = ""
+var _panel_enabled: bool = true
 
 
 ## Builds the card. Call once.
@@ -118,7 +119,7 @@ func refresh() -> void:
 	if _model == null:
 		return
 	var entries: Array[Dictionary] = _model.entries()
-	_panel.visible = not entries.is_empty()
+	_panel.visible = _panel_enabled and not entries.is_empty()
 	var common: StringName = _model.common_stance()
 	for stance: StringName in _stance_buttons:
 		(_stance_buttons[stance] as Button).set_pressed_no_signal(stance == common)
@@ -136,6 +137,18 @@ func refresh() -> void:
 		var more := Label.new()
 		more.text = "+%d" % (entries.size() - MAX_SHOWN)
 		_strip.add_child(more)
+
+
+## Turns the card's own bottom-right panel off (the command bar shows the crew instead);
+## the box-select frame and hover text stay.
+func set_panel_enabled(enabled: bool) -> void:
+	_panel_enabled = enabled
+	refresh()
+
+
+## How many units are selected.
+func selected_count() -> int:
+	return _model.entries().size() if _model != null else 0
 
 
 ## Button of a stance, for tests.
