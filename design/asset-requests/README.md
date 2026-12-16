@@ -72,7 +72,7 @@ don't need a request; requests are for art that replaces them.
 | AR-085 | Loot piles, carried loot and supply-run props | M7 | approved (delivered) |
 | AR-086 | HUD icons part 2: minimap, finance, clock, system, keys | polish | approved (delivered) |
 | AR-087 | Environment effect strips: water, weather, ghosts, gas | polish | approved (delivered) |
-| AR-088 | Wall and door damage states | polish | requested |
+| AR-088 | Wall and door damage states | polish | approved (delivered) |
 | AR-089 | Late-game visitors and raid units | polish | requested |
 | AR-090 | More crew idles and social poses | polish | requested |
 | AR-091 | Prisoners, cells and interrogation kit | polish | requested |
