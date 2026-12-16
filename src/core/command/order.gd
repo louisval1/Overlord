@@ -4,7 +4,7 @@ extends RefCounted
 ## section 7, story M45-S07). Plain data; OrderRunner executes it through the
 ## OrderHandler registered for its type. S08 adds ATTACK and CAPTURE handlers.
 
-enum Type { MOVE, SEAL, UNSEAL, ATTACK, CAPTURE, GUARD, BIND, CARRY }
+enum Type { MOVE, SEAL, UNSEAL, ATTACK, CAPTURE, GUARD, BIND, CARRY, PATROL }
 ## What a handler reports each tick.
 enum Result { RUNNING, DONE, FAILED }
 
@@ -25,6 +25,12 @@ var by_stance: bool = false
 var progress: float = 0.0
 ## Carry: true for the second carrier, who follows the first (M45-S08b).
 var helper: bool = false
+## Guard, Patrol: the post (PostRegistry id) this order serves, -1 for a one-off Hold.
+var post_id: int = -1
+## Patrol: the waypoints, walked in a loop.
+var waypoints: Array[Vector2i] = []
+## Patrol: index of the waypoint being walked to.
+var leg: int = 0
 
 
 static func move(to: Vector2i) -> Order:
@@ -47,6 +53,25 @@ static func unseal(a: Vector2i, b: Vector2i) -> Order:
 	o.type = Type.UNSEAL
 	o.cell = a
 	o.cell_b = b
+	return o
+
+
+## Stand at `at` and fight what comes near, until another order replaces it.
+static func guard(at: Vector2i, for_post: int = -1) -> Order:
+	var o := Order.new()
+	o.type = Type.GUARD
+	o.cell = at
+	o.post_id = for_post
+	return o
+
+
+## Walk the waypoints in a loop until another order replaces it.
+static func patrol(route: Array[Vector2i], for_post: int = -1) -> Order:
+	var o := Order.new()
+	o.type = Type.PATROL
+	o.waypoints = route.duplicate()
+	o.cell = route[0] if not route.is_empty() else GridMath.INVALID_CELL
+	o.post_id = for_post
 	return o
 
 

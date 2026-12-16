@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## M45-S12: select a Lookout in the real main scene, press the Hold stance button on the
-## selection card, and the Engagement stance changes.
+## M45-S12: select a Lookout in the real main scene, press the Stance button on the
+## command bar, and the Engagement stance changes.
 
 const MAIN_SCENE := "res://src/main.tscn"
 
@@ -17,10 +17,13 @@ func test_hold_button_changes_lookout_stance() -> void:
 	assert_bool(engagement.set_stance(member, Stance.KILL)).is_true()
 	main.debug_command().selection.select_one(member.id)
 	await runner.simulate_frames(2)
-	var card: SelectionCard = main.debug_hud().selection_card()
-	assert_bool(card.is_card_visible()).is_true()
-	assert_bool(card.stance_button(Stance.KILL).button_pressed).is_true()
-	card.stance_button(Stance.HOLD).pressed.emit()
+	var hud: Hud = main.debug_hud()
+	var bar: CommandBar = hud.command_bar()
+	assert_bool(hud.shows_unit_commands()).is_true()
+	assert_bool(hud.selection_card().is_card_visible()).is_false() # the command bar replaced the card panel
+	assert_int(bar.portrait_count()).is_equal(1)
+	assert_str(bar.command_button(&"stance").text).contains("Kill")
+	bar.command_button(&"stance").pressed.emit() # Kill -> Hold
 	assert_str(String(engagement.stance_of(member))).is_equal("hold")
-	card.order_button("move").pressed.emit()
-	assert_str(card.hint_text()).contains("Move")
+	bar.command_button(&"move").pressed.emit()
+	assert_str(bar.armed_text()).contains("Move")

@@ -62,6 +62,8 @@ func bind_runner(runner: OrderRunner) -> void:
 	_runner = runner
 	runner.register(Order.Type.ATTACK, AttackOrderHandler.new(self))
 	runner.register(Order.Type.CAPTURE, CaptureOrderHandler.new(self))
+	runner.register(Order.Type.GUARD, GuardOrderHandler.new(self))
+	runner.register(Order.Type.PATROL, PatrolOrderHandler.new(self))
 
 
 ## The unit's Combatant (built on first use from its role's combat block).
@@ -157,6 +159,29 @@ func step(member: StaffMember) -> bool:
 	elif _runner != null:
 		_runner.issue(member.id, order, false, member.job_id)
 	return false
+
+
+## Guard and Patrol hook (one call per tick while a unit stands post): a Capture or Kill unit
+## with an intruder within `engage_radius` gets back an auto Attack or Capture order for the
+## handler to put in front of its post order; a Hold unit fights an adjacent intruder in place.
+## Null when there is nothing to react to.
+func guard_reaction(member: StaffMember) -> Order:
+	var c: Combatant = combatant_of(member)
+	if not c.can_fight():
+		return null
+	if not Stance.engages(c.stance):
+		var adj: Intruder = _nearest(member.cell, 1)
+		if adj != null:
+			fight(member, c, adj, Stance.source_of(c.stance))
+		return null
+	var target: Intruder = _nearest(member.cell, _command.engage_radius)
+	if target == null:
+		return null
+	var kind: Order.Type = Order.Type.ATTACK if c.stance == Stance.KILL else Order.Type.CAPTURE
+	var order: Order = Order.against(kind, target.id)
+	order.auto = true
+	order.anchor = member.cell
+	return order
 
 
 ## One fight tick of `member` against `it` (rolls once per roll interval).

@@ -9,7 +9,7 @@
   "default_stance": "hold",
   "engage_radius": 4,
   "leash": 8,
-  "orders": ["move", "attack", "capture", "seal", "unseal", "guard"],
+  "orders": ["move", "attack", "capture", "seal", "unseal", "guard", "patrol"],
   "feed": { "max_visible": 6, "fade_seconds": 12.0 },
   "pings": { "amber": "#ffb000", "red": "#e02020" },
   "suspicion_deltas": { "watch_killed": 8, "watch_held_per_day": 2, "burglar_killed": 2, "spy_killed": 2, "ransom": 4, "release_watchman": -4 },
