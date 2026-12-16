@@ -1,6 +1,7 @@
 # AR-096: Unit style exploration (5 styles, concept only)
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** Five 1254×1254 PNG sheets in `design/unit-styles/`, each with the six roles in order and a black silhouette row. Ready for Louis’s style selection.
 - **Intended use:** Louis finds the crew and intruder models too alike and too simple. Before any model work, he wants to choose a visual style. Five concept sheets, one per style, each showing the same six units side by side so styles can be compared fairly.
 - **Units on every sheet (left to right):** Runner (unarmed courier, satchel), Thug (cudgel, net, hooded lantern, the defender), Tinker (crafter, tool belt, goggles), Burglar (intruder, dark clothes, tools, sack), Spy (intruder, cloak, hidden blade), Watch (city guard, lantern, polearm, Watch light `#CFE3F0`)
 - **The five styles (one sheet each):**
