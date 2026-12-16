@@ -2,8 +2,8 @@ extends GdUnitTestSuite
 ## M4-S06 and M4-S08: lamp (lit) effect and need seeking on headless maps.
 ## 5 ticks per cell, 100 ticks per meal, 250 ticks per hour (data).
 
-const FLOOR := "bbbbbbbbbbbbbbbbbb\nb................b\nb................b\nb................b\nb.......sssss....b\nbbbbbbbbbbbbbbbbbb\n"
-const KITCHEN := Rect2i(10, 1, 3, 3) # hearth + 2 trestle tables: 4 seats
+const FLOOR := "bbbbbbbbbbbbbbbbbb\nb................b\nb................b\nb................b\nb................b\nb................b\nb................b\nb.......sssss....b\nbbbbbbbbbbbbbbbbbb\n"
+const KITCHEN := Rect2i(10, 1, 5, 6) # hearth + 2 trestle tables: 4 seats
 const BUNKS := Rect2i(14, 1, 3, 2) # 2 built bunks: 2 beds each = 4 beds
 const HOUR := 250
 
@@ -33,7 +33,7 @@ func test_hungry_runner_releases_job_walks_eats_and_returns_to_work() -> void:
 	var world: StaffWorld = _world()
 	world.add_kitchen(KITCHEN, 2)
 	var a: StaffMember = world.hire(1)[0]
-	var jobs: Array[Job] = world.designate([Vector2i(8, 4)])
+	var jobs: Array[Job] = world.designate([Vector2i(8, 7)])
 	world.step(60)
 	assert_int(world.controller.job_of(a.id)).is_equal(jobs[0].id)
 	a.food = 30.0
@@ -53,7 +53,7 @@ func test_released_job_is_taken_by_another_runner() -> void:
 	var world: StaffWorld = _world()
 	world.add_kitchen(KITCHEN, 2)
 	var a: StaffMember = world.hire(1)[0]
-	var jobs: Array[Job] = world.designate([Vector2i(8, 4)])
+	var jobs: Array[Job] = world.designate([Vector2i(8, 7)])
 	world.step(60)
 	var b: StaffMember = world.hire(1)[0]
 	a.food = 30.0
@@ -68,7 +68,7 @@ func test_no_supplies_goes_back_to_work_and_retries_hourly() -> void:
 	var a: StaffMember = world.hire(1)[0]
 	world.economy.supplies_per_soft_rock = 0 # keep digging from topping up Supplies in this test
 	world.wallet.supplies = 0
-	world.designate([Vector2i(8, 4)])
+	world.designate([Vector2i(8, 7)])
 	world.step(30)
 	a.food = 30.0
 	world.step(5)
@@ -85,7 +85,7 @@ func test_no_supplies_goes_back_to_work_and_retries_hourly() -> void:
 func test_no_kitchen_keeps_working() -> void:
 	var world: StaffWorld = _world()
 	var a: StaffMember = world.hire(1)[0]
-	world.designate([Vector2i(8, 4)])
+	world.designate([Vector2i(8, 7)])
 	a.food = 30.0
 	world.step(5)
 	assert_str(String(a.state)).is_not_equal("seeking")
@@ -94,8 +94,8 @@ func test_no_kitchen_keeps_working() -> void:
 
 func test_nearest_kitchen_with_a_free_seat_is_chosen() -> void:
 	var world: StaffWorld = _world(Vector2i(8, 1))
-	var near: PlacedRoom = world.add_kitchen(Rect2i(10, 1, 3, 3), 2)
-	var far: PlacedRoom = world.add_kitchen(Rect2i(1, 1, 3, 3), 2)
+	var near: PlacedRoom = world.add_kitchen(Rect2i(10, 1, 5, 6), 2)
+	var far: PlacedRoom = world.add_kitchen(Rect2i(1, 1, 5, 6), 2)
 	var members: Array[StaffMember] = world.hire(5)
 	for m: StaffMember in members:
 		m.food = 30.0
@@ -195,7 +195,7 @@ func test_kitchen_seats_are_distinct_cells() -> void:
 	for m: StaffMember in members:
 		cells[seeker.reserved_cell(m.id)] = true
 	assert_int(cells.size()).is_equal(4)
-	world.step(60)
+	world.step(150)
 	cells.clear()
 	for m: StaffMember in members:
 		assert_bool(KITCHEN.has_point(m.cell)).is_true()

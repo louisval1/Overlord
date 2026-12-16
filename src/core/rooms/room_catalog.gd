@@ -205,6 +205,14 @@ func slot_key(id: StringName) -> StringName:
 	return StringName(String(_def(id).get("slot_key", "")))
 
 
+## True if the piece is solid (units cannot stand in it).
+func is_solid_piece(piece_id: StringName) -> bool:
+	if _furniture_catalog == null:
+		return false
+	var piece: FurniturePiece = _furniture_catalog.get_piece(piece_id)
+	return piece != null and piece.solid
+
+
 ## Bed/seat cells of a room, from BUILT furniture only, in placement order. A piece
 ## adding N of the slot key gives its first N cells (bunk: 2 beds on its two cells;
 ## trestle table or bench: 2 seats on its 2 cells). Empty for incomplete rooms,
@@ -224,8 +232,30 @@ func slot_cells(room: PlacedRoom) -> Array[Vector2i]:
 			continue
 		var cells: Array[Vector2i] = item.cells()
 		for i: int in mini(int(piece.adds.get(String(key), 0)), cells.size()):
-			out.append(cells[i])
+			if piece.solid:
+				# A solid piece (a table) cannot be stood in: its seat is a free tile beside it.
+				var seat: Vector2i = _free_neighbour(room, items, cells, out)
+				if seat != GridMath.INVALID_CELL:
+					out.append(seat) # no free tile beside the piece: no seat
+			else:
+				out.append(cells[i])
 	return out
+
+
+## A tile of `room` next to a solid piece that holds no furniture and is not already a slot
+## (INVALID_CELL when the zone has no free tile beside it).
+func _free_neighbour(room: PlacedRoom, items: Array[PlacedFurniture], piece_cells: Array[Vector2i],
+		taken: Array[Vector2i]) -> Vector2i:
+	var blocked: Dictionary = {}
+	for other: PlacedFurniture in items:
+		for c: Vector2i in other.cells():
+			blocked[c] = true
+	for c: Vector2i in piece_cells:
+		for step: Vector2i in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
+			var n: Vector2i = c + step
+			if room.rect.has_point(n) and not blocked.has(n) and not taken.has(n):
+				return n
+	return GridMath.INVALID_CELL
 
 
 ## First required piece of the room's zone type that is not BUILT in the room
