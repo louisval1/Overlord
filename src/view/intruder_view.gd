@@ -108,6 +108,7 @@ func _add(it: Intruder) -> void:
 	var data: Dictionary = {"node": unit, "player": null, "rig": null, "poses": {}, "last": Vector2.INF,
 		"yaw": 0.0, "shown_yaw": 0.0, "have_yaw": false, "clip": &"", "pose": &"", "moved_at": -1.0, "age": 0.0}
 	var height: float = float(def.get("target_height", FALLBACK_HEIGHT))
+	unit.add_child(TeamRing.make(UiPalette.SIGNAL_RED))
 	var model := Node3D.new()
 	model.name = "Model"
 	var rig_scene: PackedScene = _scene(String(def.get("rig", "")))
