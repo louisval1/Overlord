@@ -125,6 +125,13 @@ func _make_dock(dock_name: String, preset: Control.LayoutPreset, left_or_right: 
 	return dock
 
 
+## Hides or shows the tool bar (a big window such as Research takes the bottom of the screen).
+func set_toolbar_visible(shown: bool) -> void:
+	var bar: Node = find_child("ToolbarArea", true, false)
+	if bar != null:
+		(bar as Control).visible = shown
+
+
 ## Hides or shows both side stacks (a wide centre panel such as Staff takes the room).
 func set_left_dock_visible(shown: bool) -> void:
 	_left_dock.visible = shown

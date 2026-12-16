@@ -25,7 +25,7 @@ func test_unknown_type() -> void:
 
 
 func test_locked_type() -> void:
-	var result := RoomsFixtures.validate(&"cartographers_crypt", RECT, _open(), RoomsFixtures.registry_with_cc())
+	var result := RoomsFixtures.validate(&"watchers_nook", RECT, _open(), RoomsFixtures.registry_with_cc())
 	assert_str(_reason(result)).is_equal("locked")
 
 

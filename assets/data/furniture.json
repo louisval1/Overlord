@@ -403,35 +403,89 @@
     "holding_cells": {
       "pieces": [
         {
-          "id": "cell_door", "display_name": "Cell Door",
+          "id": "cell_door",
+          "display_name": "Cell Door",
           "glb": "res://assets/models/rooms/holding_cells/cell_door_closed.glb",
-          "size": [1, 1], "coin": 20, "supplies": 0, "adds": {},
-          "required": true, "needs": "", "build_seconds": 6, "decor": false,
+          "size": [
+            1,
+            1
+          ],
+          "coin": 20,
+          "supplies": 0,
+          "adds": {},
+          "required": true,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false,
           "missing_text": "No cell door: place one"
         },
         {
-          "id": "cot", "display_name": "Cot",
+          "id": "cot",
+          "display_name": "Cot",
           "glb": "res://assets/models/rooms/holding_cells/cot.glb",
-          "size": [1, 2], "coin": 15, "supplies": 1, "adds": { "holding_slots": 1 },
-          "required": false, "needs": "", "build_seconds": 6, "decor": false
+          "size": [
+            1,
+            2
+          ],
+          "coin": 15,
+          "supplies": 1,
+          "adds": {
+            "holding_slots": 1
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
         },
         {
-          "id": "shackle_post", "display_name": "Shackle Post",
+          "id": "shackle_post",
+          "display_name": "Shackle Post",
           "glb": "res://assets/models/rooms/holding_cells/shackles.glb",
-          "size": [1, 1], "coin": 10, "supplies": 0, "adds": { "holding_slots": 1 },
-          "required": false, "needs": "", "build_seconds": 6, "decor": false
+          "size": [
+            1,
+            1
+          ],
+          "coin": 10,
+          "supplies": 0,
+          "adds": {
+            "holding_slots": 1
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
         },
         {
-          "id": "interrogation_chair", "display_name": "Interrogation Chair",
+          "id": "interrogation_chair",
+          "display_name": "Interrogation Chair",
           "glb": "res://assets/models/rooms/holding_cells/interrogation_chair.glb",
-          "size": [1, 1], "coin": 15, "supplies": 0, "adds": {},
-          "required": false, "needs": "", "build_seconds": 6, "decor": false
+          "size": [
+            1,
+            1
+          ],
+          "coin": 15,
+          "supplies": 0,
+          "adds": {},
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false
         },
         {
-          "id": "slop_bucket", "display_name": "Slop Bucket",
+          "id": "slop_bucket",
+          "display_name": "Slop Bucket",
           "glb": "res://assets/models/rooms/holding_cells/bucket.glb",
-          "size": [1, 1], "coin": 5, "supplies": 0, "adds": {},
-          "required": false, "needs": "", "build_seconds": 3, "decor": true
+          "size": [
+            1,
+            1
+          ],
+          "coin": 5,
+          "supplies": 0,
+          "adds": {},
+          "required": false,
+          "needs": "",
+          "build_seconds": 3,
+          "decor": true
         }
       ]
     },
@@ -646,6 +700,30 @@
           "social": false,
           "noise": 0,
           "overhead": true
+        }
+      ]
+    },
+    "cartographers_crypt": {
+      "pieces": [
+        {
+          "id": "survey_desk",
+          "solid": true,
+          "display_name": "Survey Desk",
+          "glb": "res://assets/models/rooms/guildmasters_table/map_table.glb",
+          "size": [
+            2,
+            1
+          ],
+          "coin": 20,
+          "supplies": 1,
+          "adds": {
+            "stations": 1
+          },
+          "required": true,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false,
+          "missing_text": "No survey desk: place one"
         }
       ]
     }

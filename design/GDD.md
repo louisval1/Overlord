@@ -280,9 +280,11 @@ A captive needs a Downed intruder, hands to bind and carry, and a free Holding c
 
 ---
 
-## 10. Research (Designed, M5)
+## 10. Research (Built, first version)
 
-About 18 projects in three branches: **Arcane Lore** (omens, sealed doors, the Saint's secrets, the Restless), **Alchemy** (reagents, sleeping smoke, fire, water) and **Craft** (tools, locks, doors, traps, the survey tool, granite cutting). Tinkers in the Cartographer's Crypt make research points; one project at a time. Each project is one entry in a data file and unlocks rooms, traps, upgrades or tier changes.
+About 18 projects in three branches: **Arcane Lore** (omens, sealed doors, the Saint's secrets, the Restless), **Alchemy** (reagents, sleeping smoke, fire, water) and **Craft** (tools, locks, doors, traps, the survey tool, granite cutting). Tinkers in the Cartographer's Crypt make research points; one project at a time. Each project is one entry in a data file (`assets/data/research.json`) and unlocks rooms, traps, upgrades or tier changes.
+
+**What is playable now.** Build a Cartographer's Crypt (25 Coin a tile), place a Survey Desk in it, train a Runner as a Tinker, open the **Research window** (top bar, or J) and press Start on a project. A Tinker at the desk makes 5 points per 30-second shift while a project runs; costs run from 30 to 220 points. **Live effects:** Echo Listening opens the Watchers' Nook, Forged Papers opens the Long Table, Better Picks and Shoring Frames each make digging 10 percent faster, Lamp Oil Blends makes lamps 25 percent stronger. The other projects show what they will do and arrive with their systems (supply runs, Suspicion, new traps, hidden doors).
 
 ---
 

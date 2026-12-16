@@ -13,7 +13,11 @@ func before_test() -> void:
 
 func test_runner_may_take_every_job_type() -> void:
 	for type_id: StringName in JobsConfig.load_file().type_ids():
+		if type_id == &"research":
+			continue # Tinkers only
 		assert_bool(_eligibility.allows(&"runner", type_id)).override_failure_message("runner/%s" % type_id).is_true()
+	assert_bool(_eligibility.allows(&"tinker", &"research")).is_true()
+	assert_bool(_eligibility.allows(&"runner", &"research")).is_false()
 
 
 func test_lookout_takes_no_runner_job() -> void:

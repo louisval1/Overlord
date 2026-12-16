@@ -34,6 +34,7 @@ const DEFAULT_BINDINGS: Dictionary = {
 	&"debug_spawn_f5": [KEY_F5],
 	&"debug_spawn_f6": [KEY_F6],
 	&"debug_spawn_f7": [KEY_F7],
+	&"open_research": [KEY_J],
 	&"order_guard": [KEY_Y], # arms the Guard order for the selected crew
 	&"alert_next": [KEY_TAB], # jump the camera to the next recent alert
 	&"help_toggle": [KEY_SLASH, KEY_QUESTION], # the controls and icon legend panel
@@ -74,7 +75,7 @@ const REBINDABLE: Dictionary = {
 	&"cam_top_down": "Top-down view", &"tool_select": "Select", &"tool_dig": "Dig", &"tool_place": "Zone",
 	&"tool_furniture": "Furniture", &"tool_resize": "Resize zone", &"zone_delete": "Delete / Remove",
 	&"tool_wall": "Wall", &"tool_door": "Door", &"tool_trap": "Trap", &"rotate_piece": "Rotate piece",
-	&"sim_pause": "Pause", &"cmd_move": "Order: Move", &"cmd_attack": "Order: Attack",
+	&"sim_pause": "Pause", &"open_research": "Research", &"cmd_move": "Order: Move", &"cmd_attack": "Order: Attack",
 	&"cmd_guard": "Order: Guard", &"cmd_patrol": "Order: Patrol", &"cmd_hold": "Order: Hold",
 	&"cmd_stance": "Order: Stance",
 }

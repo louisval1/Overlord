@@ -1,0 +1,303 @@
+{
+  "_doc": "Research projects (design/GDD.md section 10). cost = Research Points (RP); a Tinker at a Survey Desk makes yield_per_shift RP per shift (rooms.json cartographers_crypt station). requires = project ids that must be done first (branches cross-link from node 4). effects: live effects are applied now (unlock_room id; modifier key value); live false = shown to the player but arrives with its system.",
+  "branches": {
+    "arcane_lore": "Arcane Lore",
+    "alchemy": "Alchemy",
+    "craft": "Craft"
+  },
+  "branch_order": [
+    "arcane_lore",
+    "alchemy",
+    "craft"
+  ],
+  "projects": {
+    "reading_the_bones": {
+      "branch": "arcane_lore",
+      "name": "Reading the Bones",
+      "cost": 30,
+      "requires": [],
+      "blurb": "Informants whisper a hint about each heist target.",
+      "effects": [
+        {
+          "kind": "note",
+          "text": "Arrives with supply runs: a hint on each target.",
+          "live": false
+        }
+      ]
+    },
+    "warding_chalk": {
+      "branch": "arcane_lore",
+      "name": "Warding Chalk",
+      "cost": 50,
+      "requires": [
+        "reading_the_bones"
+      ],
+      "blurb": "Chalk marks that hide a door better.",
+      "effects": [
+        {
+          "kind": "note",
+          "text": "Arrives with hidden doors, tier 2.",
+          "live": false
+        }
+      ]
+    },
+    "echo_listening": {
+      "branch": "arcane_lore",
+      "name": "Echo Listening",
+      "cost": 80,
+      "requires": [
+        "warding_chalk"
+      ],
+      "blurb": "Learn to hear boots through stone. Opens the Watchers' Nook.",
+      "effects": [
+        {
+          "kind": "unlock_room",
+          "id": "watchers_nook",
+          "live": true
+        }
+      ]
+    },
+    "the_saints_passages": {
+      "branch": "arcane_lore",
+      "name": "The Saint's Passages",
+      "cost": 120,
+      "requires": [
+        "echo_listening"
+      ],
+      "blurb": "Old tunnels under Saint Merrow's, reachable by digging.",
+      "effects": [
+        {
+          "kind": "note",
+          "text": "Arrives with new entrance types.",
+          "live": false
+        }
+      ]
+    },
+    "veil_of_the_dead": {
+      "branch": "arcane_lore",
+      "name": "Veil of the Dead",
+      "cost": 160,
+      "requires": [
+        "the_saints_passages",
+        "warding_chalk",
+        "master_locks"
+      ],
+      "blurb": "Hide an entrance under a burial shroud.",
+      "effects": [
+        {
+          "kind": "note",
+          "text": "Arrives with hidden doors, tier 3.",
+          "live": false
+        }
+      ]
+    },
+    "the_drowned_key": {
+      "branch": "arcane_lore",
+      "name": "The Drowned Key",
+      "cost": 220,
+      "requires": [
+        "veil_of_the_dead"
+      ],
+      "blurb": "The first clue to the Ledger Vault.",
+      "effects": [
+        {
+          "kind": "note",
+          "text": "Arrives with the Ledger finale.",
+          "live": false
+        }
+      ]
+    },
+    "lamp_oil_blends": {
+      "branch": "alchemy",
+      "name": "Lamp Oil Blends",
+      "cost": 30,
+      "requires": [],
+      "blurb": "Better burning lamps: lamp speed bonus +25 percent.",
+      "effects": [
+        {
+          "kind": "modifier",
+          "key": "lamp_bonus",
+          "value": 0.25,
+          "live": true
+        }
+      ]
+    },
+    "salves_and_poultices": {
+      "branch": "alchemy",
+      "name": "Salves and Poultices",
+      "cost": 50,
+      "requires": [
+        "lamp_oil_blends"
+      ],
+      "blurb": "Wounds heal faster.",
+      "effects": [
+        {
+          "kind": "note",
+          "text": "Arrives with injuries.",
+          "live": false
+        }
+      ]
+    },
+    "smoke_and_stink": {
+      "branch": "alchemy",
+      "name": "Smoke and Stink",
+      "cost": 80,
+      "requires": [
+        "salves_and_poultices"
+      ],
+      "blurb": "Smoke to cover an escape.",
+      "effects": [
+        {
+          "kind": "note",
+          "text": "Arrives with supply runs.",
+          "live": false
+        }
+      ]
+    },
+    "sleeping_draught": {
+      "branch": "alchemy",
+      "name": "Sleeping Draught",
+      "cost": 120,
+      "requires": [
+        "smoke_and_stink"
+      ],
+      "blurb": "Guards doze; poison fog trap.",
+      "effects": [
+        {
+          "kind": "note",
+          "text": "Arrives with new traps.",
+          "live": false
+        }
+      ]
+    },
+    "pump_and_siphon": {
+      "branch": "alchemy",
+      "name": "Pump and Siphon",
+      "cost": 160,
+      "requires": [
+        "sleeping_draught"
+      ],
+      "blurb": "Move water where you want it.",
+      "effects": [
+        {
+          "kind": "note",
+          "text": "Arrives with the Cistern and flood traps.",
+          "live": false
+        }
+      ]
+    },
+    "the_philosophers_fire": {
+      "branch": "alchemy",
+      "name": "The Philosopher's Fire",
+      "cost": 220,
+      "requires": [
+        "pump_and_siphon",
+        "trap_engineering"
+      ],
+      "blurb": "Burn the evidence.",
+      "effects": [
+        {
+          "kind": "note",
+          "text": "Arrives with Suspicion.",
+          "live": false
+        }
+      ]
+    },
+    "better_picks": {
+      "branch": "craft",
+      "name": "Better Picks",
+      "cost": 30,
+      "requires": [],
+      "blurb": "Sharper picks: digging is 10 percent faster.",
+      "effects": [
+        {
+          "kind": "modifier",
+          "key": "dig_speed",
+          "value": 0.1,
+          "live": true
+        }
+      ]
+    },
+    "shoring_frames": {
+      "branch": "craft",
+      "name": "Shoring Frames",
+      "cost": 50,
+      "requires": [
+        "better_picks"
+      ],
+      "blurb": "Timber frames: digging is another 10 percent faster.",
+      "effects": [
+        {
+          "kind": "modifier",
+          "key": "dig_speed",
+          "value": 0.1,
+          "live": true
+        }
+      ]
+    },
+    "forged_papers": {
+      "branch": "craft",
+      "name": "Forged Papers",
+      "cost": 80,
+      "requires": [
+        "shoring_frames"
+      ],
+      "blurb": "Good-looking papers. Opens the Long Table, where crew train as Cutpurses.",
+      "effects": [
+        {
+          "kind": "unlock_room",
+          "id": "long_table",
+          "live": true
+        }
+      ]
+    },
+    "trap_engineering": {
+      "branch": "craft",
+      "name": "Trap Engineering",
+      "cost": 120,
+      "requires": [
+        "forged_papers"
+      ],
+      "blurb": "Pit and dart traps; traps reset free.",
+      "effects": [
+        {
+          "kind": "note",
+          "text": "Arrives with new traps.",
+          "live": false
+        }
+      ]
+    },
+    "master_locks": {
+      "branch": "craft",
+      "name": "Master Locks",
+      "cost": 160,
+      "requires": [
+        "trap_engineering"
+      ],
+      "blurb": "A vault door for the Hoard.",
+      "effects": [
+        {
+          "kind": "note",
+          "text": "Arrives with Hoard tier 2.",
+          "live": false
+        }
+      ]
+    },
+    "the_seal_forge": {
+      "branch": "craft",
+      "name": "The Seal Forge",
+      "cost": 220,
+      "requires": [
+        "master_locks"
+      ],
+      "blurb": "Forged Counting House seals.",
+      "effects": [
+        {
+          "kind": "note",
+          "text": "Arrives with the Ledger finale.",
+          "live": false
+        }
+      ]
+    }
+  }
+}

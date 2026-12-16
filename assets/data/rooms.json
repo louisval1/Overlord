@@ -118,10 +118,18 @@
       "cost_per_tile": 25,
       "supplies_per_tile": 0,
       "unique": false,
-      "tier": 1,
-      "unlocked": false,
+      "tier": 0,
+      "unlocked": true,
       "removable": true,
-      "purpose": "Not yet in use."
+      "required_piece": "survey_desk",
+      "size_rule": "Place a Survey Desk: a Tinker works it to make Research Points. More desks, faster research.",
+      "purpose": "Tinkers study here. Pick a project in the Research panel and they make Research Points.",
+      "station": {
+        "job_type": "research",
+        "resource": "research",
+        "shift_seconds": 30,
+        "yield_per_shift": 5
+      }
     },
     "watchers_nook": {
       "color": "#1E8C82",

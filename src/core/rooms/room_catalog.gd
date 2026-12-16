@@ -64,6 +64,13 @@ func is_unlocked(id: StringName) -> bool:
 	return bool(_def(id).get("unlocked", false))
 
 
+## Makes a zone type buildable (a finished research project).
+func set_unlocked(id: StringName) -> void:
+	if _types.has(id):
+		(_types[id] as Dictionary)["unlocked"] = true
+		furniture_changed.emit() # views refresh their lists
+
+
 ## Unlock tier of the type (0 = from the start).
 func tier_of(id: StringName) -> int:
 	return int(_def(id).get("tier", 0))
@@ -158,7 +165,7 @@ func station_of(id: StringName) -> Dictionary:
 	var d: Dictionary = raw
 	var job_type := StringName(String(d.get("job_type", "")))
 	var resource := StringName(String(d.get("resource", "")))
-	if job_type == &"" or resource != &"supplies":
+	if job_type == &"" or (resource != &"supplies" and resource != &"research"):
 		return {}
 	return {
 		"job_type": job_type,
@@ -341,17 +348,23 @@ func furniture_sum(room: PlacedRoom, key: String) -> int:
 	return total
 
 
-## Station work cells of a working room: each built piece's "stations" units sit on
-## the piece's first cell (one job slot per cell, so duplicates collapse).
+## Station work cells of a working room: each built piece's "stations" units get one cell (one job
+## slot per cell). A walkable piece is worked on its own first cell; a solid piece (chest, desk) cannot
+## be stood in, so it is worked from a free tile beside it (none free: no station).
 func station_cells(room: PlacedRoom) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if not is_working(room):
 		return out
-	for item: PlacedFurniture in _furniture.by_room(room.id):
+	var items: Array[PlacedFurniture] = _furniture.by_room(room.id)
+	for item: PlacedFurniture in items:
 		var piece: FurniturePiece = _furniture_catalog.get_piece(item.piece_id)
-		if item.built and piece != null and int(piece.adds.get("stations", 0)) > 0 \
-				and not out.has(item.origin):
-			out.append(item.origin)
+		if not item.built or piece == null or int(piece.adds.get("stations", 0)) <= 0:
+			continue
+		var cell: Vector2i = item.origin
+		if piece.solid:
+			cell = _free_neighbour(room, items, item.cells(), out)
+		if cell != GridMath.INVALID_CELL and not out.has(cell):
+			out.append(cell)
 	return out
 
 

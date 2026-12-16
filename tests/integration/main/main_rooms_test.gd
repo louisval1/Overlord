@@ -45,7 +45,7 @@ func test_place_table_then_bunks_then_remove_it() -> void:
 	assert_int(picker.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
 	var cc_button: Button = picker.find_child("Room_guildmasters_table", true, false)
 	assert_str(cc_button.text).is_equal("Guildmaster's Table  3x3+  %d/tile" % catalog.cost_per_tile(&"guildmasters_table"))
-	var locked: Button = picker.find_child("Room_cartographers_crypt", true, false)
+	var locked: Button = picker.find_child("Room_watchers_nook", true, false)
 	assert_bool(locked.disabled).is_true()
 	cc_button.pressed.emit()
 	await _drag_cells(runner, viewport, main, Vector2i(29, 5), Vector2i(31, 7))

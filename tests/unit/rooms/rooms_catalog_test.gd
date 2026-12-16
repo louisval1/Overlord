@@ -2,17 +2,17 @@ extends GdUnitTestSuite
 ## RoomCatalog and the shipped rooms.json.
 
 
-func test_shipped_file_has_six_unlocked_types() -> void:
+func test_shipped_file_has_seven_unlocked_types() -> void:
 	var catalog := RoomsFixtures.rooms()
 	var ids: Array[StringName] = catalog.unlocked_ids()
-	assert_int(ids.size()).is_equal(6)
-	for id: StringName in [&"guildmasters_table", &"bone_bunks", &"cellar_kitchen", &"fences_hoard", &"holding_cells", &"crown_and_rat"]:
+	assert_int(ids.size()).is_equal(7)
+	for id: StringName in [&"guildmasters_table", &"bone_bunks", &"cellar_kitchen", &"fences_hoard", &"holding_cells", &"crown_and_rat", &"cartographers_crypt"]:
 		assert_bool(catalog.is_unlocked(id)).is_true()
 
 
 func test_locked_types_are_reported_locked_with_tier() -> void:
 	var catalog := RoomsFixtures.rooms()
-	for id: StringName in [&"cartographers_crypt", &"watchers_nook", &"long_table"]:
+	for id: StringName in [&"watchers_nook", &"long_table"]:
 		assert_bool(catalog.has_type(id)).is_true()
 		assert_bool(catalog.is_unlocked(id)).is_false()
 		assert_int(catalog.tier_of(id)).is_greater(0)

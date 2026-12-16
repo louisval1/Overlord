@@ -30,6 +30,12 @@
       "kinds": {},
       "supplies_yield": 0
     },
+    "research": {
+      "display_name": "Research",
+      "default_level": "High",
+      "kinds": {},
+      "supplies_yield": 0
+    },
     "sort_hoard": {
       "display_name": "Sort Hoard (temporary)",
       "default_level": "Low",

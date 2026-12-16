@@ -10,6 +10,7 @@ const ZONES: Array = [
 	[&"cellar_kitchen", Vector2i(3, 4), [[&"trestle_table", 1], [&"bench", 1]]],
 	[&"fences_hoard", Vector2i(2, 2), []],
 	[&"crown_and_rat", Vector2i(3, 3), []],
+	[&"cartographers_crypt", Vector2i(3, 3), []],
 ]
 const RAID_UNRESOLVED_SECONDS := 900.0
 const ALL_IDLE_SECONDS := 420.0
@@ -37,6 +38,10 @@ static func run(bot: QaBot, days: int) -> void:
 			_furnish(main, room, ZONES[i][2])
 	await bot.fast_forward(120.0)
 
+	# One Tinker works the Survey Desk; the bot keeps a project running (research feature check).
+	var tinker: StaffMember = main._roster_service.roster.members()[0]
+	tinker.role = &"tinker"
+	_keep_research_running(main)
 	var raids: Array = [[&"burglar", 1], [&"spy", 1], [&"watchman", 3], [&"burglar", 2]]
 	var raid_index: int = 0
 	var day_seconds: float = 600.0
@@ -72,6 +77,7 @@ static func run(bot: QaBot, days: int) -> void:
 					"A %s has been on the map for over %d game-seconds without leaving or being stopped (mode %s)." % [it.type_id, int(RAID_UNRESOLVED_SECONDS), it.mode], bot.where())
 		_balance_checks(bot, main, now, idle_since, starved_since)
 		_bored_checks(bot, main, now, bored_since)
+		_keep_research_running(main)
 		var jobs_open: int = main._board.count(&"open")
 		var all_idle: bool = jobs_open > 0 and not main._roster_service.roster.members().is_empty()
 		for m: StaffMember in main._roster_service.roster.members():
@@ -95,6 +101,10 @@ static func run(bot: QaBot, days: int) -> void:
 		bot.report.add("major", "leak", "leak:object-count",
 			"Object count grew from %d (day 1) to %d after %d days: something is not being freed." % [objects_start, objects_end, days], bot.where())
 	var members: Array[StaffMember] = main._roster_service.roster.members()
+	var research: ResearchService = main._research
+	bot.report.metrics["research done / points made"] = "%d / %d" % [research.done_ids().size(), int(research.total_made())]
+	if days >= 3:
+		bot.expect(research.total_made() > 0.0, "the Tinker made Research Points during the soak", "no points after %d days (crypt, desk or Tinker not working)" % days)
 	bot.report.metrics["soak days"] = days
 	bot.report.metrics["raids injected (intruders)"] = spawned
 	bot.report.metrics["crew at end"] = members.size()
@@ -110,6 +120,16 @@ static func run(bot: QaBot, days: int) -> void:
 		bot.report.metrics["day %d" % (i + 1)] = daily[i]
 	bot.expect(true, "soak ran %d days without the game stopping" % days)
 	bot.watch.sim_check(main, bot.where())
+
+
+static func _keep_research_running(main: Node) -> void:
+	var research: ResearchService = main._research
+	if research.has_active():
+		return
+	for id: StringName in research.project_ids():
+		if research.is_available(id):
+			research.start(id)
+			return
 
 
 static func _bored_checks(bot: QaBot, main: Node, now: float, bored_since: Dictionary) -> void:

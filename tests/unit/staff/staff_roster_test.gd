@@ -72,12 +72,12 @@ func test_member_hired_signal_and_unique_ids() -> void:
 	assert_array(ids).is_equal([1, 2])
 
 
-func test_staff_config_declares_five_roles_runner_and_lookout_live() -> void:
+func test_staff_config_declares_five_roles_runner_lookout_and_tinker_live() -> void:
 	var config := StaffConfig.load_file()
 	assert_int(config.role_ids().size()).is_equal(5)
 	assert_bool(config.is_live(&"runner")).is_true()
 	for role: StringName in config.role_ids():
-		var expect_live: bool = role == &"runner" or role == &"lookout"
+		var expect_live: bool = role == &"runner" or role == &"lookout" or role == &"tinker"
 		assert_bool(config.is_live(role)).is_equal(expect_live)
 	assert_int(config.roster_cap).is_equal(60)
 	assert_int(config.hire_fee).is_equal(100)
@@ -176,8 +176,8 @@ func test_tinker_and_unknown_roles_are_unhireable_and_cost_nothing() -> void:
 	assert_int(pool.count()).is_equal(3)
 
 
-func test_real_staff_json_has_live_lookout_with_wage_6_and_tinker_off() -> void:
+func test_real_staff_json_has_live_lookout_with_wage_6_and_tinker_live() -> void:
 	var config: StaffConfig = StaffConfig.load_file()
 	assert_bool(config.is_live(&"lookout")).is_true()
 	assert_int(config.wage_of(&"lookout")).is_equal(6)
-	assert_bool(config.is_live(&"tinker")).is_false()
+	assert_bool(config.is_live(&"tinker")).is_true()

@@ -39,6 +39,8 @@ var _priorities: JobPriorities
 var _jobs_config: JobsConfig
 var _staff: StaffController
 var _stations: StationService
+var _research: ResearchService
+var _research_panel: ResearchPanel
 var _staff_panel: StaffPanel
 var _furniture_catalog: FurnitureCatalog
 var _staff_view: StaffView
@@ -170,6 +172,11 @@ func _ready() -> void:
 	_service.room_removal_hook = Callable(_furniture_service, "remove_room_furniture")
 	_stations = StationService.new(_board, _registry, room_catalog, economy_config, _wallet)
 	_staff.bind_stations(_stations)
+	_research = ResearchService.load_file(room_catalog)
+	ResearchService.shared = _research
+	_stations.bind_research(_research)
+	_research.project_done.connect(func(id: StringName) -> void:
+		_hud.show_status("Research finished: %s" % _research.name_of(id)))
 	_economy = EconomyController.new(Payroll.new(staff_config, _wallet, _roster_service.roster),
 		needs, _roster_service.roster, _clock, sim_config.ticks_per_day, Loyalty.new(staff_config),
 		_wallet, economy_config.stub_coin_per_hour)
@@ -388,6 +395,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if not _command_right_click((event as InputEventMouseButton).position):
 			_tools.press_secondary(_cell_under_mouse((event as InputEventMouseButton).position))
+	elif event.is_action_pressed(&"open_research") and _research_panel != null:
+		if _research_panel.is_open():
+			_research_panel.close()
+		else:
+			_staff_panel.close()
+			_research_panel.open()
 	elif event.is_action_pressed(&"order_guard"):
 		_command_mode.arm(CommandMode.Kind.GUARD) # Y: the same armed Guard as the bar's button
 	elif event.is_action_pressed(&"cancel"):
@@ -396,6 +409,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _command_mode != null and _command_mode.cancel():
 			return # Esc first disarms a command waiting for its click
+		if _research_panel != null and _research_panel.is_open():
+			_research_panel.close()
+			return
 		if _staff_panel.is_open():
 			_staff_panel.close() # then the Crew window
 			return
@@ -804,13 +820,29 @@ func _wire_save_load() -> void:
 	_game_menu.setup(_clock, _hud.panel_style_for_menu(), Callable(_hud, "style_button"))
 	_game_menu.save_requested.connect(save_game)
 	_game_menu.load_requested.connect(load_game)
+	_research_panel = ResearchPanel.new()
+	_hud.add_overlay(_research_panel)
+	_research_panel.setup(_research, _hud.panel_style_for_menu(), Callable(_hud, "style_button"),
+		func() -> bool: return not _registry.complete_rooms_of_type(&"cartographers_crypt").is_empty(),
+		func() -> bool:
+			for m: StaffMember in _roster_service.roster.members():
+				if m.role == &"tinker":
+					return true
+			return false)
+	_research_panel.visibility_changed.connect(func() -> void:
+		_hud.set_left_dock_visible(not _research_panel.visible)
+		_hud.set_toolbar_visible(not _research_panel.visible))
+	var research_button: Button = _hud.add_topbar_button("ResearchButton", "Research [J]")
+	research_button.pressed.connect(func() -> void:
+		_staff_panel.close()
+		_research_panel.open())
 	var menu_button: Button = _hud.add_topbar_button("MenuButton", "Menu [Esc]")
 	menu_button.pressed.connect(_game_menu.open)
 
 
 func _save_context() -> Dictionary:
 	return {"map": _map, "rooms": _registry, "furniture": _furniture_registry, "furniture_catalog": _furniture_catalog,
-		"barriers": _barriers, "wallet": _wallet, "clock": _clock, "roster": _roster_service.roster, "board": _board,
+		"barriers": _barriers, "research": _research, "wallet": _wallet, "clock": _clock, "roster": _roster_service.roster, "board": _board,
 		"jobs_config": _jobs_config, "tile_catalog": _catalog}
 
 

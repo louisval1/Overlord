@@ -3,7 +3,7 @@
   "default_role": "runner",
   "roles": {
     "runner": { "display_name": "Runner", "wage": 4, "live": true, "offer_weight": 9, "jobs": ["dig", "build", "mine", "repair_barrier", "reset_trap", "sort_hoard"], "combat": { "grit": 6, "fight": 30, "weapon": "cudgel", "stance": "hold" } },
-    "tinker": { "display_name": "Tinker", "wage": 6, "live": false, "jobs": ["dig", "build", "mine", "repair_barrier", "reset_trap", "sort_hoard"], "combat": { "grit": 6, "fight": 30, "weapon": "cudgel", "stance": "hold" } },
+    "tinker": { "display_name": "Tinker", "wage": 6, "live": true, "jobs": ["research", "dig", "build", "mine", "repair_barrier", "reset_trap", "sort_hoard"], "combat": { "grit": 6, "fight": 30, "weapon": "cudgel", "stance": "hold" } },
     "lookout": { "display_name": "Thug", "wage": 6, "live": true, "offer_weight": 1, "defender": true, "jobs": [], "combat": { "grit": 10, "fight": 55, "weapon": "cudgel", "stance": "capture" } },
     "cutpurse": { "display_name": "Cutpurse", "wage": 8, "live": false, "jobs": ["dig", "build", "mine", "repair_barrier", "reset_trap", "sort_hoard"], "combat": { "grit": 6, "fight": 30, "weapon": "cudgel", "stance": "hold" } },
     "fixer": { "display_name": "Fixer", "wage": 10, "live": false, "jobs": ["dig", "build", "mine", "repair_barrier", "reset_trap", "sort_hoard"], "combat": { "grit": 6, "fight": 30, "weapon": "cudgel", "stance": "hold" } }
