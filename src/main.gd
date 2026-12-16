@@ -51,6 +51,7 @@ var _repair_jobs: RepairJobs
 var _floor_top: float = 0.0
 var _selected_room_cell: Vector2i = GridMath.INVALID_CELL # room cell whose panel is shown
 var _selected_worker: int = -1 # worker whose info the panel shows, or -1
+var _last_shift: bool = false # Shift state of the last mouse press (a pushed event has no Input state)
 var _command: CommandController # crew selection and orders (M45-S07, S09)
 var _command_markers: CommandMarkers
 var _posts: PostRegistry # guard flags and patrol routes
@@ -270,6 +271,8 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _map == null:
 		return
+	if event is InputEventMouseButton:
+		_last_shift = (event as InputEventMouseButton).shift_pressed
 	if event.is_action_pressed(&"debug_spawn_f5") and _intruders != null:
 		_intruders.spawn(_intruder_config.debug_spawn_type(&"F5"))
 		return
@@ -282,6 +285,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and _handle_command_key(event as InputEventKey):
 		return
 	if event is InputEventKey and _handle_barrier_key(event as InputEventKey):
+		return
+	if event is InputEventKey and _handle_group_key(event as InputEventKey):
 		return
 	if event is InputEventMouseMotion:
 		if _is_barrier_tool():
@@ -357,6 +362,23 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Command-bar keys while crew are selected with the Select tool: M move, K attack, G guard
 ## flag, P patrol, H hold, C stance, Enter finishes a patrol route. True when used.
+## Ctrl+1..5 saves the selection as a control group, 1..5 recalls it (a quick second
+## press jumps the camera there). Crew keys only: ignored when the crew bar is hidden.
+func _handle_group_key(key: InputEventKey) -> bool:
+	if _command == null or not key.pressed or key.echo or key.shift_pressed or key.alt_pressed:
+		return false
+	for n: int in range(1, 6):
+		var action: StringName = StringName(("group_save_%d" if key.ctrl_pressed else "group_recall_%d") % n)
+		if key.is_action_pressed(action):
+			if key.ctrl_pressed:
+				_command.save_group(n)
+			else:
+				_command.recall_group(n, Time.get_ticks_msec())
+			get_viewport().set_input_as_handled()
+			return true
+	return false
+
+
 func _handle_command_key(key: InputEventKey) -> bool:
 	if _command_mode == null or not key.pressed or key.echo:
 		return false
@@ -397,7 +419,7 @@ func _command_right_click(screen_position: Vector2) -> bool:
 		door = _barriers.at_edge(EdgeMath.cell_a(edge), EdgeMath.cell_b(edge))
 	var order: Order = _command.smart.resolve(_cell_under_mouse(screen_position), door)
 	if order != null:
-		_command.order_selected(order, Input.is_key_pressed(KEY_SHIFT))
+		_command.order_selected(order, Input.is_key_pressed(KEY_SHIFT) or _last_shift)
 	return true
 
 
@@ -684,6 +706,7 @@ func _wire_intruders(resolver: BreachResolver, barrier_catalog: BarrierCatalog, 
 	patrol.entrance_source = func() -> Vector2i: return _intruders.entrance
 	_staff.bind_patrol(patrol)
 	var guard_texts: Dictionary = hud_values.get("texts", {})
+	_command.camera_focus_requested.connect(func(cell: Vector2i) -> void: _camera_rig.focus_cell(cell))
 	_command.guard_armed_changed.connect(func(armed: bool) -> void:
 		_hud.show_status(String(guard_texts.get("guard_armed_status", "")) if armed else ""))
 	_command.smart.intruder_resolver = Callable(engagement, "intruder_order_at")
@@ -976,6 +999,7 @@ func _add_environment() -> void:
 ## --evidence-place and --evidence-complete); --evidence-furniture-preview=piece_id,x,y,rot shows the placement ghost;
 ## --evidence-palette=zone_type opens the furniture palette for that zone type (the zone's room is used when one exists);
 ## --evidence-remove=x,y removes the room at that cell;
+## --evidence-group=N saves the selection as control group N (after --evidence-select-units=1,2,3);
 ## --evidence-hire=N[,role] hires N workers (optionally as that role); --evidence-designate=x1,y1,x2,y2 marks
 ## that rectangle for digging; --evidence-pocket=x,y makes an isolated floor
 ## cell and marks the rock beside it (an unreachable job); --evidence-ticks=N
@@ -1044,6 +1068,8 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			for part: String in arg.get_slice("=", 1).split(","):
 				wanted.append(int(part))
 			_command.selection.set_ids(wanted)
+		elif arg.begins_with("--evidence-group="): # saves the current selection as that control group
+			_command.save_group(int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--evidence-order-move="):
 			var mp: PackedStringArray = arg.get_slice("=", 1).split(",")
 			if mp.size() == 3:

@@ -5,7 +5,7 @@ extends RefCounted
 
 const PATH := "res://assets/data/command.json"
 const DEFAULTS := {
-	"selection_max": 40, "seal_seconds": 3.0, "unseal_seconds": 1.0, "marker_fade_seconds": 1.0, "group_count": 5,
+	"selection_max": 40, "seal_seconds": 3.0, "unseal_seconds": 1.0, "marker_fade_seconds": 1.0, "group_count": 5, "group_double_press_ms": 400,
 	"stances": ["capture", "kill", "hold"], "default_stance": "hold",
 	"engage_radius": 4, "leash": 8,
 	"orders": ["move", "attack", "capture", "seal", "unseal", "guard", "patrol"],
@@ -24,6 +24,7 @@ const DEFAULTS := {
 
 var selection_max: int
 var group_count: int
+var group_double_press_ms: int
 var seal_seconds: float
 var unseal_seconds: float
 var marker_fade_seconds: float
@@ -67,6 +68,7 @@ static func from_json_text(text: String) -> CommandConfig:
 func _init(data: Dictionary = DEFAULTS) -> void:
 	selection_max = int(data["selection_max"])
 	group_count = int(data["group_count"])
+	group_double_press_ms = int(data["group_double_press_ms"])
 	seal_seconds = float(data["seal_seconds"])
 	unseal_seconds = float(data["unseal_seconds"])
 	marker_fade_seconds = float(data["marker_fade_seconds"])

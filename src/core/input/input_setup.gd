@@ -36,6 +36,9 @@ const DEFAULT_BINDINGS: Dictionary = {
 	&"debug_spawn_f7": [KEY_F7],
 	&"order_guard": [KEY_Y], # arms the Guard order for the selected crew
 	&"alert_next": [KEY_TAB], # jump the camera to the next recent alert
+	&"group_save_1": [KEY_1 | KEY_MASK_CTRL], &"group_save_2": [KEY_2 | KEY_MASK_CTRL], &"group_save_3": [KEY_3 | KEY_MASK_CTRL],
+	&"group_save_4": [KEY_4 | KEY_MASK_CTRL], &"group_save_5": [KEY_5 | KEY_MASK_CTRL],
+	&"group_recall_1": [KEY_1], &"group_recall_2": [KEY_2], &"group_recall_3": [KEY_3], &"group_recall_4": [KEY_4], &"group_recall_5": [KEY_5],
 	&"cancel": [KEY_ESCAPE, {"mouse": MOUSE_BUTTON_RIGHT}],
 }
 
@@ -56,5 +59,6 @@ static func _event_for(binding: Variant) -> InputEvent:
 		mouse.button_index = (binding as Dictionary)["mouse"]
 		return mouse
 	var key := InputEventKey.new()
-	key.physical_keycode = binding as Key
+	key.physical_keycode = ((binding as int) & KEY_CODE_MASK) as Key
+	key.ctrl_pressed = ((binding as int) & KEY_MASK_CTRL) != 0
 	return key
