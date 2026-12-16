@@ -183,7 +183,7 @@ def build(batch, states, angles):
 
 SECOND = 'walk_b strike guard hold patrol downed bind carry train'.split()
 
-if __name__ == '__main__' and sys.argv[-1]!='2':
+if sys.argv[-1]!='2':
     build(1,FIRST,[37,63,39,46,48, -36,-57,74,34,42])
-if __name__ == '__main__' and sys.argv[-1]!='1':
+if sys.argv[-1]!='1':
     build(2,SECOND,[42,52,25,33,-42,61,53,-36,-42])
