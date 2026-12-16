@@ -1,6 +1,9 @@
 # AR-087: Environment effect strips: water, weather, ghosts and gas
 
-- **Status:** requested
+- **Status:** approved
+- **Delivery note:** Saved all 15 eight-frame sRGB PNG strips in `assets/fx/strips/`. Verified frame sizes and alpha. [Preview](AR-087-preview.png)
+  - **Loops** — `flood_edge`, `rain_entrance`, `restless_wisp`, `gas_pocket`, `bat_flutter`, `sconce_flicker`, `eel_ripple`.
+  - **One-shots** — `sluice_splash`, `crack_dust`, `wax_drip`, `footstep_puddle`, `door_slam_dust`, `trap_net_snap`, `alarm_ring`, `capture_sparkle`.
 - **Priority:** P3
 - **Intended use:** Atmosphere that supports gameplay readability: flood water edges, sluice splash, rain at entrances, ghost wisps for the Restless, gas pockets, bat flutter, torch and wall-sconce flicker, falling dust from cracks, dripping wax. Same strip format as AR-069.
 - **Dimensions:** 64 x 64 px per frame (water edge and rain 128 x 64), 8 frames in one horizontal strip each
