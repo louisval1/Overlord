@@ -636,6 +636,18 @@
   "h": 960
  },
  {
+  "id": "assets-models-units-crew-cutpurse-social",
+  "title": "Cutpurse social",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/crew/cutpurse_social.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1920,
+  "h": 1440
+ },
+ {
   "id": "assets-models-units-crew-fixer-moods",
   "title": "Fixer moods",
   "category": "Characters",
@@ -646,6 +658,18 @@
   "added": "2026-12-16T07:10:43-05:00",
   "w": 2000,
   "h": 960
+ },
+ {
+  "id": "assets-models-units-crew-fixer-social",
+  "title": "Fixer social",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/crew/fixer_social.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1920,
+  "h": 1440
  },
  {
   "id": "assets-models-units-crew-model-preview",
@@ -672,6 +696,18 @@
   "h": 960
  },
  {
+  "id": "assets-models-units-crew-runner-social",
+  "title": "Runner social",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/crew/runner_social.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1920,
+  "h": 1440
+ },
+ {
   "id": "assets-models-units-crew-specialist-lineup",
   "title": "Specialist lineup",
   "category": "Characters",
@@ -696,6 +732,18 @@
   "h": 960
  },
  {
+  "id": "assets-models-units-crew-thug-social",
+  "title": "Thug social",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/crew/thug_social.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1920,
+  "h": 1440
+ },
+ {
   "id": "assets-models-units-crew-tinker-moods",
   "title": "Tinker moods",
   "category": "Characters",
@@ -706,6 +754,18 @@
   "added": "2026-12-16T07:10:43-05:00",
   "w": 2000,
   "h": 960
+ },
+ {
+  "id": "assets-models-units-crew-tinker-social",
+  "title": "Tinker social",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/crew/tinker_social.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1920,
+  "h": 1440
  },
  {
   "id": "assets-models-units-gilt-hands-gilt-hands",
@@ -739,7 +799,7 @@
   "src": "assets/models/units/late/late-1.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:00-05:00",
   "w": 2000,
   "h": 960
  },
@@ -751,7 +811,7 @@
   "src": "assets/models/units/late/late-2.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:00-05:00",
   "w": 2000,
   "h": 960
  },
@@ -763,7 +823,7 @@
   "src": "assets/models/units/late/preview-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:01:00-05:00",
   "w": 1560,
   "h": 1190
  },
