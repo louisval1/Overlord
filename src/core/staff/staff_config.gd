@@ -133,6 +133,7 @@ static func from_dict(data: Dictionary, source: String = "dict") -> StaffConfig:
 					"display_name": String((def as Dictionary).get("display_name", String(id))),
 					"live": bool((def as Dictionary).get("live", false)),
 					"wage": maxi(int((def as Dictionary).get("wage", 0)), 0),
+					"jobs": _job_list((def as Dictionary).get("jobs", null)),
 				}
 	config._read_needs(data.get("needs", null), source)
 	config._read_loyalty(data.get("loyalty", null), source)
@@ -160,6 +161,23 @@ func role_ids() -> Array[StringName]:
 ## True if the role may be hired now.
 func is_live(role: StringName) -> bool:
 	return _roles.has(role) and bool((_roles[role] as Dictionary)["live"])
+
+
+## Job type ids a role may take (staff.json roles.<id>.jobs), or null when the
+## role is unknown or lists none (callers fall back to the runner list).
+func job_list(role: StringName) -> Variant:
+	if not _roles.has(role):
+		return null
+	return (_roles[role] as Dictionary).get("jobs", null)
+
+
+static func _job_list(raw: Variant) -> Variant:
+	if not raw is Array:
+		return null
+	var ids: Array[StringName] = []
+	for entry: Variant in raw:
+		ids.append(StringName(String(entry)))
+	return ids
 
 
 ## Wage per day of a role (0 if unknown).

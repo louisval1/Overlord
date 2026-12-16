@@ -137,7 +137,7 @@ func step(member: StaffMember) -> bool:
 			defender_recovered.emit(member.id)
 		return true
 	if _runner != null and _runner.is_ordered(member.id):
-		return false
+		return _guard_step(member, c)
 	if not Stance.engages(c.stance):
 		var adj: Intruder = _nearest(member.cell, 1)
 		if adj == null:
@@ -156,6 +156,31 @@ func step(member: StaffMember) -> bool:
 		order_giver.call(member.id, order, false)
 	elif _runner != null:
 		_runner.issue(member.id, order, false, member.job_id)
+	return false
+
+
+## A unit under a Guard order engages from its guard cell: the auto order goes in
+## front of the Guard (anchor = guard cell); Hold units fight adjacent only.
+## Other orders are left alone. True when the unit fought in place.
+func _guard_step(member: StaffMember, c: Combatant) -> bool:
+	var queue: OrderQueue = _runner.queue_of(member.id)
+	var front: Order = queue.front() if queue != null else null
+	if front == null or front.type != Order.Type.GUARD:
+		return false
+	if not Stance.engages(c.stance):
+		var adj: Intruder = _nearest(member.cell, 1)
+		if adj == null:
+			return false
+		member.state = StaffMember.IDLE
+		fight(member, c, adj, Stance.source_of(c.stance))
+		return true
+	var target: Intruder = _nearest(member.cell, _command.engage_radius)
+	if target == null:
+		return false
+	var order: Order = Order.against(Order.Type.ATTACK if c.stance == Stance.KILL else Order.Type.CAPTURE, target.id)
+	order.auto = true
+	order.anchor = front.cell
+	queue.push_front(order)
 	return false
 
 

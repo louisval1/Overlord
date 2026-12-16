@@ -265,6 +265,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_command_cursor((event as InputEventMouseMotion).position)
 	elif event.is_action_pressed(&"select") and event is InputEventMouseButton:
 		_press_screen = (event as InputEventMouseButton).position
+		if _command.consume_guard_click(_cell_under_mouse(_press_screen)):
+			return # the click set the guard cell
 		if not _handle_edge_press((event as InputEventMouseButton).position):
 			_tools.press(_cell_under_mouse((event as InputEventMouseButton).position))
 	elif event.is_action_pressed(&"sim_pause"):
@@ -279,7 +281,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Right button: starts a clear drag with the Dig tool, else cancels as before.
 		if not _command_right_click((event as InputEventMouseButton).position):
 			_tools.press_secondary(_cell_under_mouse((event as InputEventMouseButton).position))
+	elif event.is_action_pressed(&"order_guard"):
+		_command.arm_guard()
 	elif event.is_action_pressed(&"cancel"):
+		if _command.disarm_guard():
+			return # Esc only cancels the armed Guard order
 		_command.cancel_selected_orders() # Esc clears the selected crew's orders
 		_tools.cancel()
 	elif event.is_action_pressed(&"tool_select"):
@@ -565,7 +571,7 @@ func debug_repair_jobs() -> RepairJobs:
 ## The entrance is construction.json entrance_cell, else the walkable cell
 ## farthest from the Table (or the spawn cell before a Table exists).
 func _wire_intruders(resolver: BreachResolver, barrier_catalog: BarrierCatalog, sim_config: SimConfig,
-		economy_config: EconomyConfig, room_catalog: RoomCatalog, _hud_values: Dictionary) -> void:
+		economy_config: EconomyConfig, room_catalog: RoomCatalog, hud_values: Dictionary) -> void:
 	_intruder_config = IntruderConfig.load_file()
 	_repair_jobs = RepairJobs.new(_board, _barriers, barrier_catalog, _wallet)
 	_repair_jobs.bind_clock(_clock)
@@ -583,10 +589,18 @@ func _wire_intruders(resolver: BreachResolver, barrier_catalog: BarrierCatalog, 
 		_intruders.roster, func() -> Array[StaffMember]: return _roster_service.roster.members(),
 		Callable(_intruders, "down"), sim_config.ticks_per_second)
 	_staff.bind_engagement(engagement)
-	_hud.bind_selection_card(_command, Callable(self, "_member_by_id"), engagement)
+	_hud.bind_selection_card(_command, Callable(self, "_member_by_id"), engagement, Callable(_staff, "behaviour_of"))
 	_intruders.engagement = engagement
 	engagement.recover = Callable(_intruders, "recover")
 	_engagement = engagement
+	var patrol_config: CommandConfig = CommandConfig.load_file()
+	var patrol := PatrolBehaviour.new(_staff.orders(), patrol_config, PatrolPlanner.new(patrol_config.patrol_order))
+	patrol.rooms_source = func() -> Array[PlacedRoom]: return _registry.rooms()
+	patrol.entrance_source = func() -> Vector2i: return _intruders.entrance
+	_staff.bind_patrol(patrol)
+	var guard_texts: Dictionary = hud_values.get("texts", {})
+	_command.guard_armed_changed.connect(func(armed: bool) -> void:
+		_hud.show_status(String(guard_texts.get("guard_armed_status", "")) if armed else ""))
 	_command.smart.intruder_resolver = Callable(engagement, "intruder_order_at")
 	_intruder_view = IntruderView.new()
 	_intruder_view.name = "IntruderView"
@@ -778,7 +792,7 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			_hud.open_palette_for(zone, zone_rooms[0].id if not zone_rooms.is_empty() else -1)
 		elif arg.begins_with("--evidence-preview="):
 			_evidence_room(arg.get_slice("=", 1), false)
-		elif arg.begins_with("--evidence-hire=") or arg.begins_with("--evidence-designate=") \
+		elif arg.begins_with("--evidence-hire=") or arg.begins_with("--evidence-hire-role=") or arg.begins_with("--evidence-designate=") \
 				or arg.begins_with("--evidence-pocket=") or arg.begins_with("--evidence-ticks=") \
 				or arg.begins_with("--evidence-select-worker=") or arg.begins_with("--evidence-captive="):
 			_evidence_staff(arg)
@@ -879,7 +893,9 @@ func _evidence_furniture(spec: String, apply: bool) -> void:
 
 func _evidence_staff(arg: String) -> void:
 	var value: String = arg.get_slice("=", 1)
-	if arg.begins_with("--evidence-hire="):
+	if arg.begins_with("--evidence-hire-role="):
+		_evidence_staff("--evidence-hire=1,%s" % value)
+	elif arg.begins_with("--evidence-hire="):
 		var hire_role: StringName = StringName(value.get_slice(",", 1)) if value.contains(",") else &""
 		for _i: int in int(value.get_slice(",", 0)):
 			var pool: Array = _roster_service.pool.candidates()

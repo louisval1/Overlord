@@ -14,6 +14,8 @@ const DEFAULTS := {
 	"suspicion_deltas": {"watch_killed": 8, "watch_held_per_day": 2, "burglar_killed": 2,
 		"spy_killed": 2, "ransom": 4, "release_watchman": -4},
 	"kill_witness_radius": 6, "kill_witness_loyalty": -1,
+	"patrol": {"enabled": true, "pause_seconds": 6.0, "roles": ["lookout"],
+		"order": ["guildmasters_table", "fences_hoard", "holding_cells", "bone_bunks", "cellar_kitchen"]},
 }
 
 var selection_max: int
@@ -28,6 +30,11 @@ var feed_max_visible: int
 var feed_fade_seconds: float
 var kill_witness_radius: int
 var kill_witness_loyalty: int
+## Idle guard autopilot (command.json patrol).
+var patrol_enabled: bool = true
+var patrol_pause_seconds: float = 6.0
+var patrol_roles: Array[StringName] = []
+var patrol_order: Array[StringName] = []
 var _stances: Array[StringName] = []
 var _orders: Array[StringName] = []
 var _pings: Dictionary
@@ -55,6 +62,13 @@ func _init(data: Dictionary = DEFAULTS) -> void:
 	feed_fade_seconds = float(data["feed"].get("fade_seconds", 12.0))
 	kill_witness_radius = int(data["kill_witness_radius"])
 	kill_witness_loyalty = int(data["kill_witness_loyalty"])
+	var patrol: Dictionary = data["patrol"] if data["patrol"] is Dictionary else DEFAULTS["patrol"]
+	patrol_enabled = bool(patrol.get("enabled", true))
+	patrol_pause_seconds = maxf(float(patrol.get("pause_seconds", 6.0)), 0.0)
+	for r: Variant in patrol.get("roles", ["lookout"]):
+		patrol_roles.append(StringName(String(r)))
+	for z: Variant in patrol.get("order", []):
+		patrol_order.append(StringName(String(z)))
 	for s: Variant in data["stances"]:
 		_stances.append(StringName(String(s)))
 	for o: Variant in data["orders"]:
