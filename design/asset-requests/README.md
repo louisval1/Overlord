@@ -79,7 +79,7 @@ don't need a request; requests are for art that replaces them.
 | AR-092 | Fix Table zone floor tile (remove yellow squiggles) | bugfix | approved (delivered) |
 | AR-093 | Status board avatars: hooded figures by department, five states | polish | approved (delivered) |
 | AR-094 | Zone icons: 8 zone types | polish | approved (delivered) |
-| AR-095 | Hallway zone icon | polish | requested |
+| AR-095 | Hallway zone icon | polish | approved (delivered) |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 
