@@ -1,0 +1,13 @@
+[
+ "click-selects-crew:hud-button-release",
+ "engine-error:Parent node is busy adding/removing children, `remove_child()` can't be called at this time. Consider using `remove_chil",
+ "engine-error:Parent node is busy setting up children, `add_child()` failed. Consider using `add_child.call_deferred(child)` instead. ",
+ "engine-error:The InputMap action \"tool_remove\" doesn't exist. Did you mean \"tool_resize\"? (input_map.cpp:292 in event_get_action_stat",
+ "step:playthrough:a game loaded from a menu save runs, it does not come back paused",
+ "step:playthrough:the game is running again, not stuck paused",
+ "ui-overlap:1024x600:Hud/Root/TopBar+Root/RightDock/InfoPanel",
+ "ui-overlap:1024x600:Root/RightDock/BarrierPalette+Root/ToolbarArea/Toolbar",
+ "ui-overlap:1280x720:Hud/Root/TopBar+Root/RightDock/InfoPanel",
+ "unit-in-furniture:crew:hearth",
+ "units-stacked:crew"
+]
