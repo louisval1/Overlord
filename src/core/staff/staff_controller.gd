@@ -53,6 +53,7 @@ var _barriers: BarrierRegistry # doors notified when a Runner crosses them (null
 var _door_control: DoorControl
 var _barrier_jobs: BarrierBuildJobs # barrier build jobs finish here (null = none)
 var _furniture: FurnitureRegistry # furniture build jobs mark pieces built here (null = none)
+var _staff_cfg: StaffConfig # info-line texts (set in _init)
 var _needs: Needs # work speed multiplier source (null until bind_needs)
 var _coin_per_dug_cell: int = 0 # TEMPORARY stub income (see economy.json)
 var _economy: EconomyConfig # rock Supplies (supplies_per_soft_rock / hard_rock); null until bind_needs
@@ -74,6 +75,7 @@ func _init(
 	_jobs_config = jobs_config
 	_wallet = wallet
 	_dug_kind = dug_kind
+	_staff_cfg = staff_config
 	_ticks_per_second = maxi(sim_config.ticks_per_second, 1)
 	_ticks_per_cell = maxi(_whole_ticks(float(_ticks_per_second) / maxf(staff_config.move_speed, 0.01)), 1)
 	_map.cell_changed.connect(_on_cell_changed)
@@ -84,6 +86,7 @@ func _init(
 func bind_needs(needs: Needs, registry: RoomRegistry, room_catalog: RoomCatalog, staff_config: StaffConfig,
 		economy: EconomyConfig, sim_config: SimConfig) -> void:
 	_needs = needs
+	_staff_cfg = staff_config # the data file carries the info-line texts
 	_registry = registry
 	_coin_per_dug_cell = economy.stub_coin_per_dug_cell
 	_economy = economy
@@ -212,6 +215,10 @@ func worker_info(worker_id: int) -> WorkerInfo:
 	info.rest = member.rest
 	info.loyalty = member.loyalty
 	info.informer = member.informer
+	if member.slept_in_place_today:
+		info.notes.append(_staff_cfg.text("slept_on_floor"))
+	if member.meal_failed_today:
+		info.notes.append(_staff_cfg.text("went_hungry"))
 	var job: Job = _board.get_job(member.job_id) if member.job_id != StaffMember.NO_JOB else null
 	if job != null:
 		info.job_name = _jobs_config.display_name(job.type_id)

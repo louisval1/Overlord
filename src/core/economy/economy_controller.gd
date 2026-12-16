@@ -33,7 +33,7 @@ func _init(payroll: Payroll, needs: Needs, roster: StaffRoster, clock: SimClock,
 
 func _on_tick(count: int) -> void:
 	for member: StaffMember in _roster.members():
-		_needs.tick(member, count)
+		_needs.tick(member, count, _clock.day())
 	var hour: int = _clock.total_ticks() / _hour_ticks
 	while _last_hour < hour:
 		_last_hour += 1

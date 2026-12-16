@@ -26,25 +26,50 @@ func pay_term(member: StaffMember) -> int:
 			return _config.loyalty_late_3_plus
 
 
-## care_term from Food and Rest (both low terms can apply).
+## care_term from Food and Rest (both low terms can apply) plus the unmet-need
+## flags (design/gate-tuning.md F: no_bed, no_meal, each counted once per day)
+## and, with Recreation switched on, bored and no_unwind (recreation.md 2).
+## care_ok needs Food, Rest and (when on) Recreation all fine and no flag set.
+## The sum never goes below care_floor.
 func care_term(member: StaffMember) -> int:
 	var hungry: bool = member.food < _config.food_seek_below
 	var tired: bool = member.rest < _config.rest_seek_below
-	if not hungry and not tired:
+	var rec_on: bool = _config.recreation_enabled
+	var bored: bool = rec_on and member.recreation < _config.recreation_seek_below
+	var flagged: bool = member.slept_in_place_today or member.meal_failed_today or (rec_on and member.no_unwind_today)
+	if not hungry and not tired and not bored and not flagged:
 		return _config.loyalty_care_ok
 	var term: int = 0
 	if hungry:
 		term += _config.loyalty_hungry
 	if tired:
 		term += _config.loyalty_tired
-	return term
+	if bored:
+		term += _config.loyalty_bored
+	if member.slept_in_place_today:
+		term += _config.loyalty_no_bed
+	if member.meal_failed_today:
+		term += _config.loyalty_no_meal
+	if rec_on and member.no_unwind_today:
+		term += _config.loyalty_no_unwind
+	return maxi(term, _config.loyalty_care_floor)
 
 
-## Applies one day to one member.
+## Social bonus: once per day, outside the care floor (recreation.md 2).
+func social_term(member: StaffMember) -> int:
+	return _config.loyalty_social if _config.recreation_enabled and member.social_today else 0
+
+
+## Applies one day to one member, then clears the daily flags.
 func apply_day(member: StaffMember) -> void:
-	member.loyalty = clampi(member.loyalty + pay_term(member) + care_term(member), _config.loyalty_min, _config.loyalty_max)
+	var delta: int = pay_term(member) + care_term(member) + social_term(member)
+	member.loyalty = clampi(member.loyalty + delta, _config.loyalty_min, _config.loyalty_max)
 	if member.loyalty < _config.informer_below:
 		member.informer = true
+	member.slept_in_place_today = false
+	member.meal_failed_today = false
+	member.no_unwind_today = false
+	member.social_today = false
 
 
 ## Applies one day to every member (call after Payroll.pay_day).

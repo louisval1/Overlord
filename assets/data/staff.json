@@ -15,12 +15,17 @@
     "rest_low_below": 30, "rest_low_mult": 0.8, "rest_critical_below": 10, "rest_critical_mult": 0.5,
     "food_empty_mult": 0.5,
     "eat_seconds": 10, "kitchen_room": "cellar_kitchen", "bunks_room": "bone_bunks",
-    "sleep_in_place_mult": 0.5, "retry_hours": 1
+    "sleep_in_place_mult": 0.5, "retry_hours": 1,
+    "recreation_enabled": false, "recreation_decay_per_awake_day": 40, "recreation_seek_below": 35,
+    "recreation_idle_seek_below": 70, "recreation_break_until": 90, "recreation_max_break_seconds": 90,
+    "recreation_low_below": 20, "recreation_low_mult": 0.9, "recreation_grace_days": 3, "recreation_room": "crown_and_rat"
   },
   "loyalty": {
     "start": 50, "min": 0, "max": 100, "informer_below": 15, "warn_below": 40,
     "paid": 1, "late_1": -2, "late_2": -4, "late_3_plus": -6,
-    "care_ok": 1, "hungry": -2, "tired": -1
+    "care_ok": 1, "hungry": -2, "tired": -1,
+    "no_bed": -2, "no_meal": -2, "care_floor": -8,
+    "bored": -1, "no_unwind": -1, "social": 1
   },
   "roster_cap": 60,
   "hire_fee": 100,
@@ -35,6 +40,8 @@
     "no_table": "Place the Guildmaster's Table to hire",
     "cannot_afford": "Not enough Coin",
     "no_such_candidate": "That candidate is no longer available",
-    "no_candidates": "No candidates until tomorrow"
+    "no_candidates": "No candidates until tomorrow",
+    "slept_on_floor": "Slept on the floor",
+    "went_hungry": "Went hungry"
   }
 }

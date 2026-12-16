@@ -389,6 +389,216 @@
           "decor": false
         }
       ]
+    },
+    "crown_and_rat": {
+      "pieces": [
+        {
+          "id": "dice_table",
+          "display_name": "Crowns and Rats Table",
+          "glb": "res://assets/models/rooms/long_table/long_table.glb",
+          "size": [
+            2,
+            1
+          ],
+          "coin": 15,
+          "supplies": 1,
+          "adds": {
+            "recreation_slots": 4
+          },
+          "required": true,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false,
+          "missing_text": "No Crowns and Rats table: place one",
+          "recreation_per_minute": 70,
+          "social": true,
+          "noise": 2
+        },
+        {
+          "id": "rat_pit",
+          "display_name": "The Rat Pit",
+          "glb": "res://assets/models/rooms/watchers_nook/bell_post.glb",
+          "size": [
+            4,
+            4
+          ],
+          "coin": 45,
+          "supplies": 3,
+          "adds": {
+            "recreation_slots": 8
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false,
+          "recreation_per_minute": 60,
+          "social": true,
+          "noise": 4,
+          "max_per_zone": 1,
+          "slot_kinds": {
+            "fighter": 2,
+            "watcher": 6
+          },
+          "fighter_per_minute": 60,
+          "watcher_per_minute": 85,
+          "training_for": "lookout",
+          "min_room_size": [
+            4,
+            4
+          ]
+        },
+        {
+          "id": "dart_lane",
+          "display_name": "Plume Board",
+          "glb": "res://assets/models/rooms/watchers_nook/spyglass_stand.glb",
+          "size": [
+            3,
+            1
+          ],
+          "coin": 20,
+          "supplies": 1,
+          "adds": {
+            "recreation_slots": 2
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false,
+          "recreation_per_minute": 65,
+          "social": true,
+          "noise": 2
+        },
+        {
+          "id": "ale_barrel",
+          "display_name": "Ale Barrel",
+          "glb": "res://assets/models/rooms/bone_bunks/footlocker.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 25,
+          "supplies": 2,
+          "adds": {
+            "recreation_slots": 2
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false,
+          "recreation_per_minute": 100,
+          "social": false,
+          "noise": 3,
+          "drink_supplies": 1,
+          "tipsy_hours": 8
+        },
+        {
+          "id": "puppet_booth",
+          "display_name": "Dumb-Show Booth",
+          "glb": "res://assets/models/rooms/watchers_nook/rally_flag.glb",
+          "size": [
+            2,
+            2
+          ],
+          "coin": 30,
+          "supplies": 2,
+          "adds": {
+            "recreation_slots": 4
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false,
+          "recreation_per_minute": 55,
+          "social": "auto",
+          "noise": 2,
+          "max_per_zone": 1
+        },
+        {
+          "id": "candle_stools",
+          "display_name": "Story Circle",
+          "glb": "res://assets/models/rooms/long_table/lantern_stand.glb",
+          "size": [
+            2,
+            2
+          ],
+          "coin": 22,
+          "supplies": 1,
+          "adds": {
+            "recreation_slots": 4
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false,
+          "recreation_per_minute": 55,
+          "social": true,
+          "noise": 1
+        },
+        {
+          "id": "mending_bench",
+          "display_name": "Mending Bench",
+          "glb": "res://assets/models/rooms/long_table/chair_plain.glb",
+          "size": [
+            2,
+            1
+          ],
+          "coin": 12,
+          "supplies": 1,
+          "adds": {
+            "recreation_slots": 2
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false,
+          "recreation_per_minute": 40,
+          "social": false,
+          "noise": 0
+        },
+        {
+          "id": "lamp_niche",
+          "display_name": "Quiet Lamp Niche",
+          "glb": "res://assets/models/rooms/bone_bunks/candle_shelf.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 18,
+          "supplies": 1,
+          "adds": {
+            "recreation_slots": 1
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false,
+          "recreation_per_minute": 45,
+          "social": false,
+          "noise": 0
+        },
+        {
+          "id": "string_lanterns",
+          "display_name": "Horn Lanterns",
+          "glb": "res://assets/models/rooms/bone_bunks/wall_sconce.glb",
+          "size": [
+            1,
+            1
+          ],
+          "coin": 14,
+          "supplies": 0,
+          "adds": {
+            "lamps": 1
+          },
+          "required": false,
+          "needs": "",
+          "build_seconds": 6,
+          "decor": false,
+          "recreation_per_minute": 0,
+          "social": false,
+          "noise": 0,
+          "overhead": true
+        }
+      ]
     }
   },
   "reason_texts": {
@@ -401,6 +611,9 @@
     "cannot_afford": "Not enough Coin (%s).",
     "cannot_afford_supplies": "Not enough Supplies (%s).",
     "in_use": "In use: wait until the Runner leaves.",
-    "not_found": "No such furniture."
+    "not_found": "No such furniture.",
+    "no_dice_table": "No Crowns and Rats table: place one",
+    "ale_low_supplies": "Not enough Supplies for ale",
+    "pit_room_too_small": "The Rat Pit needs a room at least 4 x 4"
   }
 }
