@@ -1,6 +1,6 @@
 # AR-097: Style D units, batch 1: shared rig, Runner, Thug
 
-- **Status:** requested
+- **Status:** in progress
 - **Intended use:** Replaces the one-GLB-per-pose Runner and Thug models. Batch 1 also defines the shared 30-bone skeleton and the clip set every later unit reuses, so Claude can rewire the unit views once and review the pipeline before batch 2 (AR-098).
 - **Dimensions:** Runner 1.6 m, Thug 1.7 m
 - **Perspective:** 3D model, viewed by orthographic camera at isometric angle (about 35 degrees down, 45 degrees around); readable at all 4 rotations
