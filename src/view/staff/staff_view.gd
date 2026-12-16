@@ -40,6 +40,8 @@ var _unit_height: float = HEIGHT
 var _scenes: Dictionary = {} # path -> PackedScene (or null when missing)
 var _role_scale: Dictionary = {} # role id -> float
 var _clock: float = 0.0
+var _barks: CrewBarks
+var _bark_seconds: float = 4.0
 
 
 ## Binds the roster (who exists) and controller (where and what they do).
@@ -94,7 +96,57 @@ func refresh(delta: float = -1.0) -> void:
 		var icon: Label3D = (_capsules[member.id] as Node3D).get_node("LoyaltyIcon")
 		icon.visible = member.loyalty < _warn_below
 		_update_status((_capsules[member.id] as Node3D), _staff.status_of(member.id))
+		_update_bark(member, _capsules[member.id] as Node3D)
+		var shown: Label3D = (_capsules[member.id] as Node3D).get_node_or_null("Bark")
+		if shown != null and camera != null and camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
+			shown.pixel_size = 0.00075 * clampf(camera.size, 6.0, 60.0)
 		_scale_icons(_capsules[member.id] as Node3D, k)
+
+
+## Turns on speech bubbles: `barks` picks the lines, each shows for `show_seconds`.
+func set_barks(barks: CrewBarks, show_seconds: float = 4.0) -> void:
+	_barks = barks
+	_bark_seconds = show_seconds
+
+
+## The bubble text currently above a worker ("" = none), for tests.
+func bark_text(worker_id: int) -> String:
+	var unit: Node3D = _capsules.get(worker_id)
+	var bubble: Label3D = unit.get_node_or_null("Bark") if unit != null else null
+	return bubble.text if bubble != null and bubble.visible else ""
+
+
+func _update_bark(member: StaffMember, unit: Node3D) -> void:
+	var bubble: Label3D = unit.get_node_or_null("Bark")
+	if bubble != null and bubble.visible and _clock >= float(bubble.get_meta("until", 0.0)):
+		bubble.visible = false
+	if _barks == null or (bubble != null and bubble.visible):
+		return
+	var text: String = _barks.bark_for(member, _clock)
+	if text == "":
+		return
+	if bubble == null:
+		bubble = _make_bubble()
+		unit.add_child(bubble)
+	bubble.text = text
+	bubble.set_meta("until", _clock + _bark_seconds)
+	bubble.visible = true
+
+
+func _make_bubble() -> Label3D:
+	var bubble := Label3D.new()
+	bubble.name = "Bark"
+	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	bubble.no_depth_test = true
+	bubble.pixel_size = 0.0055
+	bubble.font_size = 36
+	bubble.outline_size = 14
+	bubble.width = 360.0
+	bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bubble.modulate = UiPalette.AMBER
+	bubble.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	bubble.position = Vector3(0.0, HEIGHT + 1.7, 0.0)
+	return bubble
 
 
 ## Number of units (for tests).

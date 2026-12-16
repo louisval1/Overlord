@@ -1,0 +1,83 @@
+{
+  "_doc": "Crew barks by given name -> state (idle, hungry, tired, scared, loyal, unhappy, lost) -> line. Source: design/theme-undercroft/crew-voices.md. generic = fallback for crew with no voice sheet.",
+  "Wren": {
+    "idle": "Seventeen steps to the chapel. Eighteen with the puddle.",
+    "hungry": "Not for me. For the little ones. Fine, a bit for me.",
+    "tired": "I can sleep standing up. Learned it on the Reed Wards stairs.",
+    "scared": "Don't stand there! Run first, argue after!",
+    "loyal": "Point and I'll know the way. I always do.",
+    "unhappy": "A runner who isn't fed runs somewhere else.",
+    "lost": "Leave a candle burning. I'll carry it myself."
+  },
+  "Dun": {
+    "idle": "Blue pass the east stair on the quarter hour. Regular as rain.",
+    "hungry": "A warden stands a post on bread. Not on nothing.",
+    "tired": "Old knees. Old eyes. Still better than your young ones.",
+    "scared": "Lamp-sweep! Doors shut, heads down, and quiet about it.",
+    "loyal": "Never thought I'd like a guild again. Don't tell anyone.",
+    "unhappy": "Man has old friends. Old friends ask after him.",
+    "lost": "He walked my last watch once. Somebody tell the Lamp."
+  },
+  "Hilde": {
+    "idle": "Every lock tells you who was afraid of whom.",
+    "hungry": "Fingers want steadying. Bread first, then the pins.",
+    "tired": "Tired hands slip. I'd sooner set the pick down.",
+    "scared": "Not my trade, this. Point me at a door, though.",
+    "loyal": "Good work here. Honest work, near enough.",
+    "unhappy": "Pay late and I'll pick my own way out.",
+    "lost": "No door should hold a person. I'd have opened it."
+  },
+  "Cassian": {
+    "idle": "I could be a bishop by supper. Ask me nicely.",
+    "hungry": "Even a great actor needs supper. Especially one with no audience.",
+    "tired": "The curtain falls. Wake me for applause, or breakfast.",
+    "scared": "Exit, stage left. Quickly. Taking the good candlestick.",
+    "loyal": "Best company I've kept. The worst seats, though.",
+    "unhappy": "Debtors play any part going. Pay me, and I'll play loyal.",
+    "lost": "Poor devil. He never even got his bow."
+  },
+  "Marrit": {
+    "idle": "Give me a roof and a gutter. Walls can keep their secrets.",
+    "hungry": "Can't climb on an empty belly. Or a full one, truthfully.",
+    "tired": "Need air. Real air. The kind with gulls in it.",
+    "scared": "Too narrow! Too narrow! Move, move, MOVE!",
+    "loyal": "Down here's stifling, but the company is up-top good.",
+    "unhappy": "One more week below and I'm out the nearest grate.",
+    "lost": "Hope they had a window. Hope they saw the sky."
+  },
+  "Perrin": {
+    "idle": "Technically, this kitchen has seven useful powders. I'm only counting.",
+    "hungry": "Do not feed me anything I haven't made. Out of habit.",
+    "tired": "Sleep is a sort of slow poison. I'm told it's good for you.",
+    "scared": "Stand back. I have a smoke bomb and no manners.",
+    "loyal": "You haven't asked me to hurt anyone. I find I'm grateful.",
+    "unhappy": "Collegium pays better. Collegium also asks fewer questions of me.",
+    "lost": "I'm sorry. I should have stood nearer. The blame is mine."
+  },
+  "Izzy": {
+    "idle": "Three men in that tavern lie. Want to hear which?",
+    "hungry": "Feed a barmaid and she talks. Skip it, she talks more.",
+    "tired": "I've poured for kings and drunks. Both leave the same mess.",
+    "scared": "Somebody rang on us. I'd stake a split on it.",
+    "loyal": "You pay on time and you listen. Do you know how rare that is?",
+    "unhappy": "A list of names is only worth what the buyer pays.",
+    "lost": "Pour one out for them. Or burn a candle, down here."
+  },
+  "Gaspar": {
+    "idle": "I have written a great many tallies. Not all of them true.",
+    "hungry": "Do not trouble yourself. I have gone without worse than bread.",
+    "tired": "I sleep poorly. The dead keep very precise accounts.",
+    "scared": "Blue light on the wall. Forgive me. Old nerves.",
+    "loyal": "You keep a candle lit. I had forgotten that was allowed.",
+    "unhappy": "Silence is heavy to carry. I may set it down.",
+    "lost": "Another name for the list. I do dislike lists."
+  },
+  "generic": {
+    "idle": "Quiet down here, isn't it.",
+    "hungry": "Is there any bread going?",
+    "tired": "I could sleep on my feet.",
+    "scared": "Trouble! Get down!",
+    "unhappy": "Pay and food, or I walk.",
+    "loyal": "Good place, this."
+  }
+}
