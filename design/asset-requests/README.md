@@ -71,7 +71,7 @@ don't need a request; requests are for art that replaces them.
 | AR-084 | Guild banners and lair cosmetics | polish | approved (delivered) |
 | AR-085 | Loot piles, carried loot and supply-run props | M7 | approved (delivered) |
 | AR-086 | HUD icons part 2: minimap, finance, clock, system, keys | polish | approved (delivered) |
-| AR-087 | Environment effect strips: water, weather, ghosts, gas | polish | requested |
+| AR-087 | Environment effect strips: water, weather, ghosts, gas | polish | approved (delivered) |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
 
