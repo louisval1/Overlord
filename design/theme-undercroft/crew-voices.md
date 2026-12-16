@@ -1,5 +1,7 @@
 # Crew Voices: voice sheets and barks
 
+> **Current design lives in [the GDD](../GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Status: DRAFT for Louis. Not approved by narrative-director. Canon: `lore-bible.md` sections 5, 6 and 10.
 
 Rules used on every line: under 12 words, dry and warm, at most two slang terms, no modern words (lore bible section 11).

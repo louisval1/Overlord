@@ -2,6 +2,8 @@
 
 # The Undercroft: Dungeon-Builder Pass
 
+> **Current design lives in [the GDD](../GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Audience: Louis. Author: creative director. Status: proposal. It edits no other file.
 Prompt: "Let us not forget that the primary game is a dungeon builder."
 Sources read: `systems-and-loops.md` sections 1, 3, 7, 13 and 15; the headings of `lore-bible.md` plus its sections 1.3, 1.4, 2 and 8; `design/game-brief.md`.

@@ -1,5 +1,7 @@
 # Milestone 3 spec: staff, walking and jobs
 
+> **Current design lives in [the GDD](GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Status: DRAFT for Louis. Rigor is minimal, so this one page replaces a GDD for the
 staff and job systems. Source of truth for the idea: design-bible §5 (Employees) and
 assumptions A8, A9. Roadmap row: M3. Starting numbers are tuning guesses and live in

@@ -1,5 +1,7 @@
 # Opening Directives: the first ten
 
+> **Current design lives in [the GDD](../GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Status: DRAFT for Louis. Not approved by narrative-director. Canon: `lore-bible.md` 3.4, 6.3, 10; `game-brief.md` First minute.
 
 Osric Vale, "Old Candle", speaks as a remembered saying, never as a modern tutorial. Briefing lines are under 25 words.
@@ -11,15 +13,15 @@ Holding Cells, command bar. No wages, research or supply runs.
 | Id | Teaches | Approx. minute |
 |---|---|---|
 | D01 | Digging (new system) | 0 |
-| D02 | Zones and furniture: Bone Bunks and a bunk (new system) | 6 |
-| D03 | Kitchen zone and hearth (reuse of D02) | 12 |
-| D04 | Hoard zone and chest (reuse of D02) | 16 |
-| D05 | Hiring at the Table: Runners and a Lookout (new system) | 19 |
-| D06 | Doors and walls (new system) | 29 |
-| D07 | Net trap (new system) | 39 |
-| D08 | First burglar (safe test) | 47 |
-| D09 | Command bar: select, move, guard, patrol (new system) | 57 |
-| D10 | Holding Cells and capture (new system) | 67 |
+| D02 | Zones and furniture: Bone Bunks and a bunk (new system) | 5 |
+| D03 | Kitchen zone and hearth (reuse of D02) | 9 |
+| D04 | Hoard zone and chest (reuse of D02) | 12 |
+| D05 | Hiring at the Table: Runners and a Lookout (new system) | 15 |
+| D06 | Doors and walls (new system) | 18 |
+| D07 | Net trap (new system) | 21 |
+| D08 | First burglar (safe test) | 25 |
+| D09 | Command bar: select, move, guard, patrol (new system) | 31 |
+| D10 | Holding Cells and capture (new system) | 38 |
 
 One new system per about ten minutes. D03 and D04 only reuse the zone and furniture pattern from D02.
 Each directive waits for the previous one to complete; times are targets, never timers.
@@ -102,7 +104,7 @@ Each directive waits for the previous one to complete; times are targets, never 
 ---
 
 ## Notes for Louis and narrative-director
-- **Pacing conflict:** the game brief puts the first test (a two-man Watch probe walking into a net) at minute 20 to 26.
+- **Pacing conflict (settled: Louis chose minute 25, see GDD section 13; table above updated):** the game brief puts the first test (a two-man Watch probe walking into a net) at minute 20 to 26.
   This sheet spaces new systems about ten minutes apart, so the safe test lands near minute 47 and uses one unarmed burglar,
   not a Watch probe. Please decide, or move D06 and D07 earlier and accept a faster pace.
 - **Patrol:** `m45-intruders-and-command.md` section 7 lists Move, Attack, Capture, Seal and Guard but not Patrol.

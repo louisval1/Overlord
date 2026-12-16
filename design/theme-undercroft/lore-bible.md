@@ -1,5 +1,7 @@
 # The Undercroft: Lore Bible
 
+> **Current design lives in [the GDD](../GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 **Canon Level:** Provisional (everything here is proposed canon until the narrative director signs off; items marked Established come from `design/theme-options.md`, section 2)
 **Visible To Player:** Mixed. Each section says what the player sees, what they can discover, and what stays hidden.
 **Source:** Expands `/home/claude/Overlord/design/theme-options.md`, "## 2. The Undercroft" (lines 157-270). The names, factions, dates and mysteries below are new and original.

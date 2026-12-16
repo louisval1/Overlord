@@ -1,5 +1,7 @@
 # Game Brief: Overlord (working title) — The Undercroft
 
+> **Current design lives in [the GDD](GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 <!-- The one-page brief: the studio's design record at `minimal` rigor.
      The longer reasoning, tradeoffs and assumptions live in design/design-bible.md.
      Canonical depth (world, factions, names, numbers): design/theme-undercroft/. -->
@@ -50,7 +52,7 @@ references" below.*
 You come in by the Merrow Door into a single sealed crypt under the drowned chapel, with the Guildmaster's Table and three Runners. A Directive asks you to dig through the silt; you drag a dig area, watch Runners carve it and break into an old guild cache (coin and a hidden-door blueprint), then drag out the Bone Bunks and see the crew move in.
 
 ## Challenge
-Early trouble is the rock and the route: brick digs fast, Delver stone slow, and bone niches ask small choices. About minute 11–15 the first supply run teaches that crew who are out are not digging. About minute 20–26 the first test, a two-man Watch probe that cannot win, walks your real layout into a net. Wages, hunger and lamp oil follow from minute 30; Loyalty after the first hour. Later: Watch Suspicion brings search parties and raids, rival burglars go for your Hoard, disguised spies map your tunnels, and low Loyalty creates turncoats.
+Early trouble is the rock and the route: brick digs fast, Delver stone slow, and bone niches ask small choices. About minute 11–15 the first supply run teaches that crew who are out are not digging. About minute 25 the first test, one unarmed burglar who cannot win, walks your real layout into a net (Louis, 2026-12-16). Wages, hunger and lamp oil follow from minute 30; Loyalty after the first hour. Later: Watch Suspicion brings search parties and raids, rival burglars go for your Hoard, disguised spies map your tunnels, and low Loyalty creates turncoats.
 
 ## Core loop
 - Dig and build (rooms, corridors, doors, traps) → crew work the lair on their own
