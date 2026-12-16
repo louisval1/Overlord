@@ -9,6 +9,9 @@
   },
   "schedule": [
     { "day": 2, "hour": 8, "type": "burglar", "count": 1 },
+    { "day": 4, "hour": 8, "type": "burglar", "count": 1 }
+  ],
+  "schedule_later": [
     { "day": 3, "hour": 14, "type": "spy", "count": 1 },
     { "day": 5, "hour": 10, "type": "watchman", "count": 3 }
   ],

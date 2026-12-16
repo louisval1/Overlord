@@ -34,6 +34,11 @@ var supplies_per_hard_rock: int = 2
 var stub_coin_per_dug_cell: int = 3
 ## TEMPORARY (removed when M7 supply runs land): guild tithe in Coin per in-game hour.
 var stub_coin_per_hour: int = 4
+## Fence visits (design review, 2026-12-16): at these hours of the day a fence buys goods from a
+## finished Fence's Hoard zone and pays `fence_visit_coin`. 0 coin or no hours turns it off.
+var fence_visit_hours: Array[int] = []
+var fence_visit_coin: int = 0
+var fence_visit_text: String = "A fence paid %d Coin"
 
 
 ## Loads the config; bad or missing data falls back to defaults with an error.
@@ -59,6 +64,12 @@ static func from_dict(data: Dictionary, source: String = PATH) -> EconomyConfig:
 	c.supplies_per_hard_rock = _int(data, "supplies_per_hard_rock", c.supplies_per_hard_rock, 0, source)
 	c.stub_coin_per_dug_cell = _int(data, "stub_coin_per_dug_cell", c.stub_coin_per_dug_cell, 0, source)
 	c.stub_coin_per_hour = _int(data, "stub_coin_per_hour", c.stub_coin_per_hour, 0, source)
+	var fence: Variant = data.get("fence_visit", null)
+	if fence is Dictionary:
+		for h: Variant in (fence as Dictionary).get("hours", []):
+			c.fence_visit_hours.append(clampi(int(h), 0, 23))
+		c.fence_visit_coin = maxi(int((fence as Dictionary).get("coin", 0)), 0)
+		c.fence_visit_text = String((fence as Dictionary).get("text", c.fence_visit_text))
 	return c
 
 

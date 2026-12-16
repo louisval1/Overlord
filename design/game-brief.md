@@ -50,7 +50,7 @@ references" below.*
 You come in by the Merrow Door into a single sealed crypt under the drowned chapel, with the Guildmaster's Table and three Runners. A Directive asks you to dig through the silt; you drag a dig area, watch Runners carve it and break into an old guild cache (coin and a hidden-door blueprint), then drag out the Bone Bunks and see the crew move in.
 
 ## Challenge
-Early trouble is the rock and the route: brick digs fast, Delver stone slow, and bone niches ask small choices. About minute 11–15 the first supply run teaches that crew who are out are not digging. About minute 20–26 the first test, a two-man Watch probe that cannot win, walks your real layout into a net. Wages, hunger and lamp oil follow from minute 30; Loyalty after the first hour. Later: Watch Suspicion brings search parties and raids, rival burglars go for your Hoard, disguised spies map your tunnels, and low Loyalty creates turncoats.
+One timeline, in [pacing.md](pacing.md): dig and zone in the first minutes, a fence pays Coin from the Hoard, the first burglar tests the layout at minute 10, then defence, orders and prisoners. Spies, the Watch, supply runs and Loyalty fallout come after minute 30, once the thin slice has been played.
 
 ## Core loop
 - Dig and build (rooms, corridors, doors, traps) → crew work the lair on their own

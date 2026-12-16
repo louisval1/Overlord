@@ -14,7 +14,11 @@ var _catalog: TrapCatalog
 
 func before_test() -> void:
 	var map: MapData = RoomsFixtures.map_of(MAP_TEXT)
-	_catalog = TrapCatalog.load_file()
+	# Both kinds placeable here: the shipped data hides the bell for the thin slice.
+	var data: Dictionary = DataFile.load_dict(TrapCatalog.PATH)
+	for kind: Variant in (data["kinds"] as Dictionary):
+		(data["kinds"][kind] as Dictionary).erase("placeable")
+	_catalog = TrapCatalog.from_dict(data)
 	_wallet = Wallet.new(500, 50)
 	var rooms := RoomRegistry.new()
 	rooms.add_room(&"bone_bunks", Rect2i(1, 2, 3, 1), 0, true)
@@ -75,6 +79,15 @@ func test_brackets_cycle_the_kind() -> void:
 	_tools.click(FREE)
 	assert_str(_traps.kind_at(FREE)).is_equal(_tools.trap_kind())
 	assert_str(_traps.kind_at(FREE)).is_equal("net")
+
+
+func test_the_shipped_slice_offers_only_the_net_trap() -> void:
+	var shipped: TrapCatalog = TrapCatalog.load_file()
+	assert_array(shipped.placeable_kinds()).contains_exactly([&"net"])
+	assert_int(shipped.kinds().size()).is_equal(2)
+	var barriers: BarrierCatalog = BarrierCatalog.load_file()
+	assert_array(barriers.placeable_tiers(&"door")).contains_exactly([&"normal"])
+	assert_bool(barriers.has_tier(&"door", &"vault")).is_true()
 
 
 func test_remove_tool_refunds_and_escape_leaves() -> void:

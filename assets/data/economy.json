@@ -11,6 +11,7 @@
   "supplies_per_hard_rock": 2,
   "stub_coin_per_dug_cell": 3,
   "stub_coin_per_hour": 4,
+  "fence_visit": { "hours": [10, 18], "coin": 30, "text": "A fence paid %d Coin for goods from the Hoard" },
   "lamp_bonus_per_piece": 0.05,
   "lamp_bonus_cap": 0.25
 }

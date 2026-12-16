@@ -75,6 +75,16 @@ func tiers(kind: StringName) -> Array[StringName]:
 	return out
 
 
+## Tier ids the build tools offer: `tiers` minus any whose data says `placeable: false`
+## (the thin slice offers one door tier; the others still exist for upgrades and saves).
+func placeable_tiers(kind: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for tier: StringName in _table(kind):
+		if bool((_table(kind)[tier] as Dictionary).get("placeable", true)):
+			out.append(tier)
+	return out
+
+
 ## Raw definition dictionary (empty if unknown).
 func def(kind: StringName, tier: StringName) -> Dictionary:
 	return _table(kind).get(tier, {})
