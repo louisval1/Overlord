@@ -18,7 +18,7 @@
         "downed": "res://assets/models/units/crew/runner_downed.glb"
       },
       "y_offset": 0.0,
-      "facing_deg": 0.0
+      "facing_deg": 180.0
     },
     "lookout": {
       "poses": {
@@ -31,7 +31,7 @@
         "bind": "res://assets/models/units/crew/lookout_bind.glb"
       },
       "y_offset": 0.0,
-      "facing_deg": 0.0
+      "facing_deg": 180.0
     }
   }
 }
