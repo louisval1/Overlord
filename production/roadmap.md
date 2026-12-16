@@ -1,5 +1,7 @@
 # Overlord (The Undercroft) — Milestone Roadmap (draft v0.2, for director review)
 
+> **Current design lives in [the GDD](../design/GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Rule: build only what the current milestone needs. Each milestone ends with a
 report (what was built, how to launch, controls, tests performed, known issues,
 next task) in `production/milestones/m<N>-report.md`, and screenshots in

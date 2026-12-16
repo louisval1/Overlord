@@ -1,5 +1,7 @@
 # Overlord — Design Bible: The Undercroft (draft v0.2, for director review)
 
+> **Current design lives in [the GDD](GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Status: **DRAFT — theme and direction approved by Louis on 2026-12-15; numbers
 and A-items still open.** The one-page summary is [game-brief.md](game-brief.md);
 this file holds the reasoning. Every numbered assumption (A1, A2…) is a guess for

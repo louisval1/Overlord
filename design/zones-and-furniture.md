@@ -1,5 +1,7 @@
 # Zones and furniture (Louis design change)
 
+> **Current design lives in [the GDD](GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Status: DRAFT for Louis. Replaces "a bigger room gives more" (`tiles_per_slot`,
 `tiles_per_station`, oil/Supplies cap per tile) and the fixed 3x3 Table. All numbers are
 starting values in data. Still at the playtest gate: no M4.5, no new room types.

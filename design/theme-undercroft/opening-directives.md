@@ -1,5 +1,7 @@
 # Opening Directives: the first ten
 
+> **Current design lives in [the GDD](../GDD.md).** If this file disagrees with the GDD, the GDD wins. This file keeps the detail and the history.
+
 Status: DRAFT for Louis; pacing set 2026-12-16 so the first burglar test lands near minute 25. Not approved by narrative-director. Canon: `lore-bible.md` 3.4, 6.3, 10; `game-brief.md` First minute.
 
 Osric Vale, "Old Candle", speaks as a remembered saying, never as a modern tutorial. Briefing lines are under 25 words.
