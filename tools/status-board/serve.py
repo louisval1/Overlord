@@ -155,6 +155,12 @@ class H(BaseHTTPRequestHandler):
         elif self.path in ("/", "/index.html"):
             with open(os.path.join(HERE, "index.html"), "rb") as f:
                 body, ctype = f.read(), "text/html; charset=utf-8"
+        elif self.path.startswith("/avatars/") and self.path.endswith(".png") and ".." not in self.path:
+            f = os.path.join(ROOT, "assets", "ui", "status_board", "avatars", os.path.basename(self.path))
+            if not os.path.isfile(f):
+                self.send_error(404); return
+            with open(f, "rb") as fh:
+                body, ctype = fh.read(), "image/png"
         else:
             self.send_error(404); return
         self.send_response(200)
