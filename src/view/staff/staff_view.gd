@@ -211,6 +211,7 @@ func _add_capsule(member: StaffMember) -> void:
 		capsule.mesh = _mesh
 		capsule.position = Vector3(0.0, HEIGHT * 0.5, 0.0)
 		unit.add_child(capsule)
+	unit.add_child(TeamRing.make(UiPalette.TEAL))
 	var icon := Label3D.new()
 	icon.name = "LoyaltyIcon"
 	icon.text = _icon_text

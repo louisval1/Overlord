@@ -24,6 +24,7 @@ var _speed_row: HBoxContainer
 var _tab_rows: Dictionary = {} # tab id -> HBoxContainer of that tab's buttons
 var _tab_buttons: Dictionary = {}
 var _tab: StringName = &"build"
+var _room_picker: Control # the Zones list; shown only on the Rooms tab
 var _zone_row: HBoxContainer # Resize and Delete zone: shown only while a zone is selected
 var _extras_row: HBoxContainer # always-visible buttons (view toggle)
 var _tools_view: Control
@@ -78,7 +79,6 @@ func setup(values: Dictionary) -> void:
 	add_child(root)
 	root.add_child(_build_top_bar())
 	root.add_child(_build_info_panel())
-	root.add_child(_build_hint())
 	root.add_child(_build_toolbar())
 	_status_timer = Timer.new()
 	_status_timer.one_shot = true
@@ -190,7 +190,9 @@ func bind_tools(tools: ToolController, status_seconds: float) -> void:
 func bind_construction(service: ConstructionService) -> void:
 	_service = service
 	var catalog: RoomCatalog = service.room_catalog()
-	_root.add_child(_build_room_picker(catalog))
+	_room_picker = _build_room_picker(catalog)
+	_room_picker.visible = _tab == &"rooms"
+	_root.add_child(_room_picker)
 	_tools.place_preview.connect(_on_place_preview)
 	_tools.drag_ended.connect(_on_drag_ended)
 	_tools.action_failed.connect(show_status)
@@ -349,10 +351,6 @@ func info_title_text() -> String:
 func info_body_text() -> String:
 	return _info_body.text
 
-
-## Controls hint text (for tests).
-func hint_text() -> String:
-	return (_root.get_node("ControlsHint") as Label).text
 
 
 func _text(key: String) -> String:
@@ -575,6 +573,8 @@ func show_tab(tab: StringName) -> void:
 	if not _tab_rows.has(tab):
 		return
 	_tab = tab
+	if _room_picker != null:
+		_room_picker.visible = tab == &"rooms"
 	for id: StringName in _tab_rows:
 		(_tab_rows[id] as Control).visible = id == tab
 		var b: Button = _tab_buttons[id]
@@ -583,6 +583,10 @@ func show_tab(tab: StringName) -> void:
 
 
 ## The tab showing now (for tests).
+func room_picker_visible() -> bool:
+	return _room_picker != null and _room_picker.visible
+
+
 func current_tab() -> StringName:
 	return _tab
 
@@ -730,20 +734,6 @@ func _build_info_panel() -> Control:
 	_info_body.custom_minimum_size = Vector2(238, 0)
 	column.add_child(_info_body)
 	return panel
-
-
-func _build_hint() -> Control:
-	var hint := _label(_text("controls_hint"), UiPalette.TEXT_DIM)
-	hint.name = "ControlsHint"
-	# Stops left of the info panel (right inset = panel width + margins) and
-	# wraps within that width instead of running underneath it.
-	hint.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	hint.offset_left = 12.0
-	hint.offset_right = -282.0
-	hint.offset_top = 50.0
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.add_theme_font_size_override("font_size", 14)
-	return hint
 
 
 func _label(text: String, color: Color) -> Label:
