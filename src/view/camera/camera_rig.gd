@@ -16,6 +16,11 @@ var _rotation_index: int = 0
 var _yaw: float = 45.0
 var _tween: Tween
 var _drag_panning: bool = false
+var _top_down: bool = false
+var _pitch_tween: Tween
+
+## Emitted after the view switches between isometric and top-down.
+signal view_changed(top_down: bool)
 
 
 ## Applies tuning values (assets/data/camera.json) and the map size, then
@@ -61,6 +66,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_zoom(1)
 	elif event.is_action_pressed(&"cam_zoom_out"):
 		_zoom(-1)
+	elif event.is_action_pressed(&"cam_top_down"):
+		toggle_top_down()
 	elif event.is_action_pressed(&"cam_rotate_left"):
 		rotate_step(-1)
 	elif event.is_action_pressed(&"cam_rotate_right"):
@@ -85,6 +92,42 @@ func rotate_step(direction: int) -> void:
 	_tween = create_tween()
 	_tween.tween_property(self, "rotation_degrees:y", target, float(_config.get("rotate_duration", 0.25)))
 	_tween.finished.connect(func() -> void: rotated.emit(_rotation_index))
+
+
+## Switches between the isometric angle and a straight-down view (data:
+## top_down_pitch_degrees, top_down_duration). Pan, zoom and rotate still work.
+func set_top_down(on: bool, animate: bool = true) -> void:
+	if on == _top_down:
+		return
+	_top_down = on
+	var target: float = float(_config.get("top_down_pitch_degrees", -90.0)) if on else float(_config.get("pitch_degrees", -35.264))
+	# The top-down view also squares the grid to the screen: yaw moves by top_down_yaw_offset
+	# (default -45, the isometric start yaw is 45) and moves back when the view returns.
+	var offset: float = float(_config.get("top_down_yaw_offset", -45.0))
+	_yaw += offset if on else -offset
+	if _pitch_tween and _pitch_tween.is_valid():
+		_pitch_tween.kill()
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	if animate:
+		var duration: float = float(_config.get("top_down_duration", 0.3))
+		_pitch_tween = create_tween().set_parallel(true)
+		_pitch_tween.tween_property(_pitch, "rotation_degrees:x", target, duration)
+		_pitch_tween.tween_property(self, "rotation_degrees:y", _yaw, duration)
+	else:
+		_pitch.rotation_degrees.x = target
+		rotation_degrees.y = _yaw
+	view_changed.emit(on)
+
+
+## Flips the view mode (key V).
+func toggle_top_down() -> void:
+	set_top_down(not _top_down)
+
+
+## True while the straight-down view is active.
+func is_top_down() -> bool:
+	return _top_down
 
 
 ## Current rotation index, 0..3.

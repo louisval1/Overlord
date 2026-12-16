@@ -460,6 +460,8 @@ func _bind_zone_edit_ui(texts: Dictionary) -> void:
 	delete_button.pressed.connect(func() -> void:
 		if not _tools.request_delete_zone() and _tools.picked_zone() == -1 and _registry.room_at(_tools.selected_cell) == null:
 			_hud.show_status(String(texts.get("delete_none", ""))))
+	var view_button: Button = _hud.add_toolbar_button("TopDownButton", String(texts.get("top_down_button", "Top-down [V]")))
+	view_button.pressed.connect(func() -> void: _camera_rig.toggle_top_down())
 	_tools.resize_preview.connect(_map_view.show_place_preview)
 	_tools.zone_picked.connect(func(id: int) -> void:
 		var room: PlacedRoom = _registry.get_room(id)
@@ -742,7 +744,9 @@ func _add_environment() -> void:
 ## most recently placed room (never the last one, so it stays a foundation). Applied in order. Ignored in normal play.
 func _apply_evidence_args(args: PackedStringArray) -> void:
 	for arg: String in args:
-		if arg.begins_with("--evidence-rotate="):
+		if arg == "--evidence-topdown":
+			_camera_rig.set_top_down(true, false)
+		elif arg.begins_with("--evidence-rotate="):
 			for _i: int in int(arg.get_slice("=", 1)):
 				_camera_rig.rotate_step(1)
 		elif arg.begins_with("--evidence-select="):
