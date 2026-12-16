@@ -352,6 +352,8 @@ func worker_info(worker_id: int) -> WorkerInfo:
 	info.state = member.state
 	info.food = member.food
 	info.rest = member.rest
+	info.recreation = member.recreation
+	info.shows_recreation = _needs != null and _needs.recreation_enabled()
 	info.loyalty = member.loyalty
 	info.informer = member.informer
 	if member.slept_in_place_today:
@@ -408,11 +410,13 @@ func _step() -> void:
 	_tick_count += 1
 	for member: StaffMember in workers:
 		if _engagement != null and _engagement.step(member):
+			_drop_need_session(member)
 			continue # Downed or fighting in place (Hold)
 		if _training != null and _training.is_training(member.id):
 			_hold_for_training(member)
 			continue # off duty while retraining
 		if _orders != null and _orders.step(member):
+			_drop_need_session(member)
 			continue # under player orders: no job work, no need trips
 		if _seeker != null:
 			_step_needs(member)
@@ -478,6 +482,14 @@ func _hold_for_training(member: StaffMember) -> void:
 	if member.job_id != StaffMember.NO_JOB:
 		_board.release(member.job_id)
 	_free_worker(member.id)
+
+
+## A member pulled into a fight or onto player orders gives up a meal, sleep or break in progress
+## (its seat is freed); the need seeks again afterwards.
+func _drop_need_session(member: StaffMember) -> void:
+	if _seeker != null and _seeker.is_busy(member.id):
+		_seeker.release_member(member.id)
+		member.asleep = false
 
 
 ## Starts a need trip (releasing the job) or advances the running one.

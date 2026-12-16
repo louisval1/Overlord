@@ -11,13 +11,15 @@ extends RefCounted
 ## jobs; the controller releases the job when begin() returns true.
 
 class _Session:
-	var kind: StringName = &"" # &"food" or &"rest"
+	var kind: StringName = &"" # &"food", &"rest" or &"fun"
 	var room_id: int = -1 # -1 = sleeping in place
 	var path: Array[Vector2i] = []
 	var path_index: int = 0
 	var step_ticks: int = 0
 	var progress: float = 0.0 # eating progress in ticks, scaled by the lamp bonus
 	var slot_cell: Vector2i = Vector2i.ZERO # reserved bed/seat cell (room_id != -1)
+	var fun_ticks: int = 0 # ticks spent unwinding so far
+	var social_ticks: int = 0 # of those, ticks with another Runner at the same room
 
 var _needs: Needs
 var _registry: RoomRegistry
@@ -33,6 +35,8 @@ var _retry_ticks: int
 var _sessions: Dictionary = {} # member id -> _Session
 var _retry_food: Dictionary = {} # member id -> tick
 var _retry_rest: Dictionary = {}
+var _retry_fun: Dictionary = {}
+var _tps: int = 10
 var _reserved: Dictionary = {} # room id -> {slot cell -> member id} (GT-01, design/gate-tuning.md E)
 
 
@@ -48,6 +52,7 @@ func _init(needs: Needs, registry: RoomRegistry, room_catalog: RoomCatalog, nav:
 	_economy = economy
 	_light = LampLight.new(economy, registry, room_catalog)
 	_ticks_per_cell = maxi(ticks_per_cell, 1)
+	_tps = maxi(ticks_per_second, 1)
 	_eat_ticks = maxi(ceili(staff.eat_seconds * float(ticks_per_second) - 1e-6), 1)
 	_retry_ticks = maxi(roundi(staff.retry_hours * float(ticks_per_day) / 24.0), 1)
 
@@ -139,6 +144,15 @@ func begin(member: StaffMember, tick: int) -> bool:
 		if _start_rest(member):
 			return true
 		_retry_rest[member.id] = tick + _retry_ticks
+	if _needs.recreation_enabled() and tick >= int(_retry_fun.get(member.id, 0)):
+		var forced: bool = member.recreation < _staff.recreation_seek_below
+		var idle_want: bool = member.state == StaffMember.IDLE and member.recreation < _staff.recreation_idle_seek_below
+		if forced or idle_want:
+			if _start_fun(member):
+				return true
+			_retry_fun[member.id] = tick + _retry_ticks
+			if forced:
+				member.no_unwind_today = true # costs Loyalty at day change (recreation.md 2)
 	return false
 
 
@@ -155,6 +169,8 @@ func state_of(member_id: int) -> StringName:
 		return StaffMember.IDLE
 	if s.path_index + 1 < s.path.size():
 		return StaffMember.SEEKING
+	if s.kind == &"fun":
+		return StaffMember.UNWINDING
 	return StaffMember.EATING if s.kind == &"food" else StaffMember.SLEEPING
 
 
@@ -170,6 +186,8 @@ func step(member: StaffMember, tick: int) -> bool:
 		return _walk(member, tick, s)
 	if s.kind == &"food":
 		return _eat(member, s)
+	if s.kind == &"fun":
+		return _unwind(member, s)
 	return _sleep(member, s)
 
 
@@ -205,6 +223,41 @@ func _sleep(member: StaffMember, s: _Session) -> bool:
 		return true
 	_end(member, s)
 	return false
+
+
+func _unwind(member: StaffMember, s: _Session) -> bool:
+	s.fun_ticks += 1
+	member.recreation = minf(member.recreation + _staff.recreation_per_second / float(_tps), _staff.need_max)
+	if _others_unwinding_in(s.room_id, member.id):
+		s.social_ticks += 1
+	var over_time: bool = float(s.fun_ticks) >= _staff.recreation_max_break_seconds * float(_tps)
+	if member.recreation < _staff.recreation_break_until and not over_time:
+		return true
+	if float(s.social_ticks) >= _staff.social_overlap_seconds * float(_tps):
+		member.social_today = true # a good laugh with a mate: +1 Loyalty at day change
+	_end(member, s)
+	return false
+
+
+func _others_unwinding_in(room_id: int, member_id: int) -> bool:
+	for other_id: int in _sessions:
+		var o: _Session = _sessions[other_id]
+		if other_id != member_id and o.kind == &"fun" and o.room_id == room_id and o.path_index + 1 >= o.path.size():
+			return true
+	return false
+
+
+func _start_fun(member: StaffMember) -> bool:
+	var found: Dictionary = _nearest(member.cell, _staff.recreation_room)
+	if found.is_empty():
+		return false
+	var s := _Session.new()
+	s.kind = &"fun"
+	s.room_id = int(found["room"])
+	s.slot_cell = found["cell"]
+	s.path.assign(found["path"])
+	_open(member, s)
+	return true
 
 
 func _start_food(member: StaffMember) -> bool:
@@ -269,7 +322,7 @@ func _abort(member: StaffMember, tick: int, s: _Session) -> bool:
 	_end(member, s)
 	if s.kind == &"food":
 		member.meal_failed_today = true
-	var retry: Dictionary = _retry_food if s.kind == &"food" else _retry_rest
+	var retry: Dictionary = _retry_food if s.kind == &"food" else (_retry_fun if s.kind == &"fun" else _retry_rest)
 	retry[member.id] = tick + _retry_ticks
 	return false
 

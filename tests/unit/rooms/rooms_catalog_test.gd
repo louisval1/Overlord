@@ -2,11 +2,11 @@ extends GdUnitTestSuite
 ## RoomCatalog and the shipped rooms.json.
 
 
-func test_shipped_file_has_five_unlocked_types() -> void:
+func test_shipped_file_has_six_unlocked_types() -> void:
 	var catalog := RoomsFixtures.rooms()
 	var ids: Array[StringName] = catalog.unlocked_ids()
-	assert_int(ids.size()).is_equal(5)
-	for id: StringName in [&"guildmasters_table", &"bone_bunks", &"cellar_kitchen", &"fences_hoard", &"holding_cells"]:
+	assert_int(ids.size()).is_equal(6)
+	for id: StringName in [&"guildmasters_table", &"bone_bunks", &"cellar_kitchen", &"fences_hoard", &"holding_cells", &"crown_and_rat"]:
 		assert_bool(catalog.is_unlocked(id)).is_true()
 
 
@@ -16,9 +16,9 @@ func test_locked_types_are_reported_locked_with_tier() -> void:
 		assert_bool(catalog.has_type(id)).is_true()
 		assert_bool(catalog.is_unlocked(id)).is_false()
 		assert_int(catalog.tier_of(id)).is_greater(0)
-	# The Crown and Rat (GT-12) is locked at tier 0 until the gate says KEEP.
+	# The Crown and Rat (GT-12) is unlocked now that Recreation is on.
 	assert_bool(catalog.has_type(&"crown_and_rat")).is_true()
-	assert_bool(catalog.is_unlocked(&"crown_and_rat")).is_false()
+	assert_bool(catalog.is_unlocked(&"crown_and_rat")).is_true()
 	assert_int(catalog.type_ids().size()).is_equal(9)
 
 

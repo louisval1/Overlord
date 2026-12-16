@@ -7,12 +7,14 @@ extends RefCounted
 const ZONES: Array = [
 	# [zone type, size, furniture to place after it is built: [piece id, count]]
 	[&"bone_bunks", Vector2i(4, 3), [[&"bunk", 4]]],
-	[&"cellar_kitchen", Vector2i(3, 3), []],
+	[&"cellar_kitchen", Vector2i(3, 4), [[&"trestle_table", 1], [&"bench", 1]]],
 	[&"fences_hoard", Vector2i(2, 2), []],
+	[&"crown_and_rat", Vector2i(3, 3), []],
 ]
 const RAID_UNRESOLVED_SECONDS := 900.0
 const ALL_IDLE_SECONDS := 420.0
 const STARVED_SECONDS := 300.0
+const BORED_SECONDS := 600.0
 
 
 static func run(bot: QaBot, days: int) -> void:
@@ -44,6 +46,7 @@ static func run(bot: QaBot, days: int) -> void:
 	var born: Dictionary = {} # intruder id -> sim second first seen
 	var idle_since: float = -1.0
 	var starved_since: Dictionary = {}
+	var bored_since: Dictionary = {}
 	var spawned: int = 0
 	var objects_start: int = -1
 	var peak_funds: int = main._wallet.funds
@@ -68,6 +71,7 @@ static func run(bot: QaBot, days: int) -> void:
 				bot.report.add("major", "raid-soft-lock", "raid-soft-lock:%s" % it.type_id,
 					"A %s has been on the map for over %d game-seconds without leaving or being stopped (mode %s)." % [it.type_id, int(RAID_UNRESOLVED_SECONDS), it.mode], bot.where())
 		_balance_checks(bot, main, now, idle_since, starved_since)
+		_bored_checks(bot, main, now, bored_since)
 		var jobs_open: int = main._board.count(&"open")
 		var all_idle: bool = jobs_open > 0 and not main._roster_service.roster.members().is_empty()
 		for m: StaffMember in main._roster_service.roster.members():
@@ -108,6 +112,19 @@ static func run(bot: QaBot, days: int) -> void:
 	bot.watch.sim_check(main, bot.where())
 
 
+static func _bored_checks(bot: QaBot, main: Node, now: float, bored_since: Dictionary) -> void:
+	for m: StaffMember in main._roster_service.roster.members():
+		if m.recreation <= 0.0:
+			if not bored_since.has(m.id):
+				bored_since[m.id] = now
+			elif now - float(bored_since[m.id]) > BORED_SECONDS:
+				bot.report.add("minor", "balance", "balance:crew-bored",
+					"%s has had no Recreation for %d game-seconds (no Crown and Rat reachable or no free place)." % [m.name, int(now - float(bored_since[m.id]))], bot.where())
+				bored_since[m.id] = now
+		else:
+			bored_since.erase(m.id)
+
+
 static func _balance_checks(bot: QaBot, main: Node, now: float, _idle: float, starved_since: Dictionary) -> void:
 	for m: StaffMember in main._roster_service.roster.members():
 		if m.food <= 0.0:
@@ -115,7 +132,7 @@ static func _balance_checks(bot: QaBot, main: Node, now: float, _idle: float, st
 				starved_since[m.id] = now
 			elif now - float(starved_since[m.id]) > STARVED_SECONDS:
 				bot.report.add("minor", "balance", "balance:crew-starving",
-					"%s has had no food for %d game-seconds (no kitchen reachable or meals too slow)." % [m.name, int(now - float(starved_since[m.id]))], bot.where())
+					"%s has had no food for %d game-seconds (no kitchen reachable, meals too slow, or Supplies at 0: the soak bot does not dig)." % [m.name, int(now - float(starved_since[m.id]))], bot.where())
 				starved_since[m.id] = now
 		else:
 			starved_since.erase(m.id)

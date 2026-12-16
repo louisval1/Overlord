@@ -119,6 +119,13 @@ func add_bunks(rect: Rect2i, beds: int) -> PlacedRoom:
 	return room
 
 
+## Crown and Rat zone with a built Crowns and Rats table (4 places, seats beside it).
+func add_crown(rect: Rect2i) -> PlacedRoom:
+	var room: PlacedRoom = add_room(&"crown_and_rat", rect)
+	place_furniture(room, &"dice_table", rect.position + Vector2i(0, 2))
+	return room
+
+
 ## Kitchen zone with a built hearth and `tables` built trestle tables (2 seats each),
 ## stacked in rows below the hearth.
 func add_kitchen(rect: Rect2i, tables: int) -> PlacedRoom:

@@ -73,6 +73,9 @@ var recreation_low_below: float = 20.0
 var recreation_low_mult: float = 0.9
 var recreation_grace_days: int = 3
 var recreation_room: StringName = &"crown_and_rat"
+## Recreation points a break restores per second, and the seconds two Runners must overlap for a social break.
+var recreation_per_second: float = 1.0
+var social_overlap_seconds: float = 10.0
 var _roles: Dictionary = {} # StringName -> {display_name, live}
 var _training: Dictionary = {} # StringName -> training block (staff.json "training")
 var _texts: Dictionary = {} # String -> String
@@ -265,6 +268,8 @@ func _read_needs(raw: Variant, source: String) -> void:
 	recreation_low_below = float(_number(d, "recreation_low_below", recreation_low_below, 0.0, source))
 	recreation_low_mult = float(_number(d, "recreation_low_mult", recreation_low_mult, 0.0, source))
 	recreation_grace_days = _number(d, "recreation_grace_days", recreation_grace_days, 0, source) as int
+	recreation_per_second = float(_number(d, "recreation_per_second", recreation_per_second, 0.0, source))
+	social_overlap_seconds = float(_number(d, "social_overlap_seconds", social_overlap_seconds, 0.0, source))
 	var rec_room: Variant = d.get("recreation_room", null)
 	if typeof(rec_room) == TYPE_STRING and not (rec_room as String).is_empty():
 		recreation_room = StringName(rec_room as String)

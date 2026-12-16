@@ -37,11 +37,11 @@ func test_piece_values_and_glb_files_exist() -> void:
 		assert_bool(ResourceLoader.exists(p.glb)).is_true()
 
 
-func test_zone_is_locked_and_not_buildable() -> void:
+func test_zone_is_unlocked_and_buildable() -> void:
 	var catalog := RoomCatalog.load_file()
 	assert_bool(catalog.has_type(ZONE)).is_true()
-	assert_bool(catalog.is_unlocked(ZONE)).is_false()
-	assert_bool(catalog.unlocked_ids().has(ZONE)).is_false()
+	assert_bool(catalog.is_unlocked(ZONE)).is_true()
+	assert_bool(catalog.unlocked_ids().has(ZONE)).is_true()
 	assert_int(catalog.cost_per_tile(ZONE)).is_equal(5)
 	assert_vector(catalog.min_size(ZONE)).is_equal(Vector2i(3, 3))
 	assert_str(String(catalog.slot_key(ZONE))).is_equal("recreation_slots")

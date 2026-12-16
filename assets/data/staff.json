@@ -16,9 +16,9 @@
     "food_empty_mult": 0.5,
     "eat_seconds": 10, "kitchen_room": "cellar_kitchen", "bunks_room": "bone_bunks",
     "sleep_in_place_mult": 0.5, "retry_hours": 1,
-    "recreation_enabled": false, "recreation_decay_per_awake_day": 40, "recreation_seek_below": 35,
+    "recreation_enabled": true, "recreation_decay_per_awake_day": 40, "recreation_seek_below": 35,
     "recreation_idle_seek_below": 70, "recreation_break_until": 90, "recreation_max_break_seconds": 90,
-    "recreation_low_below": 20, "recreation_low_mult": 0.9, "recreation_grace_days": 3, "recreation_room": "crown_and_rat"
+    "recreation_low_below": 20, "recreation_low_mult": 0.9, "recreation_grace_days": 3, "recreation_room": "crown_and_rat", "recreation_per_second": 1.0, "social_overlap_seconds": 10
   },
   "loyalty": {
     "start": 50, "min": 0, "max": 100, "informer_below": 15, "warn_below": 40,

@@ -457,6 +457,8 @@ func show_cell(info: CellInfo) -> void:
 			lines.append(_text("worker_job") % (_text("job_at") % [info.worker.job_name, info.worker.job_cell.x, info.worker.job_cell.y]))
 		lines.append(_text("worker_food") % roundi(info.worker.food))
 		lines.append(_text("worker_rest") % roundi(info.worker.rest))
+		if info.worker.shows_recreation:
+			lines.append(_text("worker_recreation") % roundi(info.worker.recreation))
 		if info.worker.loyalty < _loyalty_warn_below:
 			lines.append(_text("worker_loyalty") % info.worker.loyalty)
 		for note: String in info.worker.notes:

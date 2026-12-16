@@ -10,6 +10,8 @@ const WORKING: StringName = &"working"
 const SEEKING: StringName = &"seeking"
 const EATING: StringName = &"eating"
 const SLEEPING: StringName = &"sleeping"
+## On a break at the Crown and Rat.
+const UNWINDING: StringName = &"unwinding"
 const NO_JOB: int = -1
 
 var id: int = 0
