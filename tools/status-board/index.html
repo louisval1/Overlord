@@ -31,7 +31,11 @@ const DEPT={'creative-director':['#d9a441','👑'],'technical-director':['#d9a44
 function dept(n){if(DEPT[n])return DEPT[n];
  if(/programmer|specialist|engineer|devops|tools/.test(n))return['#6f9bc8','⌨'];
  if(/designer|level/.test(n))return['#d0834f','✎'];return['#8a7d6c','•']}
-function avatar(n,s){const[c,g]=dept(n);const eye=s==='idle'?'#555':'#ffe9a8';
+const SETS={'creative-director':'leadership','technical-director':'leadership','producer':'leadership','art-director':'art','technical-artist':'art','ux-designer':'art','audio-director':'art','sound-designer':'art','qa-lead':'qa','qa-tester':'qa','writer':'narrative','narrative-director':'narrative','world-builder':'narrative','main':'main','codex':'codex'};
+function setOf(n){if(SETS[n])return SETS[n];if(/programmer|specialist|engineer|devops|tools/.test(n))return'tech';if(/designer|level/.test(n))return'design';return'default'}
+function avatar(n,s){const set=setOf(n),st=['idle','working','thinking','waiting','done'].includes(s)?s:'idle';
+ return `<img src="/avatars/${set}_${st}_1x.png" srcset="/avatars/${set}_${st}.png 2x" alt="" style="width:100%;height:100%;object-fit:contain" onerror="this.outerHTML=this.dataset.fb" data-fb='${avatarSvg(n,s).replace(/'/g,"&#39;")}'>`}
+function avatarSvg(n,s){const[c,g]=dept(n);const eye=s==='idle'?'#555':'#ffe9a8';
  return `<svg viewBox="0 0 56 64"><path d="M28 6c-11 0-17 9-17 20 0 7 2 12 2 16l-5 16h40l-5-16c0-4 2-9 2-16C45 15 39 6 28 6z" fill="${c}" stroke="#0008" stroke-width="2"/><ellipse cx="28" cy="27" rx="10" ry="11" fill="#17110d"/><circle cx="23.5" cy="27" r="2.3" fill="${eye}"/><circle cx="32.5" cy="27" r="2.3" fill="${eye}"/><text x="28" y="56" font-size="15" text-anchor="middle">${g}</text>${s==='waiting'?'<text x="46" y="10" font-size="20" fill="#d0634f" font-weight="bold">!</text>':''}${s==='thinking'?'<text x="40" y="10" font-size="16" fill="#a98bd0">…</text>':''}${s==='done'?'<text x="42" y="12" font-size="18" fill="#6f9bc8">✓</text>':''}</svg>`}
 const fmt=s=>s==null?'':s<60?s+'s':Math.floor(s/60)+'m '+(s%60)+'s';
 const LABEL={working:'working',waiting:'needs you',thinking:'thinking',done:'just finished',idle:'resting'};
@@ -45,7 +49,7 @@ async function tick(){try{const r=await fetch('/api/state',{cache:'no-store'});c
  document.getElementById('sum').innerHTML=`<b>${n('working')}</b> working · <b>${n('waiting')}</b> need you · <b>${n('thinking')}</b> thinking · <b>${n('done')}</b> just finished`+(s.feed?'':' · no activity feed yet (hooks start after Claude Code restarts)');
  document.getElementById('demo').innerHTML=s.demo?'<span class="demo">DEMO DATA</span>':'';
  const c=s.codex,tot=(c.approved||0)+(c.requested||0)+(c['in progress']||0)+(c.delivered||0);
- document.getElementById('codex').innerHTML=`<div class="card ${(c.requested||c['in progress'])?'working':'done'}"><div class="av">${avatar('art-director',(c.requested||c['in progress'])?'working':'done')}</div><div><div class="nm">Jarvis (Codex)</div><div class="st">${(c.requested||0)+(c['in progress']||0)} open</div><div class="doing">${c.approved||0} approved · ${c.delivered||0} awaiting review</div><div class="bar"><i style="width:${tot?Math.round(100*(c.approved||0)/tot):0}%"></i></div></div></div>`;
+ document.getElementById('codex').innerHTML=`<div class="card ${(c.requested||c['in progress'])?'working':'done'}"><div class="av">${avatar('codex',(c.requested||c['in progress'])?'working':'done')}</div><div><div class="nm">Jarvis (Codex)</div><div class="st">${(c.requested||0)+(c['in progress']||0)} open</div><div class="doing">${c.approved||0} approved · ${c.delivered||0} awaiting review</div><div class="bar"><i style="width:${tot?Math.round(100*(c.approved||0)/tot):0}%"></i></div></div></div>`;
  document.getElementById('restN').textContent=rest.length+' studio agents on call';
  document.getElementById('rest').innerHTML=rest.map(a=>`<span class="pill">${a.name}</span>`).join('')}catch(e){}}
 tick();setInterval(tick,2000);
