@@ -19,6 +19,7 @@ var _texts: Dictionary = {}
 var _armed_label: Label
 var _strip: HBoxContainer
 var _buttons: Dictionary = {} # command id -> Button
+var _portrait_files: Dictionary = {}
 var _portraits: Dictionary = {} # unit id -> {"button", "grit", "status"}
 var _stance_button: Button
 var _ids_signature: String = ""
@@ -224,6 +225,16 @@ func _refresh_armed() -> void:
 			(_buttons[id] as Button).modulate = Color.WHITE
 
 
+## The crew member's 64px portrait from assets/data/portraits.json (given name -> file stem), or null.
+func _portrait_texture(crew_name: String) -> Texture2D:
+	if _portrait_files.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/portraits.json"))
+		_portrait_files = parsed if parsed is Dictionary else {"_": ""}
+	var stem: String = String(_portrait_files.get(crew_name.strip_edges().get_slice(" ", 0), ""))
+	var path := "res://assets/ui/portraits/%s_64.png" % stem
+	return load(path) as Texture2D if not stem.is_empty() and ResourceLoader.exists(path) else null
+
+
 func _build_portrait(e: Dictionary) -> void:
 	var id: int = int(e["id"])
 	var button := Button.new()
@@ -238,10 +249,20 @@ func _build_portrait(e: Dictionary) -> void:
 	box.add_theme_constant_override("separation", 0)
 	button.add_child(box)
 	var square := ColorRect.new()
-	square.custom_minimum_size = Vector2(0, 40)
+	square.custom_minimum_size = Vector2(0, 48)
 	square.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	square.color = ROLE_COLORS.get(StringName(String(e["role"]).to_lower()), Color("#5a5f6b"))
+	var portrait: Texture2D = _portrait_texture(String(e["name"]))
+	if portrait != null:
+		var face := TextureRect.new()
+		face.texture = portrait
+		face.set_anchors_preset(Control.PRESET_FULL_RECT)
+		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		square.add_child(face)
 	var initial := Label.new()
+	initial.visible = portrait == null
 	initial.text = String(e["role"]).left(1)
 	initial.set_anchors_preset(Control.PRESET_FULL_RECT)
 	initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

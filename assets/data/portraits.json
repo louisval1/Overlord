@@ -1,0 +1,12 @@
+{
+  "_doc": "Crew portraits: given name (as in staff.json names) -> file stem in assets/ui/portraits (64px: <stem>_64.png). Explicit list because DirAccess cannot list res:// reliably in exported builds.",
+  "Cassian": "cassian_roe",
+  "Dun": "dun_pask",
+  "Hilde": "hilde_garrow",
+  "Izzy": "izzy_fenn",
+  "Marrit": "marrit_sloe",
+  "Perrin": "perrin_oake",
+  "Sabine": "sabine_lorne",
+  "Wren": "wren_tolliver",
+  "Gaspar": "gaspar_linn"
+}
