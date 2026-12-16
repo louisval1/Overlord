@@ -81,6 +81,7 @@ var _engagement: Engagement # crew fights (M45-S08)
 var _capture_flow: CaptureFlow # bind and carry (M45-S08b)
 var _prisoners: PrisonerService # ransom and release (M45-S11)
 var _holding_ticks: int = 0
+var _map_pressed := false # a left press went down on the map (not on a HUD button), so a release may end a box
 var _crew_drag := false # a left press under a build tool that started on crew (or Shift): box/click-select crew
 var _game_menu: GameMenu
 var _press_screen := Vector2.ZERO # where the primary button went down (box select)
@@ -261,6 +262,7 @@ func _ready() -> void:
 	_staff.bind_orders(OrderRunner.new(_nav, _barriers, _door_control, command_config, sim_config.ticks_per_second, _staff.ticks_per_cell()))
 	_command = CommandController.new(_staff, _roster_service.roster, _nav, command_config)
 	_command.defender_roles = staff_config.defender_roles()
+	_roster_service.roster.member_hired.connect(_staff.spread_new_member)
 	_map_view.has_builders = func() -> bool: return not _roster_service.roster.members().is_empty()
 	_command.selection.changed.connect(func() -> void:
 		if not _command.selection.is_empty():
@@ -310,11 +312,14 @@ func _input(event: InputEvent) -> void:
 		return
 	var button: InputEventMouseButton = event
 	if event.is_action_released(&"select"):
+		var map_press: bool = _map_pressed
+		_map_pressed = false
 		if _crew_drag:
 			_crew_drag = false
 			_crew_release(button.position)
 			return
-		_command_box_release(button.position)
+		if map_press:
+			_command_box_release(button.position)
 		if _is_barrier_tool():
 			_tools.release_edge(_edge_under_mouse(button.position)["edge"])
 		_tools.release(_cell_under_mouse(button.position))
@@ -353,6 +358,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_command_cursor((event as InputEventMouseMotion).position)
 	elif event.is_action_pressed(&"select") and event is InputEventMouseButton:
 		_press_screen = (event as InputEventMouseButton).position
+		_map_pressed = true
 		if _command_mode != null and _command_mode.is_armed():
 			_command_mode.click(_cell_under_mouse(_press_screen), Input.is_key_pressed(KEY_SHIFT))
 			return
@@ -402,8 +408,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tools.set_tool(ToolController.Tool.DIG)
 	elif event.is_action_pressed(&"tool_place"):
 		_tools.set_tool(ToolController.Tool.PLACE_ROOM)
-	elif event.is_action_pressed(&"tool_remove"):
-		_tools.set_tool(ToolController.Tool.REMOVE)
 	elif event.is_action_pressed(&"tool_furniture"):
 		_tools.set_tool(ToolController.Tool.FURNITURE)
 	elif event.is_action_pressed(&"rotate_piece"):

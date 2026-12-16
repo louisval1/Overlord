@@ -322,7 +322,18 @@ func _fit_room_scroll() -> void:
 
 
 func _process(_delta: float) -> void:
+	_clear_top_bar()
 	_fit_room_scroll()
+
+
+## Keeps both docks just below the top bar, whatever height its content gives it.
+func _clear_top_bar() -> void:
+	var bar: Control = _root.get_node_or_null("TopBar") if _root != null else null
+	if bar == null:
+		return
+	var top: float = maxf(TOP_BAR_CLEAR, bar.get_global_rect().end.y + 4.0)
+	_left_dock.offset_top = top
+	_right_dock.offset_top = top
 
 
 func _sync_room_picker() -> void:
@@ -332,7 +343,9 @@ func _sync_room_picker() -> void:
 	_room_picker.visible = _tab == &"rooms" and not furnishing
 	var directive: Node = _left_dock.get_node_or_null("DirectivePanel")
 	if directive != null:
-		directive.set("suppressed", furnishing)
+		# On a short window the Zones list needs the room the Directive card takes.
+		var cramped: bool = _room_picker.visible and get_viewport().get_visible_rect().size.y < 700.0
+		directive.set("suppressed", furnishing or cramped)
 
 
 func _sync_palette() -> void:

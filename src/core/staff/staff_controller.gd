@@ -29,6 +29,8 @@ class _Run:
 	var work_left: int = 0
 	var work_acc: float = 0.0 # fractional work progress (Food/Rest slowdown)
 
+const IDLE_SPREAD_TICKS := 20 # how often idle crew sharing a tile are separated
+
 var _roster: StaffRoster
 var _board: JobBoard
 var _priorities: JobPriorities
@@ -252,6 +254,18 @@ func furniture_changed(cells: Array[Vector2i]) -> void:
 	_map_dirty = true
 
 
+## A new hire stands on a free tile near the spawn cell instead of on top of the others.
+func spread_new_member(member: StaffMember) -> void:
+	var taken: Dictionary = {}
+	for other: StaffMember in _roster.members():
+		if other != member:
+			taken[other.cell] = true
+	for cell: Vector2i in CommandController.formation_cells(_nav, member.cell, _roster.members().size() + 1):
+		if not taken.has(cell):
+			member.cell = cell
+			return
+
+
 ## Runs `count` simulation ticks.
 func tick(count: int = 1) -> void:
 	for _i: int in count:
@@ -410,6 +424,31 @@ func _step() -> void:
 			StaffMember.WORKING:
 				_work(member)
 	_select_round(workers)
+	if _tick_count % IDLE_SPREAD_TICKS == 0:
+		_spread_idle(workers)
+
+
+## Idle crew sharing a tile step to the nearest free one, so nobody stands on top of another.
+func _spread_idle(workers: Array[StaffMember]) -> void:
+	var taken: Dictionary = {}
+	for member: StaffMember in workers:
+		taken[member.cell] = true
+	var seen: Dictionary = {}
+	for member: StaffMember in workers:
+		var idle: bool = member.state == StaffMember.IDLE and not (_orders != null and _orders.is_ordered(member.id)) \
+			and not (_seeker != null and _seeker.is_busy(member.id)) and not (_training != null and _training.is_training(member.id))
+		if not idle:
+			continue
+		if not seen.has(member.cell):
+			seen[member.cell] = true
+			continue
+		for cell: Vector2i in CommandController.formation_cells(_nav, member.cell, workers.size() + 1):
+			if not taken.has(cell):
+				taken.erase(member.cell)
+				member.cell = cell
+				taken[cell] = true
+				seen[cell] = true
+				break
 
 
 ## Coalesced once per tick: wake unreachable jobs, finish jobs whose target

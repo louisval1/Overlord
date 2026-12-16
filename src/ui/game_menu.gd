@@ -31,8 +31,8 @@ func setup(clock: SimClock, panel_style: StyleBox, style_button: Callable) -> vo
 	_first = _button(column, "Resume", close, style_button)
 	_first.name = "Menu_Resume"
 	_button(column, "Save", func() -> void:
-		save_requested.emit()
-		close(), style_button).name = "Menu_Save"
+		close() # restore the running speed first, so the save does not store the paused clock
+		save_requested.emit(), style_button).name = "Menu_Save"
 	_button(column, "Load", func() -> void:
 		close()
 		load_requested.emit(), style_button).name = "Menu_Load"

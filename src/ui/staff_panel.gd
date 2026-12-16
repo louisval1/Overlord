@@ -19,6 +19,7 @@ var _priorities: JobPriorities
 var _tab: StringName = RECRUITMENT
 var _recruit_page: VBoxContainer
 var _jobs_page: VBoxContainer
+var _jobs_scroll: ScrollContainer
 var _roster_box: VBoxContainer
 var _roster_title: Label
 var _tab_buttons: Dictionary = {}
@@ -31,6 +32,8 @@ var _reason_labels: Dictionary = {} # candidate id -> Label
 
 
 ## Builds the panel (hidden). `wallet` is only watched so reasons stay current.
+var _recruit_refresh_queued := false
+
 func bind(
 	values: Dictionary, roster: StaffRoster, pool: CandidatePool, staff_config: StaffConfig,
 	jobs_config: JobsConfig, priorities: JobPriorities, wallet: Wallet
@@ -106,6 +109,8 @@ func show_tab(tab: StringName) -> void:
 	_tab = tab
 	_recruit_page.visible = tab == RECRUITMENT
 	_jobs_page.visible = tab == JOBS
+	if _jobs_scroll != null:
+		_jobs_scroll.visible = tab == JOBS
 	for id: StringName in _tab_buttons:
 		_style_tab(_tab_buttons[id] as Button, id == tab)
 
@@ -174,6 +179,20 @@ func _process(_delta: float) -> void:
 		if _roster.cap() != _last_cap: # Table grew or completed: Hire reasons change
 			_refresh_recruitment()
 		_refresh_roster()
+		_fit_jobs_height()
+
+
+## Keeps the whole window between the top bar and the toolbar: the Jobs list takes what is left.
+func _fit_jobs_height() -> void:
+	if _jobs_scroll == null or not _jobs_scroll.visible:
+		return
+	var bar: Control = get_tree().root.find_child("TopBar", true, false)
+	if bar == null:
+		return
+	var avail: float = get_viewport_rect().size.y - _last_lift - (bar.get_global_rect().end.y + 8.0)
+	var others: float = size.y - _jobs_scroll.size.y
+	var content: float = _jobs_page.get_combined_minimum_size().y
+	_jobs_scroll.custom_minimum_size.y = clampf(avail - others, 80.0, maxf(content, 80.0))
 
 
 func _build() -> void:
@@ -193,7 +212,12 @@ func _build() -> void:
 	_recruit_page = _page()
 	_jobs_page = _page()
 	column.add_child(_recruit_page)
-	column.add_child(_jobs_page)
+	_jobs_scroll = ScrollContainer.new() # the Jobs list scrolls when the window is short
+	_jobs_scroll.name = "JobsScroll"
+	_jobs_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_jobs_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_jobs_scroll.add_child(_jobs_page)
+	column.add_child(_jobs_scroll)
 	_roster_title = _label("", UiPalette.AMBER, _size("body_font"))
 	column.add_child(_roster_title)
 	var scroll := ScrollContainer.new()
@@ -220,7 +244,19 @@ func _refresh_all() -> void:
 	_refresh_roster()
 
 
+## Rebuilds the recruit list once per frame: signals (funds, hires, new candidates) can fire
+## while the page is being changed, and a rebuild inside that fails ("parent busy").
 func _refresh_recruitment() -> void:
+	if _recruit_refresh_queued:
+		return
+	_recruit_refresh_queued = true
+	_rebuild_recruitment.call_deferred()
+
+
+func _rebuild_recruitment() -> void:
+	_recruit_refresh_queued = false
+	if not is_inside_tree():
+		return
 	_clear(_recruit_page)
 	_reason_labels.clear()
 	var rows: Array[Dictionary] = StaffPanelModel.candidate_rows(_pool, _roster, _staff_config, _texts)

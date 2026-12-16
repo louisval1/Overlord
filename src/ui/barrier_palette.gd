@@ -17,6 +17,22 @@ var _detail: Label
 
 
 ## `route_source` returns {found, barriers: Array} like IntruderRoute.plan, or {}.
+var _scroll: ScrollContainer
+var _column: VBoxContainer
+
+
+func _process(_delta: float) -> void:
+	if not visible or _scroll == null:
+		return
+	var area: Control = get_tree().root.find_child("ToolbarArea", true, false)
+	var content: float = _column.get_combined_minimum_size().y
+	if area == null:
+		_scroll.custom_minimum_size.y = content
+		return
+	var free: float = area.get_global_rect().position.y - _scroll.get_global_rect().position.y - 14.0 - 16.0 - 44.0
+	_scroll.custom_minimum_size.y = clampf(minf(content, free), 60.0, maxf(content, 60.0))
+
+
 func setup(tools: ToolController, catalog: BarrierCatalog, resolver: BreachResolver, registry: BarrierRegistry,
 		route_source: Callable, style: StyleBox, names: Dictionary = {}) -> void:
 	_tools = tools
@@ -33,9 +49,15 @@ func setup(tools: ToolController, catalog: BarrierCatalog, resolver: BreachResol
 	offset_top = 140.0 # below the info panel
 	custom_minimum_size = Vector2(320, 0)
 	add_theme_stylebox_override("panel", style)
+	_scroll = ScrollContainer.new() # keeps the palette above the toolbar on small windows
+	_scroll.name = "Scroll"
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(_scroll)
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(column)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(column)
+	_column = column
 	_title = Label.new()
 	_title.add_theme_color_override("font_color", UiPalette.AMBER)
 	_title.add_theme_font_size_override("font_size", 18)
