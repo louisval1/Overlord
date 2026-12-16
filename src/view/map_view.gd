@@ -369,6 +369,14 @@ func _add_kind_layer(kind: StringName) -> void:
 		var instance := MultiMeshInstance3D.new()
 		instance.name = "Variant_%d" % g
 		instance.multimesh = multimesh
+		var shade: float = _catalog.shade_of(kind)
+		if shade > 0.0:
+			# Undug rock sits in the dark: a translucent black overlay over the art.
+			var overlay := StandardMaterial3D.new()
+			overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			overlay.albedo_color = Color(0.02, 0.03, 0.06, shade)
+			instance.material_overlay = overlay
 		holder.add_child(instance)
 	add_child(holder)
 	_layers[kind] = holder
