@@ -238,6 +238,20 @@ func notify_nav_changed() -> void:
 	_map_dirty = true
 
 
+## Furniture was built or removed on these cells: re-reads their walkability and
+## moves anyone standing on a now-blocked cell to the nearest free one.
+func furniture_changed(cells: Array[Vector2i]) -> void:
+	for cell: Vector2i in cells:
+		_nav.refresh_cell(cell)
+	for member: StaffMember in _roster.members():
+		if cells.has(member.cell) and not _nav.is_walkable(member.cell):
+			var spots: Array[Vector2i] = CommandController.formation_cells(_nav, member.cell, 1)
+			if not spots.is_empty():
+				member.cell = spots[0]
+				_free_worker(member.id)
+	_map_dirty = true
+
+
 ## Runs `count` simulation ticks.
 func tick(count: int = 1) -> void:
 	for _i: int in count:
