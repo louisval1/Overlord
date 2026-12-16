@@ -52,7 +52,7 @@ don't need a request; requests are for art that replaces them.
 | AR-065 | Remaining 10 traps and 6 guardians | M6 | requested |
 | AR-066 | Faction crests, loot, Suspicion and Ledger icons | M6 to M7 | requested |
 | AR-067 | Supply run and district card art | M7 | requested |
-| AR-068 | UI chrome (9-slice panels, buttons, cursors, view toggle icons) | M4.5 polish | requested |
+| AR-068 | UI chrome (9-slice panels, buttons, cursors, view toggle icons) | M4.5 polish | approved (delivered) |
 | AR-069 | Animated effect strips (hearth fire, cauldron, dust and more) | polish | requested |
 | AR-070 | Room tier 2 and 3 upgrade pieces | M5 to M7 | requested |
 
