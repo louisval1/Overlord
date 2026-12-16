@@ -105,6 +105,7 @@ connected by floor to the Guildmaster's Table, affordable. Removal refunds 50% (
 | Cellar Kitchen | Crew eat (Food), uses Supplies | Start |
 | Lamp Cistern | Lamp oil: lights rooms, runs hidden-door mechanisms | Start |
 | Fence's Hoard | Holds loot and materials; the vault burglars and raids aim for | Start |
+| The Crown and Rat | Crew unwind: Crowns and Rats, darts, ale, the Rat Pit (also where Lookouts train), puppets, stories (Recreation); see `design/recreation.md` | After the gate (KEEP) |
 | Holding Cells | One captive per cell; capture needs a free cell | M4.5 |
 | Cartographer's Crypt | Tinkers make research | Tier 1 |
 | Watchers' Nook | Lookouts see intruders, add warning time, hold a rally flag | Tier 1 |
@@ -135,7 +136,7 @@ higher wage, so money buys speed and training is the slow, cheap path (Louis,
 - **Work is automated:** crew pick the nearest, highest-priority job for their
   role. Priorities are set per job type, not per person (A9). Crew on a supply
   run are off the map.
-- Needs: **Rest**, **Food**, **Loyalty**. **Loyalty is the single happiness stat**
+- Needs: **Rest**, **Food**, **Recreation** (a mental break at The Crown and Rat; feeds Loyalty; see `design/recreation.md`), **Loyalty**. **Loyalty is the single happiness stat**
   (Louis, 2026-12-16): there is no separate morale or mood. Pay, food, rest, comfort
   and hallway decor all feed Loyalty. It is the old Morale need renamed, with one extra rule: very low Loyalty means a person may **inform on you**
   (become a turncoat), not only quit. Shown only when low.
