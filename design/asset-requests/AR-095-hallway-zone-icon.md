@@ -1,6 +1,6 @@
 # AR-095: Hallway zone icon
 
-- **Status:** requested
+- **Status:** delivered
 - **Priority:** P1 (the new Hallway zone has no Zones tab icon)
 - **Intended use:** Zones tab button for the Hallway zone. Picked up by file name.
 - **Dimensions:** 64 x 64 px, RGBA, transparent background
@@ -13,3 +13,5 @@
 - **Variants / states:** One icon: a narrow stone corridor seen in the same slight perspective, with an arched end, a hanging lantern and a short runner rug leading away. Instantly readable as "passage" at 64 px. Update `rooms-sheet.png` to show it beside the others.
 - **References (original only):** existing room icons; `assets/models/hallway/` pieces for the lantern and rug look.
 - **Notes:** No text. Match stroke weight exactly.
+
+Delivered the transparent 64 x 64 hallway.png with a lantern and runner rug. Added it to rooms-sheet.png for comparison at native size.
