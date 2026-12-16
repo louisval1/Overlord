@@ -98,7 +98,7 @@ All floor mount except the overhead lanterns. All pieces are walkable (zones pas
 
 ### 4.1 Ale
 
-Needs `Supplies >= ale_min_supplies` (5), so meals always win the last Supplies. It costs `drink_supplies` 1 on arrival (like a meal). After the break the Runner is **Tipsy**: work x0.85 for 8 game hours (`tipsy_hours`), a swaying status icon and the info line `Tipsy`. Drinking again while Tipsy only refreshes the timer; the repeat multiplier still applies. A Tipsy Runner may not take a fighter place (no drunk brawls; it keeps the pit readable).
+Needs `Supplies >= ale_min_supplies` (5), so meals always win the last Supplies. It costs `drink_supplies` 1 on arrival (like a meal). After the break the Runner may become **Tipsy** (Louis, 2026-12-16: a chance that grows per drink). Each Runner counts drinks per day (`drinks_today`, reset at day change). Chance of Tipsy by drink number is `tipsy_chance_by_drink` = [0, 0.35, 0.7, 1.0] (first drink safe, fourth and later certain); the roll uses the sim's seeded RNG so tests are deterministic. When Tipsy: work x0.85 for 8 game hours (`tipsy_hours`), a swaying status icon and the info line `Tipsy`. Drinking again while Tipsy only refreshes the timer; the repeat multiplier still applies. A Tipsy Runner may not take a fighter place (no drunk brawls; it keeps the pit readable).
 
 ### 4.2 The Rat Pit (recreation piece and Lookout training site)
 
@@ -156,7 +156,7 @@ Needs `Supplies >= ale_min_supplies` (5), so meals always win the last Supplies.
 ## 7. Data and code
 
 - **`rooms.json`:** `crown_and_rat` with `min_size`, `cost_per_tile`, `default_floor`, `blocked_floors`, `slot_key` "recreation_slots", `slot_label` "Places", `purpose`, `size_rule`, `art` (zone kit), `unlocked` false.
-- **`furniture.json`:** the 9 pieces; per-piece keys `display_name`, `recreation_per_minute` (pit: `fighter_per_minute`, `watcher_per_minute`), `social` (true, false or "auto"), `noise`, `drink_supplies`, `tipsy_hours`, `max_per_zone`, `slot_kinds`, `training_for` ("lookout" on `rat_pit`), and `adds.recreation_slots` / `adds.lamps`. `reason_texts`: `no_dice_table`, `ale_low_supplies`, `pit_room_too_small`.
+- **`furniture.json`:** the 9 pieces; per-piece keys `tipsy_chance_by_drink`, `display_name`, `recreation_per_minute` (pit: `fighter_per_minute`, `watcher_per_minute`), `social` (true, false or "auto"), `noise`, `drink_supplies`, `tipsy_hours`, `max_per_zone`, `slot_kinds`, `training_for` ("lookout" on `rat_pit`), and `adds.recreation_slots` / `adds.lamps`. `reason_texts`: `no_dice_table`, `ale_low_supplies`, `pit_room_too_small`.
 - **`staff.json`:** keys in sections 1, 2 and 4.2; `roles.<id>.recreation_likes`; `training.lookout`; `texts` for the info lines (`Went without a break`, `Had a good laugh`, `Tipsy`, `Bruised`, `Pit-hardened +n`).
 - **`hud.json`:** Recreation label, `Loud`, `Tipsy`, `Bruised`, `Fight purse`.
 - **Code (`src/core/`):** `staff/staff_member.gd` (recreation, `tipsy_until_tick`, `bruised_until_tick`, `pit_fight`, `no_unwind_today`, `social_today`), `staff/staff_config.gd` (new keys), `staff/needs.gd` (decay, `is_bored`, work multiplier), `staff/need_seeking.gd` (third branch, session kind `&"fun"`, piece pick with likes, social overlap, repeat counts, watcher offer only during a bout), new `staff/rat_pit.gd` (bout state, bruise roll, purse, `pit_fight` gain), `staff/loyalty.gd` (`care_term`, `social`, flag clear), `staff/status_icon.gd` (bored, unwinding, tipsy, bruised), `rooms/room_catalog.gd` and `furniture/furniture_catalog.gd` (per-piece rate lookup, slot kinds), `furniture/furniture_validator.gd` (`max_per_zone`, room size for the pit). New `staff/room_noise.gd`. Training hooks live with M45-T1 (`training.lookout` site lookup); the combat read of `pit_fight` and Bruised Grit sits in the M4.5 fight roll (S08).
@@ -182,7 +182,7 @@ GT-11 and GT-12 are safe to land now: the switch is off and the zone is locked, 
 
 Settled by this pass (say if you disagree): the room name stays **The Crown and Rat**; "nowhere to unwind" costs **-1 with a 3-day grace** (it is not a survival need, unlike a bed or a meal); the Rat Pit is a **piece** inside the room, not a second room.
 
-1. **Ale barrel in or out?** In: Supplies sink, a Tipsy work penalty, noise. Out: simpler, no drink penalty. Recommend **in**, with the small penalty.
+1. **Ale barrel in or out? (decided: in, Tipsy chance grows per drink)** In: Supplies sink, a Tipsy work penalty, noise. Out: simpler, no drink penalty. Recommend **in**, with the small penalty.
 2. **How does betting touch the guild's Coin?** (a) Fight purse: the guild pays 2 Coin a bout for a better show (a sink, pick); (b) house cut: the guild takes 1 Coin a bout from the crew's bets (a small new income); (c) flavour only, no Coin. Recommend **(a)**: the economy has no new faucets on purpose, and Candle's Law says the guild never profits from its own crew's pockets.
 3. **Where do Lookouts train before the Crown and Rat unlocks?** (a) At a hallway guard post, slower (6 minutes) and with no Pit-hardened bonus (pick); (b) nowhere: hire Lookouts until the Pit exists. Recommend **(a)**: retraining lands in M4.5 and should not wait on the recreation gate, while the Pit stays the better place to train.
 
