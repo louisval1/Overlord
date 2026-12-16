@@ -103,7 +103,7 @@
   "src": "assets/models/doors/damage/bribing.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:00:46-05:00",
   "w": 64,
   "h": 64
  },
@@ -115,7 +115,7 @@
   "src": "assets/models/doors/damage/hammering.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:00:46-05:00",
   "w": 64,
   "h": 64
  },
@@ -127,7 +127,7 @@
   "src": "assets/models/doors/damage/lockpicking.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:00:46-05:00",
   "w": 64,
   "h": 64
  },
@@ -139,7 +139,7 @@
   "src": "assets/models/doors/damage/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:00:46-05:00",
   "w": 960,
   "h": 1620
  },
@@ -151,7 +151,7 @@
   "src": "assets/models/doors/damage/ramming.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T09:00:46-05:00",
   "w": 64,
   "h": 64
  },
@@ -732,6 +732,42 @@
   "h": 1400
  },
  {
+  "id": "assets-models-units-late-late-1",
+  "title": "Late 1",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/late/late-1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2000,
+  "h": 960
+ },
+ {
+  "id": "assets-models-units-late-late-2",
+  "title": "Late 2",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/late/late-2.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2000,
+  "h": 960
+ },
+ {
+  "id": "assets-models-units-late-preview-sheet",
+  "title": "Late",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/late/preview-sheet.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1560,
+  "h": 1190
+ },
+ {
   "id": "assets-models-units-story-story-first",
   "title": "Story first",
   "category": "Characters",
@@ -823,7 +859,7 @@
   "src": "assets/models/walls/damage/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:00:46-05:00",
   "w": 960,
   "h": 2160
  },
@@ -835,7 +871,7 @@
   "src": "assets/models/walls/damage/preview-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T09:00:46-05:00",
   "w": 1520,
   "h": 1600
  },
