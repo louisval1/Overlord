@@ -300,6 +300,18 @@
   "h": 1024
  },
  {
+  "id": "assets-models-rooms-flooded-trench-model-preview",
+  "title": "Flooded trench",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/flooded_trench/model-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 768,
+  "h": 768
+ },
+ {
   "id": "assets-models-rooms-guildmasters-table-model-preview",
   "title": "Guildmasters table",
   "category": "Rooms and zones",
@@ -348,6 +360,18 @@
   "h": 960
  },
  {
+  "id": "assets-models-rooms-kennel-model-preview",
+  "title": "Kennel",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/kennel/model-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 768,
+  "h": 768
+ },
+ {
   "id": "assets-models-rooms-lamp-cistern-model-preview",
   "title": "Lamp cistern",
   "category": "Rooms and zones",
@@ -370,6 +394,18 @@
   "added": "2026-12-15T20:05:28-05:00",
   "w": 1120,
   "h": 960
+ },
+ {
+  "id": "assets-models-rooms-ossuary-niche-model-preview",
+  "title": "Ossuary niche",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/ossuary_niche/model-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 768,
+  "h": 768
  },
  {
   "id": "assets-models-rooms-tier2-preview",
@@ -415,7 +451,7 @@
   "src": "assets/models/tiles/bands/hazard-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 480,
   "h": 80
  },
@@ -427,7 +463,7 @@
   "src": "assets/models/tiles/bands/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1548,
   "h": 1680
  },
@@ -960,6 +996,30 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-bone-pile",
+  "title": "Bone pile",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/bone_pile.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-bone-shelf",
+  "title": "Bone shelf",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/bone_shelf.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-bunk",
   "title": "Bunk",
   "category": "UI icons",
@@ -992,6 +1052,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-15T20:09:30-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-candle-ledge",
+  "title": "Candle ledge",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/candle_ledge.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -1068,6 +1140,18 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-carved-niche",
+  "title": "Carved niche",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/carved_niche.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-cell-door",
   "title": "Cell door",
   "category": "UI icons",
@@ -1088,6 +1172,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-16T05:58:41-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-chain-post",
+  "title": "Chain post",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/chain_post.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -1176,6 +1272,18 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-dog-bed",
+  "title": "Dog bed",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/dog_bed.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-drowned-court-bowl",
   "title": "Drowned court bowl",
   "category": "UI icons",
@@ -1184,6 +1292,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-16T05:58:41-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-eel-stone",
+  "title": "Eel stone",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/eel_stone.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -1244,6 +1364,30 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-15T21:59:46-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-kennel-gate-closed",
+  "title": "Kennel gate closed",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/kennel_gate_closed.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-kennel-gate-open",
+  "title": "Kennel gate open",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/kennel_gate_open.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -1356,6 +1500,18 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-offering-bowl",
+  "title": "Offering bowl",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/offering_bowl.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-portrait",
   "title": "Portrait",
   "category": "UI icons",
@@ -1424,6 +1580,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-16T05:58:41-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-rope-rail",
+  "title": "Rope rail",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/rope_rail.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -1524,6 +1692,42 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-sluice-gate-closed",
+  "title": "Sluice gate closed",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/sluice_gate_closed.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-sluice-gate-open",
+  "title": "Sluice gate open",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/sluice_gate_open.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-stepping-stones",
+  "title": "Stepping stones",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/stepping_stones.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-stone-stairs",
   "title": "Stone stairs",
   "category": "UI icons",
@@ -1608,6 +1812,30 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-warding-rune-stone",
+  "title": "Warding rune stone",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/warding_rune_stone.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-water-bowl",
+  "title": "Water bowl",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/water_bowl.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-water-channel",
   "title": "Water channel",
   "category": "UI icons",
@@ -1616,6 +1844,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-16T05:58:41-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-water-channel-segment",
+  "title": "Water channel segment",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/water_channel_segment.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -2818,6 +3058,42 @@
   "added": "2026-12-15T20:05:28-05:00",
   "w": 64,
   "h": 64
+ },
+ {
+  "id": "assets-ui-icons-rooms-flooded-trench",
+  "title": "Flooded trench",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/rooms/flooded_trench.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1254,
+  "h": 1254
+ },
+ {
+  "id": "assets-ui-icons-rooms-kennel",
+  "title": "Kennel",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/rooms/kennel.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1254,
+  "h": 1254
+ },
+ {
+  "id": "assets-ui-icons-rooms-ossuary-niche",
+  "title": "Ossuary niche",
+  "category": "UI icons",
+  "sub": "Icons",
+  "src": "assets/ui/icons/rooms/ossuary_niche.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1254,
+  "h": 1254
  },
  {
   "id": "assets-ui-icons-stances-atlas-stances",
