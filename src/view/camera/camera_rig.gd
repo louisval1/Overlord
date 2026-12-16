@@ -81,6 +81,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pan_by(move)
 
 
+## Moves the view focus to the centre of a map cell (clamped to the map).
+func focus_cell(cell: Vector2i) -> void:
+	position = CameraMath.clamp_focus(Vector3(cell.x + 0.5, position.y, cell.y + 0.5), _map_size)
+
+
 ## Rotates the view by 90 degrees; direction is +1 (clockwise) or -1.
 func rotate_step(direction: int) -> void:
 	_rotation_index = posmod(_rotation_index + direction, 4)

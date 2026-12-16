@@ -57,7 +57,10 @@ const TOOLBAR: Array = [
 	[ToolController.Tool.FURNITURE, "Furniture", "F", true, &"rooms"],
 	[ToolController.Tool.WALL, "Wall", "B", true, &"defence"],
 	[ToolController.Tool.DOOR, "Door", "N", true, &"defence"],
+	[ToolController.Tool.TRAP, "Trap", "I", true, &"defence"],
 ]
+## Icons that live outside TOOL_ICON_DIR: icon name -> texture path.
+const ICON_OVERRIDES := {"tool_trap": "res://assets/ui/icons/alerts/trap_fired.png"}
 ## Tab ids in order; the button text is hud.json "tab_<id>".
 const TABS: Array[StringName] = [&"build", &"rooms", &"defence", &"crew"]
 const TOOL_ICON_DIR := "res://assets/ui/toolbar/"
@@ -638,7 +641,7 @@ func _sync_zone_buttons() -> void:
 
 
 func _apply_icon(button: Button, icon_name: String) -> void:
-	var path: String = "%s%s.png" % [TOOL_ICON_DIR, icon_name]
+	var path: String = String(ICON_OVERRIDES.get(icon_name, "%s%s.png" % [TOOL_ICON_DIR, icon_name]))
 	if ResourceLoader.exists(path):
 		button.icon = load(path) as Texture2D
 		button.expand_icon = false
