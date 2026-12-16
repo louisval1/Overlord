@@ -8,7 +8,7 @@ Commanding the crew used to mean right-clicking and hoping. This update gives yo
 
 ## Select a unit, get a command bar
 
-![The command bar.](shot-command-bar.jpg "Real build screenshot: three Lookouts selected.")
+![The command bar.](shot-command-bar.jpg "Real build screenshot: three Lookouts selected, with icons on every command.")
 
 The bottom bar changes to unit commands as soon as you select crew. Each unit gets a portrait with their name, Grit and what they are doing right now: Idle, Moving, Fighting, Guarding, Returning or Patrolling. Below the portraits are the orders: **Move, Attack, Guard, Patrol, Hold**, plus a **Stance** button that cycles Capture, Kill and Hold. Right-click still works as a quick order.
 
@@ -24,4 +24,4 @@ Guard plants a flag on the map and the selected units stand there until you chan
 
 ![The tabbed tool bar.](shot-tool-tabs.jpg "Real build screenshot: the Defence tab.")
 
-The build tools now live in tabs: **Build, Rooms, Defence and Crew**. Resize and Delete zone only appear when you have a zone selected, so the bar stays small. Icons are coming from our art helper; the buttons are plain text for now.
+The build tools now live in tabs: **Build, Rooms, Defence and Crew**. Resize and Delete zone only appear when you have a zone selected, so the bar stays small. Every action now has its own little picture too: a sword for Attack, a flag for Guard, a looping route for Patrol and a raised hand for Hold.

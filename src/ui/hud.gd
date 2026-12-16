@@ -641,7 +641,8 @@ func _apply_icon(button: Button, icon_name: String) -> void:
 	var path: String = "%s%s.png" % [TOOL_ICON_DIR, icon_name]
 	if ResourceLoader.exists(path):
 		button.icon = load(path) as Texture2D
-		button.expand_icon = true
+		button.expand_icon = false
+		button.add_theme_constant_override("icon_max_width", 28) # 64 px art drawn at 28
 		button.custom_minimum_size = Vector2(0, 36)
 
 

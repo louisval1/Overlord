@@ -190,7 +190,8 @@ func _make_button(id: StringName) -> Button:
 	var icon_path: String = "%scmd_%s.png" % [ICON_DIR, id]
 	if ResourceLoader.exists(icon_path):
 		b.icon = load(icon_path) as Texture2D
-		b.expand_icon = true
+		b.expand_icon = false
+		b.add_theme_constant_override("icon_max_width", 28) # 64 px art drawn at 28
 		b.custom_minimum_size = Vector2(0, 36)
 	return b
 
