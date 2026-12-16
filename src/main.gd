@@ -64,6 +64,8 @@ var _traps: TrapRegistry # M45-S04
 var _trap_jobs: TrapJobs
 var _trap_view: TrapView
 var _feed: EventFeed
+var _feed_panel: EventFeedPanel
+var _ping_view: PingView
 var _holding: HoldingService # captive slots and escape rolls (M45-S10)
 var _engagement: Engagement # crew fights (M45-S08)
 var _capture_flow: CaptureFlow # bind and carry (M45-S08b)
@@ -717,6 +719,18 @@ func _wire_sight_and_alerts(sim_config: SimConfig) -> void:
 		_sight.advance(float(count) / tps)
 		_scan_sight())
 	_intruders.roster.intruder_removed.connect(Callable(_alerts, "forget"))
+	_feed_panel = EventFeedPanel.new()
+	_feed_panel.bind(_feed, cfg)
+	_hud.add_overlay(_feed_panel)
+	_feed_panel.cell_focus_requested.connect(func(cell: Vector2i) -> void: _camera_rig.focus_cell(cell))
+	_ping_view = PingView.new()
+	_ping_view.name = "PingView"
+	add_child(_ping_view)
+	_ping_view.bind(_feed, cfg, _floor_top)
+	_intruders.roster.intruder_removed.connect(Callable(_ping_view, "forget"))
+	_clock.tick.connect(func(count: int) -> void:
+		_feed_panel.advance(float(count) / tps)
+		_ping_view.advance(float(count) / tps))
 	_intruders.breach_noise.connect(func(cell: Vector2i, radius: int) -> void:
 		var cells: Array[Vector2i] = []
 		for m: StaffMember in _roster_service.roster.members():
@@ -735,7 +749,9 @@ func _scan_sight() -> void:
 	for it: Intruder in _intruders.roster.all():
 		if it.mode == IntruderController.DEAD:
 			continue
-		if _sight.is_seen(it.id, it.cell):
+		var seen: bool = _sight.is_seen(it.id, it.cell)
+		_ping_view.note_intruder(it.id, it.cell, seen)
+		if seen:
 			_alerts.on_seen(it.id, it.cell)
 		if it.mode != IntruderController.CAPTIVE and it.mode != IntruderController.BOUND and it.mode != IntruderController.DOWNED:
 			near_table.append(it.cell)
@@ -805,6 +821,18 @@ func debug_sight() -> SightService:
 
 func debug_alerts() -> AlertService:
 	return _alerts
+
+
+func debug_feed_panel() -> EventFeedPanel:
+	return _feed_panel
+
+
+func debug_ping_view() -> PingView:
+	return _ping_view
+
+
+func debug_camera() -> CameraRig:
+	return _camera_rig
 
 
 func debug_feed() -> EventFeed:
@@ -922,6 +950,7 @@ func _add_environment() -> void:
 
 ## Screenshot helpers for QA evidence runs (args after `--`):
 ## --evidence-room=X,Y selects the room at that cell (its panel shows);
+## --evidence-alert=kind,x,y records an alert (seen, bell, table, escape, no_slot, trapped);
 ## --evidence-zoom=S sets the camera size (metres); --evidence-rotate=N turns the view N steps; --evidence-select=X,Y selects
 ## and hovers that cell; --evidence-tool=select|dig picks the tool;
 ## --evidence-drag=x1,y1,x2,y2 leaves a dig drag in progress (preview shown);
@@ -946,6 +975,19 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 	for arg: String in args:
 		if arg == "--evidence-topdown":
 			_camera_rig.set_top_down(true, false)
+		elif arg.begins_with("--evidence-alert="):
+			var parts: PackedStringArray = arg.get_slice("=", 1).split(",")
+			if parts.size() >= 3 and _alerts != null:
+				var at := Vector2i(int(parts[1]), int(parts[2]))
+				var alert_kind := StringName(parts[0])
+				if parts.size() >= 4 and parts[3] == "focus":
+					_camera_rig.focus_cell(at)
+				if AlertService.level_of(alert_kind) == AlertService.RED:
+					_alerts.red(alert_kind, at)
+				elif alert_kind == &"bell":
+					_alerts.on_bell(at)
+				else:
+					_alerts.on_seen(900 + at.x * 100 + at.y, at)
 		elif arg.begins_with("--evidence-rotate="):
 			for _i: int in int(arg.get_slice("=", 1)):
 				_camera_rig.rotate_step(1)

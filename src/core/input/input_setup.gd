@@ -33,6 +33,7 @@ const DEFAULT_BINDINGS: Dictionary = {
 	&"sim_speed_3": [KEY_F3],
 	&"debug_spawn_f5": [KEY_F5],
 	&"order_guard": [KEY_Y], # arms the Guard order for the selected crew
+	&"alert_next": [KEY_TAB], # jump the camera to the next recent alert
 	&"cancel": [KEY_ESCAPE, {"mouse": MOUSE_BUTTON_RIGHT}],
 }
 
