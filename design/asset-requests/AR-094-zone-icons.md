@@ -1,6 +1,7 @@
 # AR-094: Zone icons for the Zones tab (8 zone types)
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery:** Eight transparent 64 x 64 RGBA icons saved in two batches under assets/ui/icons/rooms/. Verified at button size alongside the four existing icons in rooms-sheet.png.
 - **Priority:** P1 (build thread is using furniture thumbnails as stand-ins)
 - **Intended use:** Zones tab buttons. Picked up by file name, so names must match exactly.
 - **Dimensions:** 64 x 64 px, RGBA, transparent background
