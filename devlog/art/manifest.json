@@ -415,7 +415,7 @@
   "src": "assets/models/traps/ar065-1.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 1440,
   "h": 1240
  },
@@ -466,6 +466,18 @@
   "added": "2026-12-15T20:05:28-05:00",
   "w": 1600,
   "h": 1600
+ },
+ {
+  "id": "assets-models-units-crew-specialist-lineup",
+  "title": "Specialist lineup",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/crew/specialist-lineup.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2000,
+  "h": 960
  },
  {
   "id": "assets-models-units-intruders-model-preview",
@@ -1867,7 +1879,7 @@
   "src": "assets/ui/icons/traps/bats.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -1879,7 +1891,7 @@
   "src": "assets/ui/icons/traps/cage_drop.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -1891,7 +1903,7 @@
   "src": "assets/ui/icons/traps/canal_eel.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -1903,7 +1915,7 @@
   "src": "assets/ui/icons/traps/cellar_mastiff.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -1915,7 +1927,7 @@
   "src": "assets/ui/icons/traps/dart_wall.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -1927,7 +1939,7 @@
   "src": "assets/ui/icons/traps/delver_doorwarden.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -1939,7 +1951,7 @@
   "src": "assets/ui/icons/traps/falling_net_weight.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -1951,7 +1963,7 @@
   "src": "assets/ui/icons/traps/false_wall.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -1963,7 +1975,7 @@
   "src": "assets/ui/icons/traps/mirror_turn.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -1975,7 +1987,7 @@
   "src": "assets/ui/icons/traps/oil_slick.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -1987,7 +1999,7 @@
   "src": "assets/ui/icons/traps/pressure_gong.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -1999,7 +2011,7 @@
   "src": "assets/ui/icons/traps/rats.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -2011,7 +2023,7 @@
   "src": "assets/ui/icons/traps/spike_pit.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -2023,7 +2035,7 @@
   "src": "assets/ui/icons/traps/stuck_door.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -2035,7 +2047,7 @@
   "src": "assets/ui/icons/traps/the_restless.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },
@@ -2047,7 +2059,7 @@
   "src": "assets/ui/icons/traps/whistle_pipe.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T05:08:16-05:00",
   "w": 128,
   "h": 128
  },

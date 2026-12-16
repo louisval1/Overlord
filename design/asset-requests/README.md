@@ -47,7 +47,7 @@ don't need a request; requests are for art that replaces them.
 | AR-054 | Tool bar and command bar icons (16 icons, 64 px) | unit controls | requested |
 | AR-061 | Named crew and character portraits (10) | M4.5 to M6 | approved (delivered) |
 | AR-062 | Runner work poses and Thug poses (Lookout rename) | M4.5 | approved (delivered) |
-| AR-063 | Specialist crew: Tinker, Cutpurse, Fixer | M5 to M7 | requested |
+| AR-063 | Specialist crew: Tinker, Cutpurse, Fixer | M5 to M7 | approved (delivered) |
 | AR-064 | Visitors and larger Watch raid units | M6 | requested |
 | AR-065 | Remaining 10 traps and 6 guardians | M6 | approved (delivered) |
 | AR-066 | Faction crests, loot, Suspicion and Ledger icons | M6 to M7 | requested |
