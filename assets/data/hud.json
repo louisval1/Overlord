@@ -282,6 +282,11 @@
         "texture": "res://assets/ui/status_icons/walking.png",
         "color": "#8A93A6"
       },
+      "unwinding": {
+        "letter": "U",
+        "texture": "res://assets/ui/status_icons/unwinding.png",
+        "color": "#D9A441"
+      },
       "idle": {
         "letter": "?",
         "texture": "res://assets/ui/status_icons/idle.png",
