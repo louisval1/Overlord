@@ -235,34 +235,42 @@
     "states": {
       "sleeping": {
         "letter": "Z",
+        "texture": "res://assets/ui/status_icons/sleeping.png",
         "color": "#4A6FD8"
       },
       "eating": {
         "letter": "E",
+        "texture": "res://assets/ui/status_icons/eating.png",
         "color": "#3FA66B"
       },
       "hungry": {
         "letter": "!",
+        "texture": "res://assets/ui/status_icons/hungry.png",
         "color": "#D7263D"
       },
       "building": {
         "letter": "B",
+        "texture": "res://assets/ui/status_icons/building.png",
         "color": "#F2A541"
       },
       "mining": {
         "letter": "M",
+        "texture": "res://assets/ui/status_icons/mining.png",
         "color": "#8C6A4A"
       },
       "tending": {
         "letter": "T",
+        "texture": "res://assets/ui/status_icons/tending.png",
         "color": "#B8892E"
       },
       "walking": {
         "letter": ">",
+        "texture": "res://assets/ui/status_icons/walking.png",
         "color": "#8A93A6"
       },
       "idle": {
         "letter": "?",
+        "texture": "res://assets/ui/status_icons/idle.png",
         "color": "#5A5F6B"
       }
     }

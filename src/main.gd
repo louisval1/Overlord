@@ -1324,6 +1324,7 @@ func _evidence_staff(arg: String) -> void:
 	elif arg.begins_with("--evidence-select-worker="):
 		var cell: Vector2i = _staff.visible_cell_of(int(value))
 		if cell != GridMath.INVALID_CELL:
+			_camera_rig.focus_cell(cell)
 			_tools.set_tool(ToolController.Tool.SELECT)
 			_tools.click(cell)
 
