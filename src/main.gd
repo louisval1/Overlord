@@ -1240,6 +1240,8 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			_intruders.spawn(StringName(sp[0]))
 			_intruders.tick(int(sp[1]) if sp.size() > 1 else 40)
 			_intruder_view.refresh(-1.0)
+			if not _intruders.roster.all().is_empty():
+				_camera_rig.focus_cell(_intruders.roster.all()[0].cell)
 		elif arg.begins_with("--evidence-trap="):
 			_evidence_trap(arg.get_slice("=", 1))
 		elif arg.begins_with("--evidence-zoom="):

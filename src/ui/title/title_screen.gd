@@ -7,6 +7,7 @@ const GAME_SCENE := "res://src/main.tscn"
 var _menu: VBoxContainer
 var _settings: SettingsMenu
 var quit_button: Button
+var continue_button: Button # only when a save file exists
 
 
 func _ready() -> void:
@@ -34,6 +35,8 @@ func _ready() -> void:
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 24)
 	_menu.add_child(spacer)
+	if SaveStore.exists():
+		continue_button = _add_button("Continue", continue_game)
 	_add_button("New Game", start_game)
 	_add_button("Settings", show_settings)
 	if not OS.has_feature("web"):
@@ -47,6 +50,14 @@ func _ready() -> void:
 ## Loads the gameplay scene.
 func start_game() -> void:
 	get_tree().change_scene_to_file(GAME_SCENE)
+
+
+## Loads the gameplay scene and applies the save file once it is up.
+func continue_game() -> void:
+	var data: Dictionary = SaveStore.read()
+	if not data.is_empty():
+		SaveStore.pending = data
+	start_game()
 
 
 ## Shows the settings panel in place of the main menu.
