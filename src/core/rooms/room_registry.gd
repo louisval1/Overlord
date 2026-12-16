@@ -39,6 +39,25 @@ func add_room(type_id: StringName, rect: Rect2i, price_paid: int, built: bool = 
 	return room
 
 
+## Adds a room with a saved id and build progress (loading a save). Later ids continue after it.
+## Progress is set before room_added fires, so views draw the right state at once.
+func restore_room(id: int, type_id: StringName, rect: Rect2i, price_paid: int, supplies_paid: int, built_tiles: int) -> PlacedRoom:
+	var room := PlacedRoom.new()
+	room.id = id
+	_next_id = maxi(_next_id, id + 1)
+	room.type_id = type_id
+	room.rect = rect.abs()
+	room.price_paid = maxi(price_paid, 0)
+	room.supplies_paid = maxi(supplies_paid, 0)
+	room.built_tiles = clampi(built_tiles, 0, room.total_tiles())
+	room.completed.connect(func(r: PlacedRoom) -> void: room_completed.emit(r))
+	_rooms[room.id] = room
+	for cell: Vector2i in room.cells():
+		_by_cell[cell] = room
+	room_added.emit(room)
+	return room
+
+
 ## Removes a room by id. Returns false if there is no such room.
 func remove_room(id: int) -> bool:
 	if not _rooms.has(id):

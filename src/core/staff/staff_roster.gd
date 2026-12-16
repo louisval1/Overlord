@@ -81,6 +81,27 @@ func recruit(person_name: String, loyalty: int, role: StringName = &"runner") ->
 	return {"ok": true, "reason": &"", "text": "", "member": member}
 
 
+## Puts a saved member back (loading a save): no fee, no candidate; needs and Loyalty as saved.
+func restore_member(data: Dictionary) -> StaffMember:
+	var member := StaffMember.new()
+	member.id = int(data["id"])
+	_next_id = maxi(_next_id, member.id + 1)
+	member.name = String(data["name"])
+	member.role = StringName(data["role"])
+	member.cell = Vector2i(int(data["x"]), int(data["y"]))
+	member.skill = float(data.get("skill", 1.0))
+	member.owed = int(data.get("owed", 0))
+	member.days_late = int(data.get("days_late", 0))
+	member.food = float(data.get("food", 100.0))
+	member.rest = float(data.get("rest", 100.0))
+	member.recreation = float(data.get("recreation", 100.0))
+	member.loyalty = int(data.get("loyalty", 50))
+	member.informer = bool(data.get("informer", false))
+	_members.append(member)
+	member_hired.emit(member)
+	return member
+
+
 ## Why a recruit would fail right now, or &"" if it would work (no fee involved).
 func recruit_block_reason() -> StringName:
 	if not _table_ready():

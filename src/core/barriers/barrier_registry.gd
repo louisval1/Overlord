@@ -210,6 +210,34 @@ func repair(id: int) -> bool:
 	return done
 
 
+## Puts a saved barrier back (loading a save): same id, group, leaf and state; nothing is charged.
+func restore(data: Dictionary) -> BarrierRecord:
+	var a := Vector2i(int(data["ax"]), int(data["ay"]))
+	var b := Vector2i(int(data["bx"]), int(data["by"]))
+	var kind := StringName(data["kind"])
+	var tier := StringName(data["tier"])
+	if not _catalog.has_tier(kind, tier) or not _edge_free(a, b):
+		return null
+	_next_id = maxi(_next_id, int(data["id"]))
+	var rec: BarrierRecord = _create(a, b, kind, tier, bool(data["built"]), int(data.get("leaf", 0)), int(data.get("group", -1)))
+	if rec.id != int(data["id"]):
+		_records.erase(rec.id)
+		rec.id = int(data["id"])
+		_records[rec.id] = rec
+		_next_id = maxi(_next_id, rec.id + 1)
+	rec.state = StringName(data.get("state", rec.state))
+	rec.hp = int(data.get("hp", rec.hp))
+	rec.found = bool(data.get("found", false))
+	if kind == &"door":
+		rec.mode = StringName(data.get("mode", rec.mode))
+		var roles: Array[StringName] = []
+		for r: Variant in data.get("roles", []):
+			roles.append(StringName(r))
+		rec.roles = roles
+		rec.crew_may_unbar = bool(data.get("crew_may_unbar", false))
+	return rec
+
+
 func _edge_free(a: Vector2i, b: Vector2i) -> bool:
 	var step: Vector2i = b - a
 	return absi(step.x) + absi(step.y) == 1 and not _by_edge.has(edge_key(a, b))
