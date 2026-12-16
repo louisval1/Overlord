@@ -58,6 +58,11 @@ jobs:
         with:
           name: overlord-web
           path: build/web
+      - name: Put Git's bash and tar on PATH (the Pages action needs them)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          Add-Content $env:GITHUB_PATH 'C:\Program Files\Git\bin'
+          Add-Content $env:GITHUB_PATH 'C:\Program Files\Git\usr\bin'
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
