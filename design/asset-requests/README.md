@@ -42,7 +42,7 @@ don't need a request; requests are for art that replaces them.
 | AR-044 | Prisoner portrait frames, silhouettes, outcome icons | M4.5 | approved (delivered) |
 | AR-048 | Wall and door tier variants and states (supersedes the AR-046/047 lists once Louis approves) | M4.5 | approved (delivered) |
 | AR-050 | Floor types (7 floors x 3 variants, foundation ghost) and hallway furniture (10 pieces; sconce is AR-045) | M4.5 | approved (delivered) |
-| AR-052 | Furniture thumbnails (128 px, one per piece; placeholders rendered) | M4.5 | requested |
+| AR-052 | Furniture thumbnails (128 px, one per piece; placeholders rendered) | M4.5 | approved (delivered) |
 | AR-053 | The Crown and Rat (recreation room): 9 furniture pieces with the Rat Pit, zone kit, Recreation icon and 4 Runner status icons | gate tuning (after KEEP) | approved (delivered) |
 | AR-054 | Tool bar and command bar icons (16 icons, 64 px) | unit controls | requested |
 | AR-061 | Named crew and character portraits (10) | M4.5 to M6 | approved (delivered) |
