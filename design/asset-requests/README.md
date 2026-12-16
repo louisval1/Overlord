@@ -54,7 +54,7 @@ don't need a request; requests are for art that replaces them.
 | AR-067 | Supply run and district card art | M7 | approved (delivered) |
 | AR-068 | UI chrome (9-slice panels, buttons, cursors, view toggle icons) | M4.5 polish | approved (delivered) |
 | AR-069 | Animated effect strips (hearth fire, cauldron, dust and more) | polish | approved (delivered) |
-| AR-070 | Room tier 2 and 3 upgrade pieces | M5 to M7 | requested |
+| AR-070 | Room tier 2 and 3 upgrade pieces | M5 to M7 | approved (delivered) |
 | AR-071 | Game logo and key art | polish | requested |
 | AR-072 | Menu, loading, briefing and ending screens | polish | requested |
 | AR-073 | Lair dressing props and entrance pieces | polish | requested |

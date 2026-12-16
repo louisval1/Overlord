@@ -372,6 +372,30 @@
   "h": 960
  },
  {
+  "id": "assets-models-rooms-tier2-preview",
+  "title": "Tier2",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/tier2_preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2048,
+  "h": 1152
+ },
+ {
+  "id": "assets-models-rooms-tier3-preview",
+  "title": "Tier3",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/tier3_preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2048,
+  "h": 1152
+ },
+ {
   "id": "assets-models-rooms-watchers-nook-model-preview",
   "title": "Watchers nook",
   "category": "Rooms and zones",
