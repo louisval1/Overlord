@@ -8,6 +8,9 @@ extends Node3D
 const RING_COLOR := Color(0.25, 0.9, 0.85)
 const MARKER_COLOR := Color(1.0, 0.8, 0.2)
 const LIFT := 0.03
+const ICON_DIR := "res://assets/ui/command/"
+const BADGE_PIXEL := 0.01
+const GROUPS_MAX := 5
 
 var _command: CommandController
 var _staff: StaffController
@@ -21,6 +24,8 @@ var _post_registry: PostRegistry
 var _post_mode: CommandMode
 var _post_nodes: Node3D # rebuilt whenever a post or the route being drawn changes
 var _posts_dirty: bool = true
+var _badges: Dictionary = {} # unit id -> Sprite3D (group badge above a saved-group member)
+var _dots: Array[Sprite3D] = [] # queued-order dots, pooled
 
 
 func bind(command: CommandController, staff: StaffController, floor_top: float, config: CommandConfig) -> void:
@@ -134,6 +139,8 @@ func marker_count() -> int:
 func _process(delta: float) -> void:
 	if _command == null:
 		return
+	_update_badges()
+	_update_queue_dots()
 	_update_rings()
 	_update_markers(delta)
 	_rebuild_posts()
@@ -194,3 +201,68 @@ func _material(color: Color, alpha: float) -> StandardMaterial3D:
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_color = Color(color.r, color.g, color.b, alpha)
 	return mat
+
+
+## Number of group badges showing (for tests).
+func badge_count() -> int:
+	return _badges.size()
+
+
+## Number of queued-order dots showing (for tests).
+func queue_dot_count() -> int:
+	var shown: int = 0
+	for dot: Sprite3D in _dots:
+		shown += 1 if dot.visible else 0
+	return shown
+
+
+## A small billboard badge (group_badge_N.png) above each member of a saved group.
+func _update_badges() -> void:
+	var wanted: Dictionary = {}
+	for n: int in range(1, GROUPS_MAX + 1):
+		for id: int in _command.group_ids(n):
+			if not wanted.has(id):
+				wanted[id] = n
+	for id: int in _badges.keys():
+		var badge: Sprite3D = _badges[id]
+		if not wanted.has(id) or badge.get_meta("group") != wanted[id]:
+			badge.queue_free()
+			_badges.erase(id)
+	for id: int in wanted:
+		if not _badges.has(id):
+			var badge := _billboard(ICON_DIR + "group_badge_%d.png" % int(wanted[id]), BADGE_PIXEL)
+			badge.set_meta("group", wanted[id])
+			add_child(badge)
+			_badges[id] = badge
+		var at: Vector2 = _staff.position_of(id)
+		(_badges[id] as Sprite3D).position = Vector3(at.x + 0.5, _floor_top + 1.5, at.y + 0.5)
+
+
+## A dot at the target of every queued order behind the front one (Shift-appended).
+func _update_queue_dots() -> void:
+	var cells: Array[Vector2i] = []
+	var runner: OrderRunner = _staff.orders()
+	if runner != null:
+		for id: int in runner.ordered_ids():
+			var orders: Array[Order] = runner.queue_of(id).orders
+			for i: int in range(1, orders.size()):
+				if orders[i].cell != GridMath.INVALID_CELL:
+					cells.append(orders[i].cell)
+	while _dots.size() < cells.size():
+		var dot: Sprite3D = _billboard(ICON_DIR + "queue_dot.png", BADGE_PIXEL)
+		add_child(dot)
+		_dots.append(dot)
+	for i: int in _dots.size():
+		_dots[i].visible = i < cells.size()
+		if i < cells.size():
+			_dots[i].position = Vector3(cells[i].x + 0.5, _floor_top + 0.35, cells[i].y + 0.5)
+
+
+func _billboard(path: String, pixel: float) -> Sprite3D:
+	var sprite := Sprite3D.new()
+	sprite.texture = load(path) as Texture2D
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.no_depth_test = true
+	sprite.pixel_size = pixel
+	sprite.shaded = false
+	return sprite

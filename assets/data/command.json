@@ -4,7 +4,7 @@
   "seal_seconds": 3.0,
   "unseal_seconds": 1.0,
   "marker_fade_seconds": 1.0,
-  "group_count": 5,
+  "group_count": 5, "group_double_press_ms": 400,
   "stances": ["capture", "kill", "hold"],
   "default_stance": "hold",
   "engage_radius": 8,
