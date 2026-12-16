@@ -68,6 +68,30 @@ jobs:
         with:
           path: build/web
 
+  # A playable Windows build for local play (artifact overlord-windows). Never blocks the site.
+  export-windows:
+    continue-on-error: true
+    runs-on: [self-hosted, bigrig]
+    defaults:
+      run:
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command ". '{0}'"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import project
+        run: '& $env:GODOT --headless --import; exit 0'
+      - name: Export Windows build
+        run: |
+          New-Item -ItemType Directory -Force build/windows | Out-Null
+          & $env:GODOT --headless --export-release "Windows Desktop" build/windows/Overlord.exe 2>&1 | Tee-Object export.log
+          if (-not (Test-Path build/windows/Overlord.exe)) {
+            Write-Host "::error title=Windows export failed::$((Get-Content export.log -Tail 25) -join '%0A')"
+            exit 1
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: overlord-windows
+          path: build/windows
+
   deploy-pages:
     # Needs Settings > Pages > Source: GitHub Actions. Until then this job fails harmlessly.
     continue-on-error: true
