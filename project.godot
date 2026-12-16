@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="Overlord"
-run/main_scene="res://src/main.tscn"
+run/main_scene="res://src/ui/title/title_screen.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [rendering]
