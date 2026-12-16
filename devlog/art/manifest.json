@@ -276,6 +276,30 @@
   "h": 1024
  },
  {
+  "id": "assets-models-rooms-counting-house-vault-vault-layout",
+  "title": "Vault layout",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/vault-layout.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1200,
+  "h": 1200
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-vault-preview",
+  "title": "Vault",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/vault-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1520,
+  "h": 1140
+ },
+ {
   "id": "assets-models-rooms-crown-and-rat-model-preview",
   "title": "Crown and rat",
   "category": "Rooms and zones",
@@ -307,7 +331,7 @@
   "src": "assets/models/rooms/flooded_trench/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 768,
   "h": 768
  },
@@ -367,7 +391,7 @@
   "src": "assets/models/rooms/kennel/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 768,
   "h": 768
  },
@@ -403,7 +427,7 @@
   "src": "assets/models/rooms/ossuary_niche/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 768,
   "h": 768
  },
@@ -564,6 +588,18 @@
   "h": 960
  },
  {
+  "id": "assets-models-units-gilt-hands-gilt-hands",
+  "title": "Gilt hands",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/gilt_hands/gilt-hands.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2280,
+  "h": 760
+ },
+ {
   "id": "assets-models-units-intruders-model-preview",
   "title": "Intruders",
   "category": "Characters",
@@ -622,6 +658,30 @@
   "added": "2026-12-16T05:18:59-05:00",
   "w": 2000,
   "h": 960
+ },
+ {
+  "id": "assets-models-units-watch-great-raid-1",
+  "title": "Great raid 1",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/watch/great-raid-1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2280,
+  "h": 760
+ },
+ {
+  "id": "assets-models-units-watch-great-raid-2",
+  "title": "Great raid 2",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/watch/great-raid-2.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2280,
+  "h": 760
  },
  {
   "id": "assets-models-units-watch-model-preview",
@@ -1003,7 +1063,7 @@
   "src": "assets/ui/furniture_thumbs/bone_pile.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1015,7 +1075,7 @@
   "src": "assets/ui/furniture_thumbs/bone_shelf.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1063,7 +1123,7 @@
   "src": "assets/ui/furniture_thumbs/candle_ledge.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1147,7 +1207,7 @@
   "src": "assets/ui/furniture_thumbs/carved_niche.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1183,7 +1243,7 @@
   "src": "assets/ui/furniture_thumbs/chain_post.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1279,7 +1339,7 @@
   "src": "assets/ui/furniture_thumbs/dog_bed.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1303,7 +1363,7 @@
   "src": "assets/ui/furniture_thumbs/eel_stone.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1375,7 +1435,7 @@
   "src": "assets/ui/furniture_thumbs/kennel_gate_closed.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1387,7 +1447,7 @@
   "src": "assets/ui/furniture_thumbs/kennel_gate_open.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1507,7 +1567,7 @@
   "src": "assets/ui/furniture_thumbs/offering_bowl.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1591,7 +1651,7 @@
   "src": "assets/ui/furniture_thumbs/rope_rail.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1699,7 +1759,7 @@
   "src": "assets/ui/furniture_thumbs/sluice_gate_closed.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1711,7 +1771,7 @@
   "src": "assets/ui/furniture_thumbs/sluice_gate_open.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1723,7 +1783,7 @@
   "src": "assets/ui/furniture_thumbs/stepping_stones.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1819,7 +1879,7 @@
   "src": "assets/ui/furniture_thumbs/warding_rune_stone.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1831,7 +1891,7 @@
   "src": "assets/ui/furniture_thumbs/water_bowl.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -1855,7 +1915,7 @@
   "src": "assets/ui/furniture_thumbs/water_channel_segment.png",
   "ext": "png",
   "small": true,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 128,
   "h": 128
  },
@@ -3067,7 +3127,7 @@
   "src": "assets/ui/icons/rooms/flooded_trench.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 1254,
   "h": 1254
  },
@@ -3079,7 +3139,7 @@
   "src": "assets/ui/icons/rooms/kennel.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 1254,
   "h": 1254
  },
@@ -3091,7 +3151,7 @@
   "src": "assets/ui/icons/rooms/ossuary_niche.png",
   "ext": "webp",
   "small": false,
-  "added": "",
+  "added": "2026-12-16T06:39:53-05:00",
   "w": 1254,
   "h": 1254
  },
