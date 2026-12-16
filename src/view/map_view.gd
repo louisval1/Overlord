@@ -104,25 +104,47 @@ func _redraw_floors(room: PlacedRoom) -> void:
 		var old: Node = node.get_node("PaintedFloor")
 		node.remove_child(old)
 		old.queue_free()
-	if _floor_painter == null or room.floors.is_empty() or not room.is_complete():
+	if _floor_painter == null or not room.is_complete() or (room.floors.is_empty() and room.pending_floors.is_empty()):
 		return
 	var holder := Node3D.new()
 	holder.name = "PaintedFloor"
 	var top: float = _floor_top() + ROOM_SLAB_HEIGHT + MARKER_LIFT
+	var catalog: FloorCatalog = _floor_painter.catalog()
 	for cell: Vector2i in room.floors:
-		if not room.rect.has_point(cell):
-			continue
+		if room.rect.has_point(cell):
+			_add_floor_tile(holder, cell, top, catalog.tile_path(room.floors[cell], cell), catalog.tint(room.floors[cell]), 0.0)
+	for cell: Vector2i in room.pending_floors:
+		if room.rect.has_point(cell):
+			_add_floor_tile(holder, cell, top + 0.01, FloorCatalog.GHOST_PATH, catalog.tint(room.pending_floors[cell]), 0.45)
+	node.add_child(holder)
+
+
+## One floor tile: the art glb when it loads (stretched to nothing: models are one cell), else a flat tinted box.
+func _add_floor_tile(holder: Node3D, cell: Vector2i, top: float, path: String, tint: Color, fade: float) -> void:
+	var node: Node3D = null
+	if path != "" and ResourceLoader.exists(path):
+		var scene: PackedScene = load(path) as PackedScene
+		if scene != null:
+			node = scene.instantiate() as Node3D
+	if node == null:
 		var tile := MeshInstance3D.new()
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(0.98, 0.02, 0.98)
 		var material := StandardMaterial3D.new()
-		material.albedo_color = _floor_painter.catalog().tint(room.floors[cell])
-		material.roughness = 1.0
+		material.albedo_color = tint
 		mesh.material = material
 		tile.mesh = mesh
-		tile.position = Vector3(cell.x + 0.5, top, cell.y + 0.5)
-		holder.add_child(tile)
-	node.add_child(holder)
+		node = tile
+	node.position = Vector3(cell.x + 0.5, top, cell.y + 0.5)
+	if fade > 0.0:
+		for m: Node in node.find_children("*", "GeometryInstance3D", true, false):
+			(m as GeometryInstance3D).transparency = fade
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = tint
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_color.a = 1.0 - fade
+			(m as GeometryInstance3D).material_override = mat
+	holder.add_child(node)
 
 
 ## Draws every placed piece from its glb and follows the registry; the

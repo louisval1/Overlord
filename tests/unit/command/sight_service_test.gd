@@ -44,3 +44,26 @@ func test_trap_reveals_then_fades() -> void:
 	assert_bool(s.is_seen(7, Vector2i(40, 40))).is_true()
 	s.advance(10.0)
 	assert_bool(s.is_seen(7, Vector2i(40, 40))).is_false()
+
+
+func test_noisy_floor_is_heard_from_farther_than_it_is_seen() -> void:
+	_crew = [{"id": 1, "cell": Vector2i(10, 10), "role": &"runner", "awake": true}]
+	var s := _sight()
+	s.noise_source = func(_c: Vector2i) -> int: return 3 # bone cobble: 3 points x 2 cells
+	assert_bool(s.is_cell_seen(Vector2i(16, 10))).is_true()
+	assert_bool(s.is_cell_seen(Vector2i(17, 10))).is_false()
+
+
+func test_quiet_floor_adds_no_hearing() -> void:
+	_crew = [{"id": 1, "cell": Vector2i(10, 10), "role": &"runner", "awake": true}]
+	var s := _sight()
+	s.noise_source = func(_c: Vector2i) -> int: return 0
+	assert_bool(s.is_cell_seen(Vector2i(13, 10))).is_true() # plain sight still works
+	assert_bool(s.is_cell_seen(Vector2i(14, 10))).is_false()
+
+
+func test_sleeping_crew_hear_nothing() -> void:
+	_crew = [{"id": 1, "cell": Vector2i(10, 10), "role": &"runner", "awake": false}]
+	var s := _sight()
+	s.noise_source = func(_c: Vector2i) -> int: return 3
+	assert_bool(s.is_cell_seen(Vector2i(14, 10))).is_false()
