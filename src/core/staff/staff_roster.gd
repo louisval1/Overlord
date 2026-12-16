@@ -60,6 +60,36 @@ func hire(candidate: Candidate, role: StringName = &"") -> Dictionary:
 	return {"ok": true, "reason": &"", "text": "", "member": member}
 
 
+## Recruits a captive as a Runner: no hire fee and no candidate, but a built map table and a
+## free roster slot are still needed. `loyalty` is the new member's Loyalty (holding.json).
+## Returns {ok, reason, text, member}; nothing changes on failure.
+func recruit(person_name: String, loyalty: int, role: StringName = &"runner") -> Dictionary:
+	if not _table_ready():
+		return _fail(REASON_NO_TABLE)
+	if is_full():
+		return _fail(REASON_FULL)
+	var member := StaffMember.new()
+	member.id = _next_id
+	_next_id += 1
+	member.name = person_name
+	member.role = role
+	member.skill = 1.0
+	member.cell = _spawn_cell
+	member.loyalty = loyalty
+	_members.append(member)
+	member_hired.emit(member)
+	return {"ok": true, "reason": &"", "text": "", "member": member}
+
+
+## Why a recruit would fail right now, or &"" if it would work (no fee involved).
+func recruit_block_reason() -> StringName:
+	if not _table_ready():
+		return REASON_NO_TABLE
+	if is_full():
+		return REASON_FULL
+	return &""
+
+
 ## Why a hire would fail right now, or &"" if it would work.
 func hire_block_reason() -> StringName:
 	if not _table_ready():

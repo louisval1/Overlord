@@ -12,7 +12,7 @@ signal prisoner_decided(captive_id: int, option_id: StringName)
 const RANSOM := &"ransom"
 const RECRUIT := &"recruit"
 const RELEASE := &"release"
-const RECRUIT_LATER := "Recruiting arrives later"
+const NOT_RECRUITABLE := "This one cannot be recruited"
 
 var suspicion_log: SuspicionLog
 
@@ -24,6 +24,8 @@ var _command: CommandConfig
 var _members: Callable # () -> Array[StaffMember]; empty = no crew
 var _tick: Callable # () -> int, optional
 var _decided: Dictionary = {} # captive id -> option id
+var _roster: StaffRoster
+var _recruitable: Callable # (type id) -> bool
 
 
 func _init(holding: HoldingService, intruders: IntruderController, wallet: Wallet, config: HoldingConfig,
@@ -36,6 +38,12 @@ func _init(holding: HoldingService, intruders: IntruderController, wallet: Walle
 	_members = members
 	_tick = tick_provider
 	suspicion_log = SuspicionLog.new(config.suspicion_log_max)
+
+
+## Wires Recruit: the roster the recruit joins and `recruitable(type_id) -> bool`.
+func bind_recruiting(roster: StaffRoster, recruitable: Callable) -> void:
+	_roster = roster
+	_recruitable = recruitable
 
 
 ## The three options of a captive: {id, label, enabled, reason}. Empty for an unknown captive.
@@ -52,7 +60,16 @@ func options_for(captive_id: int) -> Array[Dictionary]:
 	elif not _config.has_ransom(c.type_id):
 		ransom_reason = "The Watch pays no ransom"
 	out.append({"id": RANSOM, "label": "Ransom (%d Coin)" % ransom, "enabled": ransom_reason == "", "reason": ransom_reason})
-	out.append({"id": RECRUIT, "label": "Recruit", "enabled": false, "reason": "Already decided" if done else RECRUIT_LATER})
+	var recruit_reason: String = ""
+	if done:
+		recruit_reason = "Already decided"
+	elif _roster == null or (_recruitable.is_valid() and not bool(_recruitable.call(c.type_id))):
+		recruit_reason = NOT_RECRUITABLE
+	else:
+		var block: StringName = _roster.recruit_block_reason()
+		if block != &"":
+			recruit_reason = _roster.reason_text(block)
+	out.append({"id": RECRUIT, "label": "Recruit", "enabled": recruit_reason == "", "reason": recruit_reason})
 	out.append({"id": RELEASE, "label": "Release", "enabled": not done, "reason": "Already decided" if done else ""})
 	return out
 
@@ -96,6 +113,15 @@ func _apply(c: Captive, option_id: StringName) -> Dictionary:
 		_intruders.release(id)
 		_log(&"ransom", _command.suspicion_delta(&"ransom"))
 		text = "Ransom paid: %d Coin" % coin
+	elif option_id == RECRUIT:
+		var res: Dictionary = _roster.recruit("Recruit %d" % id, _config.recruit_loyalty)
+		if not bool(res["ok"]):
+			_decided.erase(id)
+			return _result(false, String(res["text"]), "")
+		_holding.release(id)
+		_intruders.release(id)
+		_log(&"recruit", _command.suspicion_delta(&"recruit"))
+		text = "Recruited as a Runner"
 	else:
 		_holding.release(id)
 		_intruders.walk_out(id, IntruderController.LEAVING, &"released")
