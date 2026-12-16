@@ -1,6 +1,7 @@
 # AR-066: Faction crests, loot, Suspicion and Ledger icons
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery:** 30 transparent 64 px icons plus 8 crests at 128 px. Each 512 px atlas follows request order from top left, row by row (4 columns for factions at 128 px and loot at 64 px, 5 for meters at 64 px). Preview in assets/ui/icons/preview_ar_066.png.
 - **Priority:** P2 (M6 and M7)
 - **Intended use:** The Factions panel, Suspicion meter, Ledger, supply-run cards, the Hoard and the fence price list.
 - **Dimensions:** 64 x 64 px each (crests also at 128 px), atlases 512 px
