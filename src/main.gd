@@ -65,6 +65,7 @@ var _traps: TrapRegistry # M45-S04
 var _trap_jobs: TrapJobs
 var _trap_view: TrapView
 var _feed: EventFeed
+var _door_feed: DoorFeed
 var _feed_panel: EventFeedPanel
 var _ping_view: PingView
 var _holding: HoldingService # captive slots and escape rolls (M45-S10)
@@ -203,6 +204,9 @@ func _ready() -> void:
 	_door_model = DoorPanelModel.new(_barriers, _door_control, barrier_catalog, barrier_texts)
 	_door_panel = DoorPanel.new()
 	_hud.add_overlay(_door_panel)
+	_door_model.bind_wallet(_wallet)
+	_door_model.bind_defenders(staff_config.defender_roles())
+	_door_model.bind_zones(_registry, room_catalog, DoorGroups.new(_barriers, _door_control))
 	_door_panel.bind(_door_model, _barriers, barrier_texts)
 	_bind_zone_edit_ui(barrier_texts)
 	_tools.designated.connect(_on_designated)
@@ -747,6 +751,7 @@ func _wire_sight_and_alerts(sim_config: SimConfig) -> void:
 		return out
 	_sight = SightService.new(cfg, crew, Callable(LightQuery.new(_registry, _service.room_catalog()), "is_lit"))
 	_feed = EventFeed.new(cfg.feed_max_kept)
+	_door_feed = DoorFeed.new(_barriers, cfg, _feed, func() -> int: return _clock.total_ticks())
 	_alerts = AlertService.new(cfg, _feed, func() -> int: return _clock.total_ticks(), sim_config.ticks_per_second)
 	_intruders.bribe_failed.connect(func(id: int, cell: Vector2i, seconds: float) -> void:
 		_alerts.on_bribe_failed(cell)

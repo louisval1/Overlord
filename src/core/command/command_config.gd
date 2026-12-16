@@ -14,6 +14,7 @@ const DEFAULTS := {
 	"alerts": {"heard_repeat_seconds": 5.0, "red_repeat_seconds": 10.0, "table_threat_radius": 2,
 		"texts": {"seen": "Intruder spotted", "heard": "Noise heard", "table": "The Guildmaster's Table is threatened",
 			"escape": "A captive is escaping", "no_slot": "No free cell for a captive", "trapped": "Crew trapped"}},
+	"feed_text": {"door_barred": "Door barred", "door_unbarred": "A door was unbarred", "door_broken": "Door broken: repair queued"},
 	"pings": {"amber": "#ffb000", "red": "#e02020"},
 	"suspicion_deltas": {"watch_killed": 8, "watch_held_per_day": 2, "burglar_killed": 2,
 		"spy_killed": 2, "ransom": 4, "release_watchman": -4},
@@ -44,6 +45,7 @@ var alert_heard_repeat_seconds: float = 5.0
 var alert_red_repeat_seconds: float = 10.0
 var alert_table_threat_radius: int = 2
 var _alert_texts: Dictionary = {}
+var _feed_texts: Dictionary = {}
 var kill_witness_radius: int
 var kill_witness_loyalty: int
 ## Idle guard autopilot (command.json patrol).
@@ -89,6 +91,8 @@ func _init(data: Dictionary = DEFAULTS) -> void:
 	alert_red_repeat_seconds = float(alerts.get("red_repeat_seconds", 10.0))
 	alert_table_threat_radius = int(alerts.get("table_threat_radius", 2))
 	_alert_texts = alerts.get("texts", {}) if alerts.get("texts", {}) is Dictionary else {}
+	var feed_texts: Variant = data.get("feed_text", DEFAULTS["feed_text"])
+	_feed_texts = feed_texts if feed_texts is Dictionary else DEFAULTS["feed_text"]
 	kill_witness_radius = int(data["kill_witness_radius"])
 	kill_witness_loyalty = int(data["kill_witness_loyalty"])
 	var patrol: Dictionary = data["patrol"] if data["patrol"] is Dictionary else DEFAULTS["patrol"]
@@ -129,3 +133,8 @@ func suspicion_delta(kind: StringName) -> int:
 ## Feed line for an alert kind (seen, heard, table, escape, no_slot, trapped); the kind itself if unknown.
 func alert_text(kind: StringName) -> String:
 	return String(_alert_texts.get(String(kind), String(kind)))
+
+
+## Feed line by key (door_barred, door_unbarred, door_broken); the key if unknown.
+func feed_text(key: String) -> String:
+	return String(_feed_texts.get(key, key))

@@ -83,6 +83,32 @@ func set_roles(id: int, roles: Array[StringName]) -> bool:
 	return true
 
 
+## Copy: mode, role list and crew_may_unbar of a door ({} if not a door).
+func snapshot(id: int) -> Dictionary:
+	var rec: BarrierRecord = _registry.get_record(id)
+	if rec == null or not rec.is_door():
+		return {}
+	return {"mode": rec.mode, "roles": rec.roles.duplicate(), "crew_may_unbar": rec.crew_may_unbar}
+
+
+## Paste: applies a snapshot to a door. The mode is skipped when the tier does
+## not allow it or the door is broken; roles and the unbar flag always apply.
+## Roles the target tier does not list are dropped. False if not a door or empty snapshot.
+func apply_snapshot(id: int, snap: Dictionary) -> bool:
+	var rec: BarrierRecord = _registry.get_record(id)
+	if rec == null or not rec.is_door() or snap.is_empty():
+		return false
+	set_mode(id, snap["mode"])
+	var allowed: Array[StringName] = _catalog.default_roles(rec.tier)
+	var roles: Array[StringName] = []
+	for role: StringName in snap["roles"]:
+		if allowed.has(role):
+			roles.append(role)
+	set_roles(id, roles)
+	set_crew_may_unbar(id, bool(snap["crew_may_unbar"]))
+	return true
+
+
 ## Sets the per-door "crew may unbar" flag (default off).
 func set_crew_may_unbar(id: int, value: bool) -> void:
 	var rec: BarrierRecord = _registry.get_record(id)

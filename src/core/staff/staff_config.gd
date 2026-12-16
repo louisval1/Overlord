@@ -134,6 +134,7 @@ static func from_dict(data: Dictionary, source: String = "dict") -> StaffConfig:
 					"live": bool((def as Dictionary).get("live", false)),
 					"wage": maxi(int((def as Dictionary).get("wage", 0)), 0),
 					"jobs": _job_list((def as Dictionary).get("jobs", null)),
+					"defender": bool((def as Dictionary).get("defender", false)),
 				}
 	config._read_needs(data.get("needs", null), source)
 	config._read_loyalty(data.get("loyalty", null), source)
@@ -178,6 +179,15 @@ static func _job_list(raw: Variant) -> Variant:
 	for entry: Variant in raw:
 		ids.append(StringName(String(entry)))
 	return ids
+
+
+## Roles flagged `defender` in staff.json (the door panel's "Defenders only" preset).
+func defender_roles() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: StringName in _roles:
+		if bool((_roles[id] as Dictionary).get("defender", false)):
+			out.append(id)
+	return out
 
 
 ## Wage per day of a role (0 if unknown).
