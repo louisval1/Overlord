@@ -231,7 +231,11 @@ func _sleep(member: StaffMember, s: _Session) -> bool:
 
 func _unwind(member: StaffMember, s: _Session) -> bool:
 	s.fun_ticks += 1
-	member.recreation = minf(member.recreation + _staff.recreation_per_second / float(_tps), _staff.need_max)
+	var rate: float = _staff.recreation_per_second
+	var room: PlacedRoom = _registry.get_room(s.room_id)
+	if room != null:
+		rate = _room_catalog.recreation_rate_at(room, s.slot_cell, rate)
+	member.recreation = minf(member.recreation + rate / float(_tps), _staff.need_max)
 	if _others_unwinding_in(s.room_id, member.id):
 		s.social_ticks += 1
 	var over_time: bool = float(s.fun_ticks) >= _staff.recreation_max_break_seconds * float(_tps)

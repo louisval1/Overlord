@@ -262,6 +262,21 @@ func slot_cells(room: PlacedRoom) -> Array[Vector2i]:
 	return out
 
 
+## Recreation points per second the piece serving `cell` gives (its `recreation_per_minute` / 60);
+## `fallback` when no piece with that key serves the cell.
+func recreation_rate_at(room: PlacedRoom, cell: Vector2i, fallback: float) -> float:
+	if _furniture == null or _furniture_catalog == null:
+		return fallback
+	for item: PlacedFurniture in _furniture.by_room(room.id):
+		var piece: FurniturePiece = _furniture_catalog.get_piece(item.piece_id)
+		if not item.built or piece == null or float(piece.data.get("recreation_per_minute", 0.0)) <= 0.0:
+			continue
+		for c: Vector2i in item.cells():
+			if c == cell or (piece.solid and absi(c.x - cell.x) + absi(c.y - cell.y) == 1):
+				return float(piece.data["recreation_per_minute"]) / 60.0
+	return fallback
+
+
 ## A tile of `room` next to a solid piece that holds no furniture and is not already a slot
 ## (INVALID_CELL when the zone has no free tile beside it).
 func _free_neighbour(room: PlacedRoom, items: Array[PlacedFurniture], piece_cells: Array[Vector2i],

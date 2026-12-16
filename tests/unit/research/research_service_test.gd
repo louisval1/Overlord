@@ -98,3 +98,22 @@ func test_shared_bonus_reads_the_running_game() -> void:
 	_research.start(&"better_picks")
 	_research.add_points(30.0)
 	assert_float(ResearchService.bonus(&"dig_speed")).is_equal_approx(0.10, 0.0001)
+
+
+func _finish(id: StringName) -> void:
+	for r: StringName in _research.requires_of(id):
+		if not _research.is_done(r):
+			_finish(r)
+	_research.start(id)
+	_research.add_points(1000.0)
+
+
+func test_defence_projects_have_live_modifiers() -> void:
+	ResearchService.shared = _research
+	assert_float(ResearchService.bonus(&"heal_speed")).is_equal(0.0)
+	_finish(&"salves_and_poultices")
+	_finish(&"trap_engineering")
+	_finish(&"master_locks")
+	assert_float(ResearchService.bonus(&"heal_speed")).is_equal_approx(0.5, 0.001)
+	assert_float(ResearchService.bonus(&"trap_reset_cut")).is_equal_approx(0.5, 0.001)
+	assert_float(ResearchService.bonus(&"lock_bonus")).is_equal_approx(0.25, 0.001)

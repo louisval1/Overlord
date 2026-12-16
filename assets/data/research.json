@@ -129,12 +129,13 @@
       "requires": [
         "lamp_oil_blends"
       ],
-      "blurb": "Wounds heal faster.",
+      "blurb": "Wounded crew recover faster.",
       "effects": [
         {
-          "kind": "note",
-          "text": "Arrives with injuries.",
-          "live": false
+          "kind": "modifier",
+          "key": "heal_speed",
+          "value": 0.5,
+          "text": "Downed crew stand up 50 percent sooner."
         }
       ]
     },
@@ -261,9 +262,10 @@
       "blurb": "Pit and dart traps; traps reset free.",
       "effects": [
         {
-          "kind": "note",
-          "text": "Arrives with new traps.",
-          "live": false
+          "kind": "modifier",
+          "key": "trap_reset_cut",
+          "value": 0.5,
+          "text": "Runners reset sprung traps in half the time."
         }
       ]
     },
@@ -274,12 +276,13 @@
       "requires": [
         "trap_engineering"
       ],
-      "blurb": "A vault door for the Hoard.",
+      "blurb": "Better locks on every door.",
       "effects": [
         {
-          "kind": "note",
-          "text": "Arrives with Hoard tier 2.",
-          "live": false
+          "kind": "modifier",
+          "key": "lock_bonus",
+          "value": 0.25,
+          "text": "Door locks are 25 percent harder to pick."
         }
       ]
     },

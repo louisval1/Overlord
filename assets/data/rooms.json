@@ -139,8 +139,8 @@
       "station": {
         "job_type": "research",
         "resource": "research",
-        "shift_seconds": 30,
-        "yield_per_shift": 5
+        "shift_seconds": 20,
+        "yield_per_shift": 8
       },
       "default_floor": "herringbone_brick",
       "blocked_floors": []
