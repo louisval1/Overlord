@@ -1,6 +1,6 @@
 # AR-069: Furniture animation strips and small effects
 
-- **Status:** requested
+- **Status:** approved
 - **Priority:** P2 (polish backlog; Louis asked for hearth fire and bubbling cauldron)
 - **Intended use:** Simple living details: the kitchen hearth fire, the bubbling cauldron, candle flicker, dripping water, dust and rubble when digging, trap spring puffs, a bell swing, a sparring hit spark, a coin sparkle, a Z for sleepers, a thought bubble for needs.
 - **Dimensions:** 64 x 64 px per frame (the fire and cauldron 128 x 128), 8 frames in one horizontal strip each
@@ -13,3 +13,5 @@
 - **Variants / states:** `hearth_fire`, `cauldron_bubble`, `candle_flame`, `drip`, `dig_dust`, `rubble_puff`, `trap_spring_puff`, `bell_swing` (6 poses), `hit_spark`, `coin_sparkle`, `sleep_z`, `need_bubble_food`, `need_bubble_rest`, `need_bubble_fun`, `alarm_pulse`, `smoke_wisp`.
 - **References (original only):** none beyond mood. Looping where it makes sense, and mark one-shots in the delivery note.
 - **Notes:** Claude will play strips with a small sprite animator. Frames must tile with identical canvas size.
+
+- **Delivery (2026-12-16)** — 16 transparent strips plus the four-frame cauldron alternate. Play drip, dig_dust, rubble_puff, trap_spring_puff, hit_spark and coin_sparkle once per event. Loop the rest, including the six-pose bell while ringing. [Frame preview](AR-069-preview.png).
