@@ -22,13 +22,13 @@
     },
     "lookout": {
       "poses": {
-        "idle": "res://assets/models/units/crew/lookout_idle.glb",
-        "walk_a": "res://assets/models/units/crew/lookout_walk_a.glb",
-        "walk_b": "res://assets/models/units/crew/lookout_walk_b.glb",
-        "work": "res://assets/models/units/crew/lookout_strike.glb",
-        "carry": "res://assets/models/units/crew/lookout_carry.glb",
-        "downed": "res://assets/models/units/crew/lookout_downed.glb",
-        "bind": "res://assets/models/units/crew/lookout_bind.glb"
+        "idle": "res://assets/models/units/crew/thug_idle.glb",
+        "walk_a": "res://assets/models/units/crew/thug_walk_a.glb",
+        "walk_b": "res://assets/models/units/crew/thug_walk_b.glb",
+        "work": "res://assets/models/units/crew/thug_strike.glb",
+        "carry": "res://assets/models/units/crew/thug_carry.glb",
+        "downed": "res://assets/models/units/crew/thug_downed.glb",
+        "bind": "res://assets/models/units/crew/thug_bind.glb"
       },
       "y_offset": 0.0,
       "facing_deg": 180.0

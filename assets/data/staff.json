@@ -1,5 +1,5 @@
 {
-  "_doc": "roles.<id>.jobs = job types the role may take from the job board ([] = never takes Runner jobs, e.g. the guard Lookout; missing = the runner list). roles.<id>.combat = grit, fight, weapon, default stance (M4.5). Staff tuning (M3 spec 4.1, 4.2). roles.<id>.live = hireable now (runner and lookout live); display_name is player text. roster_cap = hard max staff. hire_fee = Coin paid when hiring. move_speed = cells per second. candidate_count = candidates offered at once. skill_min/skill_max = skill roll range (multiplies work speed). rng_seed = seed for candidate rolls. names = placeholder given names, swap freely. texts = player-facing messages.",
+  "_doc": "roles.<id>.jobs = job types the role may take from the job board ([] = never takes Runner jobs, e.g. the guard Lookout; missing = the runner list). roles.<id>.combat = grit, fight, weapon, default stance (M4.5). Staff tuning (M3 spec 4.1, 4.2). roles.<id>.live = hireable now (runner and lookout live); display_name is player text. roster_cap = hard max staff. hire_fee = Coin paid when hiring. move_speed = cells per second. candidate_count = candidates offered at once. skill_min/skill_max = skill roll range (multiplies work speed). rng_seed = seed for candidate rolls. names = given names; the first eight match crew portraits in assets/ui/portraits (matched by first name). texts = player-facing messages.",
   "default_role": "runner",
   "roles": {
     "runner": { "display_name": "Runner", "wage": 4, "live": true, "jobs": ["dig", "build", "mine", "repair_barrier", "reset_trap", "sort_hoard"], "combat": { "grit": 6, "fight": 30, "weapon": "cudgel", "stance": "hold" } },
@@ -41,7 +41,7 @@
   "skill_min": 0.8,
   "skill_max": 1.2,
   "rng_seed": 20260101,
-  "names": ["Alex", "Bryn", "Casey", "Drew", "Eden", "Finley", "Gray", "Harper", "Indy", "Jules", "Kit", "Lane", "Morgan", "Nico", "Oakley", "Parker", "Quinn", "Riley", "Sam", "Tatum"],
+  "names": ["Cassian", "Dun", "Hilde", "Izzy", "Marrit", "Perrin", "Sabine", "Wren", "Alex", "Bryn", "Casey", "Drew", "Eden", "Finley", "Harper", "Indy", "Jules", "Kit"],
   "texts": {
     "roster_full": "Roster is full",
     "no_table": "Place the Guildmaster's Table to hire",
