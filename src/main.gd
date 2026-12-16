@@ -703,6 +703,7 @@ func _wire_clarity(hud_values: Dictionary, room_catalog: RoomCatalog) -> void:
 	]
 	_clarity = ClarityOverlay.new()
 	_clarity.setup(hud_values, _clock, tests)
+	_clarity.covered_by = func() -> bool: return _staff_panel != null and _staff_panel.is_open()
 	_hud.add_overlay(_clarity)
 
 

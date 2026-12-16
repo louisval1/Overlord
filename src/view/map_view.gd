@@ -443,7 +443,7 @@ func _add_body(node: Node3D, room: PlacedRoom, centre: Vector3, floor_top: float
 		build.outline_size = 12
 		build.outline_modulate = UiPalette.CHARCOAL
 		build.modulate = _look["color"]
-		build.position = centre + Vector3(0.0, floor_top + float(_look["height"]), 0.0)
+		build.position = centre + Vector3(0.0, floor_top + 0.75, 0.0) # below the name label (+1.3) so they never overlap
 		node.add_child(build)
 		_update_build_label(node, room)
 	elif not _add_art(node, room, centre, floor_top):
