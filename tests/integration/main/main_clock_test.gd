@@ -62,11 +62,9 @@ func test_speed_buttons_exist_highlight_active_and_switch_speed() -> void:
 	assert_str(two.text).is_equal("2x")
 	two.pressed.emit()
 	assert_int(main._clock.speed()).is_equal(2)
-	var style := two.get_theme_stylebox("normal") as StyleBoxFlat
-	assert_object(style).is_not_null()
-	assert_bool(style.bg_color.is_equal_approx(UiPalette.AMBER)).is_true()
+	assert_bool(_is_gold(two.get_theme_stylebox("normal"))).is_true()
 	var one: Button = row.get_node("Speed_1")
-	assert_bool((one.get_theme_stylebox("normal") as StyleBoxFlat).bg_color.is_equal_approx(UiPalette.AMBER)).is_false()
+	assert_bool(_is_gold(one.get_theme_stylebox("normal"))).is_false()
 
 
 func test_clicking_a_speed_button_does_not_select_or_dig_behind_it() -> void:
@@ -118,3 +116,10 @@ func test_hiring_is_blocked_without_a_table_zone_but_a_foundation_unblocks_it() 
 	assert_bool(main._table_ready()).is_false()
 	main._service.try_place(&"guildmasters_table", Rect2i(30, 6, 3, 3))
 	assert_bool(main._table_ready()).is_true() # still a foundation: no deadlock
+
+
+## The highlighted (active) frame is the gold button art (or amber when the art is missing).
+func _is_gold(style: StyleBox) -> bool:
+	if style is StyleBoxTexture:
+		return (style as StyleBoxTexture).texture.resource_path.contains("button_gold")
+	return (style as StyleBoxFlat).bg_color.is_equal_approx(UiPalette.AMBER)
