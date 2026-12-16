@@ -3,7 +3,7 @@
 Rule: build only what the current milestone needs. Each milestone ends with a
 report (what was built, how to launch, controls, tests performed, known issues,
 next task) in `production/milestones/m<N>-report.md`, and screenshots in
-`production/qa/evidence/`. Design source: [design-bible.md](../design/design-bible.md);
+`production/qa/evidence/`, plus a public devlog post (`devlog/README.md` has the checklist). Design source: [design-bible.md](../design/design-bible.md);
 depth: `design/theme-undercroft/`.
 
 Each row names the **first version** (minimum viable Undercroft). Items marked
