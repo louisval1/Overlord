@@ -42,7 +42,7 @@ How to read it: each section says what the idea is, then **Built** (playable now
 | Clicking a zone shows a **breakdown** of each item and what it adds. | Section 5 |
 | **Walls and doors are hand-placed** and come in **tiers** (normal, secure, vault, double, hidden) whose values decide whether intruders can breach. | Section 8 |
 | **Loyalty is the single happiness stat.** Rest, food, recreation, pay, comfort and decor all feed it. There is no separate morale or mood. | Section 7 |
-| **Recreation** is in (Louis asked for it). A third need that feeds Loyalty, with The Crown and Rat and the Rat Pit. **Runners train into Lookouts in the Rat Pit.** | Sections 6, 7 |
+| **Recreation** is in (Louis asked for it). A third need that feeds Loyalty, with The Crown and Rat and the Rat Pit. **Runners train into Thugs in the Rat Pit.** | Sections 6, 7 |
 | Crew roles come from **retraining** Runners or **hiring** specialists at a higher wage. | Section 6 |
 | **Command bar** (Move, Attack, Guard, Patrol, Hold, Capture/Kill), map-painted guard posts and numbered patrol waypoints, and a **tabbed toolbar** (Build, Rooms, Defence, Crew). | Section 9, 12 |
 | **Phase gates.** Pause feature work at testable points and get Louis's playtest sign-off before building much more. | Section 14 |
@@ -110,7 +110,7 @@ A **zone** is a rectangle you paint on dug floor and give a type. **A zone gives
 | **Hallway** | Gives a corridor a floor and decor (lights, benches, banners). | Designed |
 | **The Crown and Rat** | Recreation: dice, darts, ale, the Rat Pit, puppets, stories. | **Decided (Louis).** Designed; the build switch `recreation_enabled` is still false until it is built |
 | Cartographer's Crypt | Tinkers make research points. | Later (M5) |
-| Watchers' Nook | Lookouts see farther and give early warning. | Later |
+| Watchers' Nook | Thugs see farther and give early warning. | Later |
 | The Long Table | Sends supply runs. | Later (M7) |
 | Entrances (hidden doors) | Where everyone comes in. The Merrow Door is fixed at the start. | Built |
 
@@ -150,13 +150,15 @@ Seven floor types (dug flagstone, packed earth, barge plank, herringbone brick, 
 
 ## 6. Crew
 
-**Roles.** **Runner** (digs, builds, hauls, tends the Hoard, resets traps, repairs), **Lookout** (patrols, guards, sees and defends), **Tinker** (research, Later), **Cutpurse** (leads supply runs, Later), **Fixer** (visitors, vetting, interrogation, declared in data and switched on later). Only Runner and Lookout are live.
+**Roles.** **Runner** (digs, builds, hauls, tends the Hoard, resets traps, repairs), **Thug** (patrols, guards, sees and defends), **Tinker** (research, Later), **Cutpurse** (leads supply runs, Later), **Fixer** (visitors, vetting, interrogation, declared in data and switched on later). Only Runner and Thug are live.
 
-**Getting roles.** Everyone starts as a Runner. You **retrain** a Runner into a Lookout (built; a few minutes off the job and a small fee), or **hire a specialist** from the candidate list at a higher wage. Money buys speed; training is the slow, cheap path. **Runners train into Lookouts in the Rat Pit** (Louis). The earlier guard-post retraining stays until the Crown and Rat is built.
+**Rename (Louis, 2026-12-16):** the defender role is now called **Thug**; it was Lookout. Code, data files and older docs still say Lookout until a rename pass lands.
 
-**Work is automatic.** Crew take the nearest, highest-priority open job for their role. You set **priorities per job type** (High, Normal, Low, Off), not per person. Idle Runners tend the Hoard so they are never just standing. Lookouts patrol rooms and man guard posts on their own. Crew on a supply run are off the map and not working.
+**Getting roles.** Everyone starts as a Runner. You **retrain** a Runner into a Thug (built; a few minutes off the job and a small fee), or **hire a specialist** from the candidate list at a higher wage. Money buys speed; training is the slow, cheap path. **Runners train into Thugs in the Rat Pit** (Louis). The earlier guard-post retraining stays until the Crown and Rat is built.
 
-**Hiring.** The Table's map table must be built. Three candidates at a time, refreshed each in-game day; each has a name and a skill from 0.8 to 1.2. Roster cap 30. Wage per day per role: Runner 4, Tinker 6, Lookout 6, Cutpurse 8, Fixer 10.
+**Work is automatic.** Crew take the nearest, highest-priority open job for their role. You set **priorities per job type** (High, Normal, Low, Off), not per person. Idle Runners tend the Hoard so they are never just standing. Thugs patrol rooms and man guard posts on their own. Crew on a supply run are off the map and not working.
+
+**Hiring.** The Table's map table must be built. Three candidates at a time, refreshed each in-game day; each has a name and a skill from 0.8 to 1.2. Roster cap 30. Wage per day per role: Runner 4, Tinker 6, Thug 6, Cutpurse 8, Fixer 10.
 
 **Names and voices.** Crew are named people with a short voice sheet and a few barks (`design/theme-undercroft/crew-voices.md`). The betrayer in the story is **Gaspar Linn**, a Fixer.
 
@@ -197,7 +199,7 @@ Until supply runs exist (M7) there is no real income, so the game gives a **temp
 
 ### 7.5 Recreation (Decided by Louis; Designed, not built yet)
 
-A third need, **Recreation**, decays 40 per awake day, with no effect before day 3. Crew take breaks at **The Crown and Rat**: a dice table, the Rat Pit (2 fighters, 6 watchers; also Lookout training), a dart lane, an ale barrel (1 Supply per drink, can leave the drinker Tipsy), a puppet booth, a story circle, a mending bench, a quiet lamp niche, and string lanterns. Roles have favourite pieces (a Lookout likes the Rat Pit and darts). Using the same piece repeatedly pays less, so crews spread out. The data switch `staff.json.needs.recreation_enabled` is false only until the room is built and tested; the feature itself is decided. Details: `design/recreation.md`.
+A third need, **Recreation**, decays 40 per awake day, with no effect before day 3. Crew take breaks at **The Crown and Rat**: a dice table, the Rat Pit (2 fighters, 6 watchers; also Thug training), a dart lane, an ale barrel (1 Supply per drink, can leave the drinker Tipsy), a puppet booth, a story circle, a mending bench, a quiet lamp niche, and string lanterns. Roles have favourite pieces (a Thug likes the Rat Pit and darts). Using the same piece repeatedly pays less, so crews spread out. The data switch `staff.json.needs.recreation_enabled` is false only until the room is built and tested; the feature itself is decided. Details: `design/recreation.md`.
 
 ---
 
@@ -221,7 +223,7 @@ You place walls and doors by hand on the **edge** between two cells. Everything 
 
 **Door modes** (per door, with copy and paste): **Auto** (opens for crew, shuts behind), **Open**, **Locked** (crew need a key role) and **Sealed** (barred; nobody uses it until you unseal). A door panel shows tier art, health bar and badges, and a **weakest-link line** tells you the cheapest way an intruder could get through.
 
-**Breaching.** An intruder weighs picking the lock, smashing, ramming, bribing a crew member, slipping in behind your crew, or going round, and takes the cheapest way it can manage. Each way makes noise. A Lookout who hears it gets a warning. Runners repair broken walls and doors from the panel.
+**Breaching.** An intruder weighs picking the lock, smashing, ramming, bribing a crew member, slipping in behind your crew, or going round, and takes the cheapest way it can manage. Each way makes noise. A Thug who hears it gets a warning. Runners repair broken walls and doors from the panel.
 
 ### 8.2 Traps (Built: bell and net; the rest Designed)
 
@@ -249,14 +251,14 @@ Every visitor has an in-world reason to come down. There is **no public front.**
 
 ### 9.2 Seeing
 
-An intruder is seen in the sight of a Lookout, when it trips a trap, or when noisy floors or doors give it away. Unseen ones leave a fading last-known marker. The **event feed**, map pings and the Tab key to jump between alerts replace any report. There is no after-action report: you learn by watching.
+An intruder is seen in the sight of a Thug, when it trips a trap, or when noisy floors or doors give it away. Unseen ones leave a fading last-known marker. The **event feed**, map pings and the Tab key to jump between alerts replace any report. There is no after-action report: you learn by watching.
 
 ### 9.3 Commanding units
 
 - **Select** any unit: click, box-drag with the Select tool, double-click a portrait to select by type, or recall a saved group (Ctrl+1 to 5 saves, 1 to 5 recalls). Up to 40 at once.
 - **Right-click** is the smart order: empty floor = Move; an intruder = Attack or Capture (by stance); a door = Seal or Unseal.
 - **The command bar** at the bottom shows Move (M), Attack, Guard (G), Patrol (P), Hold (H) and Capture/Kill (C), with a portrait strip showing each unit's Grit and what it is doing (Guarding, Returning). Armed orders show a label and Esc cancels.
-- **Guard posts** (flags painted on the map) and **numbered patrol waypoints** (Enter ends a patrol). Idle Lookouts man posts on their own. A post stays until you change it and inherits the unit's stance.
+- **Guard posts** (flags painted on the map) and **numbered patrol waypoints** (Enter ends a patrol). Idle Thugs man posts on their own. A post stays until you change it and inherits the unit's stance.
 - **Any order is temporary.** The unit remembers its job, does the order, then goes back to the job and autopilot. Esc or Auto releases a unit to autopilot at once. Orders work while paused and can be queued with Shift.
 
 ### 9.4 Stances and combat
@@ -317,7 +319,7 @@ Early systems arrive about every 4 to 5 minutes (digging, zones, hiring, doors, 
 | 4 | D02 A Bed Is a Promise | Paint a Bone Bunks zone, place a bunk | New system (zones, furniture) |
 | 8 | D03 The Hearth | Kitchen zone and hearth | Reuses D02 |
 | 11 | D04 The Chest | Hoard zone and chest | Reuses D02 |
-| 14 | D05 A Hand at the Table | Hire a Runner and a Lookout | New system |
+| 14 | D05 A Hand at the Table | Hire a Runner and a Thug | New system |
 | 17 | D06 One Door, One Mouth | Walls, one door, door modes | New system |
 | 21 | D07 The Net | Place a net trap on the burglar's only route | New system |
 | **25** | **D08 The Greedy Hand** | **First burglar**: one unarmed thief walks your layout into the net. The Table is never at risk; if he slips the net he flees empty-handed. | Arrives only after the net is armed and a Runner is free to reset it |
@@ -327,7 +329,7 @@ Early systems arrive about every 4 to 5 minutes (digging, zones, hiring, doors, 
 
 Wages and the first payday land at the end of the first in-game day (about minute 10 at 1x). Loyalty icons show only when someone is under 40.
 
-**What this changes.** The earlier Directive sheet put the burglar at minute 47 and the brief put a Watch probe at minute 20 to 26. This table is now the one timeline. The Directive sheet carries the same times (`design/theme-undercroft/opening-directives.md`). Two consequences to watch in playtests: the early systems come fast (a new one every 3 to 4 minutes up to the net), and D05 hires a Lookout before the player has seen why it matters. If the pace feels rushed, the fix is to hire the Lookout in D09 instead, not to push the burglar later.
+**What this changes.** The earlier Directive sheet put the burglar at minute 47 and the brief put a Watch probe at minute 20 to 26. This table is now the one timeline. The Directive sheet carries the same times (`design/theme-undercroft/opening-directives.md`). Two consequences to watch in playtests: the early systems come fast (a new one every 3 to 4 minutes up to the net), and D05 hires a Thug before the player has seen why it matters. If the pace feels rushed, the fix is to hire the Thug in D09 instead, not to push the burglar later.
 
 **Later content in time order.** Visitors and Suspicion (first fence about minute 45 in a longer session, M6), research (M5), the first supply run (M7), the first search party and a small raid with a safe margin (about minute 60 and after), then debts, factions, the mole hunt, events and the finale.
 
@@ -345,7 +347,7 @@ Wages and the first payday land at the end of the first in-game day (about minut
 | M3 | Crew, pathfinding, jobs | Done |
 | M4 | Coin, Supplies, wages, needs, Loyalty | Done (lamp oil since removed) |
 | Gate tuning | Zones and furniture, crew work loop, readability fixes | Done; gate passed after the zones retest |
-| **M4.5** | Intruders and command: burglar, spy, Watch patrol, barriers, traps, Lookouts, orders, stances, Holding Cells, command bar | **All 35 stories merged** (PRs 62 to 85). **Louis's raid retest is still open.** |
+| **M4.5** | Intruders and command: burglar, spy, Watch patrol, barriers, traps, Thugs, orders, stances, Holding Cells, command bar | **All 35 stories merged** (PRs 62 to 85). **Louis's raid retest is still open.** |
 | M5 | Research | Next, after the retest |
 | M6 | Visitors, Suspicion, raids, captive choices | Designed |
 | M7 | Supply runs, fences (removes the coin trickle) | Designed |
@@ -405,10 +407,10 @@ Fantasy catacombs: damp vaulted brick, bone niches, dripping wax, rope, canvas, 
 ### 17.2 Open questions (decide at a card or at the retest)
 
 1. ~~Recreation on or off?~~ **Decided: on.** Louis asked for it.
-2. **Separate Guard role, or Lookouts as the defenders?** Lookouts are the defenders in the slice. Keep unless the retest says otherwise.
+2. **Separate Guard role, or Thugs as the defenders?** Thugs are the defenders in the slice. Keep unless the retest says otherwise.
 3. **Pacing check at minute 18 to 25.** Doors, a net and the first burglar come within eight minutes. Playtest it before moving anything.
 4. ~~Name clash~~ **Settled:** Corin Teague was renamed **Corin Mabry** (PR 85), so it no longer clashes with Teague Ashby.
-5. ~~Lookout training place~~ **Decided: the Rat Pit.**
+5. ~~Thug training place~~ **Decided: the Rat Pit.**
 6. **Does the Hallway zone block or help the weakest-link line?** Not decided.
 
 ### 17.3 Where the detail lives (these now defer to this document)
