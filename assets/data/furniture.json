@@ -226,6 +226,7 @@
         },
         {
           "id": "trestle_table",
+          "solid": true,
           "display_name": "Trestle Table",
           "glb": "res://assets/models/rooms/cellar_kitchen/trestle_table.glb",
           "size": [

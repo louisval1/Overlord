@@ -125,5 +125,5 @@ func add_kitchen(rect: Rect2i, tables: int) -> PlacedRoom:
 	var room: PlacedRoom = add_room(&"cellar_kitchen", rect)
 	place_furniture(room, &"hearth", rect.position)
 	for i: int in tables:
-		place_furniture(room, &"trestle_table", rect.position + Vector2i(0, 1 + i))
+		place_furniture(room, &"trestle_table", rect.position + Vector2i(0, 2 + 2 * i)) # a free row above each table: seats stand there
 	return room

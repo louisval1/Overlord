@@ -103,6 +103,11 @@ func is_in_use(item: PlacedFurniture) -> bool:
 	for cell: Vector2i in item.cells():
 		if taken.has(cell):
 			return true
+		# A solid piece (table) is used from the free tile beside it.
+		if _room_catalog.is_solid_piece(item.piece_id):
+			for d: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT]:
+				if taken.has(cell + d):
+					return true
 	return false
 
 

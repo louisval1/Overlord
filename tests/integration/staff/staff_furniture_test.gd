@@ -2,9 +2,9 @@ extends GdUnitTestSuite
 ## Z3 and Z4 (design/zones-and-furniture.md): furniture build jobs, zone removal
 ## refunds, and beds/seats from BUILT furniture.
 
-const FLOOR := "bbbbbbbbbbbbbbbbbb\nb................b\nb................b\nb................b\nb................b\nbbbbbbbbbbbbbbbbbb\n"
+const FLOOR := "bbbbbbbbbbbbbbbbbb\nb................b\nb................b\nb................b\nb................b\nb................b\nb................b\nb................b\nbbbbbbbbbbbbbbbbbb\n"
 const BUNKS := Rect2i(10, 1, 3, 2)
-const KITCHEN := Rect2i(10, 1, 3, 3)
+const KITCHEN := Rect2i(10, 1, 5, 6)
 
 var _built_events: int = 0
 
@@ -121,17 +121,35 @@ func test_unbuilt_bunks_and_incomplete_zones_give_no_beds() -> void:
 	assert_int(world.controller.seeker().slots(foundation)).is_equal(0)
 
 
+func test_removing_a_table_is_blocked_while_a_runner_eats_beside_it() -> void:
+	var world: StaffWorld = _world()
+	var room: PlacedRoom = world.add_kitchen(KITCHEN, 1)
+	var service: FurnitureService = _service(world)
+	var table: PlacedFurniture = null
+	for item: PlacedFurniture in world.furniture.by_room(room.id):
+		if item.piece_id == &"trestle_table":
+			table = item
+	var runner: StaffMember = world.hire(1)[0]
+	runner.food = 20.0
+	world.step(1)
+	assert_int(world.controller.seeker().occupied(room.id)).is_equal(1)
+	var res: Dictionary = service.try_remove(table.id)
+	assert_bool(bool(res["ok"])).is_false()
+	assert_str(String(res["reason"])).is_equal("in_use")
+
+
 func test_kitchen_seats_need_hearth_and_come_two_per_table_or_bench() -> void:
 	var world: StaffWorld = _world()
 	var room: PlacedRoom = world.add_room(&"cellar_kitchen", KITCHEN)
 	var seeker: NeedSeeking = world.controller.seeker()
-	world.place_furniture(room, &"trestle_table", Vector2i(10, 2))
+	world.place_furniture(room, &"trestle_table", Vector2i(10, 3))
 	assert_int(seeker.slots(room)).is_equal(0) # no hearth built: zone does nothing
 	world.place_furniture(room, &"hearth", Vector2i(10, 1))
 	assert_int(seeker.slots(room)).is_equal(2)
-	world.place_furniture(room, &"bench", Vector2i(10, 3))
+	world.place_furniture(room, &"bench", Vector2i(10, 5))
 	assert_int(seeker.slots(room)).is_equal(4)
-	assert_array(world.room_catalog.slot_cells(room)).contains_exactly([Vector2i(10, 2), Vector2i(11, 2), Vector2i(10, 3), Vector2i(11, 3)])
+	# The solid table is never sat in: its two seats are the free tiles beside it; the bench seats sit on it.
+	assert_array(world.room_catalog.slot_cells(room)).contains_exactly([Vector2i(10, 4), Vector2i(10, 2), Vector2i(10, 5), Vector2i(11, 5)])
 
 
 func test_removing_an_occupied_bed_is_blocked_until_the_runner_leaves() -> void:
