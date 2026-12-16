@@ -1,6 +1,7 @@
 ---
 title: How the art gets made
-date: 2026-12-16
+date: 2026-12-15 21:40
+tags: art, behind the scenes
 summary: A peek at the art pipeline: concept plates, 3D previews, UI icons, and the rule that art is requested well ahead of the code.
 cover: guildmaster-table.jpg
 ---

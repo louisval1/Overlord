@@ -1,6 +1,7 @@
 ---
 title: Walls, doors and a base that fights back
-date: 2026-12-16
+date: 2026-12-15 23:30
+tags: gameplay, art
 summary: Designing how burglars, spies and the Watch walk your real layout, and how doors and walls decide whether they get in.
 cover: watch-raid.jpg
 ---

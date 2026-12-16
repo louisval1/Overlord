@@ -1,6 +1,7 @@
 ---
 title: From space base to thieves' guild: choosing The Undercroft
-date: 2026-12-15
+date: 2026-12-15 14:10
+tags: story, art
 summary: The game changed theme on day one. Five pitches, one pick, and a rule that every visitor must have a reason to be there.
 cover: undercroft-option.jpg
 ---

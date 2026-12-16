@@ -1,6 +1,7 @@
 ---
 title: Digging in: map, rooms and the first crew
-date: 2026-12-15
+date: 2026-12-15 16:20
+tags: milestone, gameplay
 summary: Milestones 1 to 3. A map you can look around, rock you can dig, rooms you can place and little people who do the work themselves.
 cover: shot-m2-placed.jpg
 ---

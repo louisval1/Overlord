@@ -1,6 +1,7 @@
 ---
 title: The Crown and Rat: a pub for a tired crew
-date: 2026-12-16
+date: 2026-12-15 22:00
+tags: gameplay, art
 summary: A new need, Recreation, and the room that serves it: a tavern with ale, darts and a rat pit.
 cover: crown-and-rat.jpg
 ---

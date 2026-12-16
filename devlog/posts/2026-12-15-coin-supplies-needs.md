@@ -1,6 +1,7 @@
 ---
 title: Coin, Supplies and hungry crew
-date: 2026-12-15
+date: 2026-12-15 18:05
+tags: milestone, gameplay
 summary: Milestone 4. Money, materials and wages, plus Runners who get tired and hungry and have a Loyalty meter.
 cover: shot-hud.jpg
 ---
