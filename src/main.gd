@@ -26,6 +26,8 @@ var _clock: SimClock
 var _economy: EconomyController
 var _roster_service: RosterService
 var _nav: NavGrid
+var _barriers: BarrierRegistry
+var _door_control: DoorControl
 var _board: JobBoard
 var _priorities: JobPriorities
 var _jobs_config: JobsConfig
@@ -80,6 +82,11 @@ func _ready() -> void:
 	_roster_service = RosterService.new(staff_config, _wallet, _clock, _construction.spawn_cell)
 	_roster_service.roster.table_ready_source = _table_ready
 	_nav = NavGrid.new(_map, Walkability.new(_map, _catalog, _registry, room_catalog))
+	var barrier_catalog: BarrierCatalog = BarrierCatalog.load_file()
+	_barriers = BarrierRegistry.new(barrier_catalog, _wallet)
+	_door_control = DoorControl.new(_barriers, barrier_catalog, sim_config.ticks_per_second)
+	_door_control.bind_clock(_clock)
+	_nav.bind_barriers(BarrierPassability.new(_barriers, barrier_catalog, _door_control))
 	_jobs_config = JobsConfig.load_file()
 	_board = JobBoard.new()
 	_priorities = JobPriorities.new(_jobs_config)
