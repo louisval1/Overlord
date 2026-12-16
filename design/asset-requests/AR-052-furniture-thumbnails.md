@@ -1,4 +1,4 @@
-# AR-051: Furniture thumbnails (build-menu cards)
+# AR-052: Furniture thumbnails (build-menu cards)
 
 - **Status:** requested
 - **Intended use:** Picture on each furniture card in the build menu that opens when a zone is selected. It must read at a glance as the piece (bunk, table, chest) at about 64 px on screen. Current files are auto-rendered placeholders from the models (tools/render_furniture_thumbs.gd); replace them with hand-made icons.

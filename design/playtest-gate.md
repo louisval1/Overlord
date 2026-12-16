@@ -83,4 +83,4 @@ Known gaps: breach and intruder behaviour is M4.5; Sealed sets instantly for now
 1. Place a Bone Bunks zone, then click it: its furniture menu opens at once with a card per item (picture, cost, what it does, for example "+2 beds" or "lit +5%"). One bunk now gives 2 beds, and the zone panel shows the total.
 2. Press G (Resize) and drag a zone edge out, then in. Expanding charges only the new tiles. Shrinking refunds the cut tiles, but is refused where furniture stands ("Move or remove the furniture in the cut tiles first").
 3. Select a zone and press Delete twice (or click Delete zone twice): the zone, its furniture and its build jobs go, with a refund (100% unbuilt, 50% built).
-Known gaps: card pictures are renders of the models until Codex's icons (AR-051) land; resize handles are the zone's edge cells, not drawn handles.
+Known gaps: card pictures are renders of the models until Codex's icons (AR-052) land; resize handles are the zone's edge cells, not drawn handles.
