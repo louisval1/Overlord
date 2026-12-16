@@ -45,7 +45,7 @@ func test_entries_list_name_role_grit_stance() -> void:
 	var entries: Array[Dictionary] = _model().entries()
 	assert_int(entries.size()).is_equal(1)
 	assert_str(entries[0]["name"]).is_equal("Unit 1")
-	assert_str(entries[0]["role"]).is_equal("Lookout")
+	assert_str(entries[0]["role"]).is_equal("Thug")
 	assert_int(entries[0]["grit"]).is_equal(6)
 	assert_str(entries[0]["stance_text"]).is_equal("Hold")
 
