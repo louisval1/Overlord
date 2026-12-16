@@ -97,6 +97,7 @@ func refresh(delta: float = -1.0) -> void:
 		icon.visible = member.loyalty < _warn_below
 		_update_status((_capsules[member.id] as Node3D), _staff.status_of(member.id))
 		_update_bark(member, _capsules[member.id] as Node3D)
+		_update_need_bubble(member, _capsules[member.id] as Node3D, camera)
 		var shown: Label3D = (_capsules[member.id] as Node3D).get_node_or_null("Bark")
 		if shown != null and camera != null and camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
 			shown.pixel_size = 0.00075 * clampf(camera.size, 6.0, 60.0)
@@ -131,6 +132,40 @@ func _update_bark(member: StaffMember, unit: Node3D) -> void:
 	bubble.text = text
 	bubble.set_meta("until", _clock + _bark_seconds)
 	bubble.visible = true
+
+
+const NEED_STRIPS: Dictionary = {
+	&"hungry": "res://assets/fx/strips/need_bubble_food_8f.png",
+	&"tired": "res://assets/fx/strips/need_bubble_rest_8f.png",
+	&"unhappy": "res://assets/fx/strips/need_bubble_fun_8f.png",
+}
+
+
+## An animated need bubble (food, rest, fun) above a unit while that need is low.
+func _update_need_bubble(member: StaffMember, unit: Node3D, camera: Camera3D) -> void:
+	var sprite: Sprite3D = unit.get_node_or_null("NeedBubble")
+	var state: StringName = _barks.state_of(member) if _barks != null and not member.asleep else &""
+	var path: String = String(NEED_STRIPS.get(state, ""))
+	if path == "" or not ResourceLoader.exists(path):
+		if sprite != null:
+			sprite.visible = false
+		return
+	if sprite == null:
+		sprite = Sprite3D.new()
+		sprite.name = "NeedBubble"
+		sprite.hframes = 8
+		sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sprite.shaded = false
+		sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		sprite.position = Vector3(0.45, HEIGHT + 0.5, 0.0)
+		unit.add_child(sprite)
+	if sprite.get_meta("path", "") != path:
+		sprite.texture = load(path) as Texture2D
+		sprite.set_meta("path", path)
+	var zoom: float = clampf(camera.size, 6.0, 60.0) if camera != null and camera.projection == Camera3D.PROJECTION_ORTHOGONAL else 22.0
+	sprite.pixel_size = 0.0018 * zoom
+	sprite.frame = int(_clock * 8.0) % 8
+	sprite.visible = true
 
 
 func _make_bubble() -> Label3D:
