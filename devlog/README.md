@@ -2,7 +2,8 @@
 
 Public, friendly blog served at `/devlog/` next to the web build (see `.github/workflows/ci.yml`).
 
-- Posts: `devlog/posts/YYYY-MM-DD-slug.md` with front matter (`title`, `date`, `summary`, `cover`).
+- Posts: `devlog/posts/YYYY-MM-DD-slug.md` with front matter (`title`, `date: YYYY-MM-DD HH:MM` in US Eastern, `tags: a, b`, `summary`, `cover`). Posts sort by that full timestamp; the site shows it as Eastern time.
+- Artwork gallery (`/devlog/art/`): built from `devlog/art/manifest.json` and the resized WebP copies in `devlog/art/`. Run `python3 tools/devlog/art_sync.py` (needs Pillow; `build.py` runs it automatically when Pillow is installed) after new art lands in `assets/`, and commit `devlog/art/`. New folders need a line in `RULES` in `tools/devlog/art_sync.py`.
 - Images: `devlog/images/` (resize to about 1200 px wide JPG, under 300 KB). Label each as *real build screenshot*, *art preview* or *concept art*.
 - Preview: `python3 tools/devlog/build.py /tmp/devlog` and open `index.html`. No dependencies.
 

@@ -1,6 +1,7 @@
 ---
 title: Rooms are zones: paint the space, then furnish it
-date: 2026-12-16
+date: 2026-12-15 21:10
+tags: gameplay, ui
 summary: After the first playtest, rooms became zones. Furniture decides what a room can do, and you can resize or delete a zone any time.
 cover: shot-zone-complete.jpg
 ---

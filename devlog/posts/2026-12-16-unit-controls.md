@@ -1,6 +1,7 @@
 ---
 title: A proper command bar for your crew
-date: 2026-12-16
+date: 2026-12-15 22:12
+tags: gameplay, ui
 summary: Select your Lookouts and a new bar shows who they are, what they are doing, and the orders you can give. Plant guard flags and draw patrol routes right on the map.
 cover: shot-command-bar.jpg
 ---
