@@ -19,6 +19,9 @@ var job_cell: Vector2i = GridMath.INVALID_CELL
 var food: float = 100.0
 ## Rest need 0..100.
 var rest: float = 100.0
+## Recreation need; shown only when the Recreation rules are on.
+var recreation: float = 100.0
+var shows_recreation: bool = false
 ## Loyalty 0..100.
 var loyalty: int = 50
 ## Informer flag (debug line only).

@@ -186,7 +186,7 @@
       "supplies_per_tile": 0,
       "unique": false,
       "tier": 0,
-      "unlocked": false,
+      "unlocked": true,
       "removable": true,
       "default_floor": "barge_plank",
       "blocked_floors": [
@@ -200,7 +200,7 @@
         ]
       },
       "size_rule": "Place a Crowns and Rats table, then games and drinks: each piece gives places.",
-      "purpose": "Runners take a break here to refill Recreation, so they stay loyal. Locked until the Recreation rules are switched on.",
+      "purpose": "Runners take a break here to refill Recreation, so they stay loyal. ",
       "slot_label": "Places",
       "required_piece": "dice_table"
     }

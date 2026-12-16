@@ -23,11 +23,13 @@ func _on() -> void:
 	_needs.reset(_member)
 
 
-func test_switch_ships_off() -> void:
-	assert_bool(_config.recreation_enabled).is_false()
+func test_switch_ships_on() -> void:
+	var shipped := StaffConfig.load_file()
+	assert_bool(shipped.recreation_enabled).is_true()
 
 
 func test_switch_off_changes_nothing() -> void:
+	_config.recreation_enabled = false # the game ships with it on; the switch still works
 	_needs = Needs.new(_config, TICKS_PER_DAY)
 	_loyalty = Loyalty.new(_config)
 	_needs.reset(_member)

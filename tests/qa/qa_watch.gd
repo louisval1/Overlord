@@ -184,7 +184,7 @@ func _check_crew(main: Node, now: float, where: String) -> void:
 		# Stuck: walking but not moving.
 		var key: String = "c%d" % m.id
 		var moving_state: bool = m.state == StaffMember.WALKING or m.state == StaffMember.SEEKING
-		if m.state != StaffMember.WORKING and m.state != StaffMember.SLEEPING and m.state != StaffMember.EATING and not m.asleep:
+		if m.state != StaffMember.WORKING and m.state != StaffMember.SLEEPING and m.state != StaffMember.EATING and m.state != StaffMember.UNWINDING and not m.asleep:
 			movers.append(m) # standing or walking in the open: two of them must not share a spot
 		_track_stuck(key, pos, moving_state, now, STUCK_WALK_SECONDS, "crew", m.name, where, main, pos)
 	_track_stacks(main, movers, staff, now, where)
@@ -230,7 +230,7 @@ func _track_stacks(main: Node, movers: Array[StaffMember], staff: StaffControlle
 				_stack_since[k] = now
 			elif now - float(_stack_since[k]) > STACK_SECONDS:
 				report.add("major", "units-stacked", "units-stacked:crew",
-					"%s and %s have walked on top of each other for %d game-seconds at %s." % [movers[i].name, movers[j].name, int(now - float(_stack_since[k])), Vector2i(a.floor())],
+					"%s (%s) and %s (%s) have walked on top of each other for %d game-seconds at %s." % [movers[i].name, movers[i].state, movers[j].name, movers[j].state, int(now - float(_stack_since[k])), Vector2i(a.floor())],
 					where, _unit_shot(main, a, "stacked", "units-stacked:crew"))
 				_stack_since[k] = now
 	for k: String in _stack_since.keys():

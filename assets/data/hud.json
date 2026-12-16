@@ -109,6 +109,8 @@
     "label_supplies": "Supplies  %d / %d",
     "worker_food": "Food: %d",
     "worker_rest": "Rest: %d",
+    "worker_recreation": "Recreation: %d",
+    "state_unwinding": "Taking a break",
     "worker_loyalty": "Loyalty: %d",
     "worker_debug": "[debug] informer: %s",
     "debug_yes": "yes",
