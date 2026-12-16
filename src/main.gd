@@ -62,6 +62,7 @@ var _sight: SightService # who is seen (M45-S06)
 var _alerts: AlertService
 var _traps: TrapRegistry # M45-S04
 var _trap_jobs: TrapJobs
+var _trap_view: TrapView
 var _feed: EventFeed
 var _holding: HoldingService # captive slots and escape rolls (M45-S10)
 var _engagement: Engagement # crew fights (M45-S08)
@@ -327,6 +328,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tools.set_tool(ToolController.Tool.FURNITURE)
 	elif event.is_action_pressed(&"rotate_piece"):
 		_tools.rotate_piece()
+	elif event.is_action_pressed(&"tool_trap"):
+		_tools.set_tool(ToolController.Tool.TRAP)
 	elif event.is_action_pressed(&"tool_wall"):
 		_tools.set_tool(ToolController.Tool.WALL)
 	elif event.is_action_pressed(&"tool_resize"):
@@ -465,7 +468,7 @@ func _is_barrier_tool() -> bool:
 ## With the wall or door tool, keys 1-5 pick the tier and [ ] cycle it (they
 ## override the 1-4 tool keys while the tool is active).
 func _handle_barrier_key(key: InputEventKey) -> bool:
-	if not key.pressed or key.echo or not _is_barrier_tool():
+	if not key.pressed or key.echo or not (_is_barrier_tool() or _tools.current_tool() == ToolController.Tool.TRAP):
 		return false
 	var code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
 	var index: int = int(code) - int(KEY_1)
@@ -767,11 +770,27 @@ func _wire_traps(sim_config: SimConfig, _breach: BreachResolver) -> void:
 			_sight.reveal_trap(id))
 	var tps: float = float(maxi(sim_config.ticks_per_second, 1))
 	_clock.tick.connect(func(count: int) -> void: _traps.advance(float(count) / tps))
+	var texts: Dictionary = DataFile.load_dict("res://assets/data/hud.json").get("texts", {})
+	_tools.bind_traps(_traps, texts)
+	_trap_view = TrapView.new()
+	_trap_view.name = "TrapView"
+	add_child(_trap_view)
+	_trap_view.bind(_traps, _floor_top)
+	_tools.trap_preview.connect(_trap_view.show_preview)
+	_tools.trap_preview_cleared.connect(_trap_view.hide_preview)
+	_tools.trap_kind_changed.connect(func(_k: StringName, text: String) -> void: _hud.show_status(text))
+	_tools.trap_removed_refund.connect(func(_c: Vector2i, coin: int, supplies: int) -> void:
+		_hud.show_status(String(texts.get("trap_removed", "")) % [coin, supplies]))
 
 
 ## Places a trap foundation (no tool yet). {ok, reason}.
 func place_trap(kind: StringName, cell: Vector2i) -> Dictionary:
 	return _traps.place(kind, cell)
+
+
+## TEMPORARY, tests only: the trap view.
+func debug_trap_view() -> TrapView:
+	return _trap_view
 
 
 ## TEMPORARY, tests only: the trap registry.
@@ -990,6 +1009,8 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			_intruders.spawn(StringName(sp[0]))
 			_intruders.tick(int(sp[1]) if sp.size() > 1 else 40)
 			_intruder_view.refresh(-1.0)
+		elif arg.begins_with("--evidence-trap="):
+			_evidence_trap(arg.get_slice("=", 1))
 		elif arg.begins_with("--evidence-zoom="):
 			_camera_rig.camera.size = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--evidence-needs="):
@@ -1037,6 +1058,27 @@ func _apply_evidence_args(args: PackedStringArray) -> void:
 			if cell_parts.size() == 2:
 				_tools.set_tool(ToolController.Tool.REMOVE)
 				_tools.click(Vector2i(int(cell_parts[0]), int(cell_parts[1])))
+
+
+## --evidence-trap=kind,x,y[,sprung] places a BUILT trap without purchase (sprung nets show the sprung model)
+## and centres the camera on it.
+func _evidence_trap(spec: String) -> void:
+	var p: PackedStringArray = spec.split(",")
+	if p.size() < 3:
+		return
+	var cell := Vector2i(int(p[1]), int(p[2]))
+	var kind := StringName(p[0])
+	var paid: Dictionary = _traps.place(kind, cell) if _traps.validate(kind, cell)["ok"] else {}
+	if paid.is_empty():
+		push_warning("evidence-trap: cannot place %s at %s" % [kind, cell])
+		return
+	var cat: TrapCatalog = _traps.catalog()
+	_wallet.credit(cat.cost_coin(kind)) # evidence traps are free
+	_wallet.credit_supplies(cat.cost_supplies(kind))
+	_traps.finish_build(cell)
+	_camera_rig.position = Vector3(cell.x + 0.5, _floor_top, cell.y + 0.5) # frame the trap
+	if p.size() > 3 and p[3] == "sprung":
+		_traps.on_cell_entered(-1, cell)
 
 
 func _evidence_furniture(spec: String, apply: bool) -> void:

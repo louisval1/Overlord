@@ -25,6 +25,7 @@ const DEFAULT_BINDINGS: Dictionary = {
 	&"zone_delete": [KEY_DELETE], # selected zone: delete it (two presses); nothing selected: Remove tool
 	&"tool_wall": [KEY_B],
 	&"tool_door": [KEY_N],
+	&"tool_trap": [KEY_I],
 	&"door_auto": [KEY_U],
 	&"sim_pause": [KEY_SPACE],
 	&"sim_speed_1": [KEY_F1],

@@ -50,7 +50,7 @@ signal furniture_placed(placed: PlacedFurniture)
 ## A furniture placement was refused, with the player-facing text.
 signal placement_refused(text: String)
 
-enum Tool { SELECT, DIG, PLACE_ROOM, REMOVE, FURNITURE, WALL, DOOR, RESIZE }
+enum Tool { SELECT, DIG, PLACE_ROOM, REMOVE, FURNITURE, WALL, DOOR, RESIZE, TRAP }
 
 ## RESIZE tool: a zone was picked (-1 = none).
 signal zone_picked(room_id: int)
@@ -78,6 +78,20 @@ signal barrier_tier_changed(kind: StringName, tier: StringName)
 ## Barrier pieces were placed (count of pieces).
 signal barriers_placed(count: int)
 
+## TRAP tool: the hovered cell and whether a trap of `kind` fits (text = refusal, or "" when ok).
+signal trap_preview(kind: StringName, cell: Vector2i, ok: bool, text: String)
+## The trap preview should disappear.
+signal trap_preview_cleared
+## The trap kind of the TRAP tool changed; text is the hint with the cost.
+signal trap_kind_changed(kind: StringName, text: String)
+## A trap foundation was placed.
+signal trap_placed(kind: StringName, cell: Vector2i)
+## A trap was removed with this refund.
+signal trap_removed_refund(cell: Vector2i, coin: int, supplies: int)
+
+var _traps: TrapRegistry
+var _trap_texts: Dictionary = {}
+var _trap_index: int = 0
 var _placer: BarrierPlacer
 var _barrier_texts: Dictionary = {}
 var _tier_index: Dictionary = {&"wall": 0, &"door": 0}
@@ -170,6 +184,8 @@ func hover(cell: Vector2i) -> void:
 	hover_changed.emit(cell)
 	if _tool == Tool.FURNITURE:
 		_emit_furniture_preview()
+	elif _tool == Tool.TRAP:
+		_emit_trap_preview()
 
 
 ## Chooses the furniture piece to place and switches to the FURNITURE tool
@@ -254,6 +270,8 @@ func press(cell: Vector2i) -> void:
 			_place_furniture(cell)
 		Tool.RESIZE:
 			_press_resize(cell)
+		Tool.TRAP:
+			_place_trap(cell)
 
 
 ## Pointer moved while the primary button is held: resizes the dig rectangle.
@@ -315,8 +333,8 @@ func cancel() -> void:
 		_edge_anchor = EdgeMath.NONE
 		barrier_preview_cleared.emit()
 		return
-	if _tool == Tool.WALL or _tool == Tool.DOOR:
-		set_tool(Tool.SELECT) # leaving the barrier tools with Esc / right-click
+	if _tool == Tool.WALL or _tool == Tool.DOOR or _tool == Tool.TRAP:
+		set_tool(Tool.SELECT) # leaving the barrier and trap tools with Esc / right-click
 		return
 	if _delete_armed != -1 or _picked_room != -1:
 		_delete_armed = -1
@@ -495,6 +513,12 @@ func _can_place() -> bool:
 
 
 func _remove_at(cell: Vector2i) -> void:
+	if _traps != null and _traps.has_trap(cell):
+		var gone: Dictionary = _traps.remove(cell)
+		if bool(gone["ok"]):
+			var back: Dictionary = gone["refund"]
+			trap_removed_refund.emit(cell, int(back["coin"]), int(back["supplies"]))
+		return
 	if _service == null:
 		return
 	if _furniture_ready():
@@ -543,6 +567,70 @@ func bind_barriers(placer: BarrierPlacer, texts: Dictionary) -> void:
 	_barrier_texts = texts
 
 
+## Wires the TRAP tool (registry) and its texts (hud.json `texts`, keys `trap_*`).
+func bind_traps(traps: TrapRegistry, texts: Dictionary) -> void:
+	_traps = traps
+	_trap_texts = texts
+
+
+## Trap kind the TRAP tool places (&"" when traps are not wired).
+func trap_kind() -> StringName:
+	if _traps == null:
+		return &""
+	var kinds: Array[StringName] = _traps.catalog().kinds()
+	if kinds.is_empty():
+		return &""
+	return kinds[clampi(_trap_index, 0, kinds.size() - 1)]
+
+
+## Picks a trap kind by 0-based index. False if out of range or the TRAP tool is not active.
+func set_trap_index(index: int) -> bool:
+	if _tool != Tool.TRAP or _traps == null:
+		return false
+	if index < 0 or index >= _traps.catalog().kinds().size():
+		return false
+	_trap_index = index
+	_announce_trap_kind()
+	_emit_trap_preview()
+	return true
+
+
+func _announce_trap_kind() -> void:
+	var kind: StringName = trap_kind()
+	if kind == &"":
+		return
+	var cat: TrapCatalog = _traps.catalog()
+	var text: String = String(_trap_texts.get("trap_hint", "%s: %d Coin, %d Supplies")) % [
+		String(_trap_texts.get("trap_name_%s" % kind, kind)), cat.cost_coin(kind), cat.cost_supplies(kind)]
+	trap_kind_changed.emit(kind, text)
+
+
+func _emit_trap_preview() -> void:
+	if _traps == null or _tool != Tool.TRAP or not _map.in_bounds(_hover_cell):
+		trap_preview_cleared.emit()
+		return
+	var check: Dictionary = _traps.validate(trap_kind(), _hover_cell)
+	trap_preview.emit(trap_kind(), _hover_cell, bool(check["ok"]), _trap_refusal(check["reason"]))
+
+
+func _trap_refusal(reason: StringName) -> String:
+	if reason == &"":
+		return ""
+	return String(_trap_texts.get("trap_refuse_%s" % reason, reason))
+
+
+func _place_trap(cell: Vector2i) -> void:
+	if _traps == null or not _map.in_bounds(cell):
+		return
+	var kind: StringName = trap_kind()
+	var res: Dictionary = _traps.place(kind, cell)
+	if bool(res["ok"]):
+		trap_placed.emit(kind, cell)
+	else:
+		action_failed.emit(_trap_refusal(res["reason"]))
+	_emit_trap_preview()
+
+
 ## &"wall" or &"door" for the active barrier tool, else &"".
 func barrier_kind() -> StringName:
 	if _tool == Tool.WALL:
@@ -567,6 +655,8 @@ func tier() -> StringName:
 
 ## Picks a tier by 0-based index (keys 1-5). False if out of range or no barrier tool.
 func set_tier_index(index: int) -> bool:
+	if _tool == Tool.TRAP:
+		return set_trap_index(index)
 	var ids: Array[StringName] = barrier_tier_ids()
 	if index < 0 or index >= ids.size():
 		return false
@@ -578,6 +668,10 @@ func set_tier_index(index: int) -> bool:
 
 ## Next / previous tier (keys ] and [), wrapping.
 func cycle_tier(step: int) -> void:
+	if _tool == Tool.TRAP:
+		if _traps != null and not _traps.catalog().kinds().is_empty():
+			set_trap_index(posmod(_trap_index + step, _traps.catalog().kinds().size()))
+		return
 	var ids: Array[StringName] = barrier_tier_ids()
 	if ids.is_empty():
 		return
