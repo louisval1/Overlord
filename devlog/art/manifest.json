@@ -420,6 +420,30 @@
   "h": 520
  },
  {
+  "id": "assets-models-units-crew-crew-work-1",
+  "title": "Crew work 1",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/crew/crew-work-1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2000,
+  "h": 960
+ },
+ {
+  "id": "assets-models-units-crew-crew-work-2",
+  "title": "Crew work 2",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/crew/crew-work-2.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 2000,
+  "h": 960
+ },
+ {
   "id": "assets-models-units-crew-model-preview",
   "title": "Crew",
   "category": "Characters",
