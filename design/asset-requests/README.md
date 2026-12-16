@@ -41,7 +41,7 @@ don't need a request; requests are for art that replaces them.
 | AR-043 | Selection ring and in-world order markers (icons are AR-031) | M4.5 | approved (delivered) |
 | AR-044 | Prisoner portrait frames, silhouettes, outcome icons | M4.5 | approved (delivered) |
 | AR-048 | Wall and door tier variants and states (supersedes the AR-046/047 lists once Louis approves) | M4.5 | approved (delivered) |
-| AR-050 | Floor types (7 floors x 3 variants, foundation ghost) and hallway furniture (10 pieces; sconce is AR-045) | M4.5 | requested |
+| AR-050 | Floor types (7 floors x 3 variants, foundation ghost) and hallway furniture (10 pieces; sconce is AR-045) | M4.5 | approved (delivered) |
 | AR-052 | Furniture thumbnails (128 px, one per piece; placeholders rendered) | M4.5 | requested |
 
 ## Undercroft room art: where the files are (for wiring into Godot)
@@ -114,4 +114,14 @@ Known: brick in all room and wall pieces reads slightly more orange than `#8A3B2
 - Doors: `assets/models/doors/` (new `door_secure_*`, `door_vault_*`, `door_normal_broken`, `door_double_frame` plus `door_double_leaf_*` per 1 m leaf, `hidden_door_frame_found`, and `barrier_foundation_1m`, a white untinted foundation slab 1 m x 0.5 m for the game to tint by tier). Older AR-030 doors stay (`door_closed/open/sealed` = normal tier). Open and broken states swing out to about 0.9 to 1.3 m depth, so their bounds are not centred; pivot is the hinge-side wall plane. The AR-030 `model-preview.png` was replaced by the door-set preview.
 - Walls: `assets/models/walls/` `wall_{timber,brick,reinforced,vault}_{straight,post,rubble}` (1 m span, 2.6 m tall; thickness 0.10, 0.12, 0.20, 0.30 m; posts about 0.3 m square; rubble 0.4 to 0.5 m tall).
 - Icons: `assets/ui/icons/barriers/` 5 door tiers, 4 wall tiers, 8 badges plus `atlas_barriers.png`.
-| AR-051 | Extra rock block variants (2 soft, 1 dripping, 1 hard) | M2 to M4.5 | requested |
+| AR-051 | Extra rock block variants (2 soft, 1 dripping, 1 hard) | M2 to M4.5 | approved (delivered) |
+
+## Art batch 5 (approved 2026-12-16): where the files are
+
+| Request | Files |
+|---|---|
+| AR-050 floors | `assets/models/floors/<dug_flagstone\|packed_earth\|barge_plank\|herringbone_brick\|wet_slate\|chequer_tile\|bone_cobble>/floor_tile_a.glb`, `_b`, `_c` (1 x 1 m, 0.1 m thick, seamless on all four sides, centred, under 200 triangles) and `assets/models/floors/floor_ghost.glb` (flat white slab for the unbuilt ghost, tinted in Godot) |
+| AR-050 hallway | `assets/models/hallway/`: `hanging_lantern` (overhead, top at 1.4 m), `brazier`, `bench` (2 x 0.45), `banner_plain`, `banner_guild` (wall, 0.9 m, bottom at 0.45 m), `statue_niche`, `rug_runner_mid`, `rug_runner_end` (1 x 1, 0.02 m), `trap_mount`, `guard_post`, `signal_bell_idle`, `signal_bell_ringing`, `crate_stack`. Wall pieces use the wall-edge origin (on the wall plane, facing -Z) |
+| AR-051 rock | `assets/models/tiles/`: `soft_rock_c`, `soft_rock_d`, `soft_rock_dripping`, `hard_rock_b` (1 x 1 m, 1.5 m tall), next to the AR-026 blocks. Use them with `soft_rock_a/b` and `hard_rock` for variety. Preview: `assets/models/tiles/rock_variants/model-preview.png` |
+
+Not merged: the earlier `codex/underground-variants` branch (dug floors a to c, bones, rubble, wet, and duplicate rock variants). It overlaps AR-050 and AR-051, so it was left on its branch unused; reuse its `dug_floor_bones` or `dug_floor_rubble` later if wanted.
