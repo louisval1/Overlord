@@ -876,6 +876,18 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-barrel-stack",
+  "title": "Barrel stack",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/barrel_stack.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-bench",
   "title": "Bench",
   "category": "UI icons",
@@ -884,6 +896,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-15T20:09:30-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-bone-niche",
+  "title": "Bone niche",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/bone_niche.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -900,6 +924,18 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-canal-gate",
+  "title": "Canal gate",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/canal_gate.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-candle-cluster",
   "title": "Candle cluster",
   "category": "UI icons",
@@ -908,6 +944,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-15T20:09:30-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-candle-puddle",
+  "title": "Candle puddle",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/candle_puddle.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -984,6 +1032,18 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-cellar-door",
+  "title": "Cellar door",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/cellar_door.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-chair",
   "title": "Chair",
   "category": "UI icons",
@@ -1032,6 +1092,18 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-crypt-slab",
+  "title": "Crypt slab",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/crypt_slab.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-dart-lane",
   "title": "Dart lane",
   "category": "UI icons",
@@ -1056,6 +1128,18 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-drowned-court-bowl",
+  "title": "Drowned court bowl",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/drowned_court_bowl.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-footlocker",
   "title": "Footlocker",
   "category": "UI icons",
@@ -1064,6 +1148,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-15T20:09:30-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-hanging-chains",
+  "title": "Hanging chains",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/hanging_chains.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -1080,6 +1176,18 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-hooded-statue",
+  "title": "Hooded statue",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/hooded_statue.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-interrogation-chair",
   "title": "Interrogation chair",
   "category": "UI icons",
@@ -1088,6 +1196,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-15T21:59:46-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-ladder",
+  "title": "Ladder",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/ladder.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -1152,6 +1272,42 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-moss-a",
+  "title": "Moss a",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/moss_a.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-moss-b",
+  "title": "Moss b",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/moss_b.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-mushrooms",
+  "title": "Mushrooms",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/mushrooms.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-portrait",
   "title": "Portrait",
   "category": "UI icons",
@@ -1160,6 +1316,30 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-15T20:09:30-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-puddle-a",
+  "title": "Puddle a",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/puddle_a.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-puddle-b",
+  "title": "Puddle b",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/puddle_b.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -1188,6 +1368,66 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-rope-coil",
+  "title": "Rope coil",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/rope_coil.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-rubble-a",
+  "title": "Rubble a",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/rubble_a.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-rubble-b",
+  "title": "Rubble b",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/rubble_b.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-saint-merrow-shrine",
+  "title": "Saint merrow shrine",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/saint_merrow_shrine.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-sewer-grate",
+  "title": "Sewer grate",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/sewer_grate.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-shackle-post",
   "title": "Shackle post",
   "category": "UI icons",
@@ -1196,6 +1436,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-15T21:59:46-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-skull-wall",
+  "title": "Skull wall",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/skull_wall.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -1212,6 +1464,30 @@
   "h": 128
  },
  {
+  "id": "assets-ui-furniture-thumbs-sluice",
+  "title": "Sluice",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/sluice.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-stone-stairs",
+  "title": "Stone stairs",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/stone_stairs.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 128,
+  "h": 128
+ },
+ {
   "id": "assets-ui-furniture-thumbs-string-lanterns",
   "title": "String lanterns",
   "category": "UI icons",
@@ -1220,6 +1496,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-15T21:59:46-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-trapdoor",
+  "title": "Trapdoor",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/trapdoor.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
@@ -1268,6 +1556,18 @@
   "ext": "png",
   "small": true,
   "added": "2026-12-15T20:09:30-05:00",
+  "w": 128,
+  "h": 128
+ },
+ {
+  "id": "assets-ui-furniture-thumbs-water-channel",
+  "title": "Water channel",
+  "category": "UI icons",
+  "sub": "Furniture",
+  "src": "assets/ui/furniture_thumbs/water_channel.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
   "w": 128,
   "h": 128
  },
