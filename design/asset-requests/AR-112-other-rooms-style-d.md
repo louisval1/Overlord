@@ -1,6 +1,7 @@
 # AR-112: Remaining room sets in S2 stylised painted style
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** 42 S2 GLBs and five CPU preview sheets built with s2_rooms.py. Verified original mesh names and bounds, one 1024 atlas per model, under 2k triangles each and 22 warm point lights. Floor glow is subtle in Cycles. Godot lighting and water sorting remain untested.
 - **Intended use:** S2 wave 2. Redo Crown and Rat, Rat Pit, kennel, ossuary, counting-house vault, flooded trench. Skip lamp_cistern and command_center (retired, unused).
 - **Dimensions:** unchanged from the existing files of the same name (1 tile = 1 m)
 - **Grid footprint:** unchanged
