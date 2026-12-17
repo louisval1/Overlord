@@ -48,7 +48,19 @@ def box(x, y, z, w, d, h, mat, cut=0, rot=I):
     if c:
         shape = [(-a+c,-b),(a-c,-b),(a,-b+c),(a,b-c),
                  (a-c,b),(-a+c,b),(-a,b-c),(-a,-b+c)]
-    solid((x,y,z), shape, h, mat, rot)
+    # Roll the exposed upper lip of long planks and the mantel inward.
+    if rot==I and c and w>1.8 and d>.14 and h>=.09:
+        lip = .016
+        solid((x,y,z-lip/2), shape, h-lip, mat, rot)
+        n = len(shape)
+        lower = faces[-n-1]
+        top = list(range(len(verts),len(verts)+n))
+        faces[-n-1] = top
+        verts.extend(Vector((x+u*(1-lip/a),y+v*(1-lip/b),z+h/2)) for u,v in shape)
+        for i in range(n):
+            face([lower[i-1],lower[i],top[i],top[i-1]],mat)
+    else:
+        solid((x,y,z), shape, h, mat, rot)
 
 
 def panel(x,y,z,w,h,d,mat,c=0):
@@ -138,10 +150,10 @@ def link(x,y,z,w,h,r,mat,turn=0):
 
 
 # Swatches in display space. The painter mixes aubergine shadows and honey edges.
-oak, dark, grain, gold, bronze = 'bd6536','783b2a','e6964a','ffc454','b96028'
+oak, dark, grain, gold, bronze = 'c46622','85371b','ea912e','ffbb26','cd6415'
 slate, edge, black, rust, red = '786379','aa8a88','39283f','88535a','b56549'
 leaf, paper, ink, broth = '91ac39','ffe29b','c48848','fc6319'
-fire, ember, crimson, iron = 'ffb51b','f64406','cc302e','55425b'
+fire, ember, crimson, iron = 'ffb51b','f64406','e21626','55425b'
 BASE = '49b1abf55f75433e14994e677843f8f5af2f98b2'
 tmp = Path(tempfile.mkdtemp(prefix='s2-kitchen-'))
 models = {}
@@ -180,6 +192,41 @@ def pack(islands):
     raise ValueError('atlas overflow')
 
 
+def strokes():
+    """Scumble broken, tapered marks over one another with a split brush."""
+    rng = np.random.default_rng(308)
+    field = np.zeros((1024,1024),np.float32)
+    for count,length,width,alpha in [(1800,42,11,.83),(5000,23,4,.68),(9400,12,2,.52)]:
+        for _ in range(count):
+            x,y = rng.integers(0,1024,2)
+            r = int(length*rng.uniform(.52,1.32))
+            tilt = rng.choice([-.48,.31,.46,.62]) + rng.uniform(-.22,.22)
+            height = round(width*1.6+abs(tilt)*r)
+            region = np.s_[max(0,y-height):y+height,max(0,x-r):x+r]
+            a = (np.arange(max(0,x-r),min(x+r,1024))-x)/r
+            b = (np.arange(max(0,y-height),min(y+height,1024))-y)[:,None]
+            t = (b-tilt*a*r)/width + rng.uniform(-.6,.6)*a*a
+            coverage = np.clip((1-a*a-t*t)*3,0,1)*alpha*(.86+.14*np.cos(t*13))
+            field[region] += coverage*(rng.uniform(-1,1)-field[region])
+    return field
+
+
+marks = strokes()
+
+
+def soften(mesh):
+    # Blend the normal of each face toward the corner bisector. Round vessels
+    # get stronger smoothing than broad planks and masonry.
+    normals = []
+    for p in mesh.polygons:
+        p.use_smooth = True
+        for i in p.vertices:
+            n = mesh.vertices[i].normal
+            weight = .57 if n.dot(p.normal)>.79 else .21
+            normals.append(p.normal.lerp(n,weight).normalized())
+    mesh.normals_split_custom_set(normals)
+
+
 def paint(name, batches):
     islands = []
     for mesh,swatches in batches:
@@ -195,7 +242,7 @@ def paint(name, batches):
             xy = np.array([(v.dot(axis),v.dot(across)) for v in vs])
             xy -= xy.min(0)
             size = xy.max(0).clip(.001)
-            islands.append((size,xy/size,p,uv,col))
+            islands.append((size,xy/size,p,uv,col,axis.z,across.z))
     islands.sort(key=lambda i:-i[0][1])
     rects = pack([i[0] for i in islands])
     atlas = np.zeros((1024,1024,4),np.float32)
@@ -213,52 +260,96 @@ def paint(name, batches):
         noise = rng.uniform(-1,1,(1024,1024))
         return sum(noise[(j+t)%1024,(i+s)%1024]*(u if s else 1-u)*(v if t else 1-v)
                    for s in (0,1) for t in (0,1))
-    brush = wash(38,15)*.18+wash(14,4)*.17+wash(7,1.6)*.098
-    for (size,xy,p,uv,col),(x,y,w,h) in zip(islands,rects):
+    broad = wash(42,19)
+    brush = broad*.195+wash(13,4)*.115+wash(7,1.6)*.08+marks*.47
+    for (size,xy,p,uv,col,az,bz),(x,y,w,h) in zip(islands,rects):
         for k,pos in zip(p.loop_indices,xy):
             uv[k].uv = (pos*(w-9,h-9)+(x+4.5,y+4.5))/1024
         region = np.s_[y:y+h,x:x+w]
         v,u = np.ogrid[:h,:w]
         u,v = ((u-4)/(w-9)).clip(0,1),((v-4)/(h-9)).clip(0,1)
-        stroke = brush[region]
+        stroke = brush[region]*.78
         nx,ny,nz = p.normal
         cx,cy,cz = p.center
-        light = .765+.17*nz+.10*nx+.07*ny+rng.uniform(-.055,.055)
-        shade = light+stroke+.115*(v-.5)
+        light = .748+.17*nz+.155*nx+.085*ny+rng.uniform(-.074,.074)
+        glaze = broad[region]*.39+marks[region]*.33+.35*(v-.5)+.2*nx
+        shade = light+stroke+.21*(v-.5)+.08*np.sin(5*u+cy*9)
         timber = col in (oak,dark,grain)
         if timber:
-            knot = np.hypot((u-.36)*6,(v-.48)*2)
+            knot = np.hypot((u-rng.uniform(.17,.83))*6,(v-rng.uniform(.29,.71))*2)
             rings = v*39+np.sin(u*8+cy*15)+3*np.exp(-knot*knot)+stroke*2
-            shade += .075*np.sin(rings)+.04*np.sin(2.1*rings)-.23*np.exp(-knot*knot*20)
+            shade += .093*np.sin(rings)+.046*np.sin(2.1*rings)-.31*np.exp(-knot*knot*20)
+        if col==crimson:
+            shade += .16*np.sin(u*16+v*2)+.075*np.sin(u*34-v*3)
         d = np.minimum(np.minimum(u,1-u)*size[0],np.minimum(v,1-v)*size[1])
         rim = np.zeros_like(shade)
-        if min(size)>.067 and col not in (broth,fire,ember):
-            shade -= .22*np.exp(-d/.019)
-            rim = np.exp(-((d-.013-stroke*.016)/.009)**2)*(.24+.76*v)
+        if min(size)>.037 and col not in (broth,fire,ember):
+            # Follow the real polygon outline, including arched and clipped faces.
+            if len(xy)!=4 or not np.allclose(np.abs(xy-.5),.5):
+                d = np.full_like(shade,10.)
+                for k,(a,b) in enumerate(xy):
+                    dx,dy = (xy[k-1]-xy[k])*size
+                    dist = abs((u-a)*size[0]*dy-(v-b)*size[1]*dx)/max(.00001,np.hypot(dx,dy))
+                    d = np.minimum(d,dist)
+            radius = min(.026,min(size)*.155)
+            shade -= .34*np.exp(-d/(radius*1.26))
+            rim = np.exp(-((d/radius-.72-stroke*.51)/.65)**2)*(.39+.74*v)
+            rim *= (1+marks[region]*.64)
+            if name=='floor_3x3':
+                rim *= .31
+            elif name=='wall_corner':
+                rim *= .73
+            elif timber:
+                rim *= .8
+        if col in (gold,bronze):
+            # Short crossed glints and a broad reflected band.
+            a,b = abs(u-.37),abs(v-.68)
+            rim += np.exp(-a*25-b*5)+np.exp(-a*6-b*30)
+            shade += .23*np.exp(-((u+.24*v-.56)/.09)**2)
+            if col==gold:
+                shade -= .12
+                rim += 1.5*np.exp(-a*28-b*29)
         if col in (gold,bronze,iron):
             shade += .23*cos(13*nx+5*ny)+.13*np.sin(11*v)
         rgb = np.array(list(bytes.fromhex(col)))/255
-        color = shade[:,:,None]*rgb+rim[:,:,None]*[.37,.25,.11]
-        color += (1-shade.clip(0,1))[:,:,None]*[.045,.015,.105]
+        color = shade[:,:,None]*rgb+rim[:,:,None]*[.53,.317,.089]
+        color += (1-shade.clip(0,1))[:,:,None]*[.105,.026,.155]
+        warmth = .55 if name=='floor_3x3' else 1
+        color += warmth*(np.maximum(glaze,0)[:,:,None]*[.29,.105,-.06]
+                         +np.maximum(-glaze,0)[:,:,None]*[-.042,.01,.114])
+        if col==crimson:
+            color[:,:,2] *= .65
         if name=='hearth':
             heat = max(0,1-(cx*cx+(cz-.38)**2)**.5/.99)
             color += heat**2*np.array([.58,.17,.008])
         if col in (fire,ember):
-            color = rgb*(.81+.19*v[:,:,None])+np.zeros_like(color)
-            mask[region][:,:,:3] = color*[1,.83,.055]
+            # Orient the hotter streak towards the foot of each licking tongue.
+            z = (u-.5)*size[0]*az + (v-.5)*size[1]*bz
+            t = z/max(.001,abs(az)*size[0]+abs(bz)*size[1])
+            if (name=='hearth' and cz<.8) or name=='tier2_stew_cauldron':
+                # A continuous yellow centre fading through tangerine to red.
+                # Reconstruct height in model space so each facet shares the wash.
+                mid = xy.mean(axis=0)
+                level = cz+(u-mid[0])*size[0]*az+(v-mid[1])*size[1]*bz
+                base = .157 if name=='hearth' else .24
+                core = np.clip(1.07-(level-base)*3.4+stroke*.58,0,1)
+            else:
+                core = np.clip((.62 if col==fire else .35)-t*.55+stroke*.47,0,1)
+            color = np.stack([.34+.32*core,.013+.28*core,.002+.009*core],axis=2)
+            mask[region][:,:,:3] = np.stack([.81+.19*core,.105+.71*core,.065*core**3],axis=2)
         atlas[region][:,:,:3] = color.clip(0,1)
     mat = bpy.data.materials.new(name+' painted')
     if not mat.use_nodes:
         mat.use_nodes = True
     tree = mat.node_tree
     shader = tree.nodes.get('Principled BSDF')
-    shader.inputs['Roughness'].default_value = .32 if name=='floor_3x3' else .57
+    shader.inputs['Roughness'].default_value = .32 if name=='floor_3x3' else .71
     shader.inputs['Metallic'].default_value = 0
     for channel,pixels in [('Base Color',atlas),('Emission Color',mask)]:
         if channel=='Emission Color':
             if not mask[:,:,0].any():
                 continue
-            shader.inputs['Emission Strength'].default_value = 4
+            shader.inputs['Emission Strength'].default_value = 2.45
         img = bpy.data.images.new(name+channel,1024,1024,alpha=False)
         img.pixels.foreach_set(pixels.ravel())
         img.filepath_raw = str(tmp/(img.name+'.png'))
@@ -288,6 +379,7 @@ def export(name,*_):
         pivot = Vector((0,.165,1.7)) if label=='flame' else Vector()
         mesh.from_pydata([v-pivot for v in vs],[],fs)
         mesh.update()
+        soften(mesh)
         batches.append((mesh,ms))
         obj = bpy.data.objects.new(label,mesh)
         scene.collection.objects.link(obj)
@@ -309,6 +401,12 @@ def export(name,*_):
     assert not old.get('animations') and not doc.get('animations')
     assert np.allclose(bounds(doc),bounds(old),atol=.00001),name
     assert len(doc['materials'])==1
+    # Re-read the embedded PNG, not the material working buffer.
+    base_index = doc['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']
+    source = doc['textures'][base_index]['source']
+    view = doc['bufferViews'][doc['images'][source]['bufferView']]
+    offset = view.get('byteOffset',0)
+    assert raw[offset:offset+view['byteLength']] == (tmp/(name+'Base Color.png')).read_bytes()
     mat = doc['materials'][0]
     pbr = mat['pbrMetallicRoughness']
     assert pbr['metallicFactor']==0 and 'baseColorTexture' in pbr and 'roughnessFactor' in pbr
@@ -347,14 +445,17 @@ def kettle(y,z,s):
 
 def tongue(x,y,z,r,h):
     start = len(verts)
-    vessel(x,y,[(z,r*.56),(z+h*.31,r),(z+h*.67,r*.46),(z+h,.003)],
-           [fire,fire,ember],4)
-    for i in range(8,16):
-        verts[start+i].x += r*(.55 if i<12 else -.15)
+    vessel(x,y,[(z,r*.77),(z+h*.21,r),(z+h*.5,r*.62),
+                (z+h*.76,r*.32),(z+h,.002)], [fire,fire,ember,ember],3)
+    curl = 1 if sin(x*39+y*7)>0 else -1
+    for j,offset in enumerate((0,.04,-.36,-.21,.7)):
+        for v in verts[start+3*j:start+3*j+3]:
+            v.x += r*curl*offset
+            v.y = y+(v.y-y)*.66+r*.24*sin(j*2+x*18)
 
 
 for i in range(7):
-    tongue((i-3)*.13,.284,.153,.077,.171+.082*(i%3))
+    tongue((i-3)*.132,.315+.046*cos(i*5),.157,.081,(.428,.178,.346,.169,.329,.19,.475)[i])
 for x,h in [(-.69,.27),(-.55,.19),(.67,.24)]:
     tongue(x,.22,1.53+h-.1,.035,.1)
 part('Flames')
@@ -709,11 +810,11 @@ for pos,power,size,color in [
     lamp.data.energy,lamp.data.size,lamp.data.color = power,size,color
     aim(lamp,(0,0,1))
 points = []
-for pos,power in [((-.32,-.49,.418),10),((-.98,-.71,1.94),24),((.365,-.71,1.93),14),((.23,-.71,1.85),8),
+for pos,power in [((-.32,-.49,.418),5.5),((-.98,-.71,1.94),24),((.365,-.71,1.93),14),((.23,-.71,1.85),8),
                   ((1.19,.59,1.98),23)]:
     bpy.ops.object.light_add(type='POINT',location=pos)
     lamp = bpy.context.object
-    lamp.data.color,lamp.data.energy,lamp.data.shadow_soft_size = (1,.38,.022),power,.13
+    lamp.data.color,lamp.data.energy,lamp.data.shadow_soft_size = (1,.32,.009),power,.13
     points.append(lamp)
 bpy.ops.object.camera_add(location=(-5,5,6.25))
 scene.camera = bpy.context.object
@@ -725,8 +826,8 @@ scene.cycles.samples = 5
 scene.cycles.max_bounces = 3
 scene.cycles.use_denoising = True
 scene.render.resolution_percentage = 100
-scene.view_settings.view_transform = 'AgX'
-scene.view_settings.look = 'AgX - High Contrast'
+scene.view_settings.view_transform = 'Standard'
+scene.view_settings.exposure = -.46
 
 
 def render(label,w,h,scale):
