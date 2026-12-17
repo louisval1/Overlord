@@ -16,10 +16,10 @@ So we compared four whole-game mock-ups and picked a **stylised, painted** direc
 - **Interface.** Panels and buttons use ornate crimson and gold frames, and all 379 icons were redrawn.
 - **Faces.** About 220 portraits, cards and screens were repainted to match.
 
-![The new kitchen in the real build](../images/2026-12-17-painted-look-kitchen.jpg)
+![The new kitchen in the real build](2026-12-17-painted-look-kitchen.jpg)
 *Real build screenshot: the kitchen, with rock, floor and walls separated.*
 
-![The new interface in the real build](../images/2026-12-17-painted-look-ui.jpg)
+![The new interface in the real build](2026-12-17-painted-look-ui.jpg)
 *Real build screenshot: the new frames, icons and furniture menu.*
 
 Next up: units and traps in the same style, and more light pools from candles and braziers.
