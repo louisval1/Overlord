@@ -33,7 +33,7 @@ var _crew_age: float = 0.0
 var _window_active: Dictionary = {} # window category -> its centre window is open
 signal crew_role_pressed(role: StringName)
 signal crew_window_pressed
-const ZONE_BUTTON_WIDTH := 104.0
+const ZONE_BUTTON_WIDTH := 150.0
 
 var _cfg: Dictionary = {}
 var _texts: Dictionary = {}
@@ -45,8 +45,6 @@ var _remove_button: Button
 var _slot: Control # plain Control: its child can slide
 var _flyout: PanelContainer
 var _title: Label
-var _chips: HBoxContainer
-var _chip_buttons: Dictionary = {} # group id -> Button
 var _scroll: ScrollContainer
 var _content: VBoxContainer
 var _strip: Label # fixed detail line under the zone grid
@@ -55,12 +53,10 @@ var _details: Dictionary = {} # category id -> VBoxContainer (detail strip insid
 var _item_buttons: Dictionary = {} # ToolController.Tool -> Button
 var _item_actions: Dictionary = {} # Button -> key action
 var _zone_buttons: Dictionary = {} # zone id -> Button
-var _zone_group: Dictionary = {} # zone id -> group id
 var _zone_catalog: RoomCatalog
 var _zone_names: Dictionary = {}
 var _zone_stand_in: Dictionary = {}
 var _zone_grid: GridContainer
-var _group: StringName = &""
 var _selected_zone: StringName = &""
 var _floor_buttons: Dictionary = {} # floor id -> Button
 var _open_id: StringName = &""
@@ -154,16 +150,6 @@ func note_category(id: StringName) -> void:
 	_category = id
 
 
-## Zone group chip currently shown ("work", "living", ...).
-func zone_group() -> StringName:
-	return _group
-
-
-## Group chip buttons by group id.
-func chip_buttons() -> Dictionary:
-	return _chip_buttons
-
-
 ## Text of the detail strip under the zone grid.
 func detail_text() -> String:
 	return _strip.text
@@ -188,13 +174,9 @@ func open_flyout(id: StringName) -> void:
 		(_pages[page_id] as Control).visible = page_id == id
 	var cat: Dictionary = _category_of(id)
 	_title.text = String(_texts.get(String(cat.get("title", "")), String(cat.get("label", ""))))
-	_chips.visible = id == &"zones"
 	_strip.visible = id == &"zones"
 	_refresh_keys()
 	if id == &"zones":
-		if _selected_zone != &"" and _zone_group.has(_selected_zone):
-			_group = _zone_group[_selected_zone]
-		_sync_zone_group()
 		_show_zone_detail(&"")
 	if id == &"crew":
 		refresh_crew()
@@ -273,16 +255,7 @@ func bind_zones(catalog: RoomCatalog, short_names: Dictionary, stand_in: Diction
 	_zone_grid.add_theme_constant_override("v_separation", 6)
 	_zone_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(_zone_grid)
-	var groups: Array = _cfg.get("zone_groups", [])
-	var default_group: String = String(_cfg.get("default_group", "work"))
-	for g: Variant in groups:
-		for zid: Variant in (g as Dictionary).get("zones", []):
-			_zone_group[StringName(String(zid))] = StringName(String((g as Dictionary)["id"]))
-	var used: Dictionary = {}
 	for id: StringName in catalog.type_ids():
-		if not _zone_group.has(id):
-			_zone_group[id] = StringName(default_group)
-		used[_zone_group[id]] = true
 		var button := Button.new()
 		button.name = "Room_%s" % id
 		button.focus_mode = Control.FOCUS_ALL
@@ -301,23 +274,6 @@ func bind_zones(catalog: RoomCatalog, short_names: Dictionary, stand_in: Diction
 		UiMotion.bind_button(button)
 		_zone_grid.add_child(button)
 		_zone_buttons[id] = button
-	for g: Variant in groups:
-		var gid := StringName(String((g as Dictionary)["id"]))
-		if not used.has(gid):
-			continue
-		var chip := Button.new()
-		chip.name = "Chip_%s" % gid
-		chip.text = String(_texts.get("group_%s" % gid, String(gid).capitalize()))
-		chip.focus_mode = Control.FOCUS_ALL
-		chip.mouse_filter = Control.MOUSE_FILTER_STOP
-		chip.toggle_mode = true
-		chip.pressed.connect(select_group.bind(gid))
-		chip.focus_entered.connect(select_group.bind(gid))
-		UiMotion.bind_button(chip)
-		_chips.add_child(chip)
-		_chip_buttons[gid] = chip
-	if _group == &"" and not _chip_buttons.is_empty():
-		_group = _chip_buttons.keys()[0]
 	refresh_zones()
 
 
@@ -328,7 +284,7 @@ func refresh_zones() -> void:
 	for id: StringName in _zone_buttons:
 		var button := _zone_buttons[id] as Button
 		var unlocked: bool = _zone_catalog.is_unlocked(id)
-		var short: String = String(_zone_names.get(String(id), _zone_catalog.display_name(id)))
+		var short: String = _zone_catalog.display_name(id) # the full zone name, one flat list
 		button.disabled = not unlocked
 		if unlocked:
 			button.text = short
@@ -340,18 +296,6 @@ func refresh_zones() -> void:
 			button.icon = UiSkin.icon("lock")
 			button.tooltip_text = (String(_texts.get("zone_locked_tip", "Unlocks at tier %d")) % tier) if tier > 0 else "Locked"
 		UiSkin.style_button(button, id == _selected_zone, _font(18))
-	_sync_zone_group()
-
-
-## Shows one zone group in the grid (Work, Living, Store, Prison).
-func select_group(group: StringName) -> void:
-	if not _chip_buttons.has(group):
-		return
-	_group = group
-	_sync_zone_group()
-	_fit()
-
-
 ## Builds the floor swatches in the Dig flyout. `tint_of` draws a swatch colour for a floor id.
 func bind_floors(catalog: FloorCatalog) -> void:
 	var holder: VBoxContainer = _details[&"dig"]
@@ -420,7 +364,7 @@ func refresh_crew() -> void:
 		var why := Label.new()
 		why.text = String(_texts.get("crew_idle_line", "Idle: %s")) % ", ".join(idle_lines)
 		why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		why.custom_minimum_size = Vector2(ZONE_BUTTON_WIDTH * 3.0, 0.0)
+		why.custom_minimum_size = Vector2(ZONE_BUTTON_WIDTH * 2.0, 0.0)
 		why.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_crew_box.add_child(why)
 
@@ -494,11 +438,6 @@ func _build_flyout() -> void:
 	_title.add_theme_color_override("font_color", UiPalette.AMBER)
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(_title)
-	_chips = HBoxContainer.new()
-	_chips.name = "GroupChips"
-	_chips.add_theme_constant_override("separation", 4)
-	_chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body.add_child(_chips)
 	_scroll = ScrollContainer.new()
 	_scroll.name = "FlyoutScroll"
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -512,7 +451,7 @@ func _build_flyout() -> void:
 	_strip = Label.new()
 	_strip.name = "DetailStrip"
 	_strip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_strip.custom_minimum_size = Vector2(ZONE_BUTTON_WIDTH * 3.0, 0.0)
+	_strip.custom_minimum_size = Vector2(ZONE_BUTTON_WIDTH * 2.0, 0.0)
 	_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_strip.visible = false
 	body.add_child(_strip)
@@ -681,17 +620,6 @@ func _category_of(id: StringName) -> Dictionary:
 	return {}
 
 
-func _sync_zone_group() -> void:
-	if _zone_catalog == null:
-		return
-	for id: StringName in _zone_buttons:
-		(_zone_buttons[id] as Control).visible = _zone_group.get(id, &"") == _group
-	for gid: StringName in _chip_buttons:
-		var chip := _chip_buttons[gid] as Button
-		chip.button_pressed = gid == _group
-		UiSkin.style_button(chip, gid == _group, _font(18))
-
-
 func _show_zone_detail(id: StringName) -> void:
 	if _zone_catalog == null or _strip == null:
 		return
@@ -765,8 +693,6 @@ func _first_focusable(id: StringName) -> Control:
 		var button := node as Button
 		if button.is_visible_in_tree() and not button.disabled and button.focus_mode == Control.FOCUS_ALL:
 			return button
-	if id == &"zones" and _chip_buttons.has(_group):
-		return _chip_buttons[_group]
 	return null
 
 
@@ -792,24 +718,6 @@ func _input(event: InputEvent) -> void:
 		elif pad.button_index == JOY_BUTTON_RIGHT_SHOULDER:
 			_cycle_category(1)
 			get_viewport().set_input_as_handled()
-	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and _open_id == &"zones":
-		var key := event as InputEventKey
-		if key.keycode == KEY_PAGEUP:
-			_cycle_group(-1)
-			get_viewport().set_input_as_handled()
-		elif key.keycode == KEY_PAGEDOWN:
-			_cycle_group(1)
-			get_viewport().set_input_as_handled()
-
-
-func _cycle_group(step: int) -> void:
-	var ids: Array = _chip_buttons.keys()
-	if ids.is_empty():
-		return
-	select_group(ids[posmod(ids.find(_group) + step, ids.size())])
-	var first: Control = _first_focusable(&"zones")
-	if first != null:
-		first.grab_focus()
 
 
 func _cycle_category(step: int) -> void:
