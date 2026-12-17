@@ -96,3 +96,8 @@ func shade_of(id: StringName) -> float:
 
 func _def(id: StringName) -> Dictionary:
 	return _defs.get(id, {})
+
+
+## 0..0.5 warm brightening laid over a kind's art (tiles.json "glow"; 0 = none), so dug floors read as candle-lit.
+func glow_of(id: StringName) -> float:
+	return clampf(float(_def(id).get("glow", 0.0)), 0.0, 0.5)
