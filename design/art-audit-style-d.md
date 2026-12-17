@@ -1,3 +1,5 @@
+> **Update 2026-12-17:** Louis chose S2 (stylised painted) over Style D for all art. This audit's priorities and groups still apply; read "Style D" as S2 and see `art-direction-s2.md`. Redo requests: wave 1 AR-120 to AR-124, wave 2 AR-106 to AR-115 (rewritten for S2).
+
 # Art audit against Style D (2026-12-16)
 
 Verdict: everything delivered so far (AR-019 to AR-095) is the old low-poly storybook look: flat colours, chunky bevels, candy teal and cream, clean surfaces. Nothing passes Style D. Units are redone in their own thread (AR-096 follow-up). Counts are files (png and glb) under `assets/`.

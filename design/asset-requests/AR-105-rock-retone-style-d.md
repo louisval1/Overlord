@@ -1,6 +1,6 @@
 # AR-105: Rock re-tone, darker and more uniform (Style D wave 1 fix)
 
-- **Status:** delivered
+- **Status:** superseded by S2 (see AR-120 to AR-124); delivered files stay in the game until replaced
 - **Delivery:** Rebuilt eight GLBs with the shared AR-102 textures and refreshed the rock_variants sheet. Reviewed [mixed rock](../art-style-d/ar-105-mixed.png) and [both sides of the diagonal vein](../art-style-d/ar-105-ore.png) in Blender with simulated game shading. Each ore face has distinct pockets. The single mesh still repeats when the map reuses a rotation.
 - **Intended use:** In-game, undug rock fills most of the screen and reads as a loud brown/grey checkerboard. The Style D mockup has near-black wet rock with only a faint stone texture and moss at the base, so the dug floor, walls and candle light are the focus.
 - **Dimensions:** unchanged from assets/models/tiles
