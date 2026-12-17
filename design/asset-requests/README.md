@@ -192,3 +192,6 @@ Not merged: the earlier `codex/underground-variants` branch (dug floors a to c, 
 - Zone kit: `assets/models/zones/crown_and_rat/` (floor_tile, wall_straight, wall_corner_outer, wall_corner_inner).
 - Icons: `assets/ui/icons/needs/recreation.png` (+ `atlas_needs.png`), `assets/ui/status_icons/{unwinding,bored,tipsy,bruised}.png` (second row of the 512x128 `atlas.png`).
 - AR-052 thumbnails for these pieces are still to be added.
+| AR-126 | UI chrome in S2 | requested |
+| AR-127 | HUD, status, research and command icons in S2 | requested |
+| AR-128 | Portraits, cards, events, screens in S2 | requested |
