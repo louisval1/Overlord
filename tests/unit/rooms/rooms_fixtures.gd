@@ -29,7 +29,7 @@ static func complete(room: PlacedRoom) -> PlacedRoom:
 	return room
 
 
-## Registry holding a Guildmaster's Table at CC_RECT.
+## Registry holding a Guildmaster's Office at CC_RECT.
 static func registry_with_cc() -> RoomRegistry:
 	var registry := RoomRegistry.new()
 	registry.add_room(&"guildmasters_table", CC_RECT, 270)

@@ -37,7 +37,7 @@ func test_place_table_then_bunks_then_remove_it() -> void:
 	main._tools.press(Vector2i(38, 6))
 	main._tools.release(Vector2i(40, 6))
 	assert_bool(main._map.get_kind(Vector2i(40, 6)) == &"floor").is_true()
-	# Key 3 + the picker choose the Guildmaster's Table.
+	# Key 3 + the picker choose the Guildmaster's Office.
 	runner.simulate_key_pressed(KEY_T)
 	await runner.await_input_processed()
 	assert_int(main._tools.current_tool()).is_equal(ToolController.Tool.PLACE_ROOM)
@@ -54,7 +54,7 @@ func test_place_table_then_bunks_then_remove_it() -> void:
 	assert_int(main._registry.count_of_type(&"guildmasters_table")).is_equal(1)
 	assert_int(main._map_view.room_node_count()).is_equal(1)
 	var status: Label = main.get_node("Hud/Root/ToolbarArea/StatusLine")
-	assert_str(status.text).starts_with("Placed Guildmaster's Table for %d Coin" % table_cost)
+	assert_str(status.text).starts_with("Placed Guildmaster's Office for %d Coin" % table_cost)
 	# Barracks 2x3 right next to it.
 	var barracks_button: Button = dock.zone_buttons()[&"bone_bunks"]
 	barracks_button.pressed.emit()

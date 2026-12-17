@@ -675,7 +675,9 @@ func _sync_active() -> void:
 				owns_tool = true
 		if id == &"zones" and _active_tool == ToolController.Tool.PLACE_ROOM:
 			owns_tool = true
-		UiSkin.style_button(_dock_buttons[id] as Button, _open_id == id or owns_tool, font)
+		# An open flyout wins: only that item is lit. The tool's owner lights up only while no flyout is open.
+		var lit: bool = _open_id == id if _open_id != &"" else owns_tool
+		UiSkin.style_button(_dock_buttons[id] as Button, lit, font)
 	UiSkin.style_button(_remove_button, _active_tool == ToolController.Tool.REMOVE, font)
 	for tool: int in _item_buttons:
 		UiSkin.style_button(_item_buttons[tool] as Button, tool == _active_tool, _font(20))

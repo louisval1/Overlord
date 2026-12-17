@@ -235,12 +235,74 @@ var has_builders: Callable = Callable()
 func _process(_delta: float) -> void:
 	if _registry == null:
 		return
+	_update_room_label()
 	for id: int in _room_nodes:
 		var node: Node3D = _room_nodes[id]
 		if node.has_node("BuildLabel"):
 			var room: PlacedRoom = _registry.get_room(id) if _registry.has_method("get_room") else null
 			if room != null:
 				_update_build_label(node, room)
+
+
+## Shows the name label for this room only (-1 hides it). The label is a
+## screen-space overlay above the world and HUD-free map, so props and walls
+## can never clip it, and it is clamped inside the window edges.
+func select_room(room_id: int) -> void:
+	_selected_room_id = room_id
+	_update_room_label()
+
+
+func selected_room_id() -> int:
+	return _selected_room_id
+
+
+## Screen rectangle of the shown name label (empty when hidden), for tests.
+func room_label_rect() -> Rect2:
+	if _room_label == null or not _room_label.visible:
+		return Rect2()
+	return Rect2(_room_label.position, _room_label.size)
+
+
+func _ensure_room_label() -> void:
+	if _room_label != null:
+		return
+	_room_label_layer = CanvasLayer.new()
+	_room_label_layer.name = "RoomLabelLayer"
+	_room_label_layer.layer = 0 # below the HUD layer
+	_room_label = Label.new()
+	_room_label.name = "RoomLabel"
+	_room_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_room_label.add_theme_font_size_override("font_size", LABEL_FONT_PX)
+	_room_label.add_theme_color_override("font_color", UiPalette.TEXT)
+	_room_label.add_theme_color_override("font_outline_color", UiPalette.CHARCOAL)
+	_room_label.add_theme_constant_override("outline_size", 8)
+	_room_label.visible = false
+	_room_label_layer.add_child(_room_label)
+	add_child(_room_label_layer)
+
+
+func _update_room_label() -> void:
+	var node: Node3D = _room_nodes.get(_selected_room_id)
+	if node == null or not node.has_node("Name"):
+		if _room_label != null:
+			_room_label.visible = false
+		return
+	_ensure_room_label()
+	var camera := get_viewport().get_camera_3d()
+	var anchor: Vector3 = (node.get_node("Name") as Label3D).global_position
+	if camera == null or camera.is_position_behind(anchor):
+		_room_label.visible = false
+		return
+	_room_label.text = (node.get_node("Name") as Label3D).text
+	_room_label.reset_size()
+	var screen: Vector2 = camera.unproject_position(anchor)
+	var size: Vector2 = _room_label.size
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var pos := Vector2(screen.x - size.x * 0.5, screen.y - size.y - LABEL_RISE_PX)
+	pos.x = clampf(pos.x, LABEL_MARGIN_PX, maxf(LABEL_MARGIN_PX, view.x - size.x - LABEL_MARGIN_PX))
+	pos.y = clampf(pos.y, LABEL_MARGIN_PX, maxf(LABEL_MARGIN_PX, view.y - size.y - LABEL_MARGIN_PX))
+	_room_label.position = pos
+	_room_label.visible = true
 
 
 ## Number of room placeholders currently drawn (for tests).
@@ -547,6 +609,13 @@ func _draw_existing_rooms() -> void:
 
 
 const LABEL_SPLIT_PX := 28.0
+const LABEL_MARGIN_PX := 8.0
+const LABEL_RISE_PX := 14.0
+const LABEL_FONT_PX := 22
+
+var _selected_room_id: int = -1
+var _room_label_layer: CanvasLayer
+var _room_label: Label
 const LABEL_PIXEL_SIZE := 0.0012
 
 
@@ -573,6 +642,7 @@ func _on_room_added(room: PlacedRoom) -> void:
 	# pixels, so they never overlap from any camera angle (iso or top-down).
 	label.position = centre + Vector3(0.0, floor_top + 1.0, 0.0)
 	label.offset = Vector2(0.0, LABEL_SPLIT_PX)
+	label.visible = false # the name shows only while the room is selected (screen overlay)
 	node.add_child(label)
 	add_child(node)
 	_room_nodes[room.id] = node
@@ -594,6 +664,8 @@ func _add_body(node: Node3D, room: PlacedRoom, centre: Vector3, floor_top: float
 		build.outline_size = 12
 		build.outline_modulate = UiPalette.CHARCOAL
 		build.modulate = _look["color"]
+		build.no_depth_test = true # progress text must never hide behind props or walls
+		build.render_priority = 10
 		build.position = centre + Vector3(0.0, floor_top + 1.0, 0.0)
 		build.offset = Vector2(0.0, -LABEL_SPLIT_PX) # below the name label in screen space
 		node.add_child(build)

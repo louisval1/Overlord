@@ -38,7 +38,7 @@ static func playthrough(bot: QaBot) -> void:
 		bot.expect(main._board.count(&"open") > before or main._board.with_status(&"open").size() > before, "dig drag marks tiles", "no dig jobs appeared")
 		await look(bot, "03-dig-marked")
 
-	bot.begin("paint a Guildmaster's Table zone")
+	bot.begin("paint a Guildmaster's Office zone")
 	await bot.press("Dock_zones", "open the Zones tab")
 	await bot.press("Room_guildmasters_table", "pick the Table zone")
 	await bot.look_at_cell(TABLE_RECT.position + Vector2i(1, 1))
@@ -229,6 +229,8 @@ static func panels(bot: QaBot) -> void:
 	bot.begin("every Defence tool")
 	await bot.press("Dock_defence", "open the Defence tab")
 	for tool: String in ["Tool_Wall", "Tool_Door", "Tool_Trap"]:
+		if main._hud.dock().flyout_id() != &"defence": # Esc closed the flyout last time round
+			await bot.press("Dock_defence", "reopen the Defence flyout")
 		if await bot.press(tool, "pick %s" % tool):
 			await bot.move_mouse(bot.cell_screen(Vector2i(31, 8)))
 			await look(bot, "22-%s" % tool.to_lower())

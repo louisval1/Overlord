@@ -3,7 +3,7 @@ extends RefCounted
 ## Floor connectivity for room placement (design-bible section 4).
 
 
-## True if the candidate cells connect to the seed cells (the Guildmaster's Table).
+## True if the candidate cells connect to the seed cells (the Guildmaster's Office).
 ## 4-neighbour flood fill from the seeds over non-solid cells (room cells are
 ## floor, so passable). The candidate is connected if any of its cells
 ## overlaps, or is edge-adjacent to, a reached cell.

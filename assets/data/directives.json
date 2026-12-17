@@ -16,7 +16,7 @@
     {
       "id": "D02",
       "title": "A Bed Is a Promise",
-      "briefing": "Nobody goes hungry, nobody sleeps on stone. Paint a Bone Bunks zone, then place a bunk.",
+      "briefing": "Nobody goes hungry, nobody sleeps on stone. Paint a Bone Bunks room, then place a bunk.",
       "done_text": "Slept in a dead man's bed again. Warmer than the last, mind.",
       "when": {
         "probe": "furniture",
@@ -27,7 +27,7 @@
     {
       "id": "D03",
       "title": "The Hearth",
-      "briefing": "A cold crew is a quiet crew, and a quiet crew is leaving. Paint a Kitchen zone and light the hearth.",
+      "briefing": "A cold crew is a quiet crew, and a quiet crew is leaving. Paint a Kitchen room and light the hearth.",
       "done_text": "Bread smells better down here. The damp makes it a kindness.",
       "when": {
         "probe": "furniture",
@@ -38,7 +38,7 @@
     {
       "id": "D04",
       "title": "The Chest",
-      "briefing": "Burn what you carry, not what you keep. Paint a Hoard zone and place a chest.",
+      "briefing": "Burn what you carry, not what you keep. Paint a Hoard room and place a chest.",
       "done_text": "Coin in a chest is a promise, and promises want watching.",
       "when": {
         "probe": "furniture",
@@ -100,7 +100,7 @@
     {
       "id": "D10",
       "title": "Light the Way Home",
-      "briefing": "Never leave a Candle behind, nor a stranger bleeding. Give him a cell: paint a Holding Cells zone.",
+      "briefing": "Never leave a Candle behind, nor a stranger bleeding. Give him a cell: paint a Holding Cells room.",
       "done_text": "He lives, the guild is fed, and the dark learns your name.",
       "when": {
         "probe": "rooms",

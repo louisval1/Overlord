@@ -3,7 +3,7 @@ extends RefCounted
 ## Candidate goal cells per goal id, best first (design/m45 section 5, burglar).
 ## hoard: the chest_closed piece of every Hoard zone, else any cell of any
 ## placed zone (nearest to `from` first, at most MAX_LOOSE). table: the centre
-## of a Guildmaster's Table zone. The controller takes the first reachable one.
+## of a Guildmaster's Office zone. The controller takes the first reachable one.
 
 const MAX_LOOSE := 12
 const CHEST_PIECE := &"chest_closed"

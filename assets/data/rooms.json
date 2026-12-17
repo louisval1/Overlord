@@ -4,7 +4,7 @@
   "types": {
     "guildmasters_table": {
       "color": "#F2A541",
-      "display_name": "Guildmaster's Table",
+      "display_name": "Guildmaster's Office",
       "min_size": [
         3,
         3
@@ -264,15 +264,15 @@
     "overlap": "Tiles are already part of another room.",
     "too_small": "Too small: needs at least %d x %d.",
     "too_big": "Too big: at most %d x %d.",
-    "table_exists": "There is already a Guildmaster's Table.",
-    "no_table": "Build the Guildmaster's Table first.",
-    "not_connected": "Must connect to the Guildmaster's Table by floor.",
+    "table_exists": "There is already a Guildmaster's Office.",
+    "no_table": "Build the Guildmaster's Office first.",
+    "not_connected": "Must connect to the Guildmaster's Office by floor.",
     "cannot_afford": "Not enough coin: costs %d.",
     "cannot_afford_supplies": "Not enough Supplies: needs %d.",
     "not_removable": "This room cannot be removed.",
     "blocked_by_worker": "A Runner is standing there.",
     "unknown_room": "No such room.",
     "furniture_in_cut": "Move or remove the furniture in the cut tiles first",
-    "no_change": "The zone already has that shape."
+    "no_change": "The room already has that shape."
   }
 }

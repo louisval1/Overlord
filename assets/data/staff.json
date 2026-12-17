@@ -44,7 +44,7 @@
   "names": ["Cassian", "Dun", "Hilde", "Izzy", "Marrit", "Perrin", "Sabine", "Wren", "Alex", "Bryn", "Casey", "Drew", "Eden", "Finley", "Harper", "Indy", "Jules", "Kit"],
   "texts": {
     "roster_full": "Roster is full",
-    "no_table": "Place the Guildmaster's Table to hire",
+    "no_table": "Place the Guildmaster's Office to hire",
     "cannot_afford": "Not enough Coin",
     "no_such_candidate": "That candidate is no longer available",
     "role_not_hireable": "That role cannot be hired yet",

@@ -47,7 +47,7 @@ func allowed(room: PlacedRoom, floor_id: StringName) -> bool:
 ## What painting `cells` would do: {ok, text, changed (cells), coin, supplies}.
 func quote(room: PlacedRoom, cells: Array[Vector2i], floor_id: StringName) -> Dictionary:
 	if room == null or not room.is_complete():
-		return _fail("Finish building the zone first.")
+		return _fail("Finish building the room first.")
 	if not _floors.has_floor(floor_id):
 		return _fail("Pick a floor first.")
 	if not allowed(room, floor_id):

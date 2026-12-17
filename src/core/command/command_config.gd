@@ -12,7 +12,7 @@ const DEFAULTS := {
 	"feed": {"max_visible": 6, "fade_seconds": 12.0, "max_kept": 50},
 	"sight": {"lookout_radius": 6, "crew_radius": 3, "lit_room_seen": true, "trap_reveal_seconds": 4.0},
 	"alerts": {"heard_repeat_seconds": 5.0, "red_repeat_seconds": 10.0, "table_threat_radius": 2,
-		"texts": {"seen": "Intruder spotted", "heard": "Noise heard", "table": "The Guildmaster's Table is threatened",
+		"texts": {"seen": "Intruder spotted", "heard": "Noise heard", "table": "The Guildmaster's Office is threatened",
 			"escape": "A captive is escaping", "no_slot": "No free cell for a captive", "trapped": "Crew trapped"}},
 	"feed_text": {"door_barred": "Door barred", "door_unbarred": "A door was unbarred", "door_broken": "Door broken: repair queued"},
 	"pings": {"amber": "#ffb000", "red": "#e02020"},

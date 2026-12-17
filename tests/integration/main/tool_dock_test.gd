@@ -104,15 +104,16 @@ func test_esc_closes_flyout_then_deselects_then_closes_window_then_opens_menu() 
 	var main: Node = await _main()
 	var hud: Hud = main.debug_hud()
 	var tools: ToolController = main.debug_tools()
-	# 1. armed tool first (the flyout stays open under it)
+	# 1. a flyout open over an armed tool: one Esc closes the flyout and returns to Select
 	hud.dock().open_flyout(&"defence")
 	tools.set_tool(ToolController.Tool.WALL)
 	main._handle_cancel()
-	assert_int(tools.current_tool()).is_equal(ToolController.Tool.SELECT)
-	assert_bool(hud.dock().is_flyout_open()).is_true()
-	# 2. then the flyout
-	main._handle_cancel()
 	assert_bool(hud.dock().is_flyout_open()).is_false()
+	assert_int(tools.current_tool()).is_equal(ToolController.Tool.SELECT)
+	# 2. an armed tool with no menu open: Esc leaves the tool
+	tools.set_tool(ToolController.Tool.WALL)
+	main._handle_cancel()
+	assert_int(tools.current_tool()).is_equal(ToolController.Tool.SELECT)
 	# 3. then a centre window (it sits on top of the map, so it closes before the selection does)
 	tools.click(Vector2i(31, 8))
 	assert_bool(tools.selected_cell != GridMath.INVALID_CELL).is_true()
@@ -153,3 +154,46 @@ func test_holding_cells_selection_shows_prisoners_button_and_does_not_auto_open(
 	hud._sel_zone = &""
 	hud._sync_palette()
 	assert_bool(button.visible).is_false()
+
+
+func test_esc_out_of_any_menu_returns_to_the_select_tool() -> void:
+	var main: Node = await _main()
+	var hud: Hud = main.debug_hud()
+	var tools: ToolController = main.debug_tools()
+	for category: StringName in [&"dig", &"zones", &"defence"]:
+		hud.dock().open_flyout(category)
+		tools.set_tool(ToolController.Tool.DIG)
+		main._handle_cancel()
+		assert_bool(hud.dock().is_flyout_open()).override_failure_message("%s flyout still open" % category).is_false()
+		assert_int(tools.current_tool()).override_failure_message("%s: tool not Select" % category).is_equal(ToolController.Tool.SELECT)
+	hud.dock().dock_button(&"crew").pressed.emit()
+	(hud.find_child("Crew_HireJobs", true, false) as Button).pressed.emit()
+	tools.set_tool(ToolController.Tool.DIG)
+	main._handle_cancel() # closes the Crew window
+	assert_bool(main.debug_staff_panel().is_open()).is_false()
+	assert_int(tools.current_tool()).is_equal(ToolController.Tool.SELECT)
+	main._research_panel.open()
+	tools.set_tool(ToolController.Tool.FLOOR)
+	main._handle_cancel() # closes Research
+	assert_bool(main._research_panel.is_open()).is_false()
+	assert_int(tools.current_tool()).is_equal(ToolController.Tool.SELECT)
+
+
+func _lit(dock: ToolDock, id: StringName) -> bool:
+	return dock.dock_button(id).get_theme_color("font_color") == UiPalette.CHARCOAL
+
+
+func test_only_the_open_dock_item_is_lit() -> void:
+	var main: Node = await _main()
+	var dock: ToolDock = main.debug_hud().dock()
+	dock.set_active_tool(ToolController.Tool.PLACE_ROOM) # a room type is armed
+	assert_bool(_lit(dock, &"zones")).is_true()
+	for other: StringName in [&"defence", &"crew", &"dig"]:
+		dock.open_flyout(other)
+		assert_bool(_lit(dock, other)).is_true()
+		assert_bool(_lit(dock, &"zones")).is_false()
+		for rest: StringName in dock.category_ids():
+			if rest != other:
+				assert_bool(_lit(dock, rest)).is_false()
+	dock.close_flyout()
+	assert_bool(_lit(dock, &"zones")).is_true() # back to the armed tool's owner
