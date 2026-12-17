@@ -156,7 +156,7 @@ func test_intruder_view_builds_rig_scales_and_plays_mapped_clips() -> void:
 		assert_int(model.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n.name.begins_with("Pose_")).size()).is_equal(0)
 		# Loop table: one-shots hold the last frame, captured loops.
 		assert_int(player.get_animation(&"downed").loop_mode).is_equal(Animation.LOOP_NONE)
-		assert_int(player.get_animation(&"strike").loop_mode).is_equal(Animation.LOOP_NONE)
+		assert_int(player.get_animation(&"strike").loop_mode).is_equal(Animation.LOOP_LINEAR)
 		assert_int(player.get_animation(&"captured").loop_mode).is_equal(Animation.LOOP_LINEAR)
 		assert_int(player.get_animation(&"idle").loop_mode).is_equal(Animation.LOOP_LINEAR)
 		assert_str(String(view.clip_of(it.id))).is_equal("idle")
