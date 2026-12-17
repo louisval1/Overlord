@@ -53,19 +53,18 @@ func test_defence_flyout_items_switch_tool() -> void:
 		assert_int(main.debug_tools().current_tool()).is_equal(tool)
 
 
-func test_zone_grid_groups_zones_and_marks_locked_ones() -> void:
+func test_zone_grid_is_one_flat_list_and_marks_locked_ones() -> void:
 	var main: Node = await _main()
 	var dock: ToolDock = main.debug_hud().dock()
 	dock.open_flyout(&"zones")
-	assert_int(dock.chip_buttons().size()).is_greater_equal(2)
+	for id: StringName in dock.zone_buttons(): # every zone is listed by name, no sub-menu
+		assert_bool((dock.zone_buttons()[id] as Button).is_visible_in_tree()).is_true()
+	assert_str((dock.zone_buttons()[&"guildmasters_table"] as Button).text).contains("Guildmaster")
 	var locked: Button = dock.zone_buttons()[&"watchers_nook"]
 	assert_bool(locked.disabled).is_true()
 	assert_str(locked.text).contains("Tier")
 	locked.mouse_entered.emit()
 	assert_str(dock.detail_text()).contains("tier")
-	dock.select_group(&"living")
-	assert_bool((dock.zone_buttons()[&"bone_bunks"] as Button).visible).is_true()
-	assert_bool((dock.zone_buttons()[&"guildmasters_table"] as Button).visible).is_false()
 	(dock.zone_buttons()[&"bone_bunks"] as Button).pressed.emit()
 	assert_int(main.debug_tools().current_tool()).is_equal(ToolController.Tool.PLACE_ROOM)
 	assert_str(String(main.debug_tools().room_type())).is_equal("bone_bunks")

@@ -237,7 +237,6 @@ static func panels(bot: QaBot) -> void:
 
 	bot.begin("zone edit: select, resize, delete")
 	await bot.press("Dock_zones", "open the Zones tab")
-	await bot.press("Chip_living", "show the Living zones")
 	await bot.press("Room_bone_bunks", "pick the Bunks zone")
 	var spot: Rect2i = free_rect(main, &"bone_bunks", Vector2i(3, 2))
 	await bot.look_at_cell(spot.position)
