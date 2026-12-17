@@ -270,6 +270,11 @@ online services of any kind.
 
 ## 14. Art direction
 
+**Style S2, stylised painted (chosen 2026-12-17, supersedes style D)** is the
+look for the whole game (`design/unit-styles/directions/`): exaggerated shapes,
+soft hand-painted colour, saturated, strong rim light, bold silhouettes. It
+replaces the low-poly, flat-material rule below.
+
 Fantasy catacombs: damp vaulted brick, bone niches, dripping wax, rope, canvas,
 rough timber. Small warm candle pools in the dark; when the Watch comes, cold
 blue-white light sweeps the tunnels.

@@ -20,6 +20,9 @@ implementation. Louis is the game director and approves all work.
 - Work on a branch named `codex/<topic>`, never directly on `main`.
 
 ## Art rules
+- **Style S2, stylised painted** (Louis, 2026-12-17; supersedes style D) for all
+  new and remade art: see `design/unit-styles/directions/`. It replaces the
+  low-poly, flat-material and 2k-triangle wording below; budgets come from each request.
 - Read `design/design-bible.md` §14 (art direction) first.
 - Style: fantasy catacombs, The Undercroft (a thieves' guild in candlelit
   catacombs): damp vaulted brick, bone niches, dripping wax, rope, canvas, rough
