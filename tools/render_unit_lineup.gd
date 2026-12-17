@@ -2,9 +2,9 @@ extends SceneTree
 ## Renders the six style D units side by side at the game camera angle on a slate floor.
 ## Needs a rendering driver (not --headless):
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1600x500 -s tools/render_unit_lineup.gd
-## Writes production/qa/evidence/style-d-units/lineup.png
+## Writes production/qa/evidence/s2-units/lineup.png
 
-const OUT := "res://production/qa/evidence/style-d-units/lineup.png"
+const OUT := "res://production/qa/evidence/s2-units/lineup.png"
 const UNITS: Array = [
 	["runner", 1.6], ["lookout", 1.7], ["tinker", 1.7],
 	["burglar", 1.6], ["spy", 1.8], ["watch", 1.85],
@@ -49,7 +49,7 @@ func _run() -> void:
 	var intr: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/intruders.json"))
 	var x := -5.0
 	for u: Array in UNITS:
-		var path := "res://assets/models/units/style_d/%s.glb" % ("thug" if u[0] == "lookout" else u[0])
+		var path := "res://assets/models/units/s2/%s.glb" % ("thug" if u[0] == "lookout" else u[0])
 		var node := (load(path) as PackedScene).instantiate() as Node3D
 		vp.add_child(node)
 		node.position = Vector3(x * 0.7, 0, -x * 0.7)

@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 ## plays them. The Thug is role id "lookout". Batch 2 adds Tinker (crew) and Burglar, Spy and
 ## Watch (intruders: types burglar, spy, watchman); the Sergeant keeps its static poses.
 
-const DIR := "res://assets/models/units/style_d/"
+const DIR := "res://assets/models/units/s2/"
 const COMMON: Array[String] = ["idle", "walk", "run", "strike", "downed", "carried", "bind"]
 const CREW: Array[String] = ["work", "mend", "repair", "haul", "guard", "patrol", "eat", "drink", "sit", "sleep", "chat_a", "chat_b", "scared", "held"]
 const MAP := "bbbbbbbbbb\nb........s\nbbbbbbbbbb\n"
