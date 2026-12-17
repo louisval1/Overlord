@@ -1,4 +1,4 @@
-"""AR-108. blender -b --factory-startup -t 8 --python-exit-code 1 -P s2_cellar_kitchen.py"""
+"""AR-108. blender -b --factory-startup -t 4 --python-exit-code 1 -P s2_cellar_kitchen.py"""
 import subprocess
 import tempfile
 import numpy as np
@@ -150,10 +150,11 @@ def link(x,y,z,w,h,r,mat,turn=0):
 
 
 # Swatches in display space. The painter mixes aubergine shadows and honey edges.
-oak, dark, grain, gold, bronze = 'c46622','85371b','ea912e','ffbb26','cd6415'
-slate, edge, black, rust, red = '786379','aa8a88','39283f','88535a','b56549'
+oak, dark, grain, gold, bronze = '945032','582c25','aa643e','ffbf47','b36a32'
+slate, edge, black, rust, red = '615976','968796','221d30','695566','984238'
 leaf, paper, ink, broth = '91ac39','ffe29b','c48848','fc6319'
-fire, ember, crimson, iron = 'ffb51b','f64406','e21626','55425b'
+fire, ember, crimson, iron = 'ffb51b','f64406','e21626','39374c'
+coal, soot, crust, cheese = 'fe4110','40394c','df8935','ffc129'
 BASE = '49b1abf55f75433e14994e677843f8f5af2f98b2'
 tmp = Path(tempfile.mkdtemp(prefix='s2-kitchen-'))
 models = {}
@@ -196,7 +197,7 @@ def strokes():
     """Scumble broken, tapered marks over one another with a split brush."""
     rng = np.random.default_rng(308)
     field = np.zeros((1024,1024),np.float32)
-    for count,length,width,alpha in [(1800,42,11,.83),(5000,23,4,.68),(9400,12,2,.52)]:
+    for count,length,width,alpha in [(950,44,19,.73),(2200,21,10,.56),(3400,10,5,.32)]:
         for _ in range(count):
             x,y = rng.integers(0,1024,2)
             r = int(length*rng.uniform(.52,1.32))
@@ -206,7 +207,7 @@ def strokes():
             a = (np.arange(max(0,x-r),min(x+r,1024))-x)/r
             b = (np.arange(max(0,y-height),min(y+height,1024))-y)[:,None]
             t = (b-tilt*a*r)/width + rng.uniform(-.6,.6)*a*a
-            coverage = np.clip((1-a*a-t*t)*3,0,1)*alpha*(.86+.14*np.cos(t*13))
+            coverage = np.clip((1-a*a-t*t)*1.6,0,1)*alpha
             field[region] += coverage*(rng.uniform(-1,1)-field[region])
     return field
 
@@ -261,7 +262,7 @@ def paint(name, batches):
         return sum(noise[(j+t)%1024,(i+s)%1024]*(u if s else 1-u)*(v if t else 1-v)
                    for s in (0,1) for t in (0,1))
     broad = wash(42,19)
-    brush = broad*.195+wash(13,4)*.115+wash(7,1.6)*.08+marks*.47
+    brush = broad*.16+wash(18,10)*.09+marks*.34
     for (size,xy,p,uv,col,az,bz),(x,y,w,h) in zip(islands,rects):
         for k,pos in zip(p.loop_indices,xy):
             uv[k].uv = (pos*(w-9,h-9)+(x+4.5,y+4.5))/1024
@@ -277,8 +278,8 @@ def paint(name, batches):
         timber = col in (oak,dark,grain)
         if timber:
             knot = np.hypot((u-rng.uniform(.17,.83))*6,(v-rng.uniform(.29,.71))*2)
-            rings = v*39+np.sin(u*8+cy*15)+3*np.exp(-knot*knot)+stroke*2
-            shade += .093*np.sin(rings)+.046*np.sin(2.1*rings)-.31*np.exp(-knot*knot*20)
+            rings = v*39+np.sin(u*8+cy*15)+3*np.exp(-knot*knot)+stroke*1.3
+            shade += .14*np.sin(rings)+.058*np.sin(2.1*rings)-.31*np.exp(-knot*knot*20)
         if col==crimson:
             shade += .16*np.sin(u*16+v*2)+.075*np.sin(u*34-v*3)
         d = np.minimum(np.minimum(u,1-u)*size[0],np.minimum(v,1-v)*size[1])
@@ -299,8 +300,10 @@ def paint(name, batches):
                 rim *= .31
             elif name=='wall_corner':
                 rim *= .73
+            elif col in (iron,black,broth) or (col==crimson and max(size)<.15):
+                rim *= .18
             elif timber:
-                rim *= .8
+                rim *= .56
         if col in (gold,bronze):
             # Short crossed glints and a broad reflected band.
             a,b = abs(u-.37),abs(v-.68)
@@ -312,16 +315,34 @@ def paint(name, batches):
         if col in (gold,bronze,iron):
             shade += .23*cos(13*nx+5*ny)+.13*np.sin(11*v)
         rgb = np.array(list(bytes.fromhex(col)))/255
-        color = shade[:,:,None]*rgb+rim[:,:,None]*[.53,.317,.089]
+        highlight = [.34,.27,.21] if col in (iron,black,soot,slate,rust,edge) else [.49,.29,.104]
+        color = shade[:,:,None]*rgb+rim[:,:,None]*highlight
         color += (1-shade.clip(0,1))[:,:,None]*[.105,.026,.155]
-        warmth = .55 if name=='floor_3x3' else 1
+        warmth = .55 if name=='floor_3x3' else .58
         color += warmth*(np.maximum(glaze,0)[:,:,None]*[.29,.105,-.06]
                          +np.maximum(-glaze,0)[:,:,None]*[-.042,.01,.114])
         if col==crimson:
             color[:,:,2] *= .65
+        if name=='trestle_table' and col==crimson and nz>.99 and size[1]>.6:
+            # The long UV axis runs down the runner. Weave the stripes into
+            # the cloth so they stay flush, including at distant mip levels.
+            across = abs(v-.5)*size[1]
+            stripes = (abs(across-.296)<.022) | (abs(across-.243)<.009)
+            color = np.where(stripes[:,:,None],(shade+.17)[:,:,None]*[1,.85,.63],color)
+        if name=='wall_corner' and col==black and min(size)>2:
+            # Continue the brick courses on the outside of the cutaway wall.
+            row = v*9
+            joint = u*6+.5*(np.floor(row)%2)
+            gap = np.minimum(abs(joint-np.round(joint)),abs(row-np.round(row)))
+            color += (shade*np.clip(gap*19,0,1))[:,:,None]*[.25,.21,.24]
         if name=='hearth':
             heat = max(0,1-(cx*cx+(cz-.38)**2)**.5/.99)
+            if col in (iron,black):
+                color *= .72
+                heat *= .57
             color += heat**2*np.array([.58,.17,.008])
+        if col==coal:
+            mask[region][:,:,:3] = [.79,.058,.003]
         if col in (fire,ember):
             # Orient the hotter streak towards the foot of each licking tongue.
             z = (u-.5)*size[0]*az + (v-.5)*size[1]*bz
@@ -331,7 +352,7 @@ def paint(name, batches):
                 # Reconstruct height in model space so each facet shares the wash.
                 mid = xy.mean(axis=0)
                 level = cz+(u-mid[0])*size[0]*az+(v-mid[1])*size[1]*bz
-                base = .157 if name=='hearth' else .24
+                base = .265 if name=='hearth' else .24
                 core = np.clip(1.07-(level-base)*3.4+stroke*.58,0,1)
             else:
                 core = np.clip((.62 if col==fire else .35)-t*.55+stroke*.47,0,1)
@@ -339,8 +360,6 @@ def paint(name, batches):
             mask[region][:,:,:3] = np.stack([.81+.19*core,.105+.71*core,.065*core**3],axis=2)
         atlas[region][:,:,:3] = color.clip(0,1)
     mat = bpy.data.materials.new(name+' painted')
-    if not mat.use_nodes:
-        mat.use_nodes = True
     tree = mat.node_tree
     shader = tree.nodes.get('Principled BSDF')
     shader.inputs['Roughness'].default_value = .32 if name=='floor_3x3' else .71
@@ -428,13 +447,13 @@ def export(name,*_):
 
 
 # A bellied kettle, broad rolled copper lip, riveted ears and hanging bail.
-def kettle(y,z,s):
+def kettle(y,z,s,ingredients=7):
     start = len(verts)
     vessel(0,0,[(0,.14),(.065,.264),(.18,.33),(.29,.334),(.395,.27),
                 (.406,.307),(.45,.305),(.45,.253),(.416,.25)],
            [black,iron,iron,iron,bronze,gold,bronze,black],12)
     disc(0,0,.423,.252,.009,broth,12,I)
-    for i,(x,b) in enumerate(circle(.16,7)):
+    for i,(x,b) in enumerate(circle(.16,ingredients)):
         taper(x,b,.426,.04,.021,[leaf,paper,crimson][i%3],.023,5)
     for sign in (-1,1):
         link(.342*sign,0,.32,.065,.059,.016,bronze)
@@ -454,48 +473,53 @@ def tongue(x,y,z,r,h):
             v.y = y+(v.y-y)*.66+r*.24*sin(j*2+x*18)
 
 
-for i in range(7):
-    tongue((i-3)*.132,.315+.046*cos(i*5),.157,.081,(.428,.178,.346,.169,.329,.19,.475)[i])
-for x,h in [(-.69,.27),(-.55,.19),(.67,.24)]:
-    tongue(x,.22,1.53+h-.1,.035,.1)
+# Through fireplace. Recess the arch relative to the grate so both diagonal
+# views see the pot beneath the crown and a fan of flame in front of it.
+for sign in (-1,1):
+    for i,h in enumerate((.55,.23,.314,.18,.438)):
+        tongue(sign*(i-2)*.206,sign*(.285+.048*sin(i*4)),.21,.107+.019*(i%2),h)
+    tongue(.46*sign,0,.2,.145,.55)
+tongue(0,0,.21,.26,.37)
 part('Flames')
-for x,h in [(-.69,.27),(-.55,.19),(.67,.24)]:
-    taper(x,.22,1.53,.063,h-.1,paper,.055,8)
-    taper(x,.271,1.53+h-.18,.009,.074,paper,.018,5)
-box(0,0,.066,2,1,.132,slate,.06)
-box(0,-.395,.8,1.82,.19,1.39,black,.035)
-for i in range(5):
+box(0,0,.062,2,1,.124,soot,.068)
+box(0,0,.133,1.36,.924,.045,black,.04)
+for s in (-1,1):
+    box(.819*s,0,.207,.362,.82,.19,slate,.046)
     for j in range(3):
-        box((j-1)*.405,-.29,.252+i*.254,.396,.075,.242,[rust,red,rust][(i+j)%3])
+        box(.82*s,0,.397+j*.205,.305,.58-j*.041,.198,[soot,slate,soot][j],.033)
+    box(.818*s,0,.961,.343,.603,.115,edge,.032)
+    for y in (-.305,.305):
+        disc(.82*s,y,.96,.043,.016,bronze,4)
+for i in range(11):
+    a,b = (i+.018)*pi/11,(i+.982)*pi/11
+    r,R = (.605,.938) if i==5 else (.656,.938)
+    relief([(t*cos(u),1.017+.835*t*sin(u)) for t,u in
+            [(r,a),(R,a),(R,b),(r,b)]],0,
+           .59 if i==5 else .46,[slate,soot,slate,rust,slate,edge][min(i,10-i)])
 for s in (-1,1):
-    for i in range(4):
-        panel(.752*s,-.022,.225+i*.205,.302,.201,.8,[rust,red,slate][i%3])
-    box(.75*s,0,.17,.375,.914,.18,edge,.032)
-    box(.75*s,0,.853,.355,.9,.1,edge,.024)
-    box(.782*s,-.083,1.156,.245,.674,.48,rust)
-arch(0,-.027,.822,.556,.205,.765,9)
-panel(0,.364,1.448,.221,.16,.065,edge,.038)
-panel(0,.402,1.44,.104,.12,.018,gold,.047)
-box(0,-.066,1.469,2,.824,.122,slate,.042)
-for s in (-1,1):
-    box(.64*s,-.056,1.4,.625,.802,.041,bronze)
-    for i in range(3):
-        disc((.468+i*.17)*s,.351,1.469,.029,.02,gold,4)
-for y in (.05,.213):
-    rod((-.48,y,.186),(.48,y,.186),.061,dark,6)
-kettle(.166,.402,.99)
-bail = [(.32*cos(i*pi/8),.166+.155*sin(i*pi/8),.716+.41*sin(i*pi/8)) for i in range(9)]
+    disc(0,.297*s,1.604,.073,.018,bronze,4)
+    disc(0,.31*s,1.604,.038,.014,gold,4)
+for x in (-.48,-.24,0,.24,.48):
+    rod((x,-.448,.207),(x,.448,.207),.073,dark,6)
+    for s in (-1,1):
+        disc(x,.45*s,.207,.054,.008,coal,5)
+for y in (-.16,.16):
+    rod((-.58,y,.276),(.58,y,.276),.048,coal,6)
+kettle(0,.465,1.18,4)
+bail = [(.392*cos(i*pi/8),0,.867+.421*sin(i*pi/8)) for i in range(9)]
 for a,b in zip(bail,bail[1:]):
     rod(a,b,.024,bronze,4)
-for j in range(3):
-    link(0,.313,1.166+j*.089,.039,.065,.012,iron,j*pi/2)
+for j in range(2):
+    link(0,0,1.34+j*.117,.04,.086,.013,iron,j*pi/2)
 export('hearth')
+
+
 def trestle(bench=False):
     length,width,height = (2,1,.45) if bench else (2,1,.85)
     count = 4
     for i in range(count):
         box(0,(i-(count-1)/2)*(width+.004)/count,height-.05,length,(width+.004)/count-.004,.1,
-            [oak,grain,oak,grain][i],.024)
+            ([dark,oak,dark,oak] if bench else [oak,grain,oak,grain])[i],.024)
     span = length/2-.22
 
     box(0,0,height*.34,length-.2,.084,.084,dark)
@@ -506,32 +530,58 @@ def trestle(bench=False):
         for t in (-1,1):
             box(x,t*width*.245,height/2,.12,width*.21,height-.16,oak,.013)
         box(0,s*width*.35,height-.14,length-.26,.07,.08,dark)
-        for i in range(4):
+        for i in (-1,1):
             for t in (-1,1):
-                x0 = (i-1.5)*span/2
+                x0 = i*span*.68
                 rod((x0+t*span/4,s*width*.35,height-.24),
                     (x0+t*.055,s*width*.35,height-.16),.036,oak,4)
 
 
-for x in (-.705,-.235,.235,.705):
-    for y in (-.204,.204):
-        vessel(x,y,[(.85,.075),(.906,.128),(.974,.144),(.974,.123),(.95,.115)],
-               [dark,oak,grain,broth],8)
-        for i in range(3):
-            box(x+.048*cos(i*2),y+.042*sin(i*2),.956,.036,.029,.023,[gold,leaf,leaf][i])
-        rod((x-.173,y-.059,.863),(x-.153,y+.081,.863),.013,bronze,3)
-        disc(x-.173,y-.073,.867,.033,.012,gold,6,I)
+# Keep the existing Bowls attachment for the entire supper spread.
+for y in (-.126,.116):
+    start = len(verts)
+    vessel(0,0,[(-.237,.036),(-.19,.101),(-.07,.122),(.133,.116),(.211,.079),(.228,.023)],
+           [grain,crust,crust,crust,grain],8)
+    for i in range(start,len(verts)):
+        verts[i] = Vector((-.61,y,.944))+Matrix.Rotation(pi/2,3,'Y') @ verts[i]
+    for x in (-.728,-.612,-.496):
+        rod((x-.029,y-.065,1.03),(x+.029,y+.065,1.03),.024,paper,4)
+
+# Red apples on a dark turned platter.
+vessel(.608,.133,[(.85,.164),(.9,.266),(.912,.242),(.878,.183)],[dark,grain,dark],10)
+for x,y in ((.49,.117),(.655,.036),(.668,.228),(.546,.284)):
+    vessel(x,y,[(.881,.04),(.94,.086),(1.009,.08),(1.038,.036),(1.021,.012)],
+           [red,crimson,crimson,red],6)
+    rod((x,y,1.02),(x+.018,y,1.064),.009,dark,4)
+    rod((x+.012,y,1.049),(x+.063,y+.017,1.061),.017,leaf,4)
+
+# A cut cheese, punched rind, glazed jug and a broad steel cleaver.
+wedge = [(-.158,-.089),(.151,-.129),(.139,.082),(.046,.13)]
+solid((.044,.194,.942),wedge,.159,cheese)
+for x,y,r in ((-.024,.167,.023),(.127,.203,.031),(.092,.127,.015)):
+    disc(x,y,1.022,r,.003,crust,7,I)
+vessel(-.143,-.193,[(.864,.086),(.94,.136),(1.026,.122),(1.084,.069),
+                     (1.122,.086),(1.131,.064),(1.084,.053)],
+       [red,red,bronze,red,paper,black],10)
+link(-.261,-.193,1.025,.062,.069,.018,bronze)
+box(.43,-.242,.872,.341,.156,.029,'b5aebe',.019)
+box(.43,-.316,.882,.315,.015,.014,paper)
+disc(.299,-.2,.888,.019,.006,black,7,I)
+box(.726,-.213,.877,.274,.058,.048,dark,.014)
+for x in (.62,.796):
+    disc(x,-.213,.903,.014,.008,gold,6,I)
 part("Bowls")
 trestle()
-box(0,0,.851,.393,1.013,.006,crimson)
+box(0,0,.856,.715,1.013,.012,crimson,.008)
 for s in (-1,1):
-    panel(0,s*.5,.655,.393,.387,.018,crimson,.029)
+    panel(0,s*.503,.68,.714,.36,.018,crimson,.024)
     for t in (-1,1):
-        panel(.15*t,s*.512,.656,.02,.371,.009,gold)
-    panel(0,s*.513,.623,.146,.146,.012,gold,.07)
-    disc(0,s*.522,.624,.038,.009,crimson,8)
-    panel(0,s*.515,.495,.362,.024,.01,gold)
-export("trestle_table",(-.47,.64,.1))
+        for x,w in ((.296,.044),(.243,.016)):
+            panel(x*t,s*.514,.684,w,.354,.006,paper)
+    for x in (-.131,0,.131):
+        disc(x,s*.516,.648,.058,.009,paper,4)
+    panel(0,s*.516,.531,.687,.024,.009,paper)
+export("trestle_table")
 trestle(True)
 export("bench",(-.47,1.64,.1))
 
@@ -676,31 +726,39 @@ face(rings[-1],black)
 taper(0,axis,1.54,.041,.021,slate,.039,12)
 
 export('wall_sconce')
-lamps = [(x,.021,z) for x in (-.287,0,.287) for z in (.234,.798)]
-for x,y,z in lamps:
-    taper(x,y,z+.126,.012,.042,fire,.033)
-    taper(x,y,z+.168,.033,.084,fire)
+# Open rail with hanging provisions and a lamp on the upper shelf.
+tongue(0,0,1.036,.066,.164)
 part("Flames")
-for x,y,z in lamps:
-    taper(x,y,z,.059,.065,bronze,.095,10)
-    taper(x,y,z+.065,.098,.018,gold,.098,10)
-    taper(x,y,z+.083,.075,.034,gold,.033,8)
-    disc(x,y,z+.124,.012,.028,black,5,I)
-    link(x-.092,y,z+.067,.036,.04,.008,gold)
-    rod((x+.059,y,z+.044),(x+.118,y,z+.091),.021,gold)
-for s in (-1,1):
-    box(s*.454,-.087,.6,.085,.098,1.186,oak,.009)
-    for z in (.065,1.14):
-        box(s*.45,-.085,z,.1,.13,.12,dark)
-        disc(s*.45,-.012,z,.022,.022,gold,6)
-    for z in (.194,.758):
-        rod((s*.45,-.095,z-.153),(s*.45,.104,z),.032,dark,4)
-for z in (.194,.758):
-    box(0,0,z,1,.296,.08,oak,.014)
-    box(0,.144,z,.89,.012,.019,bronze)
-export("lamp_rack",(1.22,.29,1.008),pi/2)
+box(0,0,.879,1,.294,.078,oak,.022)
+for x in (-.436,.436):
+    box(x,0,.74,.072,.102,.359,dark,.017)
+    for y in (-.053,.053):
+        disc(x,y,.78,.023,.012,gold,6)
+vessel(0,0,[(.918,.074),(.976,.136),(.998,.133),(1.036,.056)],
+       [bronze,gold,bronze],10)
+link(-.133,0,.98,.046,.041,.011,gold)
+rod((.095,0,.962),(.193,0,1.017),.033,bronze)
+rod((-.47,0,.729),(.47,0,.729),.022,iron,7)
+for x in (-.36,.064):
+    rod((x,0,.729),(x,0,.228),.012,ink,4)
+    for j in range(6):
+        z = .598-.078*j
+        vessel(x+.031*(-1)**j,0,[(z-.051,.023),(z-.029,.053),(z+.018,.055),(z+.059,.014)],
+               [ink,paper,paper],6)
+for x,z in ((-.217,.103),(-.071,.192)):
+    rod((x,0,.733),(x,0,.601),.012,ink)
+    vessel(x,0,[(z,.015),(z+.073,.074),(z+.208,.086),(.546,.041),(.604,.031),(.63,.047)],
+           [red,crimson,red,red,ink],8)
+    disc(x,0,z+.148,.084,.016,ink,8,I)
+for x,z,r in ((.209,.404,.102),(.364,.128,.127)):
+    rod((x,0,.726),(x,0,z+.083),.022,iron)
+    disc(x,0,z,r,.079,iron,10)
+    for y in (-.042,.042):
+        disc(x,y,z,r*.96,.012,bronze,10)
+        disc(x,y*1.2,z,r*.81,.01,black,10)
+export("lamp_rack")
 
-wood = grain
+wood = oak
 for i in range(4):
     x,y = circle(1,4)[i]
     u,v = .31*(x-y),.31*(x+y)
@@ -713,7 +771,7 @@ disc(0,0,.446,.489,.036,iron,8,I)
 for i,(y0,y1,w0,w1) in enumerate([
         (-.5,-.21,.207,.497),(-.206,.206,.5,.5),(.21,.5,.497,.207)]):
     solid((0,0,.493),[(-w0,y0),(w0,y0),(w1,y1),(-w1,y1)],.062,
-            wood if i != 1 else oak)
+            wood if i != 1 else dark)
 export("stool",(0,0,0))
 
 pair = (-1,1)
@@ -796,11 +854,9 @@ def stage(layout):
 
 stage(dict(floor_3x3=(0,0,0,0),wall_corner=(.06,-.06,.1,0),
            hearth=(-.32,-1,.1,0),pot_rack=(1.276,-.35,1.26,1),
-           barrel_sacks=(-1.087,.37,.1,0),wall_sconce=(1.435,.59,.23,1),
+           barrel_sacks=(-.92,1.023,.1,0),wall_sconce=(1.435,.59,.23,1),
            trestle_table=(.638,.535,.1,1)))
 scene.world = bpy.data.worlds.new('Crypt')
-if not scene.world.use_nodes:
-    scene.world.use_nodes = True
 scene.world.node_tree.nodes['Background'].inputs[0].default_value = (.047,.032,.072,1)
 for pos,power,size,color in [
         ((3,4,6),405,4,(1,.73,.43)),((-4,2,5),360,4,(.93,.81,1)),
@@ -810,8 +866,7 @@ for pos,power,size,color in [
     lamp.data.energy,lamp.data.size,lamp.data.color = power,size,color
     aim(lamp,(0,0,1))
 points = []
-for pos,power in [((-.32,-.49,.418),5.5),((-.98,-.71,1.94),24),((.365,-.71,1.93),14),((.23,-.71,1.85),8),
-                  ((1.19,.59,1.98),23)]:
+for pos,power in [((-.32,-1+dy,.48),13) for dy in (-.48,.48)] + [((1.19,.59,1.98),23)]:
     bpy.ops.object.light_add(type='POINT',location=pos)
     lamp = bpy.context.object
     lamp.data.color,lamp.data.energy,lamp.data.shadow_soft_size = (1,.32,.009),power,.13
@@ -822,7 +877,9 @@ aim(scene.camera,(0,0,1.30))
 scene.camera.data.type = 'ORTHO'
 scene.render.engine = 'CYCLES'
 scene.cycles.device = 'CPU'
-scene.cycles.samples = 5
+scene.cycles.samples = 4
+scene.cycles.denoiser = "OPENIMAGEDENOISE"
+scene.cycles.denoising_use_gpu = False
 scene.cycles.max_bounces = 3
 scene.cycles.use_denoising = True
 scene.render.resolution_percentage = 100
@@ -839,14 +896,29 @@ def render(label,w,h,scale):
 
 render('zoom',384,384,5)
 render('model-preview',880,880,5)
+# Cut away the near corner without moving or turning any props.
+for fixed in ('wall_corner','wall_sconce','pot_rack'):
+    for obj in [models[fixed],*models[fixed].children]:
+        obj.hide_render = True
+points[-1].hide_render = True
+scene.camera.location = (5,-5,5.38)
+aim(scene.camera,(0,0,.43))
+render('model-preview-game',880,880,4.8)
+stage(dict(hearth=(0,0,0,0)))
 for lamp in points:
     lamp.hide_render = True
+for i,(x,y) in enumerate([(5,-5),(-5,-5),(-5,5),(5,5)]):
+    scene.camera.location = (x,y,5.76)
+    aim(scene.camera,(0,0,.81))
+    render('yaw'+str(i),240,240,2.95)
+scene.camera.location = (-5,5,6.25)
+aim(scene.camera,(0,0,1.30))
 stage(dict(tier2_stew_cauldron=(2,0,.8,0),tier2_stew_counter=(.55,1.45,.8,0),
            tier3_feast_table=(-1.2,1.25,.8,0),tier3_feast_stand=(-2.6,-.15,.8,0),
            bench=(1.19,-2.23,.65,0),stool=(.12,-.75,.8,0),lamp_rack=(-1.18,-1.63,.8,0)))
 render('tiers',900,570,8)
 assert set(models)=={p.stem for p in OUT.glob('*.glb')}
-for label in list(models)+['model-preview']:
-    filename = label+('.png' if label=='model-preview' else '.glb')
+for label in list(models)+['model-preview','model-preview-game']:
+    filename = label+('.png' if label.startswith('model-preview') else '.glb')
     (OUT/filename).write_bytes((tmp/filename).read_bytes())
 print(tmp,flush=True)
