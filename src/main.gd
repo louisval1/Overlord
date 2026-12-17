@@ -304,6 +304,7 @@ func _ready() -> void:
 	_post_assigner = PostAssigner.new(_posts, _staff, _roster_service.roster)
 	_command_mode = CommandMode.new(_command, _posts, _post_assigner, _nav)
 	_command_markers.bind_posts(_posts, _command_mode)
+	(get_node("CursorSkin") as CursorSkin).set_command_mode(_command_mode) # armed commands change the cursor
 	_ticks_per_second_for_posts = maxi(sim_config.ticks_per_second, 1)
 	_clock.tick.connect(_on_post_tick)
 	_wire_intruders(breach_resolver, barrier_catalog, sim_config, economy_config, room_catalog, hud_values)

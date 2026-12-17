@@ -16,4 +16,31 @@ func test_cursor_follows_the_active_tool() -> void:
 	tools.set_tool(ToolController.Tool.REMOVE)
 	assert_str(skin.current()).is_equal("forbidden")
 	tools.set_tool(ToolController.Tool.WALL)
-	assert_str(skin.current()).is_equal("build")
+	assert_str(skin.current()).is_equal("build") # falls back until the wall cursor art is delivered
+
+
+func test_armed_command_overrides_the_tool_cursor() -> void:
+	var runner := scene_runner(MAIN_SCENE)
+	await runner.simulate_frames(3)
+	var main: Node = runner.scene()
+	var skin: CursorSkin = main.get_node("CursorSkin")
+	main.debug_command_mode().arm(CommandMode.Kind.GUARD)
+	assert_str(skin.current()).is_equal("move") # guard art not delivered yet: falls back to move
+	main.debug_command_mode().cancel()
+	assert_str(skin.current()).is_equal("select")
+
+
+func test_refused_placement_swaps_to_the_forbidden_cursor() -> void:
+	var runner := scene_runner(MAIN_SCENE)
+	await runner.simulate_frames(3)
+	var main: Node = runner.scene()
+	var skin: CursorSkin = main.get_node("CursorSkin")
+	main.debug_tools().set_tool(ToolController.Tool.DOOR)
+	var door_stem: String = skin.current()
+	skin.set_placement_ok(false)
+	assert_str(skin.current()).is_equal("forbidden")
+	skin.set_placement_ok(true)
+	assert_str(skin.current()).is_equal(door_stem)
+	main.debug_tools().set_tool(ToolController.Tool.DIG) # not a placement tool: never forbidden
+	skin.set_placement_ok(false)
+	assert_str(skin.current()).is_equal("dig")
