@@ -166,6 +166,7 @@ Known: brick in all room and wall pieces reads slightly more orange than `#8A3B2
 | AR-102 | Rock, ore, bedrock in Style D | restyle | requested |
 | AR-103 | Walls, posts, rubble in Style D | restyle | requested |
 | AR-104 | Doors and arches in Style D | restyle | requested |
+| AR-105 | Rock re-tone darker and uniform (wave 1 fix) | restyle | requested |
 
 Not merged: the earlier `codex/underground-variants` branch (dug floors a to c, bones, rubble, wet, and duplicate rock variants). It overlaps AR-050 and AR-051, so it was left on its branch unused; reuse its `dug_floor_bones` or `dug_floor_rubble` later if wanted.
 

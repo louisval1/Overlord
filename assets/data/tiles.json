@@ -3,9 +3,9 @@
   "cell_defaults": { "level": 0, "wet": 0, "support": 0, "hidden": false, "fittings": [] },
   "kinds": {
     "floor":     { "art": ["res://assets/models/floors/dug_flagstone/floor_tile_a.glb", "res://assets/models/floors/dug_flagstone/floor_tile_b.glb", "res://assets/models/floors/dug_flagstone/floor_tile_c.glb"], "symbol": ".", "display_name": "Floor",     "height": 0.1, "color": "#16213A", "diggable": false, "solid": false },
-    "soft_rock": { "art": ["res://assets/models/tiles/soft_rock_a.glb", "res://assets/models/tiles/soft_rock_b.glb", "res://assets/models/tiles/soft_rock_c.glb", "res://assets/models/tiles/soft_rock_d.glb"], "symbol": "s", "display_name": "Soft rock", "height": 1.5, "color": "#3A3D44", "diggable": true,  "solid": true, "shade": 0.3 },
-    "hard_rock": { "art": ["res://assets/models/tiles/hard_rock.glb", "res://assets/models/tiles/hard_rock_b.glb"], "symbol": "h", "display_name": "Hard rock", "height": 1.5, "color": "#262B3A", "diggable": true,  "solid": true, "shade": 0.3 },
+    "soft_rock": { "art": ["res://assets/models/tiles/soft_rock_a.glb", "res://assets/models/tiles/soft_rock_b.glb", "res://assets/models/tiles/soft_rock_c.glb", "res://assets/models/tiles/soft_rock_d.glb"], "symbol": "s", "display_name": "Soft rock", "height": 1.5, "color": "#3A3D44", "diggable": true,  "solid": true, "shade": 0.6 },
+    "hard_rock": { "art": ["res://assets/models/tiles/hard_rock.glb", "res://assets/models/tiles/hard_rock_b.glb"], "symbol": "h", "display_name": "Hard rock", "height": 1.5, "color": "#262B3A", "diggable": true,  "solid": true, "shade": 0.6 },
     "bedrock":   { "art": ["res://assets/models/tiles/bedrock.glb"], "symbol": "b", "display_name": "Bedrock",   "height": 1.5, "color": "#0E0F12", "diggable": false, "solid": true },
-    "ore_vein":  { "art": ["res://assets/models/tiles/ore_vein.glb"], "symbol": "o", "display_name": "Ore vein",  "height": 1.5, "color": "#8A5A22", "diggable": true,  "solid": true, "shade": 0.3 }
+    "ore_vein":  { "art": ["res://assets/models/tiles/ore_vein.glb"], "symbol": "o", "display_name": "Ore vein",  "height": 1.5, "color": "#8A5A22", "diggable": true,  "solid": true, "shade": 0.6 }
   }
 }
