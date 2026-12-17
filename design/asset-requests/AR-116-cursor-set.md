@@ -1,6 +1,6 @@
 # AR-116: Cursor set (one cursor per tool, command and hover context)
 
-- **Status:** delivered
+- **Status:** accepted
 - **Delivery:** All 23 listed IDs exported at 32 and 48 px from 64 px masters. See [review sheet](review/AR-116-sheet.png). Patrol uses a gold waypoint dot to keep the glyph text-free.
 - **Priority:** P1 (code is wired by file name; missing files fall back to the generic hammer or the nearest cursor)
 - **Intended use:** Mouse cursor that follows the active tool, armed unit command and hover context. Full table, hotspots and priority rules: `design/ux/cursor-set-proposal.md` (section 1 and 2). Original art only.
