@@ -1,5 +1,6 @@
-"""Blender 5.3 -b -P s2_units.py -- [draft|verify|qa]
+"""Blender 5.3 -b -P s2_units.py -- [batch2] [draft|verify|qa]
 Derived from style_d_units.py. Default builds both pilots and preview.
+Pass -- batch2 qa for the remaining four, their sheet and QA evidence.
 Draft compares against S2 in the temp directory. QA adds motion and context renders.
 Procedural tailoring in metres, +Z up, -Y forward. Direct glTF packing
 preserves the exact joint palette and sampling across Blender versions.
@@ -13,6 +14,14 @@ out=base/'assets/models/units/s2'
 out.mkdir(parents=True,exist_ok=True)
 tmp=Path(tempfile.gettempdir())
 mode=sys.argv[-1]
+batch='batch2' in sys.argv
+heights=dict(runner=1.6,tinker=1.7,spy=1.8,watch=1.85)
+palettes={
+    'runner':'DB8D32 9F4621 FFAB71 593338 FFE4A5 FFAD34 331421 8A301B A95324 E7AE56 FFD669 FFEEDD C13C20 522121 C18748 C95532',
+    'tinker':'A64424 77341E D97E48 482433 EAD7AB EDA43E 32141A FFD599 914421 CE8133 FFC851 FFE6BD 803727 512429 837574 CF5630',
+    'spy':'406E60 453336 F09A67 293337 BED8BD B39056 151522 241829 875540 B79462 FFC851 FFE6BD 78A68B 292331 A1BFB6 963A42',
+    'watch':'A7C3DA 384968 F7AC79 202940 CFE3F0 E8BA69 14182A 412337 56343B D8A372 98EFFF FFE6BD 365495 282138 7696BD A23F3A'}
+
 cloth,hide,skin,boot,linen,gold,black,hair,wood,rope,glass,paper,trim,strap,iron,lip=range(16)
 
 def png(a):
@@ -25,6 +34,7 @@ def png(a):
 def atlas():
     colors=('423948 784634 FFA16C 372533 E1AF79 E9A036 210F1A 301725 C58650 D69959 FFC851 FFE6BD 913946 49202A 909092 BA493B' if thief else
             'BE3020 864129 F99359 51282A FFD488 E79A34 270F16 B74516 985323 D69248 FFC851 FFE6BD EC5523 52211A 986039 BF4630')
+    colors=palettes.get(role,colors)
     rng=np.random.default_rng(97)
     y,x=np.mgrid[:256,:256]/255
     def noise(n):
@@ -65,14 +75,19 @@ def atlas():
         l+=.035*brush+.075*np.sin(23*f+5*y+n)
         rim=np.exp(-((f-.747)/.046)**2)+.67*np.exp(-((f-.24)/.033)**2)
         paint=l[:,:,None]*rgb
-        paint+=rim[:,:,None]*([87,109,99] if thief and m in (cloth,boot,hair) else [144,88,29])
+        paint+=rim[:,:,None]*([87,109,99] if thief and m in (cloth,boot,hair) else
+                              [95,132,145] if role in ('watch','spy') else [144,88,29])
         if m in (cloth,boot,wood,hair,hide):
             paint*= (.76+.26*y-.21*np.exp(-((y-.23)/.095)**2))[:,:,None]
             paint+=np.maximum(0,brush-1.4)[:,:,None]*[13,6,2]
         if thief and m in (boot,cloth):
             paint+=np.exp(-((f-.257)/.038)**2)[:,:,None]*[62,85,78]
             paint+=np.maximum(0,.52-y)[:,:,None]*[24,21,26]
-        if m==glass:paint=paint*.64+np.exp(-12*(y-.49)**2)[:,:,None]*[204,147,22]
+        if role=='spy' and m==cloth:
+            # Lift the side folds in shadow while keeping the centre dark green.
+            border=np.exp(-((abs(f-.5)-.249)/.057)**2)
+            paint+=border[:,:,None]*[75,89,79]+[9,14,11]
+        if m==glass:paint=paint*.64+np.exp(-12*(y-.49)**2)[:,:,None]*([63,175,240] if role=='watch' else [204,147,22])
         if m==cloth:
             # Broken scumbled marks across the ridges of each fold.
             ridge=np.maximum(0,fold+.25)*np.maximum(0,brush+.35)
@@ -98,6 +113,7 @@ def portrait(u,v,grain):
         k=np.clip(mask,0,1)[:,:,None]
         img[:]=img*(1-k)+np.array(c)*k
     dab(wash(a-.32,y-.404,.17,.11)*.65,[235,77,39])
+    if role=='tinker':img*=np.array([.81,.72,.68])
     eye=y-.59-(.26 if thief else .08)*(a-.226)
     dab(wash(a-.22,eye-.04,.17,.11)*.77,[100,31,20])
     def stroke(h,w,c,span=.13,center=.22):
@@ -108,10 +124,15 @@ def portrait(u,v,grain):
     stroke(eye+.002,(.033 if thief else .025)-.032*curve,[255,231,183])
     dab(2*wash(a-.204,eye-.004,.045,.039),ink)
     dab(2*wash(a-.192,eye-.018,.012,.012),[255,249,220])
+    if role=='runner':
+        dab(wash(a-.33,y-.46,.12,.07)*.6,[240,79,43])
+        for j in range(4):dab(wash(a-.285-.037*j,y-.46-.019*sin(j*4),.012,.01),[126,45,22])
     stroke(eye-.098+.043*((a-.25)/.15)**2,.032-.08*(a-.2),ink,.165)
     dab(wash(x,y-.46,.052,.13),[255,204,126])
     dab(wash(a-.059,y-.405,.03,.014),[115,30,21])
     smile=y-(.264+.08*x+.98*x*x if thief else .257+.99*x*x)
+    if role=='watch':smile=y-.286+.42*x*x
+    if role=='runner':smile=y-.261-.75*x*x+.11*x
     width=.207 if thief else .296
     k=1-(a/width)**2
     stroke(smile,(.059 if thief else .157)*k,[153,36,28],width,0)
@@ -166,6 +187,7 @@ def head():
     oval(b,skin,0,-.383,1.432,.031 if thief else .048,.038,.032,7)
     for s in (-1,1):
         rod(b,black,(s*.019,-.374,1.503),(s*.126,-.325,1.533),.015,.011,5)
+        if batch:continue
         if thief:
             for i in range(3):
                 y=-.27+i*.089
@@ -180,6 +202,9 @@ def head():
                 rod(b,hair,(x,-.302,1.29+.039*i),(x*.75,-.328,1.158+.047*i),.079,.023,8)
             rod(b,hair,(s*.017,-.396,1.415),(s*.117,-.362,1.39),.021,.027,6)
             rod(b,hair,(s*.117,-.362,1.39),(s*.164,-.356,1.431),.027,.004,6)
+    if batch:
+        batch_head(start)
+        return
     if thief:
         oval(b,hair,0,-.138,1.416,.21,.164,.186,10)
         ring(b,cloth,[(1.51,.197,.19,-.21,0),(1.552,.254,.248,-.196,-.027),
@@ -216,7 +241,7 @@ def head():
         P[i]=(x,y,z+dz)
 
 def body():
-    q=.73 if thief else 1
+    q=dict(runner=.7,tinker=.95,watch=.87,spy=.68).get(role,.73 if thief else 1)
     y=-.142 if thief else -.054
     start=len(P)
     ring(['hips','hips','spine','chest','chest','chest'],cloth,[
@@ -242,6 +267,10 @@ def body():
             y=(-.329 if i<start+25 else -.306)*q
             z-=.102 if i<start+25 else .014
         P[i]=(x*(1+.097*wave),y*(1+.13*wave),z+.036*wave)
+    if batch:
+        for i in range(start,start+25):
+            x,y,z=P[i]
+            P[i]=(x*.89,y,.55+.32*(z-.35) if role!='spy' else .16+.55*(z-.35))
     ring('hips',boot,[(.55,.249*q,.166*q,0,0),(.734,.29*q,.227*q,0,0),(.907,.26*q,.219*q,0,0)],12)
     y=-.142 if thief else -.054
     for s in (-1,1):
@@ -295,7 +324,7 @@ def body():
         rod(fore,hide,e-v*.078,e+v*.25,.161*q,.143*q,9)
         rod(arm,trim if not thief else boot,e-v*.26,e-v*.121,.161*q,.182*q,9)
         p=Vector((s*.36,-.277,.771))
-        if thief and s>0:
+        if thief and s>0 and not batch:
             oval(hand,gold,*p,.073,.054,.072)
             for j in range(5):
                 t=(j-2)*.031
@@ -305,12 +334,163 @@ def body():
                 rod(hand,gold,c,c+Vector((t*.42,-.007,-.061+.007*abs(j-2))),.014,.008,5)
             continue
         q_hand=.91 if thief else 1
-        m=gold if thief else skin
+        m=hide if batch and role!='runner' else gold if thief else skin
         oval(hand,m,*p,.098*q_hand,.091*q_hand,.104*q_hand)
         for i in range(4):
             c=p+Vector((s*.042*q_hand,-.055*q_hand,(i-1.5)*.037*q_hand))
             rod(hand,m,c,c-Vector((s*.092*q_hand,.016,0)),.024*q_hand,.02*q_hand,5)
         oval(hand,m,p.x-s*.059*q_hand,p.y-.042*q_hand,p.z+.038,.037*q_hand,.041*q_hand,.055*q_hand,5)
+
+def batch_head(start):
+    b='head'
+    oval(b,hair,0,-.12,1.429,.206,.166,.175,10)
+    for s in (-1,1):
+        oval(b,skin,s*.17,-.208,1.416,.042,.035,.064,6)
+        rod(b,hair,(s*.154,-.274,1.534),(s*.169,-.285,1.39),.053,.018)
+    if role=='runner':
+        for j in range(5):
+            x=.073*(j-2)
+            rod(b,hair,(x,-.33,1.58),(x-.045,-.376+.06*abs(j-2),1.504+.022*sin(j*3)),.055,.008)
+        ring(b,linen,[(1.51,.2,.177,-.195,0),(1.55,.229,.215,-.19,0),
+             (1.638,.184,.177,-.15,.029),(1.737,.102,.106,-.112,.116),
+             (1.799,.046,.067,-.087,.223),(1.743,.006,.009,-.077,.339)],14)
+        ring(b,trim,[(1.513,.21,.196,-.197,0),(1.547,.233,.22,-.19,0)],14)
+        oval(b,gold,.197,-.286,1.538,.038,.021,.04)
+    elif role=='tinker':
+        for j in range(5):
+            x=.066*(j-2)
+            rod(b,hair,(x,-.19,1.559),(x*1.38-.05,-.035,1.71-.023*abs(j-2)),.092,.012)
+        ring(b,strap,[(1.503,.209,.19,-.2,0),(1.589,.212,.201,-.19,0)],14)
+        for s in (-1,1):
+            x=s*.093
+            for m,y,r in [(hide,-.379,.098),(gold,-.41,.089),(boot,-.421,.069)]:
+                rod(b,m,(x,y+.045,1.575),(x,y,1.575),r,n=10)
+            oval(b,linen,x-.02,-.425,1.601,.023,.009,.013,5)
+            rod(b,hair,(s*.018,-.392,1.411),(s*.137,-.37,1.376),.031,.044)
+            rod(b,hair,(s*.137,-.37,1.376),(s*.208,-.343,1.449),.044,.005)
+        rod(b,hair,(0,-.317,1.294),(0,-.299,1.152),.111,.022,9)
+    elif role=='spy':
+        # Open cowl, swept crown and folded scarf.
+        ring(b,cloth,[(1.18,.301,.32,-.118,0),(1.37,.244,.279,-.123,0),
+             (1.54,.221,.312,-.118,0),(1.643,.16,.258,-.084,0),
+             (1.76,.064,.118,-.029,0),(1.826,.003,.01,.072,0)],20)
+        for i in range(len(P)-126,len(P)):
+            x,y,z=P[i]
+            j=(i-(len(P)-126))%21
+            if i<len(P)-84 and abs(j-10)<5:y+=.163*(1-abs(j-10)/5)
+            if i>=len(P)-84 and i<len(P)-63 and abs(j-10)<=4:
+                z+=.04-.048*abs(j-10)
+                y-=.021
+            P[i]=(x,y,z)
+        path(b,trim,P[-78:-69],.014)
+        ring(b,boot,[(1.195,.154,.167,-.205,0),(1.324,.199,.229,-.21,0),
+                     (1.428,.188,.214,-.207,0,.009)],14)
+    else:
+        ring(b,iron,[(1.49,.223,.208,-.195,0),(1.599,.204,.192,-.178,0),
+            (1.681,.144,.145,-.165,0),(1.713,.059,.069,-.158,0)],16)
+        ring(b,cloth,[(1.492,.269,.254,-.192,0),(1.521,.267,.249,-.192,0),
+                      (1.552,.216,.21,-.19,0)],16)
+        for s in (-1,1):
+            rod(b,iron,(s*.192,-.248,1.52),(s*.16,-.287,1.301),.064,.039)
+            rod(b,hair,(0,-.385,1.392),(s*.143,-.353,1.327),.028,.008)
+        oval(b,gold,0,-.437,1.54,.035,.026,.05)
+        ring(b,trim,[(1.67,.031,.058,-.16,0),(1.774,.065,.125,-.092,0),
+            (1.822,.079,.143,.034,0),(1.844,.038,.113,.113,0)],10)
+        rod(b,trim,(0,.108,1.79),(0,.329,1.62),.097,.014)
+    angle,depth={'runner':(.31,.34),'tinker':(.27,.36),'spy':(.22,.21),'watch':(.17,.184)}[role]
+    for i in range(start,len(P)):
+        x,y,z=P[i]
+        y+=.21
+        z-=1.42
+        P[i]=(x*1.08,y*cos(angle)+z*sin(angle)-depth,z*cos(angle)-y*sin(angle))
+    dz=heights[role]-max(z for x,y,z in P[start:])
+    for i in range(start,len(P)):
+        x,y,z=P[i]
+        P[i]=(x,y,z+dz)
+
+def batch_gear():
+    global lamp
+    r,l,c='hand.R','hand.L','chest'
+    # Tailor stance and shoulder pitch around the shared bind pose.
+    for i,b in enumerate(B):
+        x,y,z=P[i]
+        if b.startswith(('shin','foot','thigh')):
+            x*=.71 if role in ('spy','runner') else .88
+            if role=='spy':y*=.36
+        if b==c and role=='tinker':y-=.136*max(0,z-.94)*3
+        if b==c and role=='spy':y+=.087
+        if role in ('runner','spy') and b.startswith(('foot','shin')):
+            x+=(x-math.copysign(.19,x))*.42
+        if role=='runner' and b.startswith(('shin','foot','thigh')):
+            x*=1.19
+            z*=.92
+        if role=='tinker' and b=='hips' and z<.9:y=max(y,-.27)
+        P[i]=(x,y,z)
+    ring(c,trim,[(1.149,.214,.196,-.105,0),(1.278,.258,.225,-.111,0),
+                  (1.393,.139,.129,-.139,0)],12)
+    if role=='runner':
+        path(c,hide,[(-.21,-.265,1.227),(-.036,-.362,1.053),(.228,-.18,.898),
+                     (.248,.107,.88),(-.146,.075,1.224),(-.21,-.265,1.227)],.039)
+        ring('hips',hide,[(.623,.146,.091,.129,.242),(.671,.194,.137,.129,.242),
+             (.874,.189,.131,.129,.242),(.942,.135,.082,.129,.242)],8)
+        rod('hips',strap,(.24,.259,.716),(.24,.259,.924),.041)
+        oval('hips',gold,.24,.296,.748,.031,.014,.03)
+        rod(r,linen,(-.304,-.28,.617),(-.484,-.32,1.065),.061,.073,10)
+        rod(r,trim,(-.39,-.298,.856),(-.419,-.304,.928),.071)
+        oval(r,lip,-.41,-.375,.901,.043,.021,.042)
+    elif role=='tinker':
+        ring(['hips','hips','spine',c,c],linen,[(.424,.297,.06,-.318,0),
+            (.543,.313,.068,-.314,0),(.915,.231,.061,-.272,0),
+            (1.113,.191,.069,-.401,0),(1.208,.155,.044,-.406,0)],10)
+        ring('hips',hide,[(.85,.344,.259,0,0),(.921,.321,.251,0,0)],12)
+        ring('hips',hide,[(.609,.143,.037,-.389,0),(.757,.159,.035,-.382,0)],8)
+        for s in (-1,1):
+            oval('hips',gold,s*.112,-.408,.733,.014,.012,.014,5)
+        ring(c,wood,[(.8,.261,.147,.243,0),(1.256,.278,.156,.243,0)],8)
+        for z in (.853,1.198):ring(c,hide,[(z,.29,.169,.243,0),(z+.061,.29,.169,.243,0)],8)
+        for j in range(-1,2):
+            x=j*.214
+            z=1.493-.082*j
+            rod(c,gold,(x*.71,.256,1.17),(x,.256,z),.037)
+            if j==-1:
+                rod(c,iron,(x,.256,z-.041),(x-.028,.256,z+.119),.053,.015)
+            elif j==1:
+                for s in (-1,1):
+                    rod(c,gold,(x,.256,z),(x+s*.066,.256,z+.112),.039,.014)
+            else:
+                rod(c,iron,(x-.113,.256,z),(x+.113,.256,z),.063)
+        rod(r,gold,(-.319,-.3,.604),(-.46,-.3,1.099),.042)
+        for s in (-1,1):
+            path(r,iron,[(-.46,-.3,1.074),(-.476+s*.092,-.3,1.167),(-.507+s*.087,-.3,1.268)],.045,6)
+    elif role=='spy':
+        ring(['hips','hips','hips',c,c,c],cloth,[(.058,.458,.242,.208,0),
+            (.197,.436,.231,.201,0),(.833,.316,.17,.154,0),
+            (1.166,.359,.173,.054,0),(1.311,.346,.201,-.035,0),(1.421,.15,.152,-.1,0)],20)
+        ring('hips',linen,[(.064,.462,.248,.208,0),(.093,.463,.249,.208,0)],20)
+        # Layered shoulder mantle with a narrow pale facing.
+        for m,offset in ((linen,-.021),(cloth,0)):
+            ring(c,m,[(1.127+offset,.372,.247,-.025,0,.05),
+                      (1.216+offset,.347,.242,-.046,0,.036),
+                      (1.344+offset,.228,.223,-.083,0)],16,False)
+        oval(c,gold,0,-.314,1.126,.041,.019,.046)
+        rod(l,linen,(.329,-.28,.59),(.412,-.28,.986),.039)
+        rod(l,strap,(.373,-.28,.837),(.387,-.28,.882),.043)
+        rod(r,strap,(-.326,-.28,.648),(-.393,-.28,.894),.031)
+        rod(r,gold,(-.482,-.28,.885),(-.309,-.28,.925),.021)
+        rod(r,iron,(-.399,-.28,.9),(-.556,-.28,1.229),.055,.002,4)
+    else:
+        rod(r,wood,(-.32,-.277,.05),(-.419,-.277,1.694),.026)
+        rod(r,gold,(-.413,-.277,1.58),(-.42,-.277,1.687),.044)
+        rod(r,iron,(-.42,-.277,1.668),(-.424,-.277,1.737),.035,.085,5)
+        rod(r,cloth,(-.424,-.277,1.737),(-.438,-.277,1.952),.085,.002,5)
+        lamp=len(P)
+        rod(l,iron,(.36,-.277,.767),(.36,-.277,.594),.021)
+        rod(l,glass,(.36,-.277,.383),(.36,-.277,.601),.103,n=8)
+        for z in (.369,.591):rod(l,iron,(.36,-.277,z),(.36,-.277,z+.042),.132,.114,8)
+        for j in range(4):
+            x=.36+.108*sin(j*pi/2+.785)
+            y=-.277+.108*cos(j*pi/2+.785)
+            rod(l,strap,(x,y,.397),(x,y,.611),.012,n=5)
 
 def gear():
     global lamp
@@ -385,7 +565,7 @@ def scene():
         bpy.ops.object.light_add(type='AREA',location=loc)
         o=bpy.context.object
         o.data.energy=power
-        if loc[1]>0:o.data.color=(1,.57,.24)
+        if loc[1]>0:o.data.color=(.62,.9,1) if role in ('spy','watch') else (1,.57,.24)
         o.data.size=size
         o.rotation_euler=(-Vector(loc)).to_track_quat('-Z','Y').to_euler()
     bpy.ops.object.camera_add()
@@ -397,7 +577,7 @@ def render(sc,angle,w,h,scale):
     c=sc.camera
     c.data.ortho_scale=scale
     v=Vector((sin(angle),-cos(angle),elevation))
-    c.location=Vector((0,-.055,.835))+v*6
+    c.location=Vector((0,-.055,.96 if batch else .835))+v*6
     c.rotation_euler=(-v).to_track_quat('-Z','Y').to_euler()
     sc.render.resolution_x=w
     sc.render.resolution_y=h
@@ -523,7 +703,7 @@ def pack(role):
     mat=dict(name=role+'_paint',doubleSided=True,pbrMetallicRoughness=dict(
         baseColorTexture=dict(index=0),metallicFactor=0,roughnessFactor=.86))
     if lamp is not None:
-        mat.update(emissiveTexture=dict(index=0,texCoord=1),emissiveFactor=[.58,.34,.09])
+        mat.update(emissiveTexture=dict(index=0,texCoord=1),emissiveFactor=[.23,.76,1] if role=='watch' else [.58,.34,.09])
     doc=dict(asset=dict(version='2.0',generator='Overlord AR-120'),scenes=[dict(nodes=[0,30])],
              scene=0,nodes=nodes,skins=[skin],meshes=[mesh],animations=animations,
              materials=[mat],textures=[dict(source=0)],images=[dict(bufferView=view(tex),mimeType='image/png')],
@@ -545,7 +725,7 @@ def pack(role):
 
 def verify():
     reference=None
-    for role in ('thug','burglar'):
+    for role in roles:
         ref,raw=source(role)
         frames={a['name']:a['extras']['frames'] for a in ref['animations']}
         once={a['name'] for a in ref['animations'] if not a['extras']['loop']}
@@ -610,17 +790,18 @@ def load_asset(file,x=0,y=0):
     return objects
 
 
-roles=('thug','burglar')
+roles=tuple(heights) if batch else ('thug','burglar')
 if mode!='verify':
     for role in roles:
-        thief=role=='burglar'
+        thief=role in ('burglar','runner','spy')
         P,B,UV,F=[],[],[],[]
         lamp=None
         body()
         head()
-        gear()
+        if batch:batch_gear()
+        else:gear()
         tex=atlas()
-        assert abs(max(p[2] for p in P)-(1.6 if thief else 1.7))<1e-5
+        assert abs(max(p[2] for p,b in zip(P,B) if b=="head")-heights.get(role,1.6 if thief else 1.7))<1e-5
         assert abs(min(p[2] for p in P))<1e-6
         print(role,len(F),flush=True)
         pack(role)
@@ -634,22 +815,24 @@ if mode!='verify':
         elevation=.09
         angles=[0,.69,pi]
         if mode=='draft':angles=angles[:2]
-        rows.append(np.hstack([render(sc,t,384,480,2.04) for t in angles]))
+        rows.append(np.hstack([render(sc,t,384,480,2.24 if batch else 2.04) for t in angles]))
         if mode!='draft':
             elevation=2**-.5
             for j in range(4):
                 frame=render(sc,pi/4+j*pi/2,288,288,144*14/720)
                 small.append(frame.reshape(144,2,144,2,3).mean((1,3)))
-    if small:rows.append(np.hstack(small))
+    if small:rows.extend(np.hstack(small[i:i+8]) for i in range(0,len(small),8))
     preview=np.vstack(rows).astype('uint8')
-    if mode=='draft':
+    if mode=='draft' and batch:
+        (tmp/'s2_batch2.png').write_bytes(png(preview))
+    elif mode=='draft':
         sheet=bpy.data.images.load(str(base/'design/unit-styles/directions/s2-stylised-painted-characters.png'))
         sheet.scale(960,960)
         ref=np.array(sheet.pixels[:]).reshape(960,960,4)[::-1,:640,:3]
         preview=np.hstack([(ref*255).astype('uint8'),preview])
         (tmp/'s2_compare.png').write_bytes(png(preview))
     else:
-        (out/'preview.png').write_bytes(png(preview))
+        (out/('preview_batch2.png' if batch else 'preview.png')).write_bytes(png(preview))
 
 if mode=='qa':
     qa=base/'production/qa/evidence'
@@ -677,10 +860,10 @@ if mode=='qa':
         context.append(np.hstack(pair))
     color=np.vstack(context)
     grey=np.repeat((color@[.2126,.7152,.0722])[:,:,None],3,axis=2)
-    small=color.reshape(192,2,320,2,3).mean((1,3))
+    small=color.reshape(-1,2,320,2,3).mean((1,3))
     for axis in (0,1):
         small=sum(np.roll(small,i,axis)*math.exp(-i*i/24.5) for i in range(-11,12))/sum(math.exp(-i*i/24.5) for i in range(-11,12))
-    (qa/'ar120-readability.png').write_bytes(png(np.vstack([color,grey,np.hstack([small,np.repeat((small@[.2126,.7152,.0722])[:,:,None],3,axis=2)])]).astype('uint8')))
+    (qa/('ar120-readability-batch2.png' if batch else 'ar120-readability.png')).write_bytes(png(np.vstack([color,grey,np.hstack([small,np.repeat((small@[.2126,.7152,.0722])[:,:,None],3,axis=2)])]).astype('uint8')))
 def sample_motion():
     for role in roles:
         frames={a['name']:a['extras']['frames'] for a in source(role)[0]['animations']}

@@ -1,7 +1,7 @@
 # AR-120: Units redone in direction S2 (stylised, painted): all six
 
-- **Status:** in progress
-- **Pilot:** Thug and Burglar only. Remaining four await Louis's review.
+- **Status:** delivered
+- **Delivery note:** Thug and Burglar unchanged. Runner, Tinker, Spy and Watch are in `assets/models/units/s2/` with `preview_batch2.png`. Rebuild with `s2_units.py -- batch2 qa`. Blender checks passed for the four rigs and 74 clips. See `production/qa/evidence/ar120-readability-batch2.png` for the Spy in shadow. Godot and blind recognition tests remain open.
 - **Intended use:** Louis chose direction S2 for the whole game (2026-12-17). The six style D units (merged in PR 193) are replaced with S2 versions: Runner, Thug, Tinker, Burglar, Spy, Watch. Same roles, colours, silhouettes and props as `design/unit-styles/role-readability-spec.md`, but exaggerated and painterly.
 - **Look:** `design/unit-styles/directions/s2-stylised-painted-characters.png` (Thug and Burglar turnaround) and `s2-stylised-painted-scene.png` (how they sit in the game). Exaggerated proportions (larger heads, hands and shoulders, shorter legs), soft hand-painted albedo, saturated colour, strong rim light, expressive faces, bold silhouettes that read at game size. Original designs only.
 - **Perspective:** 3D model, orthographic camera at isometric angle (about 35 degrees down, 45 around); readable at all 4 rotations
