@@ -1,6 +1,7 @@
 # AR-108: Cellar Kitchen room set in S2
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery:** Second pass repainted all 14 atlases with layered brush marks, amber light, violet shadows and gold glints. Softened edges and rebuilt the hearth flames with emissive yellow cores and orange tips. Refreshed model-preview.png. Verified footprints, nodes, materials and triangle counts (460–1,988). CPU Cycles previews only. In-game lighting and FX remain unverified.
 - **Intended use:** S2 wave 2. Redo hearth, cauldron, tables, barrels, hanging pots. Keep the node names for the hearth fire and cauldron so furniture_fx.json still attaches.
 - **Dimensions:** unchanged from the existing files of the same name (1 tile = 1 m)
 - **Grid footprint:** unchanged
