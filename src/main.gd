@@ -1386,14 +1386,15 @@ func _add_environment() -> void:
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = Color("#0B0F1A")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = UiPalette.NAVY.lightened(0.35)
+	environment.ambient_light_color = Color("#9A7FA6") # S2: warm violet fill so shadows stay colourful, not navy
 	environment.ambient_light_energy = 0.85
 	var world := WorldEnvironment.new()
 	world.environment = environment
 	add_child(world)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55.0, 30.0, 0.0)
-	sun.light_energy = 1.0
+	sun.light_color = Color("#FFD9A8") # S2: warm key light
+	sun.light_energy = 1.15
 	sun.shadow_enabled = true
 	add_child(sun)
 

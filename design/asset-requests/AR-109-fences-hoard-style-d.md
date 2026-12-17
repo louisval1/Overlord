@@ -1,6 +1,7 @@
 # AR-109: Fence's Hoard room set in S2
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery:** Second pass on all 17 GLBs and the room preview with `s2_fences_hoard.py`. Added layered brushwork, amber rims, crimson cloth, gold glints, softer bevels and emissive flame gradients. Node names and bounds match the first pass. Peak 1,980 triangles. Checked CPU previews at game zoom. In-game lighting and web import remain unchecked.
 - **Intended use:** S2 wave 2. Redo crates, loot piles, scales, ledger desk, strongbox.
 - **Dimensions:** unchanged from the existing files of the same name (1 tile = 1 m)
 - **Grid footprint:** unchanged

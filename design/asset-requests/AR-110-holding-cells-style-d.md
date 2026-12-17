@@ -1,6 +1,7 @@
 # AR-110: Holding Cells room set in S2 stylised painted style
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** Second pass on nine GLBs with `s2_holding_cells.py` adds layered brushwork, amber rims, violet shadows, gold glints and softer bevels. Refreshed `model-preview.png` and checked game zoom in CPU Cycles. Verified names, bounds, static states, one 1024 atlas per model and 700–1,996 triangles. No stool or flame in these assets.
 - **Intended use:** S2 wave 2. Redo cell bars, chains, stools, doors (open and closed states), interrogation chair.
 - **Dimensions:** unchanged from the existing files of the same name (1 tile = 1 m)
 - **Grid footprint:** unchanged
