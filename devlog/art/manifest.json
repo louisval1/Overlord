@@ -7,7 +7,7 @@
   "src": "assets/concept/rooms/bone_bunks/concept-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1254,
   "h": 1254
  },
@@ -19,7 +19,7 @@
   "src": "assets/concept/rooms/cellar_kitchen/concept-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1254,
   "h": 1254
  },
@@ -31,7 +31,7 @@
   "src": "assets/concept/rooms/command_center/concept-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1254,
   "h": 1254
  },
@@ -43,7 +43,7 @@
   "src": "assets/concept/rooms/command_center/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1024,
   "h": 1024
  },
@@ -55,7 +55,7 @@
   "src": "assets/concept/rooms/fences_hoard/concept-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1254,
   "h": 1254
  },
@@ -67,7 +67,7 @@
   "src": "assets/concept/rooms/guildmasters_table/concept-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1254,
   "h": 1254
  },
@@ -79,7 +79,7 @@
   "src": "assets/concept/rooms/lamp_cistern/concept-sheet.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1254,
   "h": 1254
  },
@@ -91,7 +91,7 @@
   "src": "assets/models/crew/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1600,
   "h": 600
  },
@@ -140,8 +140,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T09:00:46-05:00",
-  "w": 1188,
-  "h": 1674
+  "w": 696,
+  "h": 982
  },
  {
   "id": "assets-models-doors-damage-ramming",
@@ -163,9 +163,57 @@
   "src": "assets/models/doors/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 1584,
-  "h": 2790
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 929,
+  "h": 1636
+ },
+ {
+  "id": "assets-models-doors-s2-doors",
+  "title": "S2 doors",
+  "category": "Floors, walls and doors",
+  "sub": "Doors",
+  "src": "assets/models/doors/s2_doors.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T22:13:25-05:00",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-barge-plank-floor-tile-a-0",
+  "title": "Floor tile a 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/barge_plank/floor_tile_a_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-barge-plank-floor-tile-b-0",
+  "title": "Floor tile b 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/barge_plank/floor_tile_b_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-barge-plank-floor-tile-c-0",
+  "title": "Floor tile c 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/barge_plank/floor_tile_c_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-floors-barge-plank-model-preview",
@@ -175,9 +223,45 @@
   "src": "assets/models/floors/barge_plank/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 900,
-  "h": 648
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 740,
+  "h": 533
+ },
+ {
+  "id": "assets-models-floors-bone-cobble-floor-tile-a-0",
+  "title": "Floor tile a 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/bone_cobble/floor_tile_a_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-bone-cobble-floor-tile-b-0",
+  "title": "Floor tile b 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/bone_cobble/floor_tile_b_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-bone-cobble-floor-tile-c-0",
+  "title": "Floor tile c 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/bone_cobble/floor_tile_c_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-floors-bone-cobble-model-preview",
@@ -187,9 +271,45 @@
   "src": "assets/models/floors/bone_cobble/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 900,
-  "h": 648
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 740,
+  "h": 533
+ },
+ {
+  "id": "assets-models-floors-chequer-tile-floor-tile-a-0",
+  "title": "Floor tile a 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/chequer_tile/floor_tile_a_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-chequer-tile-floor-tile-b-0",
+  "title": "Floor tile b 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/chequer_tile/floor_tile_b_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-chequer-tile-floor-tile-c-0",
+  "title": "Floor tile c 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/chequer_tile/floor_tile_c_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-floors-chequer-tile-model-preview",
@@ -199,9 +319,45 @@
   "src": "assets/models/floors/chequer_tile/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 900,
-  "h": 648
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 740,
+  "h": 533
+ },
+ {
+  "id": "assets-models-floors-dug-flagstone-floor-tile-a-0",
+  "title": "Floor tile a 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/dug_flagstone/floor_tile_a_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-dug-flagstone-floor-tile-b-0",
+  "title": "Floor tile b 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/dug_flagstone/floor_tile_b_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-dug-flagstone-floor-tile-c-0",
+  "title": "Floor tile c 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/dug_flagstone/floor_tile_c_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-floors-dug-flagstone-model-preview",
@@ -211,9 +367,57 @@
   "src": "assets/models/floors/dug_flagstone/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 900,
-  "h": 648
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 740,
+  "h": 533
+ },
+ {
+  "id": "assets-models-floors-floor-ghost-0",
+  "title": "Floor ghost 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/floor_ghost_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-herringbone-brick-floor-tile-a-0",
+  "title": "Floor tile a 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/herringbone_brick/floor_tile_a_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-herringbone-brick-floor-tile-b-0",
+  "title": "Floor tile b 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/herringbone_brick/floor_tile_b_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-herringbone-brick-floor-tile-c-0",
+  "title": "Floor tile c 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/herringbone_brick/floor_tile_c_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-floors-herringbone-brick-model-preview",
@@ -223,9 +427,9 @@
   "src": "assets/models/floors/herringbone_brick/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 900,
-  "h": 648
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 740,
+  "h": 533
  },
  {
   "id": "assets-models-floors-model-preview",
@@ -235,9 +439,45 @@
   "src": "assets/models/floors/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 2080,
-  "h": 749
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 960,
+  "h": 346
+ },
+ {
+  "id": "assets-models-floors-packed-earth-floor-tile-a-0",
+  "title": "Floor tile a 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/packed_earth/floor_tile_a_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-packed-earth-floor-tile-b-0",
+  "title": "Floor tile b 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/packed_earth/floor_tile_b_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-packed-earth-floor-tile-c-0",
+  "title": "Floor tile c 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/packed_earth/floor_tile_c_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-floors-packed-earth-model-preview",
@@ -247,9 +487,45 @@
   "src": "assets/models/floors/packed_earth/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 900,
-  "h": 648
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 740,
+  "h": 533
+ },
+ {
+  "id": "assets-models-floors-wet-slate-floor-tile-a-0",
+  "title": "Floor tile a 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/wet_slate/floor_tile_a_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-wet-slate-floor-tile-b-0",
+  "title": "Floor tile b 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/wet_slate/floor_tile_b_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-floors-wet-slate-floor-tile-c-0",
+  "title": "Floor tile c 0",
+  "category": "Floors, walls and doors",
+  "sub": "Floors",
+  "src": "assets/models/floors/wet_slate/floor_tile_c_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-floors-wet-slate-model-preview",
@@ -259,9 +535,117 @@
   "src": "assets/models/floors/wet_slate/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 900,
-  "h": 648
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 740,
+  "h": 533
+ },
+ {
+  "id": "assets-models-hallway-banner-guild-0",
+  "title": "Banner guild 0",
+  "category": "Floors, walls and doors",
+  "sub": "Hallway",
+  "src": "assets/models/hallway/banner_guild_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-hallway-banner-plain-0",
+  "title": "Banner plain 0",
+  "category": "Floors, walls and doors",
+  "sub": "Hallway",
+  "src": "assets/models/hallway/banner_plain_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-hallway-bench-0",
+  "title": "Bench 0",
+  "category": "Floors, walls and doors",
+  "sub": "Hallway",
+  "src": "assets/models/hallway/bench_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-hallway-brazier-0",
+  "title": "Brazier 0",
+  "category": "Floors, walls and doors",
+  "sub": "Hallway",
+  "src": "assets/models/hallway/brazier_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-hallway-brazier-1",
+  "title": "Brazier 1",
+  "category": "Floors, walls and doors",
+  "sub": "Hallway",
+  "src": "assets/models/hallway/brazier_1.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "id": "assets-models-hallway-crate-stack-0",
+  "title": "Crate stack 0",
+  "category": "Floors, walls and doors",
+  "sub": "Hallway",
+  "src": "assets/models/hallway/crate_stack_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-hallway-guard-post-0",
+  "title": "Guard post 0",
+  "category": "Floors, walls and doors",
+  "sub": "Hallway",
+  "src": "assets/models/hallway/guard_post_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-hallway-hanging-lantern-0",
+  "title": "Hanging lantern 0",
+  "category": "Floors, walls and doors",
+  "sub": "Hallway",
+  "src": "assets/models/hallway/hanging_lantern_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-hallway-hanging-lantern-1",
+  "title": "Hanging lantern 1",
+  "category": "Floors, walls and doors",
+  "sub": "Hallway",
+  "src": "assets/models/hallway/hanging_lantern_1.png",
+  "ext": "png",
+  "small": true,
+  "added": "",
+  "w": 32,
+  "h": 32
  },
  {
   "id": "assets-models-hallway-model-preview",
@@ -271,9 +655,81 @@
   "src": "assets/models/hallway/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 2080,
-  "h": 1498
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 960,
+  "h": 691
+ },
+ {
+  "id": "assets-models-hallway-rug-runner-end-0",
+  "title": "Rug runner end 0",
+  "category": "Floors, walls and doors",
+  "sub": "Hallway",
+  "src": "assets/models/hallway/rug_runner_end_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-hallway-rug-runner-mid-0",
+  "title": "Rug runner mid 0",
+  "category": "Floors, walls and doors",
+  "sub": "Hallway",
+  "src": "assets/models/hallway/rug_runner_mid_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-hallway-signal-bell-idle-0",
+  "title": "Signal bell idle 0",
+  "category": "Floors, walls and doors",
+  "sub": "Hallway",
+  "src": "assets/models/hallway/signal_bell_idle_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-hallway-signal-bell-ringing-0",
+  "title": "Signal bell ringing 0",
+  "category": "Floors, walls and doors",
+  "sub": "Hallway",
+  "src": "assets/models/hallway/signal_bell_ringing_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-hallway-statue-niche-0",
+  "title": "Statue niche 0",
+  "category": "Floors, walls and doors",
+  "sub": "Hallway",
+  "src": "assets/models/hallway/statue_niche_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-hallway-trap-mount-0",
+  "title": "Trap mount 0",
+  "category": "Floors, walls and doors",
+  "sub": "Hallway",
+  "src": "assets/models/hallway/trap_mount_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-intruders-model-preview",
@@ -283,7 +739,7 @@
   "src": "assets/models/intruders/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1600,
   "h": 600
  },
@@ -295,7 +751,163 @@
   "src": "assets/models/lamps/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 720,
+  "h": 720
+ },
+ {
+  "id": "assets-models-lamps-wall-sconce-0",
+  "title": "Wall sconce 0",
+  "category": "Props and traps",
+  "sub": "Lamps",
+  "src": "assets/models/lamps/wall_sconce_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-lamps-wall-sconce-1",
+  "title": "Wall sconce 1",
+  "category": "Props and traps",
+  "sub": "Lamps",
+  "src": "assets/models/lamps/wall_sconce_1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-bone-niche-ar106-bone-niche",
+  "title": "Bone niche ar106 bone niche",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/bone_niche_ar106_bone_niche.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-bunk-ar106-bunk",
+  "title": "Bunk ar106 bunk",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/bunk_ar106_bunk.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-bunk-b-ar106-bunk-b",
+  "title": "Bunk b ar106 bunk b",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/bunk_b_ar106_bunk_b.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-bunk-occupied-ar106-bunk-occupied",
+  "title": "Bunk occupied ar106 bunk occupied",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/bunk_occupied_ar106_bunk_occupied.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-bunk-private-ar106-bunk-private",
+  "title": "Bunk private ar106 bunk private",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/bunk_private_ar106_bunk_private.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-candle-shelf-ar106-wick",
+  "title": "Candle shelf ar106 wick",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/candle_shelf_ar106_Wick.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-candle-shelf-ar106-candle-shelf",
+  "title": "Candle shelf ar106 candle shelf",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/candle_shelf_ar106_candle_shelf.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-candle-stand-ar106-wick",
+  "title": "Candle stand ar106 wick",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/candle_stand_ar106_Wick.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-candle-stand-ar106-candle-stand",
+  "title": "Candle stand ar106 candle stand",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/candle_stand_ar106_candle_stand.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-floor-2x3-ar106-floor-2x3",
+  "title": "Floor 2x3 ar106 floor 2x3",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/floor_2x3_ar106_floor_2x3.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-footlocker-ar106-footlocker",
+  "title": "Footlocker ar106 footlocker",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/footlocker_ar106_footlocker.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
   "w": 1024,
   "h": 1024
  },
@@ -307,7 +919,163 @@
   "src": "assets/models/rooms/bone_bunks/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 880,
+  "h": 880
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-tier2-double-bunk-ar106-tier2-double-bunk",
+  "title": "Tier2 double bunk ar106 tier2 double bunk",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/tier2_double_bunk_ar106_tier2_double_bunk.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-tier2-recovery-linens-ar106-tier2-recovery-linens",
+  "title": "Tier2 recovery linens ar106 tier2 recovery linens",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/tier2_recovery_linens_ar106_tier2_recovery_linens.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-tier3-privacy-screen-ar106-tier3-privacy-screen",
+  "title": "Tier3 privacy screen ar106 tier3 privacy screen",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/tier3_privacy_screen_ar106_tier3_privacy_screen.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-tier3-private-nook-ar106-tier3-private-nook",
+  "title": "Tier3 private nook ar106 tier3 private nook",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/tier3_private_nook_ar106_tier3_private_nook.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-wall-corner-ar106-wall-corner",
+  "title": "Wall corner ar106 wall corner",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/wall_corner_ar106_wall_corner.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-wall-corner-low-ar106-wall-corner-low",
+  "title": "Wall corner low ar106 wall corner low",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/wall_corner_low_ar106_wall_corner_low.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-wall-sconce-ar106-wick",
+  "title": "Wall sconce ar106 wick",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/wall_sconce_ar106_Wick.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-bone-bunks-wall-sconce-ar106-wall-sconce",
+  "title": "Wall sconce ar106 wall sconce",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/bone_bunks/wall_sconce_ar106_wall_sconce.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cartographers-crypt-drafting-desk-drafting-desk-base-color",
+  "title": "Drafting desk drafting desk base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cartographers_crypt/drafting_desk_drafting_desk_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cartographers-crypt-drafting-desk-drafting-desk-emission-color",
+  "title": "Drafting desk drafting desk emission color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cartographers_crypt/drafting_desk_drafting_desk_Emission_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cartographers-crypt-floor-tile-floor-tile-base-color",
+  "title": "Floor tile floor tile base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cartographers_crypt/floor_tile_floor_tile_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cartographers-crypt-instrument-shelf-instrument-shelf-base-color",
+  "title": "Instrument shelf instrument shelf base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cartographers_crypt/instrument_shelf_instrument_shelf_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cartographers-crypt-map-chest-map-chest-base-color",
+  "title": "Map chest map chest base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cartographers_crypt/map_chest_map_chest_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
   "w": 1024,
   "h": 1024
  },
@@ -319,9 +1087,201 @@
   "src": "assets/models/rooms/cartographers_crypt/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 672,
+  "h": 576
+ },
+ {
+  "id": "assets-models-rooms-cartographers-crypt-orrery-orrery-base-color",
+  "title": "Orrery orrery base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cartographers_crypt/orrery_orrery_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
   "w": 1024,
   "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cartographers-crypt-tier2-paired-research-desk-tier2-paired-research-desk-base-color",
+  "title": "Tier2 paired research desk tier2 paired research desk base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cartographers_crypt/tier2_paired_research_desk_tier2_paired_research_desk_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cartographers-crypt-tier2-scroll-rack-tier2-scroll-rack-base-color",
+  "title": "Tier2 scroll rack tier2 scroll rack base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cartographers_crypt/tier2_scroll_rack_tier2_scroll_rack_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cartographers-crypt-tier3-research-globe-tier3-research-globe-base-color",
+  "title": "Tier3 research globe tier3 research globe base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cartographers_crypt/tier3_research_globe_tier3_research_globe_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cartographers-crypt-tier3-second-research-station-tier3-second-research-station-base-color",
+  "title": "Tier3 second research station tier3 second research station base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cartographers_crypt/tier3_second_research_station_tier3_second_research_station_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cartographers-crypt-wall-corner-inner-wall-corner-inner-base-color",
+  "title": "Wall corner inner wall corner inner base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cartographers_crypt/wall_corner_inner_wall_corner_inner_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cartographers-crypt-wall-corner-outer-wall-corner-outer-base-color",
+  "title": "Wall corner outer wall corner outer base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cartographers_crypt/wall_corner_outer_wall_corner_outer_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cartographers-crypt-wall-straight-wall-straight-base-color",
+  "title": "Wall straight wall straight base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cartographers_crypt/wall_straight_wall_straight_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-barrel-sacks-barrel-sacksbase-color",
+  "title": "Barrel sacks barrel sacksbase color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/barrel_sacks_barrel_sacksBase Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-bench-benchbase-color",
+  "title": "Bench benchbase color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/bench_benchBase Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-floor-3x3-floor-3x3base-color",
+  "title": "Floor 3x3 floor 3x3base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/floor_3x3_floor_3x3Base Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-hearth-hearthbase-color",
+  "title": "Hearth hearthbase color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/hearth_hearthBase Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-hearth-hearthemission-color",
+  "title": "Hearth hearthemission color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/hearth_hearthEmission Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-lamp-rack-lamp-rackbase-color",
+  "title": "Lamp rack lamp rackbase color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/lamp_rack_lamp_rackBase Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-lamp-rack-lamp-rackemission-color",
+  "title": "Lamp rack lamp rackemission color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/lamp_rack_lamp_rackEmission Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-model-preview-game",
+  "title": "Game",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/model-preview-game.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T23:48:02-05:00",
+  "w": 880,
+  "h": 880
  },
  {
   "id": "assets-models-rooms-cellar-kitchen-model-preview",
@@ -331,7 +1291,331 @@
   "src": "assets/models/rooms/cellar_kitchen/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 880,
+  "h": 880
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-pot-rack-pot-rackbase-color",
+  "title": "Pot rack pot rackbase color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/pot_rack_pot_rackBase Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-stool-stoolbase-color",
+  "title": "Stool stoolbase color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/stool_stoolBase Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-tier2-stew-cauldron-tier2-stew-cauldronbase-color",
+  "title": "Tier2 stew cauldron tier2 stew cauldronbase color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/tier2_stew_cauldron_tier2_stew_cauldronBase Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-tier2-stew-cauldron-tier2-stew-cauldronemission-color",
+  "title": "Tier2 stew cauldron tier2 stew cauldronemission color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/tier2_stew_cauldron_tier2_stew_cauldronEmission Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-tier2-stew-counter-tier2-stew-counterbase-color",
+  "title": "Tier2 stew counter tier2 stew counterbase color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/tier2_stew_counter_tier2_stew_counterBase Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-tier3-feast-stand-tier3-feast-standbase-color",
+  "title": "Tier3 feast stand tier3 feast standbase color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/tier3_feast_stand_tier3_feast_standBase Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-tier3-feast-table-tier3-feast-tablebase-color",
+  "title": "Tier3 feast table tier3 feast tablebase color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/tier3_feast_table_tier3_feast_tableBase Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-trestle-table-trestle-tablebase-color",
+  "title": "Trestle table trestle tablebase color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/trestle_table_trestle_tableBase Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-wall-corner-wall-cornerbase-color",
+  "title": "Wall corner wall cornerbase color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/wall_corner_wall_cornerBase Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-wall-sconce-wall-sconcebase-color",
+  "title": "Wall sconce wall sconcebase color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/wall_sconce_wall_sconceBase Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-cellar-kitchen-wall-sconce-wall-sconceemission-color",
+  "title": "Wall sconce wall sconceemission color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/cellar_kitchen/wall_sconce_wall_sconceEmission Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-chandelier-0",
+  "title": "Chandelier 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/chandelier_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-chandelier-1",
+  "title": "Chandelier 1",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/chandelier_1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-counting-desk-0",
+  "title": "Counting desk 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/counting_desk_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-counting-desk-1",
+  "title": "Counting desk 1",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/counting_desk_1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-counting-house-banner-0",
+  "title": "Counting house banner 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/counting_house_banner_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-counting-house-banner-1",
+  "title": "Counting house banner 1",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/counting_house_banner_1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-gold-bar-stacks-0",
+  "title": "Gold bar stacks 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/gold_bar_stacks_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-gold-bar-stacks-1",
+  "title": "Gold bar stacks 1",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/gold_bar_stacks_1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-iron-grille-0",
+  "title": "Iron grille 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/iron_grille_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-ledger-plinth-present-0",
+  "title": "Ledger plinth present 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/ledger_plinth_present_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-ledger-plinth-present-1",
+  "title": "Ledger plinth present 1",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/ledger_plinth_present_1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-ledger-plinth-taken-0",
+  "title": "Ledger plinth taken 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/ledger_plinth_taken_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-strongbox-low-0",
+  "title": "Strongbox low 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/strongbox_low_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-strongbox-low-1",
+  "title": "Strongbox low 1",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/strongbox_low_1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-strongbox-tall-0",
+  "title": "Strongbox tall 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/strongbox_tall_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-strongbox-tall-1",
+  "title": "Strongbox tall 1",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/strongbox_tall_1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
   "w": 1024,
   "h": 1024
  },
@@ -356,8 +1640,164 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:49:53-05:00",
-  "w": 1520,
-  "h": 1140
+  "w": 792,
+  "h": 606
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-vault-door-closed-0",
+  "title": "Vault door closed 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/vault_door_closed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-vault-door-closed-1",
+  "title": "Vault door closed 1",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/vault_door_closed_1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-vault-door-open-0",
+  "title": "Vault door open 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/vault_door_open_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-counting-house-vault-vault-door-open-1",
+  "title": "Vault door open 1",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/counting_house_vault/vault_door_open_1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-ale-barrel-0",
+  "title": "Ale barrel 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/ale_barrel_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-ale-barrel-low-0",
+  "title": "Ale barrel low 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/ale_barrel_low_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-candle-stools-0",
+  "title": "Candle stools 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/candle_stools_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-candle-stools-1",
+  "title": "Candle stools 1",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/candle_stools_1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-dart-lane-0",
+  "title": "Dart lane 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/dart_lane_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-dice-table-0",
+  "title": "Dice table 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/dice_table_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-lamp-niche-0",
+  "title": "Lamp niche 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/lamp_niche_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-lamp-niche-1",
+  "title": "Lamp niche 1",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/lamp_niche_1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-mending-bench-0",
+  "title": "Mending bench 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/mending_bench_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-rooms-crown-and-rat-model-preview",
@@ -367,9 +1807,249 @@
   "src": "assets/models/rooms/crown_and_rat/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 1600,
-  "h": 1200
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 936,
+  "h": 955
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-puppet-booth-0",
+  "title": "Puppet booth 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/puppet_booth_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-rat-pit-0",
+  "title": "Rat pit 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/rat_pit_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-string-lanterns-0",
+  "title": "String lanterns 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/string_lanterns_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-string-lanterns-1",
+  "title": "String lanterns 1",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/string_lanterns_1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-tier2-ale-rack-0",
+  "title": "Tier2 ale rack 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/tier2_ale_rack_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-tier2-dice-stand-0",
+  "title": "Tier2 dice stand 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/tier2_dice_stand_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-tier3-ale-bar-0",
+  "title": "Tier3 ale bar 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/tier3_ale_bar_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-crown-and-rat-tier3-high-stakes-dice-0",
+  "title": "Tier3 high stakes dice 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/crown_and_rat/tier3_high_stakes_dice_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-appraisal-cage-appraisal-cage-albedo",
+  "title": "Appraisal cage appraisal cage albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/appraisal_cage_appraisal_cage_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-candle-stand-candle-stand-albedo",
+  "title": "Candle stand candle stand albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/candle_stand_candle_stand_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-candle-stand-candle-stand-wick",
+  "title": "Candle stand candle stand wick",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/candle_stand_candle_stand_wick.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-chest-closed-chest-closed-albedo",
+  "title": "Chest closed chest closed albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/chest_closed_chest_closed_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-chest-open-chest-open-albedo",
+  "title": "Chest open chest open albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/chest_open_chest_open_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-coin-heap-full-coin-heap-full-albedo",
+  "title": "Coin heap coin heap albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/coin_heap_full_coin_heap_full_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-coin-heap-half-coin-heap-half-albedo",
+  "title": "Coin heap half coin heap half albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/coin_heap_half_coin_heap_half_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-coin-heap-sparse-coin-heap-sparse-albedo",
+  "title": "Coin heap sparse coin heap sparse albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/coin_heap_sparse_coin_heap_sparse_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-crate-sacks-crate-sacks-albedo",
+  "title": "Crate sacks crate sacks albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/crate_sacks_crate_sacks_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-floor-2x2-floor-2x2-albedo",
+  "title": "Floor 2x2 floor 2x2 albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/floor_2x2_floor_2x2_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-lamp-rack-lamp-rack-albedo",
+  "title": "Lamp rack lamp rack albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/lamp_rack_lamp_rack_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-lamp-rack-lamp-rack-wick",
+  "title": "Lamp rack lamp rack wick",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/lamp_rack_lamp_rack_wick.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-rooms-fences-hoard-model-preview",
@@ -379,7 +2059,115 @@
   "src": "assets/models/rooms/fences_hoard/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 720,
+  "h": 720
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-tier2-stacked-chests-tier2-stacked-chests-albedo",
+  "title": "Tier2 stacked chests tier2 stacked chests albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/tier2_stacked_chests_tier2_stacked_chests_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-tier2-vault-door-tier2-vault-door-albedo",
+  "title": "Tier2 vault door tier2 vault door albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/tier2_vault_door_tier2_vault_door_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-tier3-appraisal-cage-tier3-appraisal-cage-albedo",
+  "title": "Tier3 appraisal cage tier3 appraisal cage albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/tier3_appraisal_cage_tier3_appraisal_cage_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-tier3-treasure-safe-tier3-treasure-safe-albedo",
+  "title": "Tier3 treasure safe tier3 treasure safe albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/tier3_treasure_safe_tier3_treasure_safe_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-trophy-shelf-trophy-shelf-albedo",
+  "title": "Trophy shelf trophy shelf albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/trophy_shelf_trophy_shelf_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-trophy-shelf-trophy-shelf-wick",
+  "title": "Trophy shelf trophy shelf wick",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/trophy_shelf_trophy_shelf_wick.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-vault-door-vault-door-albedo",
+  "title": "Vault door vault door albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/vault_door_vault_door_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-fences-hoard-wall-corner-wall-corner-albedo",
+  "title": "Wall corner wall corner albedo",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/fences_hoard/wall_corner_wall_corner_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-flooded-trench-eel-stone-0",
+  "title": "Eel stone 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/flooded_trench/eel_stone_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
   "w": 1024,
   "h": 1024
  },
@@ -392,8 +2180,164 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:39:53-05:00",
-  "w": 768,
-  "h": 768
+  "w": 626,
+  "h": 426
+ },
+ {
+  "id": "assets-models-rooms-flooded-trench-rope-rail-0",
+  "title": "Rope rail 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/flooded_trench/rope_rail_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-flooded-trench-sluice-gate-closed-0",
+  "title": "Sluice gate closed 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/flooded_trench/sluice_gate_closed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-flooded-trench-sluice-gate-open-0",
+  "title": "Sluice gate open 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/flooded_trench/sluice_gate_open_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-flooded-trench-stepping-stones-0",
+  "title": "Stepping stones 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/flooded_trench/stepping_stones_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-flooded-trench-water-channel-segment-0",
+  "title": "Water channel segment 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/flooded_trench/water_channel_segment_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-candle-cluster-candlelight",
+  "title": "Candle cluster candlelight",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/candle_cluster_Candlelight.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-candle-cluster-guildhall",
+  "title": "Candle cluster guildhall",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/candle_cluster_Guildhall.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-candle-stand-candlelight",
+  "title": "Candle stand candlelight",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/candle_stand_Candlelight.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-candle-stand-guildhall",
+  "title": "Candle stand guildhall",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/candle_stand_Guildhall.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-chair-guildhall",
+  "title": "Chair guildhall",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/chair_Guildhall.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-chair-cloaked-guildhall",
+  "title": "Chair cloaked guildhall",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/chair_cloaked_Guildhall.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-floor-3x3-guildhall",
+  "title": "Floor 3x3 guildhall",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/floor_3x3_Guildhall.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-map-table-guildhall",
+  "title": "Map table guildhall",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/map_table_Guildhall.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-rooms-guildmasters-table-model-preview",
@@ -403,7 +2347,163 @@
   "src": "assets/models/rooms/guildmasters_table/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 840,
+  "h": 840
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-portrait-guildhall",
+  "title": "Portrait guildhall",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/portrait_Guildhall.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-skull-niche-guildhall",
+  "title": "Skull niche guildhall",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/skull_niche_Guildhall.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-tier2-informant-board-guildhall",
+  "title": "Tier2 informant board guildhall",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/tier2_informant_board_Guildhall.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-tier2-map-wall-guildhall",
+  "title": "Tier2 map wall guildhall",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/tier2_map_wall_Guildhall.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-tier3-recall-bell-guildhall",
+  "title": "Tier3 recall bell guildhall",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/tier3_recall_bell_Guildhall.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-tier3-war-room-table-guildhall",
+  "title": "Tier3 war room table guildhall",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/tier3_war_room_table_Guildhall.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-wall-corner-guildhall",
+  "title": "Wall corner guildhall",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/wall_corner_Guildhall.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-guildmasters-table-wall-map-guildhall",
+  "title": "Wall map guildhall",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/guildmasters_table/wall_map_Guildhall.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-holding-cells-cell-bars-ar110-turnkey",
+  "title": "Cell bars ar110 turnkey",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/holding_cells/cell_bars_ar110_turnkey.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-holding-cells-cell-bars-straight-ar110-turnkey",
+  "title": "Cell bars straight ar110 turnkey",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/holding_cells/cell_bars_straight_ar110_turnkey.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-holding-cells-cell-door-ar110-turnkey",
+  "title": "Cell door ar110 turnkey",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/holding_cells/cell_door_ar110_turnkey.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-holding-cells-cell-door-closed-ar110-turnkey",
+  "title": "Cell door closed ar110 turnkey",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/holding_cells/cell_door_closed_ar110_turnkey.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-holding-cells-cell-door-open-ar110-turnkey",
+  "title": "Cell door open ar110 turnkey",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/holding_cells/cell_door_open_ar110_turnkey.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
   "w": 1024,
   "h": 1024
  },
@@ -415,9 +2515,21 @@
   "src": "assets/models/rooms/holding_cells/interrogation_chair-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 768,
   "h": 768
+ },
+ {
+  "id": "assets-models-rooms-holding-cells-interrogation-chair-ar110-turnkey",
+  "title": "Interrogation chair ar110 turnkey",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/holding_cells/interrogation_chair_ar110_turnkey.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-rooms-holding-cells-interrogation-chair-concept",
@@ -427,7 +2539,7 @@
   "src": "assets/models/rooms/holding_cells/interrogation_chair_concept.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1254,
   "h": 1254
  },
@@ -439,9 +2551,9 @@
   "src": "assets/models/rooms/holding_cells/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 960,
-  "h": 960
+  "h": 691
  },
  {
   "id": "assets-models-rooms-holding-cells-preview-sheet",
@@ -456,6 +2568,102 @@
   "h": 1230
  },
  {
+  "id": "assets-models-rooms-holding-cells-shackle-wall-ar110-turnkey",
+  "title": "Shackle wall ar110 turnkey",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/holding_cells/shackle_wall_ar110_turnkey.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-holding-cells-shackles-ar110-turnkey",
+  "title": "Shackles ar110 turnkey",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/holding_cells/shackles_ar110_turnkey.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-holding-cells-tier2-barred-cell-door-ar110-turnkey",
+  "title": "Tier2 barred cell door ar110 turnkey",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/holding_cells/tier2_barred_cell_door_ar110_turnkey.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-kennel-bone-pile-0",
+  "title": "Bone pile 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/kennel/bone_pile_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-kennel-chain-post-0",
+  "title": "Chain post 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/kennel/chain_post_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-kennel-dog-bed-0",
+  "title": "Dog bed 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/kennel/dog_bed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-kennel-kennel-gate-closed-0",
+  "title": "Kennel gate closed 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/kennel/kennel_gate_closed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-kennel-kennel-gate-open-0",
+  "title": "Kennel gate open 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/kennel/kennel_gate_open_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
   "id": "assets-models-rooms-kennel-model-preview",
   "title": "Kennel",
   "category": "Rooms and zones",
@@ -464,8 +2672,20 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:39:53-05:00",
-  "w": 768,
-  "h": 768
+  "w": 497,
+  "h": 338
+ },
+ {
+  "id": "assets-models-rooms-kennel-water-bowl-0",
+  "title": "Water bowl 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/kennel/water_bowl_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-rooms-lamp-cistern-model-preview",
@@ -475,7 +2695,79 @@
   "src": "assets/models/rooms/lamp_cistern/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-long-table-chair-plain-chair-plain-base-color",
+  "title": "Chair plain chair plain base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/long_table/chair_plain_chair_plain_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-long-table-floor-tile-floor-tile-base-color",
+  "title": "Floor tile floor tile base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/long_table/floor_tile_floor_tile_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-long-table-lantern-stand-lantern-stand-base-color",
+  "title": "Lantern stand lantern stand base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/long_table/lantern_stand_lantern_stand_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-long-table-lantern-stand-lantern-stand-emission-color",
+  "title": "Lantern stand lantern stand emission color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/long_table/lantern_stand_lantern_stand_Emission_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-long-table-long-table-long-table-base-color",
+  "title": "Long table long table base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/long_table/long_table_long_table_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-long-table-long-table-long-table-emission-color",
+  "title": "Long table long table emission color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/long_table/long_table_long_table_Emission_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
   "w": 1024,
   "h": 1024
  },
@@ -487,9 +2779,153 @@
   "src": "assets/models/rooms/long_table/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 1120,
-  "h": 960
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 672,
+  "h": 576
+ },
+ {
+  "id": "assets-models-rooms-long-table-run-board-run-board-base-color",
+  "title": "Run board run board base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/long_table/run_board_run_board_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-long-table-tier2-dual-heist-table-tier2-dual-heist-table-base-color",
+  "title": "Tier2 dual heist table tier2 dual heist table base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/long_table/tier2_dual_heist_table_tier2_dual_heist_table_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-long-table-tier2-suspicion-forecast-tier2-suspicion-forecast-base-color",
+  "title": "Tier2 suspicion forecast tier2 suspicion forecast base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/long_table/tier2_suspicion_forecast_tier2_suspicion_forecast_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-long-table-tier3-crew-suggestion-table-tier3-crew-suggestion-table-base-color",
+  "title": "Tier3 crew suggestion table tier3 crew suggestion table base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/long_table/tier3_crew_suggestion_table_tier3_crew_suggestion_table_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-long-table-tier3-three-heist-board-tier3-three-heist-board-base-color",
+  "title": "Tier3 three heist board tier3 three heist board base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/long_table/tier3_three_heist_board_tier3_three_heist_board_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-long-table-wall-corner-inner-wall-corner-inner-base-color",
+  "title": "Wall corner inner wall corner inner base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/long_table/wall_corner_inner_wall_corner_inner_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-long-table-wall-corner-outer-wall-corner-outer-base-color",
+  "title": "Wall corner outer wall corner outer base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/long_table/wall_corner_outer_wall_corner_outer_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-long-table-wall-straight-wall-straight-base-color",
+  "title": "Wall straight wall straight base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/long_table/wall_straight_wall_straight_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-ossuary-niche-bone-shelf-0",
+  "title": "Bone shelf 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/ossuary_niche/bone_shelf_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-ossuary-niche-candle-ledge-0",
+  "title": "Candle ledge 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/ossuary_niche/candle_ledge_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-ossuary-niche-candle-ledge-1",
+  "title": "Candle ledge 1",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/ossuary_niche/candle_ledge_1.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-ossuary-niche-carved-niche-0",
+  "title": "Carved niche 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/ossuary_niche/carved_niche_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-rooms-ossuary-niche-model-preview",
@@ -500,8 +2936,32 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:39:53-05:00",
-  "w": 768,
-  "h": 768
+  "w": 497,
+  "h": 338
+ },
+ {
+  "id": "assets-models-rooms-ossuary-niche-offering-bowl-0",
+  "title": "Offering bowl 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/ossuary_niche/offering_bowl_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-ossuary-niche-warding-rune-stone-0",
+  "title": "Warding rune stone 0",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/ossuary_niche/warding_rune_stone_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-rooms-tier2-preview",
@@ -511,7 +2971,7 @@
   "src": "assets/models/rooms/tier2_preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 2048,
   "h": 1152
  },
@@ -523,9 +2983,45 @@
   "src": "assets/models/rooms/tier3_preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 2048,
   "h": 1152
+ },
+ {
+  "id": "assets-models-rooms-watchers-nook-bell-post-bell-post-base-color",
+  "title": "Bell post bell post base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/watchers_nook/bell_post_bell_post_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-watchers-nook-floor-tile-floor-tile-base-color",
+  "title": "Floor tile floor tile base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/watchers_nook/floor_tile_floor_tile_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-watchers-nook-lookout-stool-lookout-stool-base-color",
+  "title": "Lookout stool lookout stool base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/watchers_nook/lookout_stool_lookout_stool_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-rooms-watchers-nook-model-preview",
@@ -535,7 +3031,115 @@
   "src": "assets/models/rooms/watchers_nook/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 672,
+  "h": 576
+ },
+ {
+  "id": "assets-models-rooms-watchers-nook-rally-flag-rally-flag-base-color",
+  "title": "Rally flag rally flag base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/watchers_nook/rally_flag_rally_flag_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-watchers-nook-spyglass-stand-spyglass-stand-base-color",
+  "title": "Spyglass stand spyglass stand base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/watchers_nook/spyglass_stand_spyglass_stand_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-watchers-nook-tier2-lookout-seat-tier2-lookout-seat-base-color",
+  "title": "Tier2 lookout seat tier2 lookout seat base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/watchers_nook/tier2_lookout_seat_tier2_lookout_seat_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-watchers-nook-tier2-vetting-lens-tier2-vetting-lens-base-color",
+  "title": "Tier2 vetting lens tier2 vetting lens base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/watchers_nook/tier2_vetting_lens_tier2_vetting_lens_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-watchers-nook-tier3-murder-holes-tier3-murder-holes-base-color",
+  "title": "Tier3 murder holes tier3 murder holes base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/watchers_nook/tier3_murder_holes_tier3_murder_holes_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-watchers-nook-tier3-warning-bell-tier3-warning-bell-base-color",
+  "title": "Tier3 warning bell tier3 warning bell base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/watchers_nook/tier3_warning_bell_tier3_warning_bell_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-watchers-nook-wall-corner-inner-wall-corner-inner-base-color",
+  "title": "Wall corner inner wall corner inner base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/watchers_nook/wall_corner_inner_wall_corner_inner_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-watchers-nook-wall-corner-outer-wall-corner-outer-base-color",
+  "title": "Wall corner outer wall corner outer base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/watchers_nook/wall_corner_outer_wall_corner_outer_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-rooms-watchers-nook-wall-straight-wall-straight-base-color",
+  "title": "Wall straight wall straight base color",
+  "category": "Rooms and zones",
+  "sub": "Room models",
+  "src": "assets/models/rooms/watchers_nook/wall_straight_wall_straight_Base_Color.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
   "w": 1024,
   "h": 1024
  },
@@ -548,8 +3152,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T19:40:56-05:00",
-  "w": 1350,
-  "h": 320
+  "w": 900,
+  "h": 214
  },
  {
   "id": "assets-models-tiles-bands-drains-model-preview",
@@ -560,8 +3164,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T19:40:56-05:00",
-  "w": 1350,
-  "h": 320
+  "w": 900,
+  "h": 214
  },
  {
   "id": "assets-models-tiles-bands-hazard-preview",
@@ -584,8 +3188,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T19:40:56-05:00",
-  "w": 1350,
-  "h": 320
+  "w": 900,
+  "h": 214
  },
  {
   "id": "assets-models-tiles-bands-model-preview",
@@ -596,8 +3200,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:30:09-05:00",
-  "w": 1350,
-  "h": 1280
+  "w": 900,
+  "h": 856
  },
  {
   "id": "assets-models-tiles-bands-ossuary-model-preview",
@@ -608,8 +3212,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T19:40:56-05:00",
-  "w": 1350,
-  "h": 320
+  "w": 900,
+  "h": 214
  },
  {
   "id": "assets-models-tiles-finds-model-preview",
@@ -620,8 +3224,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T19:40:56-05:00",
-  "w": 810,
-  "h": 640
+  "w": 540,
+  "h": 428
  },
  {
   "id": "assets-models-tiles-model-preview",
@@ -631,9 +3235,21 @@
   "src": "assets/models/tiles/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 1620,
-  "h": 1920
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 1080,
+  "h": 1284
+ },
+ {
+  "id": "assets-models-tiles-ore-vein-0",
+  "title": "Ore vein 0",
+  "category": "Floors, walls and doors",
+  "sub": "Rock and tiles",
+  "src": "assets/models/tiles/ore_vein_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-tiles-rock-variants-model-preview",
@@ -643,9 +3259,9 @@
   "src": "assets/models/tiles/rock_variants/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 1350,
-  "h": 640
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 900,
+  "h": 428
  },
  {
   "id": "assets-models-traps-ar065-1",
@@ -655,7 +3271,7 @@
   "src": "assets/models/traps/ar065-1.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1440,
   "h": 1240
  },
@@ -667,9 +3283,297 @@
   "src": "assets/models/traps/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 1800,
-  "h": 520
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 960,
+  "h": 554
+ },
+ {
+  "id": "assets-models-traps-trap-bell-armed-0",
+  "title": "Trap bell armed 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_bell_armed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-bell-sprung-0",
+  "title": "Trap bell sprung 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_bell_sprung_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-cage-drop-armed-0",
+  "title": "Trap cage drop armed 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_cage_drop_armed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-cage-drop-sprung-0",
+  "title": "Trap cage drop sprung 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_cage_drop_sprung_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-dart-wall-armed-0",
+  "title": "Trap dart wall armed 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_dart_wall_armed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-dart-wall-sprung-0",
+  "title": "Trap dart wall sprung 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_dart_wall_sprung_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-falling-net-weight-armed-0",
+  "title": "Trap falling net weight armed 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_falling_net_weight_armed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-falling-net-weight-sprung-0",
+  "title": "Trap falling net weight sprung 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_falling_net_weight_sprung_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-false-wall-armed-0",
+  "title": "Trap false wall armed 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_false_wall_armed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-false-wall-sprung-0",
+  "title": "Trap false wall sprung 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_false_wall_sprung_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-mirror-turn-armed-0",
+  "title": "Trap mirror turn armed 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_mirror_turn_armed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-mirror-turn-sprung-0",
+  "title": "Trap mirror turn sprung 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_mirror_turn_sprung_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-net-armed-0",
+  "title": "Trap net armed 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_net_armed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-net-sprung-0",
+  "title": "Trap net sprung 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_net_sprung_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-oil-slick-armed-0",
+  "title": "Trap oil slick armed 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_oil_slick_armed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-oil-slick-sprung-0",
+  "title": "Trap oil slick sprung 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_oil_slick_sprung_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-pressure-gong-armed-0",
+  "title": "Trap pressure gong armed 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_pressure_gong_armed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-pressure-gong-sprung-0",
+  "title": "Trap pressure gong sprung 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_pressure_gong_sprung_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-spike-pit-armed-0",
+  "title": "Trap spike pit armed 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_spike_pit_armed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-spike-pit-sprung-0",
+  "title": "Trap spike pit sprung 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_spike_pit_sprung_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-stuck-door-armed-0",
+  "title": "Trap stuck door armed 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_stuck_door_armed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-stuck-door-sprung-0",
+  "title": "Trap stuck door sprung 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_stuck_door_sprung_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-whistle-pipe-armed-0",
+  "title": "Trap whistle pipe armed 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_whistle_pipe_armed_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-traps-trap-whistle-pipe-sprung-0",
+  "title": "Trap whistle pipe sprung 0",
+  "category": "Props and traps",
+  "sub": "Traps",
+  "src": "assets/models/traps/trap_whistle_pipe_sprung_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-units-crew-crew-work-1",
@@ -679,7 +3583,7 @@
   "src": "assets/models/units/crew/crew-work-1.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 2000,
   "h": 960
  },
@@ -691,7 +3595,7 @@
   "src": "assets/models/units/crew/crew-work-2.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 2000,
   "h": 960
  },
@@ -751,7 +3655,7 @@
   "src": "assets/models/units/crew/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1600,
   "h": 1600
  },
@@ -787,7 +3691,7 @@
   "src": "assets/models/units/crew/specialist-lineup.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 2000,
   "h": 960
  },
@@ -859,7 +3763,7 @@
   "src": "assets/models/units/intruders/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1400,
   "h": 1400
  },
@@ -1111,7 +4015,7 @@
   "src": "assets/models/units/story/story-first.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 2000,
   "h": 960
  },
@@ -1123,7 +4027,7 @@
   "src": "assets/models/units/story/story-second.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 2000,
   "h": 960
  },
@@ -1243,7 +4147,7 @@
   "src": "assets/models/units/visitors/visitors-1.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 2000,
   "h": 960
  },
@@ -1255,7 +4159,7 @@
   "src": "assets/models/units/watch/arrivals-2.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 2000,
   "h": 960
  },
@@ -1291,7 +4195,7 @@
   "src": "assets/models/units/watch/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1440,
   "h": 900
  },
@@ -1304,8 +4208,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T09:00:46-05:00",
-  "w": 1600,
-  "h": 1920
+  "w": 960,
+  "h": 1152
  },
  {
   "id": "assets-models-walls-damage-preview-sheet",
@@ -1316,8 +4220,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T09:00:46-05:00",
-  "w": 1520,
-  "h": 1600
+  "w": 960,
+  "h": 660
  },
  {
   "id": "assets-models-walls-model-preview",
@@ -1327,9 +4231,33 @@
   "src": "assets/models/walls/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 1600,
-  "h": 1920
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 960,
+  "h": 1152
+ },
+ {
+  "id": "assets-models-walls-s2-wall-albedo",
+  "title": "S2 wall albedo",
+  "category": "Floors, walls and doors",
+  "sub": "Walls",
+  "src": "assets/models/walls/s2_wall_albedo.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T22:13:25-05:00",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-bunks-floor-tile-0",
+  "title": "Floor tile 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/bunks/floor_tile_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-zones-bunks-model-preview",
@@ -1339,9 +4267,57 @@
   "src": "assets/models/zones/bunks/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 1800,
-  "h": 1296
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 960,
+  "h": 691
+ },
+ {
+  "id": "assets-models-zones-bunks-wall-corner-inner-0",
+  "title": "Wall corner inner 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/bunks/wall_corner_inner_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-bunks-wall-corner-outer-0",
+  "title": "Wall corner outer 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/bunks/wall_corner_outer_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-bunks-wall-straight-0",
+  "title": "Wall straight 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/bunks/wall_straight_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-cistern-floor-tile-0",
+  "title": "Floor tile 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/cistern/floor_tile_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-zones-cistern-model-preview",
@@ -1351,9 +4327,57 @@
   "src": "assets/models/zones/cistern/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 1800,
-  "h": 1296
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 960,
+  "h": 691
+ },
+ {
+  "id": "assets-models-zones-cistern-wall-corner-inner-0",
+  "title": "Wall corner inner 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/cistern/wall_corner_inner_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-cistern-wall-corner-outer-0",
+  "title": "Wall corner outer 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/cistern/wall_corner_outer_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-cistern-wall-straight-0",
+  "title": "Wall straight 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/cistern/wall_straight_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-crown-and-rat-floor-tile-0",
+  "title": "Floor tile 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/crown_and_rat/floor_tile_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-zones-crown-and-rat-model-preview",
@@ -1363,9 +4387,57 @@
   "src": "assets/models/zones/crown_and_rat/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 1800,
-  "h": 1296
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 960,
+  "h": 691
+ },
+ {
+  "id": "assets-models-zones-crown-and-rat-wall-corner-inner-0",
+  "title": "Wall corner inner 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/crown_and_rat/wall_corner_inner_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-crown-and-rat-wall-corner-outer-0",
+  "title": "Wall corner outer 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/crown_and_rat/wall_corner_outer_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-crown-and-rat-wall-straight-0",
+  "title": "Wall straight 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/crown_and_rat/wall_straight_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-dug-floor-tile-0",
+  "title": "Floor tile 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/dug/floor_tile_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-zones-dug-model-preview",
@@ -1375,9 +4447,57 @@
   "src": "assets/models/zones/dug/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 1800,
-  "h": 1296
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 960,
+  "h": 691
+ },
+ {
+  "id": "assets-models-zones-dug-wall-corner-inner-0",
+  "title": "Wall corner inner 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/dug/wall_corner_inner_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-dug-wall-corner-outer-0",
+  "title": "Wall corner outer 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/dug/wall_corner_outer_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-dug-wall-straight-0",
+  "title": "Wall straight 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/dug/wall_straight_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-flooded-trench-floor-tile-0",
+  "title": "Floor tile 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/flooded_trench/floor_tile_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-zones-flooded-trench-model-preview",
@@ -1388,8 +4508,20 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T19:40:56-05:00",
-  "w": 900,
-  "h": 648
+  "w": 740,
+  "h": 533
+ },
+ {
+  "id": "assets-models-zones-hoard-floor-tile-0",
+  "title": "Floor tile 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/hoard/floor_tile_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-zones-hoard-model-preview",
@@ -1399,9 +4531,45 @@
   "src": "assets/models/zones/hoard/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 1800,
-  "h": 1296
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 960,
+  "h": 691
+ },
+ {
+  "id": "assets-models-zones-hoard-wall-corner-inner-0",
+  "title": "Wall corner inner 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/hoard/wall_corner_inner_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-hoard-wall-corner-outer-0",
+  "title": "Wall corner outer 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/hoard/wall_corner_outer_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-hoard-wall-straight-0",
+  "title": "Wall straight 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/hoard/wall_straight_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-zones-holding-cells-floor-tile",
@@ -1416,6 +4584,18 @@
   "h": 256
  },
  {
+  "id": "assets-models-zones-holding-cells-floor-tile-0",
+  "title": "Floor tile 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/holding_cells/floor_tile_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
   "id": "assets-models-zones-holding-cells-model-preview",
   "title": "Holding cells",
   "category": "Rooms and zones",
@@ -1424,8 +4604,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T19:40:56-05:00",
-  "w": 1800,
-  "h": 1296
+  "w": 960,
+  "h": 691
  },
  {
   "id": "assets-models-zones-holding-cells-wall-corner-inner",
@@ -1440,6 +4620,18 @@
   "h": 256
  },
  {
+  "id": "assets-models-zones-holding-cells-wall-corner-inner-0",
+  "title": "Wall corner inner 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/holding_cells/wall_corner_inner_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
   "id": "assets-models-zones-holding-cells-wall-corner-outer",
   "title": "Wall corner outer",
   "category": "Rooms and zones",
@@ -1450,6 +4642,18 @@
   "added": "2026-12-16T09:01:30-05:00",
   "w": 256,
   "h": 256
+ },
+ {
+  "id": "assets-models-zones-holding-cells-wall-corner-outer-0",
+  "title": "Wall corner outer 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/holding_cells/wall_corner_outer_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-zones-holding-cells-wall-straight",
@@ -1464,6 +4668,30 @@
   "h": 256
  },
  {
+  "id": "assets-models-zones-holding-cells-wall-straight-0",
+  "title": "Wall straight 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/holding_cells/wall_straight_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-kennel-floor-tile-0",
+  "title": "Floor tile 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/kennel/floor_tile_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
   "id": "assets-models-zones-kennel-model-preview",
   "title": "Kennel",
   "category": "Rooms and zones",
@@ -1472,8 +4700,20 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T19:40:56-05:00",
-  "w": 900,
-  "h": 648
+  "w": 740,
+  "h": 533
+ },
+ {
+  "id": "assets-models-zones-kitchen-floor-tile-0",
+  "title": "Floor tile 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/kitchen/floor_tile_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-zones-kitchen-model-preview",
@@ -1483,9 +4723,45 @@
   "src": "assets/models/zones/kitchen/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 1800,
-  "h": 1296
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 960,
+  "h": 691
+ },
+ {
+  "id": "assets-models-zones-kitchen-wall-corner-inner-0",
+  "title": "Wall corner inner 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/kitchen/wall_corner_inner_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-kitchen-wall-corner-outer-0",
+  "title": "Wall corner outer 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/kitchen/wall_corner_outer_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-kitchen-wall-straight-0",
+  "title": "Wall straight 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/kitchen/wall_straight_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-zones-model-preview",
@@ -1496,8 +4772,20 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T19:40:56-05:00",
-  "w": 2080,
-  "h": 1123
+  "w": 960,
+  "h": 518
+ },
+ {
+  "id": "assets-models-zones-ossuary-niche-floor-tile-0",
+  "title": "Floor tile 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/ossuary_niche/floor_tile_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-zones-ossuary-niche-model-preview",
@@ -1508,8 +4796,20 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T19:40:56-05:00",
-  "w": 900,
-  "h": 648
+  "w": 740,
+  "h": 533
+ },
+ {
+  "id": "assets-models-zones-table-floor-tile-0",
+  "title": "Floor tile 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/table/floor_tile_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-models-zones-table-model-preview",
@@ -1519,9 +4819,45 @@
   "src": "assets/models/zones/table/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
-  "w": 1800,
-  "h": 1296
+  "added": "2026-12-16T06:30:09-05:00",
+  "w": 960,
+  "h": 691
+ },
+ {
+  "id": "assets-models-zones-table-wall-corner-inner-0",
+  "title": "Wall corner inner 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/table/wall_corner_inner_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-table-wall-corner-outer-0",
+  "title": "Wall corner outer 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/table/wall_corner_outer_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-zones-table-wall-straight-0",
+  "title": "Wall straight 0",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/table/wall_straight_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "",
+  "w": 1024,
+  "h": 1024
  },
  {
   "id": "assets-ui-command-box-select-frame",
@@ -1531,7 +4867,7 @@
   "src": "assets/ui/command/box_select_frame.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 96,
   "h": 96
  },
@@ -1543,7 +4879,7 @@
   "src": "assets/ui/command/command_atlas.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 576,
   "h": 240
  },
@@ -1555,7 +4891,7 @@
   "src": "assets/ui/command/group_badge_1.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 24,
   "h": 24
  },
@@ -1567,7 +4903,7 @@
   "src": "assets/ui/command/group_badge_2.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 24,
   "h": 24
  },
@@ -1579,7 +4915,7 @@
   "src": "assets/ui/command/group_badge_3.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 24,
   "h": 24
  },
@@ -1591,7 +4927,7 @@
   "src": "assets/ui/command/group_badge_4.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 24,
   "h": 24
  },
@@ -1603,7 +4939,7 @@
   "src": "assets/ui/command/group_badge_5.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 24,
   "h": 24
  },
@@ -1615,7 +4951,7 @@
   "src": "assets/ui/command/model-preview.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 768,
   "h": 576
  },
@@ -1627,7 +4963,7 @@
   "src": "assets/ui/command/order_attack.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 96,
   "h": 96
  },
@@ -1639,7 +4975,7 @@
   "src": "assets/ui/command/order_capture.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 96,
   "h": 96
  },
@@ -1651,7 +4987,7 @@
   "src": "assets/ui/command/order_guard.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 96,
   "h": 96
  },
@@ -1663,7 +4999,7 @@
   "src": "assets/ui/command/order_move.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 96,
   "h": 96
  },
@@ -1675,7 +5011,7 @@
   "src": "assets/ui/command/order_seal_door.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 96,
   "h": 96
  },
@@ -1687,7 +5023,7 @@
   "src": "assets/ui/command/order_unseal_door.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 96,
   "h": 96
  },
@@ -1699,7 +5035,7 @@
   "src": "assets/ui/command/queue_dot.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 16,
   "h": 16
  },
@@ -1711,7 +5047,7 @@
   "src": "assets/ui/command/selection_ring.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -1723,7 +5059,7 @@
   "src": "assets/ui/command/selection_ring_hovered.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -1735,7 +5071,7 @@
   "src": "assets/ui/furniture_thumbs/ale_barrel.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -1747,7 +5083,7 @@
   "src": "assets/ui/furniture_thumbs/appraisal_cage.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -1855,7 +5191,7 @@
   "src": "assets/ui/furniture_thumbs/barrel_stack.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -1867,7 +5203,7 @@
   "src": "assets/ui/furniture_thumbs/bench.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -1879,7 +5215,7 @@
   "src": "assets/ui/furniture_thumbs/bone_niche.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -1927,7 +5263,7 @@
   "src": "assets/ui/furniture_thumbs/bunk.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -1939,7 +5275,7 @@
   "src": "assets/ui/furniture_thumbs/canal_gate.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -1951,7 +5287,7 @@
   "src": "assets/ui/furniture_thumbs/candle_cluster.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -1975,7 +5311,7 @@
   "src": "assets/ui/furniture_thumbs/candle_puddle.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -1987,7 +5323,7 @@
   "src": "assets/ui/furniture_thumbs/candle_shelf.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -1999,7 +5335,7 @@
   "src": "assets/ui/furniture_thumbs/candle_stand.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2011,7 +5347,7 @@
   "src": "assets/ui/furniture_thumbs/candle_stand_bone.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2023,7 +5359,7 @@
   "src": "assets/ui/furniture_thumbs/candle_stand_fences.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2035,7 +5371,7 @@
   "src": "assets/ui/furniture_thumbs/candle_stools.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2071,7 +5407,7 @@
   "src": "assets/ui/furniture_thumbs/cell_door.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2095,7 +5431,7 @@
   "src": "assets/ui/furniture_thumbs/cellar_door.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2119,7 +5455,7 @@
   "src": "assets/ui/furniture_thumbs/chair.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2131,7 +5467,7 @@
   "src": "assets/ui/furniture_thumbs/chest_closed.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2143,7 +5479,7 @@
   "src": "assets/ui/furniture_thumbs/cot.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2155,7 +5491,7 @@
   "src": "assets/ui/furniture_thumbs/crate_sacks.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2167,7 +5503,7 @@
   "src": "assets/ui/furniture_thumbs/crypt_slab.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2179,7 +5515,7 @@
   "src": "assets/ui/furniture_thumbs/dart_lane.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2191,7 +5527,7 @@
   "src": "assets/ui/furniture_thumbs/dice_table.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2215,7 +5551,7 @@
   "src": "assets/ui/furniture_thumbs/drowned_court_bowl.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2239,7 +5575,7 @@
   "src": "assets/ui/furniture_thumbs/footlocker.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2251,7 +5587,7 @@
   "src": "assets/ui/furniture_thumbs/hanging_chains.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2263,7 +5599,7 @@
   "src": "assets/ui/furniture_thumbs/hearth.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2275,7 +5611,7 @@
   "src": "assets/ui/furniture_thumbs/hooded_statue.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2287,7 +5623,7 @@
   "src": "assets/ui/furniture_thumbs/interrogation_chair.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2335,7 +5671,7 @@
   "src": "assets/ui/furniture_thumbs/ladder.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2347,7 +5683,7 @@
   "src": "assets/ui/furniture_thumbs/lamp_niche.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2359,7 +5695,7 @@
   "src": "assets/ui/furniture_thumbs/lamp_rack.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2371,7 +5707,7 @@
   "src": "assets/ui/furniture_thumbs/lamp_rack_fences.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2395,7 +5731,7 @@
   "src": "assets/ui/furniture_thumbs/map_table.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2407,7 +5743,7 @@
   "src": "assets/ui/furniture_thumbs/mending_bench.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2419,7 +5755,7 @@
   "src": "assets/ui/furniture_thumbs/moss_a.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2431,7 +5767,7 @@
   "src": "assets/ui/furniture_thumbs/moss_b.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2443,7 +5779,7 @@
   "src": "assets/ui/furniture_thumbs/mushrooms.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2467,7 +5803,7 @@
   "src": "assets/ui/furniture_thumbs/portrait.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2479,7 +5815,7 @@
   "src": "assets/ui/furniture_thumbs/puddle_a.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2491,7 +5827,7 @@
   "src": "assets/ui/furniture_thumbs/puddle_b.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2503,7 +5839,7 @@
   "src": "assets/ui/furniture_thumbs/puppet_booth.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2527,7 +5863,7 @@
   "src": "assets/ui/furniture_thumbs/rat_pit.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2551,7 +5887,7 @@
   "src": "assets/ui/furniture_thumbs/rope_coil.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2575,7 +5911,7 @@
   "src": "assets/ui/furniture_thumbs/rubble_a.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2587,7 +5923,7 @@
   "src": "assets/ui/furniture_thumbs/rubble_b.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2647,7 +5983,7 @@
   "src": "assets/ui/furniture_thumbs/saint_merrow_shrine.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2659,7 +5995,7 @@
   "src": "assets/ui/furniture_thumbs/sewer_grate.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2671,7 +6007,7 @@
   "src": "assets/ui/furniture_thumbs/shackle_post.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2707,7 +6043,7 @@
   "src": "assets/ui/furniture_thumbs/skull_wall.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2719,7 +6055,7 @@
   "src": "assets/ui/furniture_thumbs/slop_bucket.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2731,7 +6067,7 @@
   "src": "assets/ui/furniture_thumbs/sluice.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2779,7 +6115,7 @@
   "src": "assets/ui/furniture_thumbs/stone_stairs.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2803,7 +6139,7 @@
   "src": "assets/ui/furniture_thumbs/string_lanterns.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2815,7 +6151,7 @@
   "src": "assets/ui/furniture_thumbs/trapdoor.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2827,7 +6163,7 @@
   "src": "assets/ui/furniture_thumbs/trestle_table.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2851,7 +6187,7 @@
   "src": "assets/ui/furniture_thumbs/wall_map.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2863,7 +6199,7 @@
   "src": "assets/ui/furniture_thumbs/wall_sconce.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2875,7 +6211,7 @@
   "src": "assets/ui/furniture_thumbs/wall_sconce_cellar.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2911,7 +6247,7 @@
   "src": "assets/ui/furniture_thumbs/water_channel.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -2935,7 +6271,7 @@
   "src": "assets/ui/icons/alerts/atlas_alerts.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 320,
   "h": 64
  },
@@ -2947,7 +6283,7 @@
   "src": "assets/ui/icons/alerts/atlas_markers.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 640,
   "h": 128
  },
@@ -2959,7 +6295,7 @@
   "src": "assets/ui/icons/alerts/captive_escaping.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -2971,7 +6307,7 @@
   "src": "assets/ui/icons/alerts/door_breached.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -2983,7 +6319,7 @@
   "src": "assets/ui/icons/alerts/intruder_sighted.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -2995,7 +6331,7 @@
   "src": "assets/ui/icons/alerts/marker_captive_escaping.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -3007,7 +6343,7 @@
   "src": "assets/ui/icons/alerts/marker_door_breached.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -3019,7 +6355,7 @@
   "src": "assets/ui/icons/alerts/marker_intruder_sighted.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -3031,7 +6367,7 @@
   "src": "assets/ui/icons/alerts/marker_raid_warning.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -3043,7 +6379,7 @@
   "src": "assets/ui/icons/alerts/marker_trap_fired.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -3055,7 +6391,7 @@
   "src": "assets/ui/icons/alerts/raid_warning.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3067,7 +6403,7 @@
   "src": "assets/ui/icons/alerts/trap_fired.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3079,7 +6415,7 @@
   "src": "assets/ui/icons/backgrounds/atlas_backgrounds.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 512
  },
@@ -3091,7 +6427,7 @@
   "src": "assets/ui/icons/backgrounds/cast_off_servant.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3103,7 +6439,7 @@
   "src": "assets/ui/icons/backgrounds/defrocked_acolyte.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3115,7 +6451,7 @@
   "src": "assets/ui/icons/backgrounds/dockhand.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3127,7 +6463,7 @@
   "src": "assets/ui/icons/backgrounds/ex_watchman.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3139,7 +6475,7 @@
   "src": "assets/ui/icons/backgrounds/failed_apprentice.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3151,7 +6487,7 @@
   "src": "assets/ui/icons/backgrounds/gamblers_child.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3163,7 +6499,7 @@
   "src": "assets/ui/icons/backgrounds/orphan_runner.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3175,7 +6511,7 @@
   "src": "assets/ui/icons/backgrounds/smugglers_cousin.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3187,7 +6523,7 @@
   "src": "assets/ui/icons/barriers/atlas_barriers.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 320,
   "h": 256
  },
@@ -3199,7 +6535,7 @@
   "src": "assets/ui/icons/barriers/badge_auto.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3211,7 +6547,7 @@
   "src": "assets/ui/icons/barriers/badge_broken.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3223,7 +6559,7 @@
   "src": "assets/ui/icons/barriers/badge_crew_only.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3235,7 +6571,7 @@
   "src": "assets/ui/icons/barriers/badge_damaged.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3247,7 +6583,7 @@
   "src": "assets/ui/icons/barriers/badge_found.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3259,7 +6595,7 @@
   "src": "assets/ui/icons/barriers/badge_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3271,7 +6607,7 @@
   "src": "assets/ui/icons/barriers/badge_open.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3283,7 +6619,7 @@
   "src": "assets/ui/icons/barriers/badge_sealed.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3295,7 +6631,7 @@
   "src": "assets/ui/icons/barriers/door_double.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3307,7 +6643,7 @@
   "src": "assets/ui/icons/barriers/door_hidden.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3319,7 +6655,7 @@
   "src": "assets/ui/icons/barriers/door_normal.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3331,7 +6667,7 @@
   "src": "assets/ui/icons/barriers/door_secure.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3343,7 +6679,7 @@
   "src": "assets/ui/icons/barriers/door_vault.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3355,7 +6691,7 @@
   "src": "assets/ui/icons/barriers/wall_brick.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3367,7 +6703,7 @@
   "src": "assets/ui/icons/barriers/wall_reinforced.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3379,7 +6715,7 @@
   "src": "assets/ui/icons/barriers/wall_timber.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3391,7 +6727,7 @@
   "src": "assets/ui/icons/barriers/wall_vault.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3403,7 +6739,7 @@
   "src": "assets/ui/icons/factions/alchemists_cabal.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3415,7 +6751,7 @@
   "src": "assets/ui/icons/factions/alchemists_cabal_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -3427,7 +6763,7 @@
   "src": "assets/ui/icons/factions/atlas_factions.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 512
  },
@@ -3439,7 +6775,7 @@
   "src": "assets/ui/icons/factions/beggars_brotherhood.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3451,7 +6787,7 @@
   "src": "assets/ui/icons/factions/beggars_brotherhood_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -3463,7 +6799,7 @@
   "src": "assets/ui/icons/factions/city_watch.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3475,7 +6811,7 @@
   "src": "assets/ui/icons/factions/city_watch_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -3487,7 +6823,7 @@
   "src": "assets/ui/icons/factions/counting_house.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3499,7 +6835,7 @@
   "src": "assets/ui/icons/factions/counting_house_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -3511,7 +6847,7 @@
   "src": "assets/ui/icons/factions/dockers_union.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3523,7 +6859,7 @@
   "src": "assets/ui/icons/factions/dockers_union_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -3535,7 +6871,7 @@
   "src": "assets/ui/icons/factions/gilt_hands.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3547,7 +6883,7 @@
   "src": "assets/ui/icons/factions/gilt_hands_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -3559,7 +6895,7 @@
   "src": "assets/ui/icons/factions/order_of_saint_merrow.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3571,7 +6907,7 @@
   "src": "assets/ui/icons/factions/order_of_saint_merrow_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -3583,7 +6919,7 @@
   "src": "assets/ui/icons/factions/smugglers_league.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3595,7 +6931,7 @@
   "src": "assets/ui/icons/factions/smugglers_league_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -3607,7 +6943,7 @@
   "src": "assets/ui/icons/loot/atlas_loot.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 512
  },
@@ -3619,7 +6955,7 @@
   "src": "assets/ui/icons/loot/blueprint_scroll.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3631,7 +6967,7 @@
   "src": "assets/ui/icons/loot/bolt_of_cloth.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3643,7 +6979,7 @@
   "src": "assets/ui/icons/loot/candlesticks.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3727,7 +7063,7 @@
   "src": "assets/ui/icons/loot/coin_purse.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3739,7 +7075,7 @@
   "src": "assets/ui/icons/loot/crate_of_goods.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3751,7 +7087,7 @@
   "src": "assets/ui/icons/loot/jewel.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3763,7 +7099,7 @@
   "src": "assets/ui/icons/loot/key_ring.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3775,7 +7111,7 @@
   "src": "assets/ui/icons/loot/ledger_page.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3787,7 +7123,7 @@
   "src": "assets/ui/icons/loot/reagent_vial.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3799,7 +7135,7 @@
   "src": "assets/ui/icons/loot/relic_fragment.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3847,7 +7183,7 @@
   "src": "assets/ui/icons/loot/sealed_letter.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3859,7 +7195,7 @@
   "src": "assets/ui/icons/loot/silver_plate.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3871,7 +7207,7 @@
   "src": "assets/ui/icons/meters/atlas_meters.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 512
  },
@@ -3883,7 +7219,7 @@
   "src": "assets/ui/icons/meters/crown_ledger.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3895,7 +7231,7 @@
   "src": "assets/ui/icons/meters/debt.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3907,7 +7243,7 @@
   "src": "assets/ui/icons/meters/interest.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3919,7 +7255,7 @@
   "src": "assets/ui/icons/meters/reputation_open_hand.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3931,7 +7267,7 @@
   "src": "assets/ui/icons/meters/reputation_shut_fist.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3943,7 +7279,7 @@
   "src": "assets/ui/icons/meters/suspicion_0.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3955,7 +7291,7 @@
   "src": "assets/ui/icons/meters/suspicion_100.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3967,7 +7303,7 @@
   "src": "assets/ui/icons/meters/suspicion_25.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3979,7 +7315,7 @@
   "src": "assets/ui/icons/meters/suspicion_50.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -3991,7 +7327,7 @@
   "src": "assets/ui/icons/meters/suspicion_75.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4003,7 +7339,7 @@
   "src": "assets/ui/icons/needs/atlas_needs.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 256,
   "h": 64
  },
@@ -4015,7 +7351,7 @@
   "src": "assets/ui/icons/needs/food.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4027,7 +7363,7 @@
   "src": "assets/ui/icons/needs/loyalty.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4039,7 +7375,7 @@
   "src": "assets/ui/icons/needs/recreation.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4051,7 +7387,7 @@
   "src": "assets/ui/icons/needs/rest.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4063,7 +7399,7 @@
   "src": "assets/ui/icons/orders/atlas_orders.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 448,
   "h": 64
  },
@@ -4075,7 +7411,7 @@
   "src": "assets/ui/icons/orders/attack.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4087,7 +7423,7 @@
   "src": "assets/ui/icons/orders/capture.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4099,7 +7435,7 @@
   "src": "assets/ui/icons/orders/guard.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4111,7 +7447,7 @@
   "src": "assets/ui/icons/orders/hold.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4123,7 +7459,7 @@
   "src": "assets/ui/icons/orders/move.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4135,7 +7471,7 @@
   "src": "assets/ui/icons/orders/retreat.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4147,7 +7483,7 @@
   "src": "assets/ui/icons/orders/seal_door.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4255,7 +7591,7 @@
   "src": "assets/ui/icons/resources/atlas_resources.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 384,
   "h": 64
  },
@@ -4267,7 +7603,7 @@
   "src": "assets/ui/icons/resources/blueprints.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4279,7 +7615,7 @@
   "src": "assets/ui/icons/resources/coin.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4291,7 +7627,7 @@
   "src": "assets/ui/icons/resources/lamp_oil.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4303,7 +7639,7 @@
   "src": "assets/ui/icons/resources/materials.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4315,7 +7651,7 @@
   "src": "assets/ui/icons/resources/supplies.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4327,7 +7663,7 @@
   "src": "assets/ui/icons/resources/suspicion.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4603,7 +7939,7 @@
   "src": "assets/ui/icons/stances/atlas_stances.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 192,
   "h": 64
  },
@@ -4615,7 +7951,7 @@
   "src": "assets/ui/icons/stances/capture.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4627,7 +7963,7 @@
   "src": "assets/ui/icons/stances/hold.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4639,7 +7975,7 @@
   "src": "assets/ui/icons/stances/kill.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4651,7 +7987,7 @@
   "src": "assets/ui/icons/traits/ambitious.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4663,7 +7999,7 @@
   "src": "assets/ui/icons/traits/atlas_traits.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 512
  },
@@ -4675,7 +8011,7 @@
   "src": "assets/ui/icons/traits/brave.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4687,7 +8023,7 @@
   "src": "assets/ui/icons/traits/coward.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4699,7 +8035,7 @@
   "src": "assets/ui/icons/traits/drinker.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4711,7 +8047,7 @@
   "src": "assets/ui/icons/traits/gambler.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4723,7 +8059,7 @@
   "src": "assets/ui/icons/traits/gossip.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4735,7 +8071,7 @@
   "src": "assets/ui/icons/traits/greedy.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4747,7 +8083,7 @@
   "src": "assets/ui/icons/traits/hothead.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4759,7 +8095,7 @@
   "src": "assets/ui/icons/traits/idealist.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4771,7 +8107,7 @@
   "src": "assets/ui/icons/traits/loyal_to_a_fault.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4783,7 +8119,7 @@
   "src": "assets/ui/icons/traits/pious.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4795,7 +8131,7 @@
   "src": "assets/ui/icons/traits/quiet.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -4807,7 +8143,7 @@
   "src": "assets/ui/icons/traps/bats.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4819,7 +8155,7 @@
   "src": "assets/ui/icons/traps/cage_drop.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4831,7 +8167,7 @@
   "src": "assets/ui/icons/traps/canal_eel.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4843,7 +8179,7 @@
   "src": "assets/ui/icons/traps/cellar_mastiff.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4855,7 +8191,7 @@
   "src": "assets/ui/icons/traps/dart_wall.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4867,7 +8203,7 @@
   "src": "assets/ui/icons/traps/delver_doorwarden.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4879,7 +8215,7 @@
   "src": "assets/ui/icons/traps/falling_net_weight.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4891,7 +8227,7 @@
   "src": "assets/ui/icons/traps/false_wall.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4903,7 +8239,7 @@
   "src": "assets/ui/icons/traps/mirror_turn.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4915,7 +8251,7 @@
   "src": "assets/ui/icons/traps/oil_slick.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4927,7 +8263,7 @@
   "src": "assets/ui/icons/traps/pressure_gong.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4939,7 +8275,7 @@
   "src": "assets/ui/icons/traps/rats.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4951,7 +8287,7 @@
   "src": "assets/ui/icons/traps/spike_pit.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4963,7 +8299,7 @@
   "src": "assets/ui/icons/traps/stuck_door.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4975,7 +8311,7 @@
   "src": "assets/ui/icons/traps/the_restless.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4987,7 +8323,7 @@
   "src": "assets/ui/icons/traps/whistle_pipe.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -4999,7 +8335,7 @@
   "src": "assets/ui/prisoners/atlas.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 384
  },
@@ -5011,7 +8347,7 @@
   "src": "assets/ui/prisoners/card_bg.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 192,
   "h": 224
  },
@@ -5023,7 +8359,7 @@
   "src": "assets/ui/prisoners/frame_bound.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 160
  },
@@ -5035,7 +8371,7 @@
   "src": "assets/ui/prisoners/frame_downed.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 160
  },
@@ -5047,7 +8383,7 @@
   "src": "assets/ui/prisoners/frame_healthy.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 160
  },
@@ -5059,7 +8395,7 @@
   "src": "assets/ui/prisoners/frame_hurt.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 160
  },
@@ -5071,7 +8407,7 @@
   "src": "assets/ui/prisoners/outcome_execute.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 48,
   "h": 48
  },
@@ -5083,7 +8419,7 @@
   "src": "assets/ui/prisoners/outcome_ransom.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 48,
   "h": 48
  },
@@ -5095,7 +8431,7 @@
   "src": "assets/ui/prisoners/outcome_recruit.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 48,
   "h": 48
  },
@@ -5107,7 +8443,7 @@
   "src": "assets/ui/prisoners/outcome_release.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 48,
   "h": 48
  },
@@ -5119,7 +8455,7 @@
   "src": "assets/ui/prisoners/portrait_burglar.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 104,
   "h": 136
  },
@@ -5131,7 +8467,7 @@
   "src": "assets/ui/prisoners/portrait_spy.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 104,
   "h": 136
  },
@@ -5143,7 +8479,7 @@
   "src": "assets/ui/prisoners/portrait_watchman.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 104,
   "h": 136
  },
@@ -5155,7 +8491,7 @@
   "src": "assets/ui/research/alchemy.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5167,7 +8503,7 @@
   "src": "assets/ui/research/arcane_lore.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5179,7 +8515,7 @@
   "src": "assets/ui/research/atlas_research.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 192,
   "h": 64
  },
@@ -5191,7 +8527,7 @@
   "src": "assets/ui/research/craft.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5203,7 +8539,7 @@
   "src": "assets/ui/research/projects/atlas_projects_1.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 512
  },
@@ -5215,7 +8551,7 @@
   "src": "assets/ui/research/projects/atlas_projects_128_1.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 512
  },
@@ -5227,7 +8563,7 @@
   "src": "assets/ui/research/projects/atlas_projects_128_2.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 512
  },
@@ -5239,7 +8575,7 @@
   "src": "assets/ui/research/projects/atlas_projects_done_1.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 512
  },
@@ -5251,7 +8587,7 @@
   "src": "assets/ui/research/projects/atlas_projects_done_128_1.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 512
  },
@@ -5263,7 +8599,7 @@
   "src": "assets/ui/research/projects/atlas_projects_done_128_2.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 512
  },
@@ -5275,7 +8611,7 @@
   "src": "assets/ui/research/projects/atlas_projects_locked_1.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 512
  },
@@ -5287,7 +8623,7 @@
   "src": "assets/ui/research/projects/atlas_projects_locked_128_1.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 512
  },
@@ -5299,7 +8635,7 @@
   "src": "assets/ui/research/projects/atlas_projects_locked_128_2.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 512
  },
@@ -5311,7 +8647,7 @@
   "src": "assets/ui/research/projects/better_picks.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5323,7 +8659,7 @@
   "src": "assets/ui/research/projects/better_picks_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5335,7 +8671,7 @@
   "src": "assets/ui/research/projects/better_picks_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5347,7 +8683,7 @@
   "src": "assets/ui/research/projects/better_picks_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5359,7 +8695,7 @@
   "src": "assets/ui/research/projects/better_picks_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5371,7 +8707,7 @@
   "src": "assets/ui/research/projects/better_picks_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5383,7 +8719,7 @@
   "src": "assets/ui/research/projects/echo_listening.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5395,7 +8731,7 @@
   "src": "assets/ui/research/projects/echo_listening_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5407,7 +8743,7 @@
   "src": "assets/ui/research/projects/echo_listening_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5419,7 +8755,7 @@
   "src": "assets/ui/research/projects/echo_listening_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5431,7 +8767,7 @@
   "src": "assets/ui/research/projects/echo_listening_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5443,7 +8779,7 @@
   "src": "assets/ui/research/projects/echo_listening_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5455,7 +8791,7 @@
   "src": "assets/ui/research/projects/forged_papers.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5467,7 +8803,7 @@
   "src": "assets/ui/research/projects/forged_papers_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5479,7 +8815,7 @@
   "src": "assets/ui/research/projects/forged_papers_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5491,7 +8827,7 @@
   "src": "assets/ui/research/projects/forged_papers_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5503,7 +8839,7 @@
   "src": "assets/ui/research/projects/forged_papers_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5515,7 +8851,7 @@
   "src": "assets/ui/research/projects/forged_papers_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5527,7 +8863,7 @@
   "src": "assets/ui/research/projects/lamp_oil_blends.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5539,7 +8875,7 @@
   "src": "assets/ui/research/projects/lamp_oil_blends_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5551,7 +8887,7 @@
   "src": "assets/ui/research/projects/lamp_oil_blends_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5563,7 +8899,7 @@
   "src": "assets/ui/research/projects/lamp_oil_blends_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5575,7 +8911,7 @@
   "src": "assets/ui/research/projects/lamp_oil_blends_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5587,7 +8923,7 @@
   "src": "assets/ui/research/projects/lamp_oil_blends_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5599,7 +8935,7 @@
   "src": "assets/ui/research/projects/master_locks.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5611,7 +8947,7 @@
   "src": "assets/ui/research/projects/master_locks_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5623,7 +8959,7 @@
   "src": "assets/ui/research/projects/master_locks_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5635,7 +8971,7 @@
   "src": "assets/ui/research/projects/master_locks_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5647,7 +8983,7 @@
   "src": "assets/ui/research/projects/master_locks_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5659,7 +8995,7 @@
   "src": "assets/ui/research/projects/master_locks_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5671,7 +9007,7 @@
   "src": "assets/ui/research/projects/pump_and_siphon.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5683,7 +9019,7 @@
   "src": "assets/ui/research/projects/pump_and_siphon_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5695,7 +9031,7 @@
   "src": "assets/ui/research/projects/pump_and_siphon_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5707,7 +9043,7 @@
   "src": "assets/ui/research/projects/pump_and_siphon_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5719,7 +9055,7 @@
   "src": "assets/ui/research/projects/pump_and_siphon_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5731,7 +9067,7 @@
   "src": "assets/ui/research/projects/pump_and_siphon_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5743,7 +9079,7 @@
   "src": "assets/ui/research/projects/reading_the_bones.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5755,7 +9091,7 @@
   "src": "assets/ui/research/projects/reading_the_bones_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5767,7 +9103,7 @@
   "src": "assets/ui/research/projects/reading_the_bones_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5779,7 +9115,7 @@
   "src": "assets/ui/research/projects/reading_the_bones_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5791,7 +9127,7 @@
   "src": "assets/ui/research/projects/reading_the_bones_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5803,7 +9139,7 @@
   "src": "assets/ui/research/projects/reading_the_bones_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5815,7 +9151,7 @@
   "src": "assets/ui/research/projects/salves_and_poultices.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5827,7 +9163,7 @@
   "src": "assets/ui/research/projects/salves_and_poultices_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5839,7 +9175,7 @@
   "src": "assets/ui/research/projects/salves_and_poultices_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5851,7 +9187,7 @@
   "src": "assets/ui/research/projects/salves_and_poultices_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5863,7 +9199,7 @@
   "src": "assets/ui/research/projects/salves_and_poultices_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5875,7 +9211,7 @@
   "src": "assets/ui/research/projects/salves_and_poultices_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5887,7 +9223,7 @@
   "src": "assets/ui/research/projects/shoring_frames.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5899,7 +9235,7 @@
   "src": "assets/ui/research/projects/shoring_frames_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5911,7 +9247,7 @@
   "src": "assets/ui/research/projects/shoring_frames_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5923,7 +9259,7 @@
   "src": "assets/ui/research/projects/shoring_frames_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5935,7 +9271,7 @@
   "src": "assets/ui/research/projects/shoring_frames_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5947,7 +9283,7 @@
   "src": "assets/ui/research/projects/shoring_frames_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5959,7 +9295,7 @@
   "src": "assets/ui/research/projects/sleeping_draught.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5971,7 +9307,7 @@
   "src": "assets/ui/research/projects/sleeping_draught_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -5983,7 +9319,7 @@
   "src": "assets/ui/research/projects/sleeping_draught_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -5995,7 +9331,7 @@
   "src": "assets/ui/research/projects/sleeping_draught_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6007,7 +9343,7 @@
   "src": "assets/ui/research/projects/sleeping_draught_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6019,7 +9355,7 @@
   "src": "assets/ui/research/projects/sleeping_draught_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6031,7 +9367,7 @@
   "src": "assets/ui/research/projects/smoke_and_stink.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6043,7 +9379,7 @@
   "src": "assets/ui/research/projects/smoke_and_stink_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6055,7 +9391,7 @@
   "src": "assets/ui/research/projects/smoke_and_stink_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6067,7 +9403,7 @@
   "src": "assets/ui/research/projects/smoke_and_stink_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6079,7 +9415,7 @@
   "src": "assets/ui/research/projects/smoke_and_stink_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6091,7 +9427,7 @@
   "src": "assets/ui/research/projects/smoke_and_stink_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6103,7 +9439,7 @@
   "src": "assets/ui/research/projects/the_drowned_key.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6115,7 +9451,7 @@
   "src": "assets/ui/research/projects/the_drowned_key_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6127,7 +9463,7 @@
   "src": "assets/ui/research/projects/the_drowned_key_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6139,7 +9475,7 @@
   "src": "assets/ui/research/projects/the_drowned_key_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6151,7 +9487,7 @@
   "src": "assets/ui/research/projects/the_drowned_key_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6163,7 +9499,7 @@
   "src": "assets/ui/research/projects/the_drowned_key_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6175,7 +9511,7 @@
   "src": "assets/ui/research/projects/the_philosophers_fire.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6187,7 +9523,7 @@
   "src": "assets/ui/research/projects/the_philosophers_fire_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6199,7 +9535,7 @@
   "src": "assets/ui/research/projects/the_philosophers_fire_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6211,7 +9547,7 @@
   "src": "assets/ui/research/projects/the_philosophers_fire_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6223,7 +9559,7 @@
   "src": "assets/ui/research/projects/the_philosophers_fire_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6235,7 +9571,7 @@
   "src": "assets/ui/research/projects/the_philosophers_fire_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6247,7 +9583,7 @@
   "src": "assets/ui/research/projects/the_saints_passages.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6259,7 +9595,7 @@
   "src": "assets/ui/research/projects/the_saints_passages_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6271,7 +9607,7 @@
   "src": "assets/ui/research/projects/the_saints_passages_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6283,7 +9619,7 @@
   "src": "assets/ui/research/projects/the_saints_passages_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6295,7 +9631,7 @@
   "src": "assets/ui/research/projects/the_saints_passages_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6307,7 +9643,7 @@
   "src": "assets/ui/research/projects/the_saints_passages_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6319,7 +9655,7 @@
   "src": "assets/ui/research/projects/the_seal_forge.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6331,7 +9667,7 @@
   "src": "assets/ui/research/projects/the_seal_forge_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6343,7 +9679,7 @@
   "src": "assets/ui/research/projects/the_seal_forge_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6355,7 +9691,7 @@
   "src": "assets/ui/research/projects/the_seal_forge_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6367,7 +9703,7 @@
   "src": "assets/ui/research/projects/the_seal_forge_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6379,7 +9715,7 @@
   "src": "assets/ui/research/projects/the_seal_forge_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6391,7 +9727,7 @@
   "src": "assets/ui/research/projects/trap_engineering.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6403,7 +9739,7 @@
   "src": "assets/ui/research/projects/trap_engineering_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6415,7 +9751,7 @@
   "src": "assets/ui/research/projects/trap_engineering_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6427,7 +9763,7 @@
   "src": "assets/ui/research/projects/trap_engineering_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6439,7 +9775,7 @@
   "src": "assets/ui/research/projects/trap_engineering_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6451,7 +9787,7 @@
   "src": "assets/ui/research/projects/trap_engineering_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6463,7 +9799,7 @@
   "src": "assets/ui/research/projects/veil_of_the_dead.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6475,7 +9811,7 @@
   "src": "assets/ui/research/projects/veil_of_the_dead_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6487,7 +9823,7 @@
   "src": "assets/ui/research/projects/veil_of_the_dead_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6499,7 +9835,7 @@
   "src": "assets/ui/research/projects/veil_of_the_dead_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6511,7 +9847,7 @@
   "src": "assets/ui/research/projects/veil_of_the_dead_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6523,7 +9859,7 @@
   "src": "assets/ui/research/projects/veil_of_the_dead_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6535,7 +9871,7 @@
   "src": "assets/ui/research/projects/warding_chalk.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6547,7 +9883,7 @@
   "src": "assets/ui/research/projects/warding_chalk_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6559,7 +9895,7 @@
   "src": "assets/ui/research/projects/warding_chalk_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6571,7 +9907,7 @@
   "src": "assets/ui/research/projects/warding_chalk_done_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6583,7 +9919,7 @@
   "src": "assets/ui/research/projects/warding_chalk_locked.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6595,7 +9931,7 @@
   "src": "assets/ui/research/projects/warding_chalk_locked_128.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 128,
   "h": 128
  },
@@ -6607,7 +9943,7 @@
   "src": "assets/ui/status_icons/atlas.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 512,
   "h": 128
  },
@@ -6619,7 +9955,7 @@
   "src": "assets/ui/status_icons/bored.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6631,7 +9967,7 @@
   "src": "assets/ui/status_icons/bruised.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6643,7 +9979,7 @@
   "src": "assets/ui/status_icons/building.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6655,7 +9991,7 @@
   "src": "assets/ui/status_icons/eating.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6667,7 +10003,7 @@
   "src": "assets/ui/status_icons/hungry.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6679,7 +10015,7 @@
   "src": "assets/ui/status_icons/idle.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6691,7 +10027,7 @@
   "src": "assets/ui/status_icons/mining.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6703,7 +10039,7 @@
   "src": "assets/ui/status_icons/sleeping.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6715,7 +10051,7 @@
   "src": "assets/ui/status_icons/tending.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6727,7 +10063,7 @@
   "src": "assets/ui/status_icons/tipsy.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6739,7 +10075,7 @@
   "src": "assets/ui/status_icons/unwinding.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6751,7 +10087,7 @@
   "src": "assets/ui/status_icons/walking.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6763,7 +10099,7 @@
   "src": "assets/ui/toolbar/atlas_toolbar.png",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 256,
   "h": 256
  },
@@ -6775,7 +10111,7 @@
   "src": "assets/ui/toolbar/cmd_attack.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6787,7 +10123,7 @@
   "src": "assets/ui/toolbar/cmd_done.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6799,7 +10135,7 @@
   "src": "assets/ui/toolbar/cmd_guard.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6811,7 +10147,7 @@
   "src": "assets/ui/toolbar/cmd_hold.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6823,7 +10159,7 @@
   "src": "assets/ui/toolbar/cmd_move.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6835,7 +10171,7 @@
   "src": "assets/ui/toolbar/cmd_patrol.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6847,7 +10183,7 @@
   "src": "assets/ui/toolbar/cmd_stance.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6859,7 +10195,7 @@
   "src": "assets/ui/toolbar/tool_dig.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6871,7 +10207,7 @@
   "src": "assets/ui/toolbar/tool_door.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6883,7 +10219,7 @@
   "src": "assets/ui/toolbar/tool_furniture.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6895,7 +10231,7 @@
   "src": "assets/ui/toolbar/tool_guard_post.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6907,7 +10243,7 @@
   "src": "assets/ui/toolbar/tool_patrol_route.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6919,7 +10255,7 @@
   "src": "assets/ui/toolbar/tool_place_room.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6931,7 +10267,7 @@
   "src": "assets/ui/toolbar/tool_remove.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6943,7 +10279,7 @@
   "src": "assets/ui/toolbar/tool_select.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6955,7 +10291,7 @@
   "src": "assets/ui/toolbar/tool_wall.png",
   "ext": "png",
   "small": true,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 64,
   "h": 64
  },
@@ -6967,7 +10303,7 @@
   "src": "devlog/images/crew-lineup.jpg",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1200,
   "h": 1200
  },
@@ -6979,7 +10315,7 @@
   "src": "devlog/images/deepward-option.jpg",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1200,
   "h": 1200
  },
@@ -6991,7 +10327,7 @@
   "src": "devlog/images/drowned-court.jpg",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1200,
   "h": 1200
  },
@@ -7003,7 +10339,7 @@
   "src": "devlog/images/gloomhold-option.jpg",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1200,
   "h": 1200
  },
@@ -7015,7 +10351,7 @@
   "src": "devlog/images/guildmaster-table.jpg",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1200,
   "h": 1200
  },
@@ -7027,7 +10363,7 @@
   "src": "devlog/images/lantern-oath-option.jpg",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1200,
   "h": 1200
  },
@@ -7039,7 +10375,7 @@
   "src": "devlog/images/undercroft-option.jpg",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1200,
   "h": 1200
  },
@@ -7051,7 +10387,7 @@
   "src": "devlog/images/undermarket-option.jpg",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1200,
   "h": 1200
  },
@@ -7063,7 +10399,7 @@
   "src": "devlog/images/varrow-map.jpg",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1200,
   "h": 1200
  },
@@ -7075,7 +10411,7 @@
   "src": "devlog/images/visitors.jpg",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1200,
   "h": 1200
  },
@@ -7087,7 +10423,7 @@
   "src": "devlog/images/watch-raid.jpg",
   "ext": "webp",
   "small": false,
-  "added": "2026-12-16T06:29:57-05:00",
+  "added": "2026-12-16T06:30:09-05:00",
   "w": 1200,
   "h": 1200
  }
