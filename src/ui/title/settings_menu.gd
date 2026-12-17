@@ -10,6 +10,7 @@ var _volume: HSlider
 var _pan: HSlider
 var _fullscreen: CheckButton
 var _scale: HSlider
+var _reduce_motion: CheckButton
 var _keys_scroll: ScrollContainer
 var _listening: StringName = &""
 var _key_buttons: Dictionary = {}
@@ -29,6 +30,11 @@ func _init() -> void:
 	_fullscreen.text = "Fullscreen"
 	_fullscreen.add_theme_color_override("font_color", UiPalette.TEXT)
 	box.add_child(_fullscreen)
+	_reduce_motion = CheckButton.new()
+	_reduce_motion.name = "ReduceMotion"
+	_reduce_motion.text = "Reduce motion"
+	_reduce_motion.add_theme_color_override("font_color", UiPalette.TEXT)
+	box.add_child(_reduce_motion)
 	box.add_child(TitleStyle.heading("Keys"))
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, 200)
@@ -60,6 +66,7 @@ func _init() -> void:
 	_volume.value_changed.connect(_on_changed)
 	_pan.value_changed.connect(_on_changed)
 	_fullscreen.toggled.connect(_on_changed)
+	_reduce_motion.toggled.connect(_on_changed)
 	_scale.value_changed.connect(_on_changed)
 	refresh()
 
@@ -73,6 +80,7 @@ func refresh() -> void:
 	_pan.set_value_no_signal(GameSettings.pan_speed_mult)
 	_fullscreen.set_pressed_no_signal(GameSettings.fullscreen)
 	_scale.set_value_no_signal(GameSettings.ui_scale)
+	_reduce_motion.set_pressed_no_signal(GameSettings.reduce_motion)
 	_refresh_keys()
 
 
@@ -99,6 +107,7 @@ func _on_changed(_value: Variant = null) -> void:
 	GameSettings.pan_speed_mult = _pan.value
 	GameSettings.fullscreen = _fullscreen.button_pressed
 	GameSettings.ui_scale = _scale.value
+	GameSettings.reduce_motion = _reduce_motion.button_pressed
 	GameSettings.apply()
 
 

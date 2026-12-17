@@ -49,7 +49,7 @@ func setup(model: SelectionCardModel, command: CommandController, mode: CommandM
 	_strip.name = "Portraits"
 	_strip.add_theme_constant_override("separation", 6)
 	scroll.add_child(_strip)
-	var row := HBoxContainer.new()
+	var row := HFlowContainer.new() # wraps onto a second line in a narrow window
 	row.name = "Commands"
 	row.add_theme_constant_override("separation", 6)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -173,7 +173,21 @@ func portrait_button(id: int) -> Button:
 	return p.get("button", null)
 
 
-func _add_command(row: HBoxContainer, id: StringName, kind: CommandMode.Kind) -> void:
+## Narrow windows let the command row wrap; wide ones keep it on one line (an HFlowContainer's own
+## minimum is only its widest button, so the one-line width is reserved by hand).
+func set_wrap(wrap: bool) -> void:
+	var row := get_node_or_null("Commands") as HFlowContainer
+	if row == null:
+		return
+	var width: float = 0.0
+	if not wrap:
+		for child: Node in row.get_children():
+			if child is Control and (child as Control).visible:
+				width += (child as Control).get_combined_minimum_size().x + 6.0
+	row.custom_minimum_size.x = width
+
+
+func _add_command(row: Container, id: StringName, kind: CommandMode.Kind) -> void:
 	var b: Button = _make_button(id)
 	b.pressed.connect(func() -> void: _mode.arm(kind))
 	row.add_child(b)

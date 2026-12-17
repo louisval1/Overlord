@@ -21,7 +21,29 @@ var _scroll: ScrollContainer
 var _column: VBoxContainer
 
 
+var _embedded: bool = false
+
+
+## Makes the palette a plain block inside the Defence flyout (the flyout scrolls, not the palette).
+func embed() -> void:
+	_embedded = true
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	offset_left = 0.0
+	offset_right = 0.0
+	offset_top = 0.0
+	custom_minimum_size = Vector2.ZERO
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if _scroll != null:
+		_scroll.custom_minimum_size.y = 0.0
+		_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+
+
 func _process(_delta: float) -> void:
+	if _embedded:
+		if _scroll != null and visible:
+			_scroll.custom_minimum_size.y = _column.get_combined_minimum_size().y
+		return
 	if not visible or _scroll == null:
 		return
 	var area: Control = get_tree().root.find_child("ToolbarArea", true, false)

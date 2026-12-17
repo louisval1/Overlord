@@ -82,12 +82,15 @@ func test_selecting_a_zone_opens_its_palette_and_esc_returns_to_select() -> void
 	assert_bool(hud.palette_panel().is_open()).is_false()
 
 
-func test_left_list_is_zones_with_hint_and_no_zero_supplies_part() -> void:
+func test_zone_grid_shows_hint_and_no_zero_supplies_part() -> void:
 	var main: Node = await _main()
-	var picker: Control = main.get_node("Hud/Root/LeftDock/RoomPicker")
-	assert_str(picker.get_child(0).get_child(0).text).is_equal("Zones")
-	assert_str(picker.find_child("ZonesHint", true, false).text).is_equal("Paint a zone, then place furniture inside")
-	assert_str((picker.find_child("Room_bone_bunks", true, false) as Button).text).not_contains("Supp")
+	var dock: ToolDock = main.debug_hud().dock()
+	dock.open_flyout(&"zones")
+	# The detail strip shows the hint, or the focused zone's cost and size once the first zone has focus.
+	assert_str(dock.detail_text()).is_not_empty()
+	var bunks: Button = dock.zone_buttons()[&"bone_bunks"]
+	bunks.mouse_entered.emit()
+	assert_str(dock.detail_text()).starts_with("Bone Bunks").not_contains("Supp")
 
 
 func test_select_click_opens_the_palette_for_the_clicked_zone_only() -> void:

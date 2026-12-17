@@ -20,6 +20,8 @@ static var pan_speed_mult: float = 1.0
 static var fullscreen: bool = false
 ## Text size multiplier for the whole interface.
 static var ui_scale: float = 1.0
+## Accessibility: when true every UI transition snaps (UiMotion durations become 0).
+static var reduce_motion: bool = false
 ## Player key choices: action name -> physical keycode (only the changed ones).
 static var key_overrides: Dictionary = {}
 
@@ -30,6 +32,7 @@ static func reset_defaults() -> void:
 	pan_speed_mult = 1.0
 	fullscreen = false
 	ui_scale = 1.0
+	reduce_motion = false
 	key_overrides = {}
 
 
@@ -44,6 +47,7 @@ static func load_from(path: String = DEFAULT_PATH) -> bool:
 	pan_speed_mult = clampf(float(cfg.get_value(SECTION, "pan_speed_mult", 1.0)), PAN_MIN, PAN_MAX)
 	fullscreen = bool(cfg.get_value(SECTION, "fullscreen", false))
 	ui_scale = clampf(float(cfg.get_value(SECTION, "ui_scale", 1.0)), SCALE_MIN, SCALE_MAX)
+	reduce_motion = bool(cfg.get_value(SECTION, "reduce_motion", false))
 	if cfg.has_section(BINDINGS_SECTION):
 		for action: String in cfg.get_section_keys(BINDINGS_SECTION):
 			key_overrides[StringName(action)] = int(cfg.get_value(BINDINGS_SECTION, action))
@@ -57,6 +61,7 @@ static func save_to(path: String = DEFAULT_PATH) -> bool:
 	cfg.set_value(SECTION, "pan_speed_mult", pan_speed_mult)
 	cfg.set_value(SECTION, "fullscreen", fullscreen)
 	cfg.set_value(SECTION, "ui_scale", ui_scale)
+	cfg.set_value(SECTION, "reduce_motion", reduce_motion)
 	for action: StringName in key_overrides:
 		cfg.set_value(BINDINGS_SECTION, String(action), int(key_overrides[action]))
 	return cfg.save(path) == OK

@@ -87,3 +87,25 @@ func test_resize_and_delete_show_only_with_a_selected_zone() -> void:
 	assert_bool(hud.zone_buttons_visible()).is_false()
 	main.debug_tools().set_tool(ToolController.Tool.RESIZE) # resizing needs the buttons' row
 	assert_bool(hud.zone_buttons_visible()).is_true()
+
+
+func test_crew_flyout_lists_roles_selects_them_and_cycles_members() -> void:
+	var runner := scene_runner(MAIN_SCENE)
+	await runner.simulate_frames(5)
+	var main: Node = runner.scene()
+	MainTableHelper.place_table_and_map_table(main)
+	var hud: Hud = main.debug_hud()
+	var lookouts: Array[StaffMember] = _hire_lookouts(main, 3)
+	var role: StringName = lookouts[0].role
+	hud.dock().open_flyout(&"crew")
+	await runner.simulate_frames(2)
+	var row: Button = hud.find_child("CrewRole_%s" % role, true, false)
+	assert_object(row).is_not_null()
+	assert_str(row.text).contains("3") # the count is in the row text
+	row.pressed.emit()
+	assert_int(main.debug_command().selection.count()).is_equal(3)
+	assert_bool(hud.dock().is_flyout_open()).is_false() # selecting closes the flyout
+	hud.dock().open_flyout(&"crew")
+	await runner.simulate_frames(2)
+	(hud.find_child("CrewRole_%s" % role, true, false) as Button).pressed.emit()
+	assert_int(main.debug_command().selection.count()).is_equal(1) # again: cycles to one member
