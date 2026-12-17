@@ -1,6 +1,7 @@
 # AR-124: Doors and arches in S2
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** Rebuilt all 30 GLBs and both preview sheets with `s2_doors.py`. Verified original names and bounds, one material per mesh, shared 1024 sRGB `s2_doors.png` and 1,872 triangles maximum. No black vault top in CPU Cycles. Swung leaves can obscure openings from the hinge side. Godot lighting and AR-123 wall matching remain unchecked.
 - **Intended use:** Redo all door tiers, the Merrow Door and the hidden-door frame in assets/models/doors: tall stone arches with chunky voussoirs, painted iron-banded doors with big rings, open and closed states.
 - **Dimensions:** as existing
 - **Grid footprint:** unchanged
