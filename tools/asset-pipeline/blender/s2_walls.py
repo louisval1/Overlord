@@ -1,4 +1,4 @@
-﻿"""AR-123. Blender 5.3 -b --factory-startup -t 8 --python-exit-code 1 -P s2_walls.py"""
+"""AR-123. Blender 5.3 -b --factory-startup -t 4 --python-exit-code 1 -P s2_walls.py"""
 import numpy as np
 from pathlib import Path
 from math import sin, cos, pi, radians
@@ -6,6 +6,7 @@ from random import Random
 import json
 import struct
 import os
+import sys
 import bpy
 from mathutils import Vector
 
@@ -21,7 +22,7 @@ sides = (-1,1)
 
 def atlas():
     # Paint from shadow to light, then lay down tapered, bristled scumbles.
-    palette = "BA612E D55D40 A496AC 59496A 485371 F2A737 FFE2A0 311E34 BC7940 E78354 C5AEC0 F7BF69 DA8540 BA493C 9089AA 716081"
+    palette = "896053 996F71 998894 89788D 534859 98632C D7B078 21192D 584039 B18E86 BA9FA6 AC7740 A57B62 845D67 897A8F AA92AA"
     rand = np.random.default_rng(123)
     pixels = np.ones((1024,1024,4), np.float32)
     y,x = np.mgrid[0:256,0:256]/255
@@ -157,7 +158,7 @@ def stone(stage):
         for a,b in zip(cuts,cuts[1:]):
             if gap and a<0<b:
                 continue
-            c = tint(rng.choice([body,body,[oak,rose,lilac,shale][tier]]),rng.uniform(.81,1.13))
+            c = tint(rng.choice([body,body,[oak,rose,lilac,lilac][tier]]),rng.uniform(.81,1.13))
             block((a+b)/2,z,b-a-.012,top/rows-.014,depth-rng.random()*.006,c,chip=.044)
         spans = [(-.5,-gap),(gap,.5)] if gap else [(-.5,.5)]
         for a,b in spans:
@@ -279,6 +280,9 @@ def export(path):
     uv = mesh.uv_layers.new()
     colors = mesh.color_attributes.new(name="Wear",type='FLOAT_COLOR',domain='CORNER')
     for f,(tile,k) in zip(mesh.polygons,paint):
+        # Exposed end grain should trace the top of the timber palisade.
+        if tier==0 and tile in (oak,elm) and f.normal.z>.65 and f.center.z>2.4:
+            tile = clay
         axis = max(range(3),key=lambda i:abs(f.normal[i]))
         a,b = [(1,2),(0,2),(0,1)][axis]
         points = [mesh.vertices[i].co for i in f.vertices]
@@ -459,8 +463,9 @@ for tier,name in enumerate(TIERS):
         folder = OUT/'damage' if 1<=state<=3 else OUT
         paths[tier,state] = folder/f'wall_{name}_{suffix}.glb'
         export(paths[tier,state])
-for damage in [False,True,2]:
-    preview(damage)
+if '--export-only' not in sys.argv:
+    for damage in [False,True,2]:
+        preview(damage)
 
 
 

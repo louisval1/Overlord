@@ -1,4 +1,4 @@
-"""AR-121. blender -b -t 8 --factory-startup -P s2_floors.py
+"""AR-121. blender -b -t 4 --factory-startup -P s2_floors.py
 Pass -- --revision to rebuild walkable surfaces only. Use -- --preview to render sheets only, -- --preview --patch for the temp-dir zoom proof.
 Use the original geometry from the pre-delivery git tree on every rebuild.
 """
@@ -33,7 +33,7 @@ REFERENCE = "49b1abf55f75433e14994e677843f8f5af2f98b2"
 
 
 @lru_cache(None)
-def swatch(key, polished=False):
+def swatch(key, polished=False, slate=False):
     # Lift luminance before multiplying by room colours. glTF vertex colours
     # are normalised integers, so brightening them after tinting clips hues.
     im=bpy.data.images.load(str(MAPS/(key+"_albedo.png")))
@@ -49,16 +49,20 @@ def swatch(key, polished=False):
         sweep=np.maximum(0,np.cos(phase))**8
         wear=np.clip((grey/grey.mean()-.8)*2,0,1)
         value=np.clip(.50*(grey/grey.mean())**1.45 + .16*sweep*wear,.025,1)
-    return grey_png(value)
+    if slate:
+        # Store the slate colour in the atlas. Leave headroom for lit lips.
+        value = (.25+1.5*value)[:,:,None] * [.051,.052,.108]
+    return paint_png(value)
 
 
-def grey_png(value):
-    # Single-channel sRGB PNG keeps embedded paint compact.
+def paint_png(value):
+    # Preserve compact greyscale for the non-floor assets.
     def chunk(tag, data):
         return struct.pack(">I",len(data))+tag+data+struct.pack(">I",zlib.crc32(tag+data))
     pixels=(np.round(value[::-1]**(1/2.2)*63)*4).astype("uint8")
-    rows=np.pad(pixels,((0,0),(1,0))).tobytes()
-    return (b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",1024,1024,8,0,0,0,0))
+    kind=2 if pixels.ndim==3 else 0
+    rows=np.pad(pixels.reshape(1024,-1),((0,0),(1,0))).tobytes()
+    return (b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",1024,1024,8,kind,0,0,0))
             +chunk(b"sRGB",bytes(1))+chunk(b"IDAT",zlib.compress(rows))+chunk(b"IEND",b""))
 
 
@@ -89,7 +93,7 @@ def make_atlas(tmp):
         im.save()
         bpy.data.images.remove(im)
         return (tmp/"paint.png").read_bytes()
-    return grey_png(canvas[:,:,0]), png(mask)
+    return paint_png(canvas[:,:,0]), png(mask)
 
 
 def finish(path, original, texture, roughness, destination):
@@ -112,7 +116,7 @@ def finish(path, original, texture, roughness, destination):
 
     mat, = doc["materials"]
     pbr = mat["pbrMetallicRoughness"]
-    pbr.update(baseColorTexture=link(swatch(texture, is_floor(destination)) if texture else atlas[0]),
+    pbr.update(baseColorTexture=link(swatch(texture, is_floor(destination), MODELS/'floors' in destination.parents) if texture else atlas[0]),
                metallicFactor=0, roughnessFactor=roughness)
     if destination.stem != "floor_ghost":
         pbr.pop("baseColorFactor", None)
@@ -251,6 +255,14 @@ def build(path,tmp):
                 color=MEAN[texture]
             assert color, name
             tint=linear(color)/(.55 if texture else .74)
+            if MODELS/'floors' in path.parents and is_floor(path):
+                # Keep seams, mineral flecks and subtle surface-specific hues.
+                tint = {"Mortar":(.21,.17,.26), "Char":(.27,.21,.29),
+                        "Soot":(1.4,1.4,1.45) if face.normal.z>.85 else (.32,.31,.4),
+                        "Gold fleck":(3.8,1.9,.23), "Gold leaf":(3.8,1.9,.23),
+                        "Seep":(.52,1.05,1.2)}.get(key, np.clip(
+                            linear(color)/linear("302945"),.62,1.25)*.36+.64)
+                tint = np.array(tint)
             if name[-1].isdigit():
                 tint*= (.97,1.07,.91,1.03,1.11,.89)[int(name[-1])%6]
             for i in face.loop_indices:
@@ -310,13 +322,19 @@ bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete()
 if "--preview" not in sys.argv:
     with tempfile.TemporaryDirectory() as directory:
-        atlas = make_atlas(Path(directory))
+        if "--floors-only" in sys.argv:
+            paths = [p for p in paths if MODELS/"floors" in p.parents]
+        else:
+            atlas = make_atlas(Path(directory))
         for path in paths:
             if "--revision" in sys.argv and not is_floor(path):
                 continue
             if "--hallway" not in sys.argv or path.parent.name=="hallway":
                 build(path, Path(directory))
 
+
+if "--export-only" in sys.argv:
+    sys.exit(0)
 
 # Proof the shipped files, including external image resolution.
 scene.render.engine = "CYCLES"
