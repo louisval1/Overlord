@@ -1,4 +1,4 @@
-# Art direction: Style D (detailed realistic)
+# Art direction: Style D (detailed realistic) - SUPERSEDED by art-direction-s2.md (2026-12-17)
 
 Decided by Louis, 2026-12-16: the unit sheet "D Detailed realistic" wins, and every other asset follows it. This supersedes the "low-poly, flat or simple gradient materials" rule in design-bible §14 and AGENTS.md. Palette, scale and the colour-meaning rules in §14 still stand.
 

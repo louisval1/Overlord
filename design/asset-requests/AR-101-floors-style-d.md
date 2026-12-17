@@ -1,6 +1,6 @@
 # AR-101: Floors, hallway and zone foundations in Style D
 
-- **Status:** delivered
+- **Status:** superseded by S2 (see AR-120 to AR-124); delivered files stay in the game until replaced
 - **Delivery note (2026-12-16)** — Rebuilt all 70 GLBs with shared AR-100 PNGs and 21 labelled previews. Original geometry and node names retained. Palette slots merged into vertex colours with one surface per mesh, retaining separate emissive flames. Some repeated grout and faceted hallway silhouettes remain visible. Verified in Blender 5.3 only. Godot web lighting and import remain unchecked.
 - **Intended use:** Redo the 7 floor types in assets/models/floors, the hallway surfaces and zone foundation tiles as detailed wet glossy tiles with grout, chips and grime. Keep file names, footprints and glb structure identical so they drop in.
 - **Dimensions:** unchanged from the existing files of the same name (1 tile = 1 m); textures 1024 px square
