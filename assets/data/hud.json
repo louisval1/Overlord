@@ -232,8 +232,8 @@
   "loyalty_icon": "!",
   "first_steps": [
     "Dig out some space (X, then drag over the rock)",
-    "Place the Guildmaster's Table zone (Zones tab, or T)",
-    "Hire a Runner (Crew tab, Hire & Jobs)"
+    "Place the Guildmaster's Table zone (Zones menu, or T)",
+    "Hire a Runner (Crew menu, Hire & Jobs)"
   ],
   "legend": {
     "sleeping": "asleep", "eating": "eating", "hungry": "hungry, going to eat", "building": "building a room or wall",

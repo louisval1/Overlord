@@ -140,6 +140,46 @@ func select_same_role(id: int) -> int:
 	return selection.set_ids(ids)
 
 
+## One entry per role, for the Crew flyout: {role, count, idle, idle_names}. Idle = no order and not working.
+func role_summary() -> Array[Dictionary]:
+	var by_role: Dictionary = {}
+	for member: StaffMember in _roster.members():
+		if not by_role.has(member.role):
+			by_role[member.role] = {"role": member.role, "count": 0, "idle": 0, "idle_names": []}
+		var row: Dictionary = by_role[member.role]
+		row["count"] = int(row["count"]) + 1
+		if status_of(member.id) == &"idle":
+			row["idle"] = int(row["idle"]) + 1
+			(row["idle_names"] as Array).append(member.name)
+	var out: Array[Dictionary] = []
+	for role: Variant in by_role:
+		out.append(by_role[role])
+	return out
+
+
+## Crew flyout role row: selects every unit of the role; pressed again while they are all selected,
+## it cycles through the members one by one. Returns how many are selected.
+func select_role(role: StringName) -> int:
+	var ids: Array[int] = []
+	for member: StaffMember in _roster.members():
+		if member.role == role:
+			ids.append(member.id)
+	if ids.is_empty():
+		return 0
+	var current: Array[int] = selection.ids()
+	var all_selected: bool = current.size() == ids.size()
+	if all_selected:
+		for id: int in ids:
+			if not current.has(id):
+				all_selected = false
+	var single_of_role: bool = current.size() == 1 and ids.has(current[0]) and ids.size() > 1
+	if all_selected and ids.size() > 1:
+		return selection.set_ids([ids[0]])
+	if single_of_role:
+		return selection.set_ids([ids[(ids.find(current[0]) + 1) % ids.size()]])
+	return selection.set_ids(ids)
+
+
 ## Hold: every selected unit guards the cell it stands on (no post is placed).
 func hold_selected() -> int:
 	var count: int = 0

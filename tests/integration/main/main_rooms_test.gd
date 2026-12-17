@@ -41,11 +41,11 @@ func test_place_table_then_bunks_then_remove_it() -> void:
 	runner.simulate_key_pressed(KEY_T)
 	await runner.await_input_processed()
 	assert_int(main._tools.current_tool()).is_equal(ToolController.Tool.PLACE_ROOM)
-	var picker: Control = main.get_node("Hud/Root/LeftDock/RoomPicker")
-	assert_int(picker.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
-	var cc_button: Button = picker.find_child("Room_guildmasters_table", true, false)
-	assert_str(cc_button.text).is_equal("Guildmaster's Table  3x3+  %d/tile" % catalog.cost_per_tile(&"guildmasters_table"))
-	var locked: Button = picker.find_child("Room_watchers_nook", true, false)
+	var dock: ToolDock = main.debug_hud().dock()
+	var cc_button: Button = dock.zone_buttons()[&"guildmasters_table"]
+	cc_button.mouse_entered.emit()
+	assert_str(dock.detail_text()).contains("3x3").contains("%d coin" % catalog.cost_per_tile(&"guildmasters_table"))
+	var locked: Button = dock.zone_buttons()[&"watchers_nook"]
 	assert_bool(locked.disabled).is_true()
 	cc_button.pressed.emit()
 	await _drag_cells(runner, viewport, main, Vector2i(29, 5), Vector2i(31, 7))
@@ -56,7 +56,7 @@ func test_place_table_then_bunks_then_remove_it() -> void:
 	var status: Label = main.get_node("Hud/Root/ToolbarArea/StatusLine")
 	assert_str(status.text).starts_with("Placed Guildmaster's Table for %d Coin" % table_cost)
 	# Barracks 2x3 right next to it.
-	var barracks_button: Button = picker.find_child("Room_bone_bunks", true, false)
+	var barracks_button: Button = dock.zone_buttons()[&"bone_bunks"]
 	barracks_button.pressed.emit()
 	await _drag_cells(runner, viewport, main, Vector2i(32, 5), Vector2i(33, 7))
 	assert_int(wallet.funds).is_equal(start_funds - table_cost - bunk_cost)
@@ -87,7 +87,7 @@ func test_click_on_room_picker_does_not_place() -> void:
 	var viewport: Viewport = main.get_viewport()
 	runner.simulate_key_pressed(KEY_T)
 	await runner.await_input_processed()
-	var picker: Control = main.get_node("Hud/Root/LeftDock/RoomPicker")
+	var picker: Control = main.debug_hud().dock().dock_panel()
 	var title_spot: Vector2 = picker.get_global_rect().position + Vector2(3.0, 3.0)
 	var funds: int = main._wallet.funds
 	_push_button(viewport, title_spot, true)
