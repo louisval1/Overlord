@@ -1,6 +1,6 @@
 # AR-104: Doors and arches in Style D
 
-- **Status:** delivered
+- **Status:** superseded by S2 (see AR-120 to AR-124); delivered files stay in the game until replaced
 - **Delivery note:** Rebuilt 30 GLBs with `doors_style_d.py` and rendered both labelled previews. Verified original bounds, node and mesh names, and relative AR-100 PNG paths. Shared textures use up to five material surfaces instead of one atlas. Merrow peaks at 3,072 triangles. A swung leaf can obscure the opening from the hinge side. Blender review only, pending Godot lighting and web performance checks.
 - **Intended use:** Redo all door tiers, the Merrow Door and the hidden-door frame in assets/models/doors as iron-banded timber and stone arches like the mockup. Same names, open and closed states, footprints.
 - **Dimensions:** unchanged from the existing files of the same name (1 tile = 1 m); textures 1024 px square
