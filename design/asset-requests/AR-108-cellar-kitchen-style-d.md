@@ -1,6 +1,7 @@
 # AR-108: Cellar Kitchen room set in S2
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery:** Rebuilt all 14 GLBs with embedded painted atlases and refreshed model-preview.png. Verified bounds, node hierarchy, pivots and material budgets in s2_cellar_kitchen.py. CPU Cycles previews only. In-game lighting and FX remain unverified.
 - **Intended use:** S2 wave 2. Redo hearth, cauldron, tables, barrels, hanging pots. Keep the node names for the hearth fire and cauldron so furniture_fx.json still attaches.
 - **Dimensions:** unchanged from the existing files of the same name (1 tile = 1 m)
 - **Grid footprint:** unchanged
