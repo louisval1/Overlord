@@ -20,53 +20,81 @@ import tempfile
 
 # Palette cells. Local face UVs put the gilded lip on the upper edge.
 slate, edge, black, red, rust, gold, fire, teal, paper, ink, oak, dark, iron, coin, ruby, silk = range(16)
-palette = "695771 937989 44364F CB392E 905052 F2A12F FFF396 51B89C FFD58B CD884B C96A33 88402A 73516A FFC23C F32646 972039".split()
+palette = "695472 957986 473852 E51F22 AB4730 FFAD27 FFF396 51B89C FFD58B E69745 DE7933 A54A22 905066 FFCA31 FF2040 BF1031".split()
 scratch = Path(tempfile.mkdtemp(prefix="ar109-"))
 
 
 def paint(cell, color):
-    rng = np.random.default_rng(201+cell)
+    """Build a painted swatch at three scales, including marks wide enough for mips."""
+    rng = np.random.default_rng(433+cell)
     y,x = np.mgrid[:256,:256].astype(float)/255
     wood = cell in (oak,dark)
     metal = cell in (gold,coin,iron,teal)
-    ripple = .011*np.sin(9*x+5*y)+.009*np.sin(26*x+11*y)
-    grain = y+ripple+.06*np.exp(-((x-.33)**2*65+(y-.51)**2*130))
-    value = .83+.26*y+.07*np.cos(4*x+1)
+    stone = cell in (edge,slate,black)
+    ripple = .015*np.sin(10*x+5*y)+.008*np.sin(26*x+11*y)
+    grain = y+ripple+.075*np.exp(-((x-.33)**2*65+(y-.51)**2*130))
+    light = .55*y+.45*(1-x)
+    value = .68+.56*light
+    warmth = .85*(light-.42)
     if wood:
-        value += .067*np.sin(62*grain)+.035*np.sin(127*grain)
+        value += .09*np.sin(46*grain)+.045*np.sin(113*grain)
     if metal:
-        value += .17*np.cos(10*x+4*y)+.1*np.sin(15*y)
-    # Layer broken, tapering brush marks from broad scumbles to fine streaks.
-    for i in range(680):
-        cx,cy = rng.random(2)
-        length = rng.uniform(.035,.28)
-        width = rng.uniform(.004,.054)*(1 if i<200 else .33)
-        slope = rng.uniform(-.06,.06) if wood else rng.uniform(.15,.7)
-        region = np.s_[max(0,int((cy-length)*255)):int((cy+length)*255)+1,
-                       max(0,int((cx-length)*255)):int((cx+length)*255)+1]
-        u = x[region]-cx
-        v = (grain if wood else y)[region]-cy-u*slope
-        stroke = np.maximum(0,1-(u/length)**2-(v/width)**2)
-        value[region] += rng.uniform(-.10,.11)*stroke**.55
+        value += .20*np.cos(10*x+4*y)+.10*np.sin(15*y)
+    if cell in (red,silk):
+        value += .14*np.cos(15*x+6*y+ripple*35)
+
+    # Scumble broad planes first. Drag the smaller dry strokes across them
+    # in bundles with broken tips, leaving streaks of the underpainting.
+    for count,scale in ((46,.34),(165,.16),(360,.078)):
+        for _ in range(count):
+            cx,cy = rng.random(2)
+            length = scale*rng.uniform(.48,1.4)
+            width = length*rng.uniform(.12,.46)*(.56 if wood else 1)
+            slope = rng.uniform(-.09,.09) if wood else rng.uniform(-.4,.95)
+            region = np.s_[max(0,int((cy-length)*255)):int((cy+length)*255)+1,
+                           max(0,int((cx-length)*255)):int((cx+length)*255)+1]
+            u = x[region]-cx
+            v = (grain if wood else y)[region]-cy-u*slope
+            a,b = u/length,v/width
+            brush = np.clip((1-a*a-b*b+.14*np.sin(16*b+2*a))*3,0,1)
+            brush *= .81+.12*np.sin(23*b+3*a)+.07*np.sin(41*b)
+            pigment = rng.uniform(-1,1)
+            value[region] += pigment*brush*(.155 if stone else .135)
+            warmth[region] += (.23*pigment+rng.uniform(-.18,.18))*brush
+
+    # Keep masonry quieter than cloth and timber. Reserve the hottest
+    # colour for the lip and let the violet underpainting show through.
+    if stone:
+        value = .94+.39*(value-.94)
+        warmth = .28*warmth
+    else:
+        value = .97+.79*(value-.97)
+        warmth *= .70
+
+    # Paint the rolled lip and shadow separately so shading survives flat light.
     dist = np.minimum.reduce([x,1-x,y,1-y])
-    if cell in (edge,slate,black):
-        value = .42+.54*value+.055*np.sin(9*x+6*y)
     if cell == coin:
         dist = .5-np.hypot(x-.5,y-.5)
-        value += .32*np.exp(-((np.abs(x-.5)+np.abs(y-.5)-.22)/.024)**2)
-    if cell == fire:
-        value = 1.42-.84*y
-    else:
-        value -= .24*np.exp(-np.maximum(dist,0)*24)
-        value += (.14+.22*y)*np.exp(-((dist-.046+ripple*.33)/.015)**2)
-    if cell in (red,silk):
-        value += .09*np.cos(15*x+6*y)
+        value += .35*np.exp(-((np.abs(x-.5)+np.abs(y-.5)-.22)/.035)**2)
+    lip = np.exp(-((dist-.062+ripple*.57)/.037)**2)
+    if stone:
+        lip *= .50
+    value -= .26*np.exp(-np.maximum(dist,0)*21)
+    value += lip*(.11+.23*light)
+    warmth += lip*.55
     rgb = value[:,:,None]*np.array(list(bytes.fromhex(color)))
-    rgb += np.maximum(0,value-1)[:,:,None]*[52,78,86]
+    rgb += warmth[:,:,None]*([66,34,-10] if stone else [68,32,-8])
+    rgb += np.maximum(0,value-1)[:,:,None]*[45,82,96]
+    rgb += (lip*light)[:,:,None]*[36,24,7]
+    if cell in (gold,coin):
+        # Short sharp glints over a honey-coloured bloom.
+        for cx,cy in ((.26,.72),(.78,.38)):
+            a,b = (x-cx)**2,(y-cy)**2
+            flare = np.exp(-80*(a+b)) + np.exp(-18*a-850*b)+np.exp(-850*a-18*b)
+            rgb += flare[:,:,None]*[95,107,97]
     if cell == fire:
-        rgb[:,:,0] = 255
-        rgb[:,:,1] *= .82
-        rgb[:,:,2] *= .46
+        heat = np.exp(-((x-.48-.06*np.sin(y*6))**2*6+(y-.32)**2*3))
+        rgb = np.stack([np.ones_like(x)*255,77+174*heat,5+81*heat**3],axis=2)
     return np.clip(rgb/255,0,1)
 
 
@@ -101,7 +129,7 @@ def atlas(name, lit, used):
     if lit:
         mask = np.zeros_like(data)
         mask[:,:,3] = 1
-        mask[256:512,512:768,:3] = [1,.57,.09]
+        mask[256:512,512:768,:3] = tiles[fire]
         texture(name+"_wick",mask,"Emission Color")
         shader.inputs["Emission Strength"].default_value = 6
     return mat
@@ -130,7 +158,7 @@ def unwrap(mesh, cells, name):
         coords = (coords-coords.min(axis=0))/np.maximum(span,1e-7)
         if cell in (oak,dark) and span[1]>span[0]:
             coords = coords[:,::-1]
-        if poly.index%3 == 0:
+        if poly.index%5 == 0 and cell != fire:
             coords[:,0] = 1-coords[:,0]
         for i,(s,t) in zip(poly.loop_indices,coords):
             uv[i].uv = ((cell%4+.022+.956*s)/4,(cell//4+.022+.956*t)/4)
@@ -210,8 +238,62 @@ def part(label):
     colors.clear()
 
 
+def soften_caps(budget):
+    # Spend spare triangles on the broadest horizontal rims first. Keep
+    # original XY extents at the shoulder and original height on the cap.
+    candidates = []
+    for _,vs,fs,ms in parts:
+        for i,loop in enumerate(fs):
+            n = len(loop)
+            if n not in (4,8) or i == 0 or min(loop)<n:
+                continue
+            if list(loop) != list(range(loop[0],loop[0]+n)):
+                continue
+            if list(fs[i-1]) != [j-n for j in reversed(loop)]:
+                continue
+            pts = [vs[j] for j in loop]
+            if any(abs(p.z-pts[0].z)>1e-6 for p in pts):
+                continue
+            height = min(vs[j].z-vs[j-n].z for j in loop)
+            dx,dy = [max(p[k] for p in pts)-min(p[k] for p in pts) for k in (0,1)]
+            if height>.035 and min(dx,dy)>.078:
+                candidates.append((dx*dy,vs,fs,ms,i,dx,dy,height))
+    for _,vs,fs,ms,i,dx,dy,h in sorted(candidates,key=lambda c:-c[0]):
+        loop = fs[i]
+        n = len(loop)
+        if budget < 2*n:
+            continue
+        budget -= 2*n
+        center = sum((vs[j] for j in loop),Vector())/n
+        width = min(.018,.105*min(dx,dy),.21*h)
+        top = list(range(len(vs),len(vs)+n))
+        for j in loop:
+            p = vs[j]
+            vs.append(Vector((p.x+(center.x-p.x)*2*width/dx,
+                              p.y+(center.y-p.y)*2*width/dy,p.z)))
+            p.z -= width
+        fs[i] = top
+        for k in range(n):
+            fs.append([loop[k-1],loop[k],top[k],top[k-1]])
+            ms.append(ms[i])
+
+
+def soften_normals(mesh):
+    # Blend only part of the corner normal into each face to keep broad
+    # timber and stone planes from shading like inflated cushions.
+    normals = []
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+        for j in poly.vertices:
+            n = mesh.vertices[j].normal
+            weight = .63 if n.dot(poly.normal)>.78 else .23
+            normals.append(poly.normal.lerp(n,weight).normalized())
+    mesh.normals_split_custom_set(normals)
+
+
 def export(name, location, angle=0, size=None):
     part(name)
+    soften_caps(1984-sum(len(f)-2 for _,_,fs,_ in parts for f in fs))
     points = [v for _,vs,_,_ in parts for v in vs]
     low, high = [Vector(f(v[i] for v in points) for i in range(3)) for f in (min,max)]
     if size:
@@ -238,6 +320,7 @@ def export(name, location, angle=0, size=None):
         mesh.materials.append(mat)
         mesh.update()
         unwrap(mesh,ms,name)
+        soften_normals(mesh)
         obj = bpy.data.objects.new(label,mesh)
         scene.collection.objects.link(obj)
         obj.parent = root
@@ -280,10 +363,18 @@ def skull(x,y,z):
     disc(x,y+.065,z-.048,.015,.008,black,3)
 
 
+def flame(x,y,z,r,h):
+    # Offset just the tip inside the belly's envelope.
+    taper(x,y,z,r*.4,h*.36,fire,r)
+    taper(x,y,z+h*.36,r,h*.64,fire)
+    for p in verts[-6:]:
+        p.x += r*.56
+        p.y += r*.21
+
+
 def candles(spec):
     for x,y,z,r,h in spec:
-        taper(x,y,z+h-.075,.008,.03,fire,.019)
-        taper(x,y,z+h-.045,.019,.045,fire)
+        flame(x,y,z+h-.075,.019,.075)
     part("Flames")
     for x,y,z,r,h in spec:
         taper(x,y,z,r,h-.085,paper,r*.93,9)
@@ -587,8 +678,7 @@ def link(x,y,z,w,h,r,mat,turn=0):
 
 lamps = [(x,.021,z) for x in (-.287,0,.287) for z in (.234,.798)]
 for x,y,z in lamps:
-    taper(x,y,z+.126,.012,.042,fire,.033)
-    taper(x,y,z+.168,.033,.084,fire)
+    flame(x,y,z+.126,.033,.126)
 part("Flames")
 for x,y,z in lamps:
     taper(x,y,z,.059,.065,bronze,.095,10)
@@ -703,8 +793,8 @@ scene.world = bpy.data.worlds.new("Crypt")
 scene.world.use_nodes = True
 scene.world.node_tree.nodes["Background"].inputs[0].default_value = (.095,.069,.12,1)
 for pos,power,size,color in [
-        ((3,3,6),265,4,(1,.78,.59)),((-3,3,4),165,3,(.78,.82,1)),
-        ((-1,-3,5),340,3,(.74,.83,1))]:
+        ((3,3,6),265,4,(1,.78,.59)),((-3,3,4),165,3,(.92,.82,1)),
+        ((-1,-3,5),340,3,(1,.74,.53))]:
     bpy.ops.object.light_add(type='AREA',location=pos)
     lamp = bpy.context.object
     lamp.data.energy, lamp.data.shape, lamp.data.size = power,'DISK',size
