@@ -21,7 +21,7 @@ import numpy as np
 
 scratch = Path(tempfile.mkdtemp(prefix="s2_table_"))
 slate, edge, black, red, rust, gold, fire, teal, paper, ink, oak, dark, chart_tile = range(13)
-palette = "77647B A18A91 41344D C62936 8D2336 EAA036 FFF38C 419888 FFD58C AE643C B46132 763B28 FAD08A".split()
+palette = "806077 B48578 43334F D71330 99112A F99A13 FFF38C 419888 FFD281 AE643C C56922 903E17 FAD08A".split()
 rng = np.random.default_rng(107)
 atlas = np.zeros((1024,1024,3),np.uint8)
 
@@ -55,10 +55,57 @@ def paint(i):
     light -= .23*np.exp(-border*32)
     rim = np.exp(-((np.minimum(x,1-y)-.049-.008*np.sin(v*36))/.018)**2)
     rgb = light[:,:,None]*list(bytes.fromhex(palette[i]))+rim[:,:,None]*[78,56,28]
+    # Scumbled underpainting, then broad curved strokes and split bristle tips.
+    # Keep the middle layer wide enough to survive a 16-pixel mip.
+    cloth = i in (red,rust)
+    warm = np.clip(.32 + .66*y - .31*x + .16*np.sin(6*x+4*y),0,1)
+    rgb *= (.79 + .30*warm[...,None])
+    rgb += warm[...,None]*[35,13,0] + (1-warm[...,None])*[0,1,21]
+    for count,length,width,opacity in [(38,.29,.096,.40),(92,.17,.038,.39),(175,.088,.009,.41)]:
+        for _ in range(count):
+            cx,cy = rng.random(2)
+            angle = rng.normal(.06,.085) if wood else rng.normal(1.35 if cloth else .55,.30)
+            ca,sa = cos(angle),sin(angle)
+            L,W = length*rng.uniform(.55,1.4),width*rng.uniform(.45,1.25)
+            def span(c,r):
+                return slice(max(0,int((c-r)*n)),min(n,int((c+r)*n)+1))
+            region = span(cy,L*abs(sa)+2*W),span(cx,L*abs(ca)+2*W)
+            dx,dy = x[region]-cx,y[region]-cy
+            u = (ca*dx+sa*dy)/L
+            t = (ca*dy-sa*dx)/W + rng.uniform(-.52,.52)*u*u
+            dab = np.clip((1-u*u-t*t+.14*np.sin(23*t+3*u))*3,0,1)
+            dab *= opacity*(.78+.22*np.cos(14*t+u))
+            bright = rng.random() < .40+.25*cy
+            pigment = (rgb[region]*1.16+[82,44,8] if bright
+                       else rgb[region]*.36+[13,2,22])
+            rgb[region] += dab[...,None]*(pigment-rgb[region])
+    if wood:
+        grain = 2*pi*(7*y+.19*np.sin(7*x+12*y)+.45*np.exp(-((x-.33)**2+3*(y-.58)**2)*36))
+        rgb += (np.sin(grain)+.55*np.sin(2*grain))[...,None]*[21,13,5]
+    if cloth:
+        rgb *= [1.18,.62,.81]
+        rgb += np.cos(15*x+2*y+np.sin(4*y))[...,None]*[37,10,7]
+    # Painted edge roll-off and broken upper-left catchlight.
+    bevel = np.minimum(x,1-y)+.007*np.sin(21*v+7*x)
+    shine = np.exp(-((bevel-.061)/.037)**2)*(.67+.33*np.sin(13*x+16*y))
+    rgb += shine[...,None]*[122,76,28]
+    rgb *= (1-.36*np.exp(-np.minimum(y,1-x)*13))[...,None]
+    if i==gold:
+        for cx,cy in ((.24,.76),(.68,.39)):
+            dx,dy = abs(x-cx),abs(y-cy)
+            glint = np.exp(-45*(dx*dx+dy*dy))+np.exp(-28*np.minimum(dx,dy)-6*np.maximum(dx,dy))
+            rgb += glint[...,None]*[210,180,112]
+    if i in (black,slate,edge,paper,oak,dark,red,rust):
+        # Quieter masonry behind the hero objects. Broad washes keep
+        # small vaulted blocks from turning into high-contrast stripes.
+        mix = {black:.65,slate:.53,edge:.47,paper:.58}.get(i,.24)
+        wash = (.69+.24*y+.11*np.sin(5*x+3*y))[...,None]*list(bytes.fromhex(palette[i]))
+        rgb = rgb*(1-mix)+wash*mix
     if i==fire:
-        rgb[:] = [255,224,76]
+        core = np.exp(-3*(x-.5)**2-3*(y-.35)**2)
+        rgb = np.array([255,63,2])+core[...,None]*[0,165,65]
     if i==chart_tile:
-        rgb = rgb*.58+[110,93,62]
+        rgb = rgb*.70+[87,70,48]
         def line(a,b,r=.004,c=(158,73,39)):
             dx,dy=b[0]-a[0],b[1]-a[1]
             t=np.clip(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy),0,1)
@@ -94,7 +141,14 @@ def texture(name, pixels):
     def chunk(key,data):
         return struct.pack(">I",len(data))+key+data+struct.pack(">I",zlib.crc32(key+data))
     path=scratch/(name+".png")
-    raw=b"".join(b"\0"+row.tobytes() for row in pixels[::-1])
+    # PNG Average filter. Predict smooth paint from the left and upper
+    # neighbours before compression, preserving the original RGB bytes.
+    rows=pixels[::-1].astype(np.uint16)
+    prediction=np.zeros_like(rows)
+    prediction[:,1:]=rows[:,:-1]
+    prediction[1:]+=rows[:-1]
+    delta=(rows-prediction//2).astype(np.uint8)
+    raw=b"".join(b"\3"+row.tobytes() for row in delta)
     path.write_bytes(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">2I5B",1024,1024,8,2,0,0,0))
                      +chunk(b"IDAT",zlib.compress(raw))+chunk(b"IEND",b""))
     return bpy.data.images.load(str(path))
@@ -102,7 +156,7 @@ def texture(name, pixels):
 
 albedo=texture("Guildhall",atlas)
 mask=np.zeros_like(atlas)
-mask[256:512,512:768]=[255,170,46]
+mask[256:512,512:768]=atlas[256:512,512:768]
 emission=texture("Candlelight",mask)
 
 
@@ -110,6 +164,7 @@ def surface(lit):
     mat=bpy.data.materials.new("Guild wax" if lit else "Guildhall")
     mat.use_nodes=True
     mat.use_backface_culling=False
+    # RGB only. Alpha is deliberately unlinked.
     tree=mat.node_tree
     bs=tree.nodes.get("Principled BSDF")
     bs.inputs["Roughness"].default_value=.58
@@ -117,7 +172,7 @@ def surface(lit):
         node=tree.nodes.new("ShaderNodeTexImage")
         node.image=img
         tree.links.new(node.outputs[0],bs.inputs[socket])
-    bs.inputs["Emission Strength"].default_value=8 if lit else 0
+    bs.inputs["Emission Strength"].default_value=4 if lit else 0
     return mat
 
 
@@ -134,10 +189,16 @@ def unwrap(mesh,ms):
         if i in (oak,dark) and max(p[b] for p in pts)-min(p[b] for p in pts)>max(p[a] for p in pts)-min(p[a] for p in pts):
             a,b=b,a
         x,y,n=tile(i)
+        flip = i in (slate,edge,black) and (poly.index*37%13)<6
         for k,offset,dim in [(a,x,0),(b,y,1)]:
             lo,hi=min(p[k] for p in pts),max(p[k] for p in pts)
             for j,p in zip(poly.loop_indices,pts):
-                uv.data[j].uv[dim]=(offset+8+(n-16)*(p[k]-lo)/max(hi-lo,1e-8))/1024
+                f=(p[k]-lo)/max(hi-lo,1e-8)
+                if flip and dim==0:
+                    f=1-f
+                if i in (slate,edge,black) and normal.z>.9:
+                    f=.07*(poly.index*(11+dim)%5)+.70*f
+                uv.data[j].uv[dim]=(offset+8+(n-16)*f)/1024
 
 
 verts, faces, colors = [], [], []
@@ -152,14 +213,21 @@ def face(points, mat):
     colors.append(mat)
 
 
-def solid(p, outline, depth, mat, rot=I):
+def solid(p, outline, depth, mat, rot=I, lip=0):
     start = len(verts)
     n = len(outline)
-    for h in (-depth/2, depth/2):
+    for h in (-depth/2, depth/2-lip):
         verts.extend(Vector(p) + rot @ Vector((x, y, h)) for x, y in outline)
     a = list(range(start, start+n))
     face(a[::-1], mat)
-    face([i+n for i in a], mat)
+    if lip:
+        for x,y in outline:
+            u=x-(lip if x>0 else -lip)
+            v=y-(lip if y>0 else -lip)
+            verts.append(Vector(p)+rot@Vector((u,v,depth/2)))
+        for i,j in zip(a,a[1:]+a[:1]):
+            face([i+n,j+n,j+2*n,i+2*n],mat)
+    face([i+(2 if lip else 1)*n for i in a], mat)
     for i, j in zip(a, a[1:]+a[:1]):
         face([i, j, j+n, i+n], mat)
 
@@ -170,7 +238,13 @@ def box(x, y, z, w, d, h, mat, cut=0, rot=I):
     if c:
         shape = [(-a+c,-b),(a-c,-b),(a,-b+c),(a,b-c),
                  (a-c,b),(-a+c,b),(-a,b-c),(-a,-b+c)]
-    solid((x,y,z), shape, h, mat, rot)
+    lip = 0
+    if (mat in (oak,dark,red,gold) and min(w,d)>.09 and h>.038
+            and (not c or w>.25 or w<.18) and max(w,d) < 2.1 and (c==0 or min(a,b)-c>.012)):
+        lip=min(.014,h*.24,min(w,d)*.085)
+    if mat in (slate,black,edge) and .48<w<.50 and d==.49:
+        lip=.012
+    solid((x,y,z), shape, h, mat, rot, lip)
 
 
 def panel(x,y,z,w,h,d,mat,c=0):
@@ -233,6 +307,11 @@ def export(name, location, angle=0):
         mesh = bpy.data.meshes.new(label)
         mesh.from_pydata([v-origin for v in vs],[],fs)
         mesh.update()
+        # Bias corner normals toward the adjoining faces, including on the
+        # masonry whose triangle budget leaves no room for extra edge loops.
+        normals = [poly.normal.lerp(mesh.vertices[j].normal,.26).normalized()
+                   for poly in mesh.polygons for j in poly.vertices]
+        mesh.normals_split_custom_set(normals)
         mesh.materials.append(materials[name.startswith("candle")])
         unwrap(mesh,ms)
         obj = bpy.data.objects.new(label,mesh)
@@ -250,21 +329,19 @@ def export(name, location, angle=0):
                for m in gltf['meshes'] for p in m['primitives'])
     print(name,tris,tuple(round(t,4) for t in high-low),flush=True)
     assert tris < 2000, name
+    material, = gltf["materials"]
+    assert material.get("alphaMode","OPAQUE") == "OPAQUE"
+    assert material["pbrMetallicRoughness"]["metallicFactor"] == 0
+    assert ("emissiveTexture" in material) == name.startswith("candle")
     for child in root.children:
         child.name = name + "_" + child.name
     root.location = location
     root.rotation_euler.z = angle
 
 
-def chart(w,h,wall):
-    # Draw the chart flat, then lift it onto the wall.
-    start = len(verts)
-    z = 0 if wall else .895
-    box(0,0,z-.004,w,h,.024,paper,.028)
-    box(0,0,z+.009,w*.99,h*.985,.005,chart_tile,.027)
-    if wall:
-        for i in range(start,len(verts)):
-            verts[i] = front @ verts[i] + Vector((0,0,.65))
+def tabletop_chart(w,h):
+    box(0,0,.891,w,h,.024,paper,.028)
+    box(0,0,.904,w*.99,h*.985,.005,chart_tile,.027)
 
 
 for x,y in [(-.38,.14),(.05,-.22),(.31,.24)]:
@@ -272,7 +349,7 @@ for x,y in [(-.38,.14),(.05,-.22),(.31,.24)]:
     taper(x,y,.997,.018,.03,red,.034)
     taper(x,y,1.027,.034,.026,red,.012)
 part("HeistMarkers")
-chart(1.32,.82,False)
+tabletop_chart(1.32,.82)
 for x in (-.63,.63):
     rod((x,-.446,.93),(x,.446,.93),.036,paper,9)
     for y in (-.39,.39):
@@ -312,10 +389,18 @@ for a,b in zip(pins,pins[1:]+pins[:1]):
 for x,z in pins:
     disc(x,.029,z,.041,.07,gold,8)
 part("StringPins")
-chart(2,1.3,True)
+# A single solid recto/verso map, recessed inside amber rails. The frame
+# and map share the root so hiding StringPins never hides the artwork.
+panel(0,.002,.65,1.86,1.16,.036,chart_tile)
+for sign in (-1,1):
+    panel(sign*.95,.013,.65,.10,1.30,.058,dark,.018)
+    panel(0,.013,.65+sign*.60,1.82,.10,.058,oak,.015)
+    for depth in (.037,-.005):
+        panel(sign*.907,depth,.65,.022,1.12,.021,gold)
+        panel(0,depth,.65+sign*.553,1.82,.022,.021,gold)
 for x in (-.93,.93):
     for z in (.07,1.23):
-        disc(x,.025,z,.04,.055,gold,8)
+        disc(x,.035,z,.05,.047,gold,8)
 export("wall_map",(0,-1.445,.546))
 
 
@@ -382,8 +467,13 @@ export("skull_niche",(1.31,.614,.52),pi/2)
 
 def candles(spec):
     for x,y,z,r,h in spec:
-        taper(x,y,z+h-.075,.011,.03,fire,.024)
-        taper(x,y,z+h-.045,.024,.045,fire)
+        # Swollen base and a swept, tapering tongue.
+        start=len(verts)
+        taper(x,y,z+h-.075,.009,.024,fire,.027,8)
+        taper(x,y,z+h-.051,.027,.026,fire,.016,8)
+        taper(x,y,z+h-.025,.016,.025,fire,.001,8)
+        for v in verts[start:]:
+            v.x += .016*((v.z-z-h+.075)/.075)**3
     part("Flames")
     for x,y,z,r,h in spec:
         taper(x,y,z,r,h-.085,paper,r*.93,9)

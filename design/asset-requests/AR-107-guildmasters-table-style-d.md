@@ -1,7 +1,7 @@
 # AR-107: Guildmaster's Table room set in S2
 
 - **Status:** delivered
-- **Delivery note:** Rebuilt all 14 GLBs with embedded S2 atlases via `s2_guildmasters_table.py`. Verified bounds and node hierarchies against the originals. CPU preview includes warm point lights. Godot scene lighting and floor glow remain unverified.
+- **Delivery note:** Second pass on all 14 GLBs adds painted warm rims, brushwork, softer edges and shaped emissive flames. Rebuilt `wall_map` as a solid framed chart. Verified opaque RGB export, chart UVs, original bounds and node hierarchies, and fewer than 2,000 triangles per model. Refreshed the CPU preview. The green panel issue and scene lighting still need in-game verification.
 - **Intended use:** S2 wave 2. Redo the Guildmaster's Table zone: map table with parchment and markers, chair, shelves, candles. The first room every player sees, so it sets the quality bar.
 - **Dimensions:** unchanged from the existing files of the same name (1 tile = 1 m)
 - **Grid footprint:** unchanged
