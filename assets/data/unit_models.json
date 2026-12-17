@@ -7,7 +7,7 @@
   "default_role": "runner",
   "roles": {
     "runner": {
-      "rig": "res://assets/models/units/style_d/runner.glb",
+      "rig": "res://assets/models/units/s2/runner.glb",
       "clips": {
         "idle": "idle",
         "walk": "walk",
@@ -43,7 +43,7 @@
       "target_height": 1.6
     },
     "tinker": {
-      "rig": "res://assets/models/units/style_d/runner.glb",
+      "rig": "res://assets/models/units/s2/runner.glb",
       "clips": {
         "idle": "idle",
         "walk": "walk",
@@ -79,7 +79,7 @@
       "facing_deg": 180.0
     },
     "lookout": {
-      "rig": "res://assets/models/units/style_d/thug.glb",
+      "rig": "res://assets/models/units/s2/thug.glb",
       "clips": {
         "idle": "idle",
         "walk": "walk",
