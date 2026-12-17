@@ -56,7 +56,7 @@ func test_config_maps_runner_and_lookout_to_style_d_and_every_clip_exists() -> v
 		var player := _player_of(String(def["rig"]).get_file())
 		for pose: String in def["clips"]:
 			assert_bool(player.has_animation(StringName(def["clips"][pose]))).override_failure_message("%s.%s -> %s" % [role, pose, def["clips"][pose]]).is_true()
-	assert_str(String(models["roles"]["tinker"]["rig"])).does_not_contain("style_d")
+	assert_bool(String(models["roles"]["tinker"]["rig"]).contains("style_d")).is_false()
 
 
 func _view(world: StaffWorld) -> StaffView:
