@@ -1,6 +1,7 @@
 # AR-103: Walls, posts and rubble in Style D
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery:** Rebuilt all 24 GLBs with shared AR-100 PNGs and one surface each (300–2,296 triangles). See both model-preview.png sheets and tools/asset-pipeline/blender/walls_style_d.py. Verified in Blender, including two-tile runs at 1.4 m, without a Godot/web test. Scars are surface overlays and may stand proud at grazing angles. Moss is vertex tint. BarrierView currently selects only straight and rubble walls.
 - **Intended use:** Redo the four wall tiers (timber, brick, reinforced, vault) and their posts, rubble and damage states in assets/models/walls. Chipped caps, mortar, moss, wood grain. Tier must stay readable at a glance (timber < brick < reinforced < vault).
 - **Dimensions:** unchanged from the existing files of the same name (1 tile = 1 m); textures 1024 px square
 - **Grid footprint:** unchanged
