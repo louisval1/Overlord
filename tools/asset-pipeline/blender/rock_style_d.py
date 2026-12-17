@@ -1,5 +1,7 @@
-"""AR-102. Blender 5.3 -b --factory-startup -P rock_style_d.py"""
-import bpy, json, struct, os
+"""AR-102. Blender 5.3 -b --factory-startup -P rock_style_d.py
+Append -- --retone for the AR-105 rock subset and patch previews.
+"""
+import bpy, json, struct, os, sys
 import numpy as np
 from math import sin, cos, pi, radians
 from mathutils import Vector, Matrix
@@ -159,57 +161,82 @@ def block(x,y,z,w,d,h,tint,wear=.06,slope=0):
             a,b0 = m*k+i,m*k+(i+1)%m
             add([a,b0,b0+m,a+m],rng.uniform(.81,1.14)*[.44,1,1.42][k+int(compact)])
 
-def seam(ore):
+def ore_chips():
     global turn
-    # Lode exposed across the crown, breaking down all four faces.
+    # Short, broken inclusions. Each pocket has a different rake and satellites.
+    for side, pockets in enumerate([
+        [(-.21,1.14),(.16,.45)], [(.24,.82)],
+        [(.09,1.27),(-.27,.63)], [(-.14,.93),(.28,.29)]]):
+        turn = side*pi/2
+        for x,z in pockets:
+            a = rng.uniform(-1.1,1.1)
+            prism(x,.47,z,.102,.060,.165,gold,n=5,lean=a)
+            for sign in rng.sample([-1,1],rng.randint(1,2)):
+                prism(x+sign*.115*sin(a)+rng.uniform(-.06,.06),.478,
+                      z+sign*.119*cos(a),.048,.044,rng.uniform(.044,.088),
+                      rng.choice(['936B3A','FFE9A0']),n=4,lean=a+.42)
+    turn = 0
+    for x,y,w,d,a,c in [(-.26,.09,.117,.058,-.68,gold),(-.17,.035,.046,.038,.3,'FFE9A0'),
+                        (.06,.16,.087,.146,.49,gold),(.13,.23,.058,.032,-.2,'936B3A'),
+                        (.16,-.18,.079,.047,.91,gold),(.23,-.15,.031,.043,0,'FFE9A0')]:
+        prism(x,y,1.476,w,d,.048,c,n=5,a=a)
+
+def seam():
+    global turn
     for side in range(4):
         turn = side*pi/2
         for j in range(0,13,2):
             z = 1.367-j*.101
             x = .13*sin(j*.84)+.036*sin(j*2)
-            c = rng.choice([gold,'936B3A','FFE9A0']) if ore else '365653'
-            prism(x,.467,z,.115 if ore else .052,.066,.248,c,n=4,lean=-.58*cos(j*.84))
-            if ore:
-                prism(x+.09,.48,z-.04,.054,.038,.085,gold,n=4,lean=.42)
+            prism(x,.467,z,.052,.066,.248,'365653',n=4,lean=-.58*cos(j*.84))
     turn = 0
     for j in range(0,13,2):
         y = (j-6)*.064
         x = .11*sin(j*.98)+.13*y
-        prism(x,y,1.467-.001*j,.168 if ore else .072,.22,.062,
-              rng.choice([gold,'FFE9A0','936B3A']) if ore else '365653',n=5,a=j)
-        if ore:
-            prism(x+.125,y,1.477,.058,.062,.042,gold,n=5,a=j)
+        prism(x,y,1.467-.001*j,.072,.22,.062,'365653',n=5,a=j)
 
 def geology(name,h):
     hard = name.startswith('hard')
     bed = name=='bedrock'
     ore = name=='ore_vein'
-    tint = (.33,.40,.54) if bed else (.36,.58,.79) if hard else (
-        (.39,.38,.35) if ore else (.89,.65,.46) if name.endswith(('_c','_d')) else (.82,.77,.69))
+    legacy = name in ('rock_stub','soft_rock_dripping')
+    # AR-105: bedrock alone skips the dark overlay in map_view.gd.
+    tint = (.024,.031,.047) if bed else (.145,.165,.182)
+    if legacy:
+        tint = (.82,.77,.69)
     prism(0,0,h*.392,.886,.886,h*.784,dark,.08)
-    rows = 1 if bed or h<1 else 2 if hard else rng.choice([4,5])
+    rows = 1 if bed or ore or h<1 else 2 if hard else rng.choice([4,5])
     for j in range(rows):
-        nx = 1 if bed else 3 if hard else rng.choice([1,2,2])
-        ny = 1 if bed else 2 if hard or j==rows-1 else 1
+        nx = 1 if bed or ore else 3 if hard else rng.choice([1,2,2])
+        ny = 1 if bed or ore else 2 if hard or j==rows-1 else 1
         xs = [-.5]+[i/nx-.5+rng.uniform(-.09,.09) for i in range(1,nx)]+[.5]
         for i,(l,r) in enumerate(zip(xs,xs[1:])):
             ys = [-.5]+([rng.uniform(-.19,.19)] if ny==2 else [])+[.5]
             for f,b in zip(ys,ys[1:]):
-                top = h*(j+1)/rows
+                top = 1.484 if ore else h*(j+1)/rows
                 if j==rows-1 and (i or f>-.5):
                     top -= rng.uniform(.006,.043)
                 z = j*h/rows
-                shade = rng.uniform(.76,1.18)
+                shade = rng.uniform(.76,1.18) if legacy else rng.uniform(.96,1.04)
                 block((l+r)/2,(f+b)/2,z,r-l,b-f,top-z,
-                      [v*shade for v in tint],.114 if bed else .109,
+                      [v*shade for v in tint],.109 if legacy else .041 if j==rows-1 else .071,
                       0 if bed or rows==1 else .05 if hard else .132)
     if not bed and h>1:
         # Tilt the splits through adjacent strata without opening through-gaps.
         for p in vertices:
             p.x += (.25-p.x*p.x)*.32*sin(6*p.z+3*p.y)
             p.y += (.25-p.y*p.y)*.28*cos(5*p.z-2*p.x)
-    if ore or name.endswith('dripping'):
-        seam(ore)
+    # Close the deep grid of fissures just below the crown.
+    if not bed and not ore and not legacy:
+        prism(0,0,h-.067,.993,.993,.108,tuple(v*.87 for v in tint),.018)
+    if ore:
+        # Recess the host just enough to expose every inclusion on all four sides.
+        for p in vertices:
+            p.x *= .98
+            p.y *= .98
+        ore_chips()
+    elif name.endswith('dripping'):
+        seam()
 
 bands = {'drains':(.62,.72,.68),'merchants_vaults':(.81,.77,.68),
          'ossuary':(.84,.61,.4),'delver_galleries':(.42,.51,.63)}
@@ -289,7 +316,7 @@ def masonry(name,band,floor):
             for i in (-1,1):
                 mark(-i*.079,i*.218,.197,.064,.34,gold,z=1.497)
     if band=='delver_galleries':
-        seam(False)
+        seam()
     if band=='ossuary':
         for i in (-1,1):
             prism(0,0,1.479+i*.003,.49,.052,.036,bone,n=8,a=i*.61)
@@ -376,10 +403,17 @@ def export(path,h,floor):
                      js+struct.pack('<I4s',len(buf),b'BIN\0')+buf)
     print(name,len(mesh.loop_triangles),flush=True)
 
-atlas()
+retone = '--retone' in sys.argv
+if not retone:
+    atlas()
 paths = sorted(OUT.rglob('*.glb'))
-assert len(paths)==36
+if retone:
+    paths = [p for p in paths if p.parent==OUT]
+else:
+    assert len(paths)==36
 for path in paths:
+    if retone and path.stem in ('rock_stub','soft_rock_dripping'):
+        continue
     rng = Random(path.relative_to(OUT).as_posix())
     vertices,faces,colors,turn = [],[],[],0
     floor = path.stem.startswith('floor')
@@ -463,6 +497,12 @@ def preview():
     main = [OUT/(s+'.glb') for s in ('soft_rock_a','soft_rock_b','soft_rock_c','soft_rock_d',
             'soft_rock_dripping','hard_rock','hard_rock_b','ore_vein','bedrock','rock_stub')]
     sheet(OUT/'rock_variants',main,5)
+    if retone:
+        for ob in scene.objects:
+            if ob.type in ('LIGHT','MESH'):
+                ob.hide_render = True
+        patch_preview(cam,models,bg)
+        return
     sheet(OUT/'finds',[p for p in paths if p.parent.name=='finds'],3)
     all_bands = []
     for band in bands:
@@ -473,5 +513,73 @@ def preview():
     sheet(OUT/'bands',all_bands,5)
     sheet(OUT,main+all_bands+[p for p in paths if p.parent.name=='finds'],6)
 
-preview()
 
+def patch_preview(cam,models,bg):
+    # Approximate the compatibility renderer's display-space overlay on albedo.
+    scene.view_settings.view_transform = 'Standard'
+    scene.render.resolution_x,scene.render.resolution_y = 800,570
+    cam.data.ortho_scale = 9.35
+    cam.location.z += .75
+    for path,obj in models.items():
+        tree = obj.active_material.node_tree
+        bs = tree.nodes.get('Principled BSDF')
+        src = bs.inputs['Base Color'].links[0].from_socket
+        def node(kind,source,value):
+            n = tree.nodes.new(kind)
+            tree.links.new(source,n.inputs[0])
+            n.inputs[1].default_value = value
+            return n.outputs[0]
+        if path.stem != 'bedrock':
+            mix = tree.nodes.new('ShaderNodeMixRGB')
+            mix.inputs[0].default_value = .6
+            tree.links.new(node('ShaderNodeGamma',src,1/2.2),mix.inputs[1])
+            mix.inputs[2].default_value = (.02,.03,.06,1)
+            src = node('ShaderNodeGamma',mix.outputs[0],2.2)
+        diffuse = tree.nodes.new('ShaderNodeBsdfDiffuse')
+        tree.links.new(src,diffuse.inputs[0])
+        tree.links.new(bs.inputs['Normal'].links[0].from_socket,diffuse.inputs['Normal'])
+        tree.links.new(diffuse.outputs[0],tree.nodes.get('Material Output').inputs[0])
+    bpy.ops.object.light_add(type='SUN')
+    key = bpy.context.object
+    key.rotation_euler = Vector((-.6,.8,1.4)).to_track_quat('Z','Y').to_euler()
+    key.data.energy = 2.6
+    key.data.angle = .5
+    bpy.ops.object.light_add(type='SUN')
+    fill = bpy.context.object
+    fill.rotation_euler = Vector((1,.25,.35)).to_track_quat('Z','Y').to_euler()
+    fill.data.energy = 1.36
+    fill.data.angle = .85
+    scene.world.color = (.58,.58,.58)
+    bg.hide_render = False
+    bg.active_material.node_tree.nodes.get('Emission').inputs[0].default_value = (.006,.005,.007,1)
+    for ore in (False,True):
+        group = []
+        for x in range(6):
+            for y in range(6):
+                if ore and x!=y:
+                    continue
+                name = 'ore_vein' if ore else Random(17+x*6+y).choice(
+                    ['soft_rock_'+c for c in 'abcd']+['hard_rock','hard_rock_b','bedrock'])
+                obj = models[OUT/(name+'.glb')].copy()
+                scene.collection.objects.link(obj)
+                group.append(obj)
+                obj.hide_render = False
+                obj.location = (x-2.5,2.5-y,0)
+                obj.rotation_mode = 'XYZ'
+                obj.rotation_euler.z = ((x*2654435761 ^ y*40503 ^ x*y*97)%4)*pi/2
+        if ore:
+            # Two camera-relative views of the same run, half a turn apart.
+            up = cam.rotation_euler.to_matrix() @ Vector((0,1.35,0))
+            for obj in group:
+                back = obj.copy()
+                scene.collection.objects.link(back)
+                back.rotation_euler.z += pi
+                back.location = -obj.location-up
+                obj.location += up
+        label = 'ore' if ore else 'mixed'
+        scene.render.filepath = str(OUT.parents[2]/'design/art-style-d'/('ar-105-'+label+'.png'))
+        bpy.ops.render.render(write_still=True)
+        for obj in group:
+            obj.hide_render = True
+
+preview()
