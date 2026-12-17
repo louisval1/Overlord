@@ -1,6 +1,7 @@
 # AR-116: Whole-game direction examples: two realistic, two stylised (concept only)
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** Four whole-game scenes and matching Thug and Burglar turnarounds are in `design/unit-styles/directions/`. All eight PNGs were visually reviewed and their dimensions verified.
 - **Intended use:** Louis finds the merged style D units "not detailed enough to be realistic, and not cartoonish enough to be cartoony". He wants to choose a direction, so we need four in-depth examples to compare. Same two units in all four: the Thug (guild defender: hooded brick-red coat, club, net, lantern) and the Burglar (intruder: dark clothes, big loot sack, pry-bar, gold gloves). Roles, colours and props follow `design/unit-styles/role-readability-spec.md`.
 - **The four directions (one PNG each):**
   1. **R1 Realistic, painterly:** believable proportions and anatomy, detailed worn cloth, leather and metal, real fabric folds, painted PBR look, moody candle light.
