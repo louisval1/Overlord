@@ -18,8 +18,8 @@ batch='batch2' in sys.argv
 heights=dict(runner=1.6,tinker=1.7,spy=1.8,watch=1.85)
 palettes={
     'runner':'DB8D32 9F4621 FFAB71 593338 FFE4A5 FFAD34 331421 8A301B A95324 E7AE56 FFD669 FFEEDD C13C20 522121 C18748 C95532',
-    'tinker':'A64424 77341E D97E48 482433 EAD7AB EDA43E 32141A FFD599 914421 CE8133 FFC851 FFE6BD 803727 512429 837574 CF5630',
-    'spy':'406E60 453336 F09A67 293337 BED8BD B39056 151522 241829 875540 B79462 FFC851 FFE6BD 78A68B 292331 A1BFB6 963A42',
+    'tinker':'79503C 77341E D97E48 482433 EAD7AB EDA43E 32141A FFD599 914421 CE8133 FFC851 FFE6BD 624032 512429 837574 CF5630',
+    'spy':'2F4A44 453336 F09A67 293337 A9C4BA B39056 151522 241829 875540 B79462 FFC851 FFE6BD 486358 292331 A1BFB6 963A42',
     'watch':'A7C3DA 384968 F7AC79 202940 CFE3F0 E8BA69 14182A 412337 56343B D8A372 98EFFF FFE6BD 365495 282138 7696BD A23F3A'}
 
 cloth,hide,skin,boot,linen,gold,black,hair,wood,rope,glass,paper,trim,strap,iron,lip=range(16)
@@ -33,7 +33,7 @@ def png(a):
 
 def atlas():
     colors=('423948 784634 FFA16C 372533 E1AF79 E9A036 210F1A 301725 C58650 D69959 FFC851 FFE6BD 913946 49202A 909092 BA493B' if thief else
-            'BE3020 864129 F99359 51282A FFD488 E79A34 270F16 B74516 985323 D69248 FFC851 FFE6BD EC5523 52211A 986039 BF4630')
+            '8A3B2E 864129 F99359 51282A FFD488 E79A34 270F16 B74516 985323 D69248 FFC851 FFE6BD 79332B 52211A 986039 BF4630')
     colors=palettes.get(role,colors)
     rng=np.random.default_rng(97)
     y,x=np.mgrid[:256,:256]/255
@@ -75,18 +75,23 @@ def atlas():
         l+=.035*brush+.075*np.sin(23*f+5*y+n)
         rim=np.exp(-((f-.747)/.046)**2)+.67*np.exp(-((f-.24)/.033)**2)
         paint=l[:,:,None]*rgb
+        # Keep reflected light off the broad garment panels.
+        if role in ('thug','tinker') and m in (cloth,trim,wood,hide):
+            rim*=.19
+        if role=='spy' and m in (cloth,trim,linen):
+            rim*=0
         paint+=rim[:,:,None]*([87,109,99] if thief and m in (cloth,boot,hair) else
                               [95,132,145] if role in ('watch','spy') else [144,88,29])
         if m in (cloth,boot,wood,hair,hide):
             paint*= (.76+.26*y-.21*np.exp(-((y-.23)/.095)**2))[:,:,None]
             paint+=np.maximum(0,brush-1.4)[:,:,None]*[13,6,2]
-        if thief and m in (boot,cloth):
+        if thief and (m==boot or (m==cloth and role!='spy')):
             paint+=np.exp(-((f-.257)/.038)**2)[:,:,None]*[62,85,78]
             paint+=np.maximum(0,.52-y)[:,:,None]*[24,21,26]
         if role=='spy' and m==cloth:
-            # Lift the side folds in shadow while keeping the centre dark green.
-            border=np.exp(-((abs(f-.5)-.249)/.057)**2)
-            paint+=border[:,:,None]*[75,89,79]+[9,14,11]
+            # Narrow pale facing at the two side seams.
+            border=np.exp(-((abs(x-.5)-.25)/.012)**2)[:,:,None]
+            paint=paint*(1-border)+border*[169,196,186]
         if m==glass:paint=paint*.64+np.exp(-12*(y-.49)**2)[:,:,None]*([63,175,240] if role=='watch' else [204,147,22])
         if m==cloth:
             # Broken scumbled marks across the ridges of each fold.
@@ -564,6 +569,8 @@ def scene():
     for loc,power,size in [((-3,-4,5),392,3),((2,2,3),379,2),((3,-2,2),110,2)]:
         bpy.ops.object.light_add(type='AREA',location=loc)
         o=bpy.context.object
+        if loc[1]>0 and role in ('thug','spy','tinker'):
+            power*=.21
         o.data.energy=power
         if loc[1]>0:o.data.color=(.62,.9,1) if role in ('spy','watch') else (1,.57,.24)
         o.data.size=size
