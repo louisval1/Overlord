@@ -127,10 +127,13 @@ func _add(it: Intruder) -> void:
 			var players: Array[Node] = rig.find_children("*", "AnimationPlayer", true, false)
 			if not players.is_empty():
 				var player: AnimationPlayer = players[0]
+				# Per-clip loop table: clips in `once` hold their last frame, the rest loop.
+				var once: Array = def.get("once", ["downed", "captured"])
 				for clip: StringName in player.get_animation_list():
-					if clip != &"downed" and clip != &"captured":
-						player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+					var anim: Animation = player.get_animation(clip)
+					anim.loop_mode = Animation.LOOP_NONE if once.has(String(clip)) else Animation.LOOP_LINEAR
 				data["player"] = player
+				data["blend"] = float(def.get("blend_seconds", 0.0))
 			data["rig"] = rig
 			var h: float = _height_of(model, rig)
 			var s: float = height / h if h > 0.001 else 1.0
@@ -282,10 +285,14 @@ func _apply(it: Intruder, data: Dictionary, walking: bool) -> void:
 	match it.mode:
 		IntruderController.ENTERING, IntruderController.EXPLORING:
 			key = &"sneak" if walking else &"idle"
-		IntruderController.LEAVING, IntruderController.FLEEING:
+		IntruderController.LEAVING:
 			key = &"walk" if walking else &"idle"
+		IntruderController.FLEEING:
+			key = &"flee" if walking else &"idle"
 		IntruderController.BREACHING:
 			key = &"breach"
+		IntruderController.AT_GOAL:
+			key = &"goal"
 		IntruderController.DOWNED, IntruderController.DEAD:
 			key = &"downed"
 		IntruderController.BOUND:
@@ -309,9 +316,20 @@ func _apply(it: Intruder, data: Dictionary, walking: bool) -> void:
 	if player == null or use_pose:
 		return
 	var clips: Dictionary = _model_def(it.type_id).get("clips", {})
-	var clip_name: StringName = StringName(String(clips.get(String(key), clips.get("idle", "idle"))))
-	if key == &"bound" or key == &"carried":
-		clip_name = StringName(String(clips.get("captive", clips.get("idle", "idle"))))
-	if player.has_animation(clip_name) and player.current_animation != String(clip_name):
-		player.play(clip_name)
+	var clip_name: StringName = _clip_for(clips, key)
+	if player.has_animation(clip_name) and data["clip"] != clip_name:
+		player.play(clip_name, float(data.get("blend", 0.0)))
 		data["clip"] = clip_name
+
+
+## Clip for a mode key. Fallbacks: flee -> walk, bound/carried -> captive (rigs with static
+## bound/carried poses), anything unmapped -> idle.
+func _clip_for(clips: Dictionary, key: StringName) -> StringName:
+	var k: String = String(key)
+	if clips.has(k):
+		return StringName(String(clips[k]))
+	if key == &"flee" and clips.has("walk"):
+		return StringName(String(clips["walk"]))
+	if (key == &"bound" or key == &"carried") and clips.has("captive"):
+		return StringName(String(clips["captive"]))
+	return StringName(String(clips.get("idle", "idle")))
