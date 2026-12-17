@@ -1,6 +1,6 @@
 # AR-098: Style D units, batch 2: Tinker, Burglar, Spy, Watch
 
-- **Status:** requested
+- **Status:** in progress
 - **Intended use:** The remaining main units in style D on the same shared skeleton as AR-097 (reuse its rig and script; do not change bone names). Fixes the findings from the mockup: Tinker blended into furniture, Burglar and Spy were hard to see on the slate floor. IntruderView now gets real animated rigs for Spy and Watch (they only had static poses).
 - **Dimensions:** Tinker 1.65 m, Burglar 1.6 m crouched, Spy 1.8 m, Watch 1.85 m with spear
 - **Perspective:** 3D model, viewed by orthographic camera at isometric angle (about 35 degrees down, 45 degrees around); readable at all 4 rotations
