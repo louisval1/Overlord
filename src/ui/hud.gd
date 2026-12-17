@@ -378,7 +378,7 @@ func _clear_dock() -> void:
 	_dock.top_limit_y = left_bottom + 8.0 if left_bottom > 0.0 else 0.0
 	_toolbar_area.offset_right = -12.0
 	# Narrow windows: the panel fills the width left of the dock (its rows wrap) instead of centring at full width.
-	var wrap_bar: bool = _command_bar != null and _command_bar.visible and get_viewport().get_visible_rect().size.x < 1200.0
+	var wrap_bar: bool = _command_bar != null and _command_bar.visible and get_viewport().get_visible_rect().size.x < 1300.0
 	if _command_bar != null:
 		_command_bar.set_wrap(wrap_bar)
 	_toolbar_panel.size_flags_horizontal = Control.SIZE_FILL if wrap_bar else Control.SIZE_SHRINK_CENTER
