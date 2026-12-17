@@ -13,16 +13,36 @@ BASE = '49b1abf55f75433e14994e677843f8f5af2f98b2'
 GROUPS = 'crown_and_rat kennel ossuary_niche flooded_trench counting_house_vault'.split()
 # shadow, aubergine iron, lavender ashlar, limestone, walnut, oak, honey,
 # cord, red velvet, bone, brass, gilt, enamel, lagoon, flame, rush mat
-palette = '362138 58445e 927889 c7a08b 813c32 b95c32 e88c45 e6a457 c32734 ffda94 e58923 ffc443 41ad93 3198aa ffb222 c47b41'.split()
+palette = '362138 58445e 927889 c7a08b 994326 c86a2a e98a35 e79c47 d4142b ffda94 f28a13 ffb51e 41ad93 3198aa ffb222 c47b41'.split()
 slots = dict(zip(['Soot','Wet slate','Hewn slate','Iron','Worn limestone','Heartwood',
     'Oak','Sepia','Brick','Vellum','Brass','Illuminated gilt','Verdigris','Still water',
     'Candle gold','Sawdust','Salvage 0','Salvage 1','Salvage 2','Salvage 3'],
     [0,1,2,2,3,4,5,7,8,9,10,11,12,13,14,15,5,4,6,8]))
 
 
+def daubs(seed):
+    """Layer soft, overlapping filbert marks with a slightly scalloped belly."""
+    rng = np.random.default_rng(seed)
+    field = np.zeros((256,256),'f')
+    for radius,count,opacity in ((86,26,.88),(46,72,.54),(23,190,.31),(11,480,.15)):
+        for _ in range(count):
+            x,y = rng.integers(-10,266,2)
+            r = int(radius*rng.uniform(.64,1.3))
+            patch = np.s_[max(0,y-r):y+r+1,max(0,x-r):x+r+1]
+            if x+r<=0 or y+r<=0:
+                continue
+            dy,dx = np.ogrid[max(-y,-r):min(256-y,r+1),max(-x,-r):min(256-x,r+1)]
+            a = rng.uniform(-pi,pi)
+            u = (dx*cos(a)+dy*sin(a))/r
+            v = (dy*cos(a)-dx*sin(a))/r*rng.uniform(1.25,2.15)
+            d = u*u+(v+.14*np.sin(4*u))**2+.065*np.cos(11*v+u)
+            alpha = opacity*np.clip((1-d)*2.4,0,1)
+            field[patch] += alpha*(rng.uniform(-1,1)-field[patch])
+    return np.clip((field-field.mean())/field.std(),-2.3,2.3)
+
+
 def atlas():
-    # Re-pigment the S2 brush library. Broken highlights on the top and left,
-    # plum underpainting at the bottom, long flowing heart grain on sawn faces.
+    # Lay the brush marks over a plum ground. Keep the S2 library as subtle tooth.
     y,x = np.indices((256,256))/255
     out = np.ones((1024,1024,4),'f')
     glow = np.zeros_like(out)
@@ -38,22 +58,36 @@ def atlas():
             a = a.reshape(512,512,4)[:,:,:3].mean(2)**.45
             fields[kind] = np.clip((a-a.mean())/a.std(),-2,2)
         t = fields[kind][(i%2)*256:][:256,(i//2%2)*256:][:,:256]
-        r = np.minimum.reduce([x,y,1-x,1-y])
-        value = .78+.23*y+.08*x+.105*t
-        value += .24*np.exp(-((r-.045)/.019)**2)-.18*np.exp(-r*80)
+        broad = daubs(1120+i)
+        cool = daubs(2120+i)
+        calm = .38 if i in (13,15) else 1
+        stroke = calm*(.119*broad+.017*t)
+        light = .73+.32*y+.13*x+stroke
         if i in (4,5,6):
-            grain = y*30+1.6*np.sin(5*x+i+4*y)+.2*t
-            value += .065*np.sin(3*grain)-.18*(np.cos(grain)>.93)
-        if i in (10,11,12,2):
-            value += .25*np.exp(-((y-.71+.19*x+.02*t)/.095)**2)
+            light += .052*np.sin(10*y+1.5*np.sin(5*x+i)+.55*cool)
         if i==8:
-            value += .12*np.sin(31*x+4*y+t*.3)
-        if i==13:
-            value += .44*(np.sin(68*y+5*np.sin(9*x)+t)>.87)
-        rgb = np.array(list(bytes.fromhex(hexcode)))*value[:,:,None]
-        rgb += np.maximum(value-.94,0)[:,:,None]*[85,65,34]
+            light += .083*np.sin(15*x+2*y+.36*cool)
+        if i in (10,11,12,2):
+            light += .22*np.exp(-((y-.69+.06*cool)/.15)**2)
+        # Round over each edge with an irregular band of reflected amber.
+        edge = np.minimum.reduce([x,y,1-x,1-y])
+        rim = np.exp(-((edge-.045+.009*broad)/.047)**2)
+        rim *= (.28+.75*np.maximum(x,y)) * (.79+.17*cool)*calm
+        base = np.array(list(bytes.fromhex(hexcode)))
+        rgb = base*light[:,:,None]
+        shade = np.clip(1.02-light+.06*cool,0,.56)
+        rgb += shade[:,:,None]*[-38,-17,48]
+        rgb += (cool*calm)[:,:,None]*[9,3,-10]
+        rgb += (rim+.94*np.maximum(light-1.01,0))[:,:,None]*[106,73,29]
+        if i in (10,11):
+            # Little pools of reflected light with a bright four-point core.
+            for px,py in ((.25,.73),(.68,.44),(.86,.82)):
+                dx,dy=abs(x-px),abs(y-py)
+                star=np.exp(-((dx**.62+dy**.62)/.188)**2)
+                rgb += star[:,:,None]*[190,213,245]
         if i==14:
-            rgb = np.stack([255+x*0,105+145*y,14+103*y],2)
+            core=np.exp(-((x-.5)/.36)**2-((y-.44)/.42)**2)
+            rgb=np.stack([255+0*x,74+145*core+18*broad,5+86*core],2)
         tile = np.s_[i//4*256:i//4*256+256,i%4*256:i%4*256+256]
         out[tile][:,:,:3] = np.clip(rgb/255,0,1)**2.2
         if i==13:
@@ -61,7 +95,7 @@ def atlas():
         if i==14:
             glow[tile] = out[tile]
         if i==11:
-            glow[tile][:,:,:3] = out[tile][:,:,:3]*.045
+            glow[tile][:,:,:3] = out[tile][:,:,:3]*.085
     def png(data):
         import zlib
         def chunk(tag,raw):
@@ -69,7 +103,9 @@ def atlas():
         data[:,:,:3] **= (1/2.2)
         # Store straight alpha, even for the water swatch.
         pixels = np.round(data[::-1]*255).astype('u1')
-        scan = b''.join(b'\0'+row.tobytes() for row in pixels)
+        # PNG Sub filtering preserves smooth gradients at lower package cost.
+        pixels[:,1:] = pixels[:,1:] - pixels[:,:-1]
+        scan = b''.join(b'\1'+row.tobytes() for row in pixels)
         return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',1024,1024,8,6,0,0,0))
                 +chunk(b'IDAT',zlib.compress(scan))+chunk(b'IEND',b''))
     def swatches(used):
@@ -147,7 +183,7 @@ def sculpt(name,label,g,b,mesh):
     if name.startswith('vault_door'):
         edges = [e for e in edges if e.calc_length()>.45]
     if edges and name not in ('rat_pit','carved_niche','puppet_booth','water_channel_segment') and not name.startswith('sluice_gate'):
-        bmesh.ops.bevel(bm,geom=edges,offset=.022,segments=1,clamp_overlap=True)
+        bmesh.ops.bevel(bm,geom=edges,offset=.026,segments=1,clamp_overlap=True)
     # Inlay and studs sit inside the original bounds.
     def medallion(x,y,z,r,k,n=4,vertical=False):
         ring=[]
@@ -262,11 +298,22 @@ def build(path,paint,mask):
         for f in bm.faces:
             u = max(f.edges,key=lambda e:e.calc_length())
             u = (u.verts[0].co-u.verts[1].co).normalized()
+            if u.dot(Vector((1,.45,.9)))<0:
+                u.negate()
             v = f.normal.cross(u)
-            if v.z<0:
+            if v.dot(Vector((1,.45,.9)))<0:
                 v.negate()
             a = np.array([(p.co.dot(u),p.co.dot(v)) for p in f.verts])
-            a = (a-a.min(0))/np.maximum(np.ptp(a,0),.00001)
+            span = np.maximum(np.ptp(a,0),.00001)
+            a = (a-a.min(0))/span
+            # Sample a smaller portion of the painting across slim timbers.
+            # Anchor the crop on the illuminated rim and vary the brush imprint.
+            if f.material_index!=14:
+                extent = np.clip((span/span.max())**.65,.18,1.)
+                extent *= np.clip(.59+span.max(),.65,1.)
+                center = f.calc_center_median()
+                bias = .5+.5*np.sin([center.x*12+center.y*9,center.z*18-center.x*6])
+                a = a*extent+(1-extent)*np.where(bias>.4,1.,bias)
             coords[f] = dict(zip(f.verts,a))
         lookup = {}
         for tri in bm.calc_loop_triangles():
@@ -280,7 +327,11 @@ def build(path,paint,mask):
                     lookup[key]=len(positions)
                     x,y,z = p.co
                     positions.append((x,z,-y))
-                    x,y,z = f.normal
+                    # Soften the normal across chamfers and barrel staves without
+                    # rounding across disconnected trim or changing the silhouette.
+                    near = [q.normal for q in p.link_faces if q.normal.dot(f.normal)>.45]
+                    avg = sum(near,Vector()).normalized()
+                    x,y,z = f.normal.lerp(avg,.82).normalized()
                     normals.append((x,z,-y))
                     k = f.material_index
                     u,v = coords[f][p]*.957+.0215
@@ -296,7 +347,7 @@ def build(path,paint,mask):
     if lamps:
         ext='KHR_materials_emissive_strength'
         g['extensionsUsed'].append(ext)
-        mat['extensions']={ext:dict(emissiveStrength=4)}
+        mat['extensions']={ext:dict(emissiveStrength=5.5)}
     if any(m.get('emissiveFactor') for m in original['materials']):
         mat.update(emissiveTexture=texture(mask),emissiveFactor=[1,1,1])
     blob.extend(bytes(-len(blob)%4))
@@ -403,4 +454,3 @@ def preview(folder):
 if 'preview' in sys.argv:
     for folder in GROUPS:
         preview(folder)
-
