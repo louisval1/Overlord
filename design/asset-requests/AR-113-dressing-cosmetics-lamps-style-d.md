@@ -1,6 +1,7 @@
 # AR-113: Dressing, cosmetics and lamps in S2 stylised painted style
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery:** Rebuilt 43 GLBs with `s2_dressing.py`. Verified mesh names, bounds, 1024 atlases, triangle counts and 18 warm lights. Reviewed CPU previews at game scale. Godot lighting and banner transparency remain untested.
 - **Intended use:** S2 wave 2. Redo moss, puddles, barrels, rubble, bone niches, banners, rugs, lantern strings, sconces and candles. Emissive candles and lanterns carry the warm light pools.
 - **Dimensions:** unchanged from the existing files of the same name (1 tile = 1 m)
 - **Grid footprint:** unchanged
