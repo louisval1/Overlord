@@ -1,6 +1,6 @@
 # AR-126: UI chrome in S2 (panels, buttons, tabs, bars, top bar)
 
-- **Status:** requested
+- **Status:** delivered
 - **Priority:** P1 (first thing every screenshot shows)
 - **Intended use:** Panels, buttons, tabs, check boxes, progress bars, dividers, the top bar, tooltips and alerts.
 - **Dimensions:** same as the existing files (keep every file name, size and 9-slice margin so it drops in)
@@ -13,3 +13,4 @@
 - **Variants / states:** as existing (normal, hover, pressed, disabled)
 - **References (original only):** design/art-s2/s2-stylised-painted-scene.png and s2-stylised-painted-characters.png
 - **Notes:** Replaces the realistic-era and cartoon-gold versions. Do not touch assets/ui/dock/ (AR-096 owns the dock and flyout skin; match its look). Check at real game size against the S2 rooms: the UI must frame the scene, not compete with it. Keep a 16 px safe content margin; Hud and UiChrome depend on it.
+- **Delivery:** Updated 48 sRGB PNGs including the chrome preview. Verified original dimensions and exact alpha masks. Checked 16 px panel and 8 px button slices and top-bar tiling against the S2 scene in the [contact sheet](../art-s2/ar-126-preview.png). Reviewed outside Godot.
