@@ -1,6 +1,8 @@
 # AR-122: Rock, ore and bedrock in S2
 
-- **Status:** requested
+- **Status:** delivered
+- **Ore revision:** `ore_vein.glb` now has branching gold seams painted into an embedded 1024² atlas and two small crystal clusters. Verified 632 triangles, one material, unchanged node and bounds. CPU preview `design/art-s2/ar-122-ore.png` shows visible repetition without rotation. Combined sheets still show the earlier ore. Rebuild with `s2_rock.py -- --ore-only`.
+- **Delivery:** Rebuilt all 36 tile GLBs with `tools/asset-pipeline/blender/s2_rock.py` and AR-120 textures. Verified original nodes and bounds, one material, 60–1,460 triangles. Blender previews in `design/art-s2/ar-122-*.png`. Tall foreground rock partly hides narrow hall floors. Godot and web rendering untested.
 - **Intended use:** Redo every block in assets/models/tiles: chunky purple-slate rock with lighter purple tops, moss at the base, ore veins with warm glinting gold, bedrock darker. Undug rock should read as one connected mass.
 - **Dimensions:** as existing (1 x 1 x 1.5 m)
 - **Grid footprint:** unchanged
