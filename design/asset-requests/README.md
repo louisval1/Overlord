@@ -167,6 +167,16 @@ Known: brick in all room and wall pieces reads slightly more orange than `#8A3B2
 | AR-103 | Walls, posts, rubble in Style D | restyle | requested |
 | AR-104 | Doors and arches in Style D | restyle | requested |
 | AR-105 | Rock re-tone darker and uniform (wave 1 fix) | restyle | requested |
+| AR-106 | Bone Bunks room set in Style D (restyle wave 2) | restyle | requested |
+| AR-107 | Guildmaster's Table room set in Style D (restyle wave 2) | restyle | requested |
+| AR-108 | Cellar Kitchen room set in Style D (restyle wave 2) | restyle | requested |
+| AR-109 | Fence's Hoard room set in Style D (restyle wave 2) | restyle | requested |
+| AR-110 | Holding Cells room set in Style D (restyle wave 2) | restyle | requested |
+| AR-111 | Cartographer's Crypt, Watchers' Nook and Long Table sets in Style D (restyle wave 2) | restyle | requested |
+| AR-112 | Remaining room sets in Style D (restyle wave 2) | restyle | requested |
+| AR-113 | Dressing, cosmetics and lamps in Style D (restyle wave 2) | restyle | requested |
+| AR-114 | Traps and guardians in Style D (restyle wave 2) | restyle | requested |
+| AR-115 | Loot in Style D (restyle wave 2) | restyle | requested |
 
 Not merged: the earlier `codex/underground-variants` branch (dug floors a to c, bones, rubble, wet, and duplicate rock variants). It overlaps AR-050 and AR-051, so it was left on its branch unused; reuse its `dug_floor_bones` or `dug_floor_rubble` later if wanted.
 
