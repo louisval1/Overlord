@@ -1,4 +1,4 @@
-"""Blender -b -t 6 -P s2_rock.py. Rebuild AR-122 and render imported GLBs."""
+"""Blender -b -t 4 -P s2_rock.py. Rebuild AR-122 and render imported GLBs."""
 import bpy, json, struct, os, sys
 ORE_ONLY = '--ore-only' in sys.argv
 import numpy as np
@@ -21,28 +21,31 @@ def pixels(name):
 
 
 def atlas():
-    # Linear RGB. Preserve AR-120 brush contrast, align the two cuts in value.
+    # Linear RGB. Enlarge the painted masses and soften small brush marks.
     def paint(name, target):
         p = pixels(name)
         return (p / p.mean((0,1))).clip(.24,2.6)**.82 * np.array(target)
     a = np.ones((1024,1024,4),np.float32)
-    rock = paint('rock_a',(.26,.186,.34))
-    rock[:,512:] = paint('rock_b',(.26,.186,.34))[:,512:]
+    def slate(cut):
+        p = paint('rock_'+cut,1)[256:768,384:640]
+        return (p**.32 * [.021,.015,.031]).repeat(2,0).repeat(2,1)
+    rock = np.concatenate([slate('a'),slate('b')],axis=1)
     y,x = np.indices((1024,1024))
-    moss = paint('moss_damp_b',(.25,.32,.068))
-    edge = 149+28*np.sin(x*.043)+14*np.sin(x*.121)+105*(moss[:,:,1]-.3)
+    moss = paint('moss_damp_b',(.021,.034,.027))
+    edge = 149+28*np.sin(x*.043)+14*np.sin(x*.121)+480*(moss[:,:,1]-.04)
     blend = np.clip((edge-y)/24,0,1)[:,:,None]
     a[:,:,:3] = (rock+blend*(moss-rock))*np.clip(.55+y[:,:,None]/550,.55,1)
     for i,name in enumerate(['metal_a','timber_a','cloth_a','metal_b']):
-        a[768:,i*256:i*256+256,:3] = paint(name,[.53,.58,.82,.94][i])[:256,:256]
+        # Compact bright find swatches above the crown UVs.
+        a[928:,i*96:i*96+96,:3] = paint(name,[.53,.58,.82,.94][i])[:288:3,:288:3]
     im = bpy.data.images.new('S2 slate',1024,1024,float_buffer=True)
     im.pixels.foreach_set(a.clip(0,1).ravel())
     im.filepath_raw = str(TEX/'s2_tile_stone_albedo.png')
     im.file_format = 'PNG'
     im.save()
     for cut in 'ab':
-        p = paint('flagstone_'+cut,(.234,.222,.266))
-        a[:,:,:3] = .55*p+.45*p.mean(axis=2,keepdims=True)
+        p = paint('flagstone_'+cut,(.05,.051,.109))
+        a[:,:,:3] = p
         im.pixels.foreach_set(a.clip(0,1).ravel())
         im.filepath_raw = str(TEX/('s2_band_'+cut+'_albedo.png'))
         im.save()
@@ -166,7 +169,7 @@ def block(x,y,z,w,d,h,tint,wear=.06,slope=0):
     for k in range(2 if compact else 3):
         for i in range(m):
             a,b0 = m*k+i,m*k+(i+1)%m
-            add([a,b0,b0+m,a+m],rng.uniform(.81,1.14)*[.44,1,1.65][k+int(compact)])
+            add([a,b0,b0+m,a+m],rng.uniform(.81,1.14)*[.75,1,1.18][k+int(compact)])
 
 
 def ore_chips():
@@ -181,6 +184,8 @@ def ore_atlas():
     # Four wall panels and a crown. Coordinates in metres, bottom left origin.
     slate = pixels('s2_tile_stone')
     atlas = np.ones((1024,1024,4),np.float32)
+    atlas[:,:,:3] = [.012,.009,.018]
+    atlas[944:980,910:950,:3] = 1  # nugget UV
     rand = Random(122)
     for panel in range(5):
         top = panel==4
@@ -188,8 +193,8 @@ def ore_atlas():
         y,x = (np.indices((size,320),dtype=np.float32)-9.5)/300
         base = slate[(220 if top else 20)+np.clip(y*460,0,730).astype(int),
                      256+512*(panel%2)+((x-.5)*390).astype(int)]
-        paint = base * ([.51,.53,.55] if top else [.41,.43,.46])
-        brush = (base[:,:,0]/.26).clip(.45,1.65)
+        paint = base * (.89 if top else .74)
+        brush = (base[:,:,0]/.021).clip(.45,1.65)
         field = np.full(x.shape,100.)
         def vein(points,width):
             for (a,b),(c,d) in zip(points,points[1:]):
@@ -258,7 +263,7 @@ def geology(name,h):
     hard = name.startswith('hard')
     bed = name=='bedrock'
     ore = name=='ore_vein'
-    tint = (.225,.22,.24) if bed else (.52,.54,.54)
+    tint = (.39,.38,.46) if bed else (.63,.69,.89) if hard else (.96,.93,.97)
     # Split a solid core into leaning slabs with a nearly continuous crown.
     prism(0,0,h*.46,.89,.89,h*.92,tuple(v*.46 for v in tint),.065)
     rows = 1 if bed or h<1 else 2 if hard or ore else 3
@@ -436,7 +441,8 @@ def export(path,h,floor):
                 tile = list(bands).index(path.parent.name)
                 U,V = (u+.5+tile)/4,(w+.5+tile)/4
             elif slot>=0:
-                U,V = .125+.25*slot+u*.22,.875+(w-(.75 if axis!=2 else 0))*.145
+                U = (96*slot+48+u*82)/1024
+                V = (976+(w-(.75 if axis!=2 else 0))*54)/1024
             else:
                 U = ox+u*.39
                 V = oy+w*.381 if axis==2 else .025+w*.466
@@ -669,4 +675,5 @@ def patch_preview(cam,models,bg):
         for obj in group:
             obj.hide_render = True
 
-preview()
+if '--export-only' not in sys.argv:
+    preview()
