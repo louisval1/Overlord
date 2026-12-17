@@ -143,7 +143,7 @@ func current_tool() -> Tool:
 
 
 ## Switches tool. Entering PLACE_ROOM with no room type chosen picks the
-## first unlocked type (the Guildmaster's Table in the shipped data).
+## first unlocked type (the Guildmaster's Office in the shipped data).
 func set_tool(tool: Tool) -> void:
 	if tool == _tool:
 		return
@@ -869,14 +869,14 @@ func _floor_target(rect: Rect2i, anchor: Vector2i) -> Dictionary:
 func _floor_quote(rect: Rect2i) -> Dictionary:
 	var t: Dictionary = _floor_target(rect, _drag_anchor)
 	if t["room"] == null:
-		return {"ok": false, "text": "Start on a finished zone.", "coin": 0, "supplies": 0}
+		return {"ok": false, "text": "Start on a finished room.", "coin": 0, "supplies": 0}
 	return _floor_painter.quote(t["room"], t["cells"], _floor_id)
 
 
 func _paint_floor(rect: Rect2i, anchor: Vector2i) -> void:
 	var t: Dictionary = _floor_target(rect, anchor)
 	if t["room"] == null:
-		action_failed.emit("Start on a finished zone.")
+		action_failed.emit("Start on a finished room.")
 		return
 	var r: Dictionary = _floor_painter.paint(t["room"], t["cells"], _floor_id)
 	if bool(r["ok"]):

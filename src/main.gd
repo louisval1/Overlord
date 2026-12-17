@@ -320,7 +320,7 @@ func _ready() -> void:
 	_apply_evidence_args(OS.get_cmdline_user_args())
 
 
-## Hiring rule: a Guildmaster's Table zone exists (a foundation counts, because
+## Hiring rule: a Guildmaster's Office zone exists (a foundation counts, because
 ## Runners must be hired to build it; requiring a finished Table would deadlock).
 func _table_ready() -> bool:
 	return _registry.count_of_type(_service.room_catalog().command_center_id()) > 0
@@ -466,17 +466,21 @@ func _handle_cancel() -> void:
 		return
 	if _command_mode != null and _command_mode.cancel():
 		return # a command waiting for its click
+	# Leaving a menu (window or flyout) also drops back to the Select tool, so no build tool stays armed.
 	if _research_panel != null and _research_panel.is_open():
 		_research_panel.close()
+		_tools.set_tool(ToolController.Tool.SELECT)
 		return
 	if _staff_panel.is_open():
 		_staff_panel.close()
-		return
-	if _tools.current_tool() != ToolController.Tool.SELECT:
-		_tools.cancel() # drops the ghost / piece, or leaves the tool
+		_tools.set_tool(ToolController.Tool.SELECT)
 		return
 	if _hud.dock().is_flyout_open():
 		_hud.dock().close_flyout()
+		_tools.set_tool(ToolController.Tool.SELECT)
+		return
+	if _tools.current_tool() != ToolController.Tool.SELECT:
+		_tools.cancel() # drops the ghost / piece, or leaves the tool
 		return
 	if not _command.selection.is_empty() or _tools.selected_cell != GridMath.INVALID_CELL or _hud.palette_panel().is_open():
 		_command_mode.release_selected() # clears the selected crew's orders (back to autopilot)
@@ -760,7 +764,7 @@ func _on_clear_requested(rect: Rect2i) -> void:
 func _bind_zone_edit_ui(texts: Dictionary) -> void:
 	var resize_button: Button = _hud.add_toolbar_button("ResizeButton", String(texts.get("resize_button", "Resize [G]")), &"zone")
 	resize_button.pressed.connect(func() -> void: _tools.set_tool(ToolController.Tool.RESIZE))
-	var delete_button: Button = _hud.add_toolbar_button("DeleteZoneButton", String(texts.get("delete_button", "Delete zone")), &"zone")
+	var delete_button: Button = _hud.add_toolbar_button("DeleteZoneButton", String(texts.get("delete_button", "Delete room")), &"zone")
 	delete_button.pressed.connect(func() -> void:
 		if not _tools.request_delete_zone() and _tools.picked_zone() == -1 and _registry.room_at(_tools.selected_cell) == null:
 			_hud.show_status(String(texts.get("delete_none", ""))))
@@ -1306,6 +1310,7 @@ func _on_cell_selected(info: CellInfo) -> void:
 	info.room = _registry.room_at(info.cell)
 	_selected_room_cell = info.cell if info.room != null and info.worker == null else GridMath.INVALID_CELL
 	_map_view.show_selection(info.cell)
+	_map_view.select_room(_registry.room_at(_selected_room_cell).id if _selected_room_cell != GridMath.INVALID_CELL else -1)
 	_hud.show_cell(info)
 
 
@@ -1328,6 +1333,7 @@ func _refresh_room_panel() -> void:
 	var room: PlacedRoom = _registry.room_at(_selected_room_cell)
 	if room == null:
 		_selected_room_cell = GridMath.INVALID_CELL
+		_map_view.select_room(-1)
 		return
 	var info: CellInfo = CellInfo.from_map(_selected_room_cell, _map, _catalog)
 	info.room = room
@@ -1341,6 +1347,7 @@ func _on_selection_cleared() -> void:
 	_selected_room_cell = GridMath.INVALID_CELL
 	_selected_worker = -1
 	_map_view.show_selection(GridMath.INVALID_CELL)
+	_map_view.select_room(-1)
 	_hud.clear_selection()
 
 

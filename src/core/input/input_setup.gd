@@ -77,13 +77,13 @@ static func _event_for(binding: Variant) -> InputEvent:
 const REBINDABLE: Dictionary = {
 	&"cam_pan_up": "Camera up", &"cam_pan_down": "Camera down", &"cam_pan_left": "Camera left",
 	&"cam_pan_right": "Camera right", &"cam_rotate_left": "Rotate left", &"cam_rotate_right": "Rotate right",
-	&"cam_top_down": "Top-down view", &"tool_select": "Select", &"tool_dig": "Dig", &"tool_place": "Zone",
-	&"tool_furniture": "Furniture", &"tool_resize": "Resize zone", &"zone_delete": "Delete / Remove",
+	&"cam_top_down": "Top-down view", &"tool_select": "Select", &"tool_dig": "Dig", &"tool_place": "Room",
+	&"tool_furniture": "Furniture", &"tool_resize": "Resize room", &"zone_delete": "Delete / Remove",
 	&"tool_wall": "Wall", &"tool_door": "Door", &"tool_trap": "Trap", &"tool_floor": "Floor", &"rotate_piece": "Rotate piece",
 	&"sim_pause": "Pause", &"open_research": "Research", &"cmd_move": "Order: Move", &"cmd_attack": "Order: Attack",
 	&"cmd_guard": "Order: Guard", &"cmd_patrol": "Order: Patrol", &"cmd_hold": "Order: Hold",
 	&"cmd_stance": "Order: Stance",
-	&"dock_dig": "Dock: Dig", &"dock_zones": "Dock: Zones", &"dock_defence": "Dock: Defence",
+	&"dock_dig": "Dock: Dig", &"dock_zones": "Dock: Rooms", &"dock_defence": "Dock: Defence",
 	&"dock_crew": "Dock: Crew", &"dock_research": "Dock: Research",
 }
 

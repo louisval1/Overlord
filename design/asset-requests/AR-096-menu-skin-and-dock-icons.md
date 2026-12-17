@@ -5,7 +5,7 @@
 - **Intended use:** The bottom-left tool dock, its flyouts (Dig, Zones, Defence, Crew), the zone context panel and the crew role rows. Louis asked for better menu art with a fluid, consistent Undercroft style. Layout, flow and motion are in `design/ux/evil-genius-menu-proposal.md` (sections c and g2). Original art only; do not copy any other game's UI.
 - **Dimensions:** icons 64 x 64 px (RGBA); frames are 9-slice PNGs, 96 x 96 px with 24 px corner slices; swatches 48 x 48 px.
 - **Grid footprint:** n/a
-- **Perspective:** 2D UI flat. Style: the detailed realistic look Louis chose (style D) for units, so frames and icons read as worked iron, bone, stone and leather with believable materials and lighting, not cartoon outlines. Coordinate with the "Restyle all art to realistic look" thread so the menu matches the rest of the game.
+- **Perspective:** 2D UI flat. Style: S2, stylised and painted, which Louis chose for ALL game art (this replaces the earlier style D). Saturated colour, soft exaggerated shapes, strong rim light, so frames, buttons and icons read as chunky hand-painted iron, bone, stone and leather. Reference, including menus: `design/asset-requests/refs/s2-stylised-painted-scene.png` (also `/mnt/project-files/unit-directions/s2-stylised-painted-scene.png`). Keep it consistent with the other restyle requests.
 - **Color palette:** wet slate `#2A2F36`, soot black `#1A1A1F`, candle gold `#E0A84A`, verdigris `#4F8A7B`, brick red `#8A3B2E` (see `assets/ui/` existing chrome for weight and ornament level).
 - **Transparency:** transparent background, soft inner shading, no baked text.
 - **File format:** PNG (sRGB)

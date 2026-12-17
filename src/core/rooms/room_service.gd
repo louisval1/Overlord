@@ -10,7 +10,7 @@ extends RefCounted
 ## build them). Cut tiles refund per tile: unbuilt 100% (unfinished rate), built
 ## refund_rate (50%), floored. A shrink is REFUSED while any furniture footprint
 ## would fall outside the new rectangle (`furniture_in_cut`).
-## DELETE: removes the zone (also the Guildmaster's Table: hiring is then
+## DELETE: removes the zone (also the Guildmaster's Office: hiring is then
 ## disabled again, crew stay), refunds its furniture and tiles by the same
 ## rules, drops its build jobs (BuildJobs on room_removed) and its bed / seat
 ## reservations (reservation_release hook).
@@ -150,7 +150,7 @@ func delete_refund(room_id: int) -> Dictionary:
 
 
 ## Deletes a zone with everything in it. Returns {ok, reason, text, coin,
-## supplies}. The Guildmaster's Table zone may be deleted too (hiring turns off
+## supplies}. The Guildmaster's Office zone may be deleted too (hiring turns off
 ## until a new one is placed; existing crew stay).
 func delete(room_id: int) -> Dictionary:
 	var room: PlacedRoom = _registry.get_room(room_id)

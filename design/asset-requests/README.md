@@ -18,7 +18,7 @@ don't need a request; requests are for art that replaces them.
 | AR-005 | Mess Hall room set | M2 | obsolete (retro-futuristic theme dropped) |
 | AR-006 | Generator Room room set | M2 | obsolete (retro-futuristic theme dropped) |
 | AR-007 | Storage room set | M2 | obsolete (retro-futuristic theme dropped) |
-| AR-019 | Guildmaster's Table room set (Undercroft art PILOT, 3 × 3) | M2 | approved (models delivered) |
+| AR-019 | Guildmaster's Office room set (Undercroft art PILOT, 3 × 3) | M2 | approved (models delivered) |
 | AR-020 | Bone Bunks room set (2 × 3) | M2 | approved (models delivered) |
 | AR-021 | Cellar Kitchen room set (3 × 3) | M2 | approved (models delivered) |
 | AR-022 | Lamp Cistern room set (2 × 2) | M2 | retired (lamp oil and Cistern removed; files unused) |
@@ -88,7 +88,7 @@ All models: glTF binary, metres, Y-up, origin bottom-centre, facing -Z, one file
 
 | Room | Footprint (to confirm) | Models folder |
 |---|---|---|
-| Guildmaster's Table | 3 × 3 | `assets/models/rooms/guildmasters_table/` |
+| Guildmaster's Office | 3 × 3 | `assets/models/rooms/guildmasters_table/` |
 | Bone Bunks | 2 × 3 | `assets/models/rooms/bone_bunks/` |
 | Cellar Kitchen | 3 × 3 | `assets/models/rooms/cellar_kitchen/` |
 | Lamp Cistern | 2 × 2 | `assets/models/rooms/lamp_cistern/` |
@@ -168,7 +168,7 @@ Known: brick in all room and wall pieces reads slightly more orange than `#8A3B2
 | AR-104 | Doors and arches in Style D | restyle | superseded by S2 |
 | AR-105 | Rock re-tone darker and uniform (wave 1 fix) | restyle | superseded by S2 |
 | AR-106 | Bone Bunks room set in S2 (wave 2) | restyle | requested |
-| AR-107 | Guildmaster's Table room set in S2 (wave 2) | restyle | requested |
+| AR-107 | Guildmaster's Office room set in S2 (wave 2) | restyle | requested |
 | AR-108 | Cellar Kitchen room set in S2 (wave 2) | restyle | requested |
 | AR-109 | Fence's Hoard room set in S2 (wave 2) | restyle | requested |
 | AR-110 | Holding Cells room set in S2 (wave 2) | restyle | requested |

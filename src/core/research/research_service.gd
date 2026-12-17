@@ -198,7 +198,7 @@ func effect_lines(id: StringName) -> Array[Dictionary]:
 		if text == "":
 			match String(effect.get("kind", "")):
 				"unlock_room":
-					text = "Unlocks the %s zone." % (_rooms.display_name(StringName(String(effect.get("id", "")))) if _rooms != null else String(effect.get("id", "")))
+					text = "Unlocks the %s room." % (_rooms.display_name(StringName(String(effect.get("id", "")))) if _rooms != null else String(effect.get("id", "")))
 				"modifier":
 					text = "%s +%d percent." % [String(effect.get("key", "")).replace("_", " ").capitalize(), roundi(float(effect.get("value", 0.0)) * 100.0)]
 		out.append({"text": text, "live": bool(effect.get("live", false))})

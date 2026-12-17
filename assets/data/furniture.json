@@ -898,9 +898,9 @@
   },
   "reason_texts": {
     "unknown_piece": "Unknown furniture.",
-    "not_in_zone_type": "This piece does not belong in this zone.",
-    "zone_not_built": "Finish building the zone floor first.",
-    "out_of_zone": "Every part must be inside the zone.",
+    "not_in_zone_type": "This piece does not belong in this room.",
+    "zone_not_built": "Finish building the room floor first.",
+    "out_of_zone": "Every part must be inside the room.",
     "overlap": "Something is already there.",
     "needs_piece": "Needs a %s first.",
     "cannot_afford": "Not enough Coin (%s).",
@@ -910,6 +910,6 @@
     "no_dice_table": "No Crowns and Rats table: place one",
     "ale_low_supplies": "Not enough Supplies for ale",
     "pit_room_too_small": "The Rat Pit needs a room at least 4 x 4",
-    "max_per_zone": "Only %s of these fit in one zone."
+    "max_per_zone": "Only %s of these fit in one room."
   }
 }
