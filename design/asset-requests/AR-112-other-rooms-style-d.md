@@ -1,6 +1,7 @@
 # AR-112: Remaining room sets in S2 stylised painted style
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** Second pass delivered with broad painted daubs, amber rims, richer crimson, gold glints, softer bevel shading and brighter flames. Refreshed five Cycles CPU sheets. Verified all 42 albedos changed, node names and bounds preserved, 22 warm lights and 1,892 triangles maximum. In-game lighting and water sorting remain untested.
 - **Intended use:** S2 wave 2. Redo Crown and Rat, Rat Pit, kennel, ossuary, counting-house vault, flooded trench. Skip lamp_cistern and command_center (retired, unused).
 - **Dimensions:** unchanged from the existing files of the same name (1 tile = 1 m)
 - **Grid footprint:** unchanged
