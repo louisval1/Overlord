@@ -182,6 +182,7 @@ Known: brick in all room and wall pieces reads slightly more orange than `#8A3B2
 | AR-122 | Rock, ore and bedrock in S2 (S2 wave 1 redo) | restyle | requested |
 | AR-123 | Walls, posts and rubble in S2 (S2 wave 1 redo) | restyle | requested |
 | AR-124 | Doors and arches in S2 (S2 wave 1 redo) | restyle | requested |
+| AR-116 | Cursor set (22 cursors, S2) | ui | requested |
 
 Not merged: the earlier `codex/underground-variants` branch (dug floors a to c, bones, rubble, wet, and duplicate rock variants). It overlaps AR-050 and AR-051, so it was left on its branch unused; reuse its `dug_floor_bones` or `dug_floor_rubble` later if wanted.
 
