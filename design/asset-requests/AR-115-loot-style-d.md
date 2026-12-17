@@ -1,6 +1,7 @@
 # AR-115: Loot in S2 stylised painted style
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** Rebuilt all 23 GLBs with s2_loot.py and refreshed both preview sheets. Verified original mesh node names, bounds, one 1024 atlas material per model and fewer than 2,000 triangles each. Added two candle lights and one lantern light. Small keys and seals lose definition at game zoom. CPU Cycles only, Godot lighting unverified.
 - **Intended use:** S2 wave 2. Redo coin purse, silver, jewels, candlesticks, relics, vials, cloth, ledger, keys, scrolls, letters, crates.
 - **Dimensions:** unchanged from the existing files of the same name (1 tile = 1 m)
 - **Grid footprint:** unchanged
