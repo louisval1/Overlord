@@ -448,6 +448,15 @@ func _add_kind_layer(kind: StringName) -> void:
 			overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			overlay.albedo_color = Color(0.02, 0.03, 0.06, shade)
 			instance.material_overlay = overlay
+		var glow: float = _catalog.glow_of(kind)
+		if glow > 0.0:
+			# Dug floor: an additive warm wash so rooms are lighter than the rock around them.
+			var wash := StandardMaterial3D.new()
+			wash.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			wash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			wash.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			wash.albedo_color = Color(0.95, 0.62, 0.32, glow)
+			instance.material_overlay = wash
 		holder.add_child(instance)
 	add_child(holder)
 	_layers[kind] = holder
