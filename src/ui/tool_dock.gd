@@ -26,6 +26,13 @@ const TOP_RESERVE := 140.0
 const FLYOUT_BOTTOM_MARGIN := 12.0
 ## Set by the Hud: the bottom edge of the top-left panels; the flyout never grows above it.
 var top_limit_y: float = 0.0
+## Crew flyout: rows come from the game (Callable returning Array of {role, label, count, idle, idle_names}).
+var crew_provider: Callable = Callable()
+var _crew_box: VBoxContainer
+var _crew_age: float = 0.0
+var _window_active: Dictionary = {} # window category -> its centre window is open
+signal crew_role_pressed(role: StringName)
+signal crew_window_pressed
 const ZONE_BUTTON_WIDTH := 104.0
 
 var _cfg: Dictionary = {}
@@ -189,6 +196,8 @@ func open_flyout(id: StringName) -> void:
 			_group = _zone_group[_selected_zone]
 		_sync_zone_group()
 		_show_zone_detail(&"")
+	if id == &"crew":
+		refresh_crew()
 	_slot.visible = true
 	_fit()
 	_flyout.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -245,6 +254,7 @@ func set_selected_floor(floor_id: StringName) -> void:
 
 ## Highlights a window category button while its window is open.
 func set_category_active(id: StringName, active: bool) -> void:
+	_window_active[id] = active
 	var button: Button = dock_button(id)
 	if button != null:
 		UiSkin.style_button(button, active, _font(20))
@@ -369,6 +379,52 @@ func bind_floors(catalog: FloorCatalog) -> void:
 		UiSkin.style_button(button, false, _font(18))
 
 
+## True when pressing the category should toggle its centre window rather than open its flyout.
+func window_open(id: StringName) -> bool:
+	return bool(_window_active.get(id, false))
+
+
+## Rebuilds the Crew flyout's role rows from crew_provider (role, count, idle, why idle).
+func refresh_crew() -> void:
+	_crew_age = 0.0
+	if _crew_box == null:
+		return
+	var focus: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	var refocus: String = focus.name if focus != null and _crew_box.is_ancestor_of(focus) else ""
+	for child: Node in _crew_box.get_children():
+		_crew_box.remove_child(child)
+		child.queue_free()
+	var rows: Array = crew_provider.call() if crew_provider.is_valid() else []
+	if rows.is_empty():
+		var none := Label.new()
+		none.text = String(_texts.get("crew_none", "No crew yet."))
+		none.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_crew_box.add_child(none)
+		return
+	var idle_lines: PackedStringArray = []
+	for row: Variant in rows:
+		var r := row as Dictionary
+		var count: int = int(r["count"])
+		var idle: int = int(r["idle"])
+		var text: String = String(_texts.get("crew_row", "%s  %d")) % [r["label"], count]
+		if idle > 0: # words, not only colour
+			text = String(_texts.get("crew_row_idle", "%s  %d   idle %d")) % [r["label"], count, idle]
+			idle_lines.append(", ".join(PackedStringArray(r["idle_names"])))
+		var button := _new_button("CrewRole_%s" % r["role"], text, null)
+		button.pressed.connect(func() -> void: crew_role_pressed.emit(StringName(String(r["role"]))))
+		_crew_box.add_child(button)
+		UiSkin.style_button(button, false, _font(20))
+		if button.name == refocus:
+			button.grab_focus()
+	if not idle_lines.is_empty():
+		var why := Label.new()
+		why.text = String(_texts.get("crew_idle_line", "Idle: %s")) % ", ".join(idle_lines)
+		why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		why.custom_minimum_size = Vector2(ZONE_BUTTON_WIDTH * 3.0, 0.0)
+		why.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_crew_box.add_child(why)
+
+
 ## Puts a control (the barrier palette) into a category's detail strip.
 func set_detail(id: StringName, control: Control) -> void:
 	if not _details.has(id):
@@ -480,6 +536,17 @@ func _build_flyout() -> void:
 			button.pressed.connect(_on_item_pressed.bind(tool, id))
 			page.add_child(button)
 			_item_buttons[tool] = button
+		if bool(cat.get("crew", false)):
+			var hire := _new_button("Crew_HireJobs", String(_texts.get("crew_hire", "Hire & Jobs")), null)
+			hire.pressed.connect(func() -> void:
+				close_flyout()
+				crew_window_pressed.emit())
+			page.add_child(hire)
+			_crew_box = VBoxContainer.new()
+			_crew_box.name = "CrewRoles"
+			_crew_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_crew_box.add_theme_constant_override("separation", 4)
+			page.add_child(_crew_box)
 		var detail := VBoxContainer.new()
 		detail.name = "Detail_%s" % id
 		detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -557,16 +624,22 @@ func _fit() -> void:
 	_slot.custom_minimum_size = Vector2(width, _flyout.get_combined_minimum_size().y)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _open_id != &"":
 		_fit()
+		if _open_id == &"crew":
+			_crew_age += delta
+			if _crew_age > 0.5:
+				refresh_crew()
 
 
 # ---------------------------------------------------------------- behaviour
 
 func _on_dock_pressed(id: StringName) -> void:
 	var cat: Dictionary = _category_of(id)
-	if String(cat.get("kind", "")) == "flyout":
+	if bool(cat.get("crew", false)) and bool(_window_active.get(id, false)):
+		close_flyout() # the Crew window is open: the dock button closes it (hud toggles the window)
+	elif String(cat.get("kind", "")) == "flyout":
 		if _open_id == id:
 			close_flyout()
 		else:

@@ -10,10 +10,13 @@ var _wallet: Wallet
 var _resource_labels: Dictionary = {}
 var _tools: ToolController
 var _dock: ToolDock # the bottom-left category dock and its flyout
+var _toolbar_shown: bool = true
 var _bottom_dock: VBoxContainer # stacked bottom-left panels: the tool dock
 var _toolbar_area: Control # bottom-centre status lines + context buttons, kept clear of the dock
 var _toolbar_panel: Control
 var _furniture_button: Button
+var _zone_title: Label # context panel heading: the selected zone's name
+var _prisoners_button: Button # Holding Cells only: opens the prisoner screen
 var _status_label: Label
 var _status_timer: Timer
 var _status_seconds: float = 0.0
@@ -88,6 +91,7 @@ func setup(values: Dictionary) -> void:
 	_dock.zone_requested.connect(_on_room_button)
 	_dock.floor_requested.connect(_on_floor_button)
 	_dock.category_pressed.connect(_on_category_pressed)
+	_dock.crew_window_pressed.connect(func() -> void: window_requested.emit(&"crew"))
 	_status_timer = Timer.new()
 	_status_timer.one_shot = true
 	_status_timer.timeout.connect(_on_status_timeout)
@@ -120,6 +124,7 @@ func set_toolbar_visible(shown: bool) -> void:
 	var bar: Node = find_child("ToolbarArea", true, false)
 	if bar != null:
 		(bar as Control).visible = shown
+	_toolbar_shown = shown
 	if _bottom_dock != null:
 		_bottom_dock.visible = shown
 
@@ -293,7 +298,7 @@ func bind_construction(service: ConstructionService) -> void:
 func bind_furniture_palette(palette: FurniturePalette) -> void:
 	_palette_panel = FurniturePalettePanel.new()
 	_palette_panel.setup(palette, _texts, _panel_style(UiPalette.NAVY, UiPalette.TEAL), _economy.lamp_bonus_per_piece if _economy != null else 0.0)
-	dock_left(_palette_panel)
+	dock_right(_palette_panel) # beside the zone's info; the left side belongs to the dock and its flyout
 	_palette_panel.piece_chosen.connect(_tools.select_piece)
 	_tools.furniture_piece_selected.connect(func(piece_id: StringName, _rot: int) -> void: _palette_panel.set_active_piece(piece_id))
 	if _wallet != null:
@@ -339,7 +344,10 @@ func _fit_room_scroll() -> void:
 	_sync_room_picker()
 	if _info_scroll != null:
 		var body: float = _info_body.get_combined_minimum_size().y
-		_info_scroll.custom_minimum_size.y = clampf(minf(body, _free_height_below(_info_scroll)), 40.0, maxf(body, 40.0))
+		var info_room: float = _free_height_below(_info_scroll)
+		if _palette_panel != null and _palette_panel.visible:
+			info_room = minf(info_room, 70.0) # the furniture list below it gets the rest of the column
+		_info_scroll.custom_minimum_size.y = clampf(minf(body, info_room), 40.0, maxf(body, 40.0))
 	if _palette_panel != null and _palette_panel.visible:
 		_palette_panel.fit_height(_free_height_below(_palette_panel.scroll()))
 
@@ -354,15 +362,21 @@ func _process(_delta: float) -> void:
 func _clear_dock() -> void:
 	if _dock == null or _toolbar_area == null:
 		return
-	_toolbar_area.offset_left = _dock.dock_panel().get_global_rect().end.x + 24.0
+	var clear_x: float = _dock.dock_panel().get_global_rect().end.x
+	_toolbar_area.offset_left = clear_x + 24.0
 	var left_bottom: float = 0.0
 	for child: Node in _left_dock.get_children():
 		if child is Control and (child as Control).is_visible_in_tree():
 			left_bottom = maxf(left_bottom, (child as Control).get_global_rect().end.y)
 	_dock.top_limit_y = left_bottom + 8.0 if left_bottom > 0.0 else 0.0
 	_toolbar_area.offset_right = -12.0
+	# Narrow windows: the panel fills the width left of the dock (its rows wrap) instead of centring at full width.
+	var wrap_bar: bool = _command_bar != null and _command_bar.visible and get_viewport().get_visible_rect().size.x < 1200.0
+	if _command_bar != null:
+		_command_bar.set_wrap(wrap_bar)
+	_toolbar_panel.size_flags_horizontal = Control.SIZE_FILL if wrap_bar else Control.SIZE_SHRINK_CENTER
 	var has_content: bool = (_command_bar != null and _command_bar.visible) or _zone_row.visible or _has_extras()
-	_toolbar_panel.visible = has_content
+	_toolbar_panel.visible = has_content and not _dock.is_flyout_open() # a flyout and the context panel never share the row
 
 
 func _has_extras() -> bool:
@@ -401,6 +415,8 @@ func _sync_palette() -> void:
 	if _sel_zone != &"" and (tool == ToolController.Tool.SELECT or tool == ToolController.Tool.FURNITURE or tool == ToolController.Tool.PLACE_ROOM):
 		if not _palette_panel.is_open() or _palette_panel.zone_type() != _sel_zone or _palette_panel.room_id() != _sel_room_id:
 			open_palette_for(_sel_zone, _sel_room_id)
+			if tool == ToolController.Tool.SELECT:
+				_dock.close_flyout() # selecting a zone hands the screen to its panels
 	elif tool == ToolController.Tool.FURNITURE:
 		if not _palette_panel.is_open() or _palette_panel.zone_type() != &"":
 			_palette_panel.open_empty()
@@ -699,7 +715,10 @@ func _build_toolbar() -> Control:
 	_zone_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_zone_row.visible = false
 	content.add_child(_zone_row)
-	# Furniture belongs to the selected zone (stage 2 moves this row into the Context Panel).
+	# The zone context panel: heading, Furniture, Prisoners (Holding Cells), then Resize and Delete (added by main.gd).
+	_zone_title = _label("", UiPalette.AMBER)
+	_zone_title.name = "ZoneTitle"
+	_zone_row.add_child(_zone_title)
 	_furniture_button = Button.new()
 	_furniture_button.name = "Tool_Furniture"
 	_furniture_button.focus_mode = Control.FOCUS_ALL
@@ -709,6 +728,15 @@ func _build_toolbar() -> Control:
 	var key: String = InputSetup.key_text(&"tool_furniture") if InputMap.has_action(&"tool_furniture") else "F"
 	_furniture_button.text = "Furniture [%s]" % key
 	style_button(_furniture_button, false)
+	_prisoners_button = Button.new()
+	_prisoners_button.name = "PrisonersButton"
+	_prisoners_button.text = "Prisoners"
+	_prisoners_button.focus_mode = Control.FOCUS_ALL
+	_prisoners_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	_prisoners_button.visible = false
+	_prisoners_button.pressed.connect(open_prisoner_screen)
+	_zone_row.add_child(_prisoners_button)
+	style_button(_prisoners_button, false)
 	_extras_row = HBoxContainer.new()
 	_extras_row.name = "Extras"
 	_extras_row.add_theme_constant_override("separation", 8)
@@ -732,7 +760,7 @@ func show_tab(tab: StringName) -> void:
 	var cat := StringName(String(_legacy_map().get(String(tab), String(tab))))
 	if _dock.dock_button(cat) == null:
 		return
-	if cat == &"crew" or cat == &"research":
+	if cat == &"research" or (cat == &"crew" and _dock.window_open(&"crew")):
 		_dock.close_flyout()
 		_dock.note_category(cat)
 	else:
@@ -767,8 +795,19 @@ func _on_category_pressed(id: StringName) -> void:
 	if id == &"remove":
 		return
 	_emit_tab(id)
-	if id == &"crew" or id == &"research":
-		window_requested.emit(id)
+	if id == &"research" or (id == &"crew" and _dock.window_open(id)):
+		window_requested.emit(id) # Crew opens its flyout first; this only closes the window
+
+
+## Rows for the Crew flyout: role label, count, idle count and names.
+func _crew_rows(command: CommandController) -> Array:
+	var rows: Array = []
+	for entry: Dictionary in command.role_summary():
+		var role: StringName = entry["role"]
+		var label: String = String(_texts.get("role_%s" % role, String(role).capitalize()))
+		rows.append({"role": role, "label": label if int(entry["count"]) == 1 else label + "s",
+			"count": entry["count"], "idle": entry["idle"], "idle_names": entry["idle_names"]})
+	return rows
 
 
 ## Adds the Defence tab's flag buttons and the unit command bar, and switches the bar to
@@ -783,6 +822,13 @@ func bind_command_bar(mode: CommandMode, command: CommandController) -> void:
 	mode.refused.connect(func(reason: String) -> void: show_status(_text(reason)))
 	mode.changed.connect(_sync_bottom_bar)
 	command.selection.changed.connect(_sync_bottom_bar)
+	command.selection.changed.connect(func() -> void:
+		if not command.selection.is_empty():
+			_dock.close_flyout()) # unit commands take the bottom bar; no flyout beside it
+	_dock.crew_provider = _crew_rows.bind(command)
+	_dock.crew_role_pressed.connect(func(role: StringName) -> void:
+		command.select_role(role)
+		_dock.close_flyout()) # selecting closes the flyout so the command bar shows
 	_sync_bottom_bar()
 
 
@@ -813,6 +859,10 @@ func _sync_bottom_bar() -> void:
 func _sync_zone_buttons() -> void:
 	var tool: ToolController.Tool = _tools.current_tool() if _tools != null else ToolController.Tool.SELECT
 	_zone_row.visible = _sel_zone != &"" or tool == ToolController.Tool.RESIZE
+	if _zone_title != null:
+		_zone_title.text = _info_title.text if _sel_zone != &"" else ""
+		_zone_title.visible = _sel_zone != &""
+		_prisoners_button.visible = _sel_zone == HOLDING_ZONE and _prisoner_screen != null
 
 
 func _on_tool_button(tool: ToolController.Tool) -> void:
@@ -963,10 +1013,8 @@ func open_prisoner_screen() -> void:
 func _sync_prisoner_screen() -> void:
 	if _prisoner_screen == null:
 		return
-	if _sel_zone == HOLDING_ZONE:
-		if not _prisoner_screen.is_open():
-			_prisoner_screen.open()
-	else:
+	# The screen opens from the zone panel's Prisoners button, not on selection; it closes with the zone.
+	if _sel_zone != HOLDING_ZONE:
 		_prisoner_screen.close()
 
 

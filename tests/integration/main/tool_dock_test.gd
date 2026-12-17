@@ -76,8 +76,12 @@ func test_crew_and_research_buttons_toggle_their_windows() -> void:
 	var main: Node = await _main()
 	var dock: ToolDock = main.debug_hud().dock()
 	dock.dock_button(&"crew").pressed.emit()
+	assert_str(String(dock.flyout_id())).is_equal("crew") # Crew opens a flyout first
+	assert_bool(main.debug_staff_panel().is_open()).is_false()
+	(main.debug_hud().find_child("Crew_HireJobs", true, false) as Button).pressed.emit()
 	assert_bool(main.debug_staff_panel().is_open()).is_true()
-	dock.dock_button(&"crew").pressed.emit()
+	assert_bool(dock.is_flyout_open()).is_false()
+	dock.dock_button(&"crew").pressed.emit() # window open: the dock button closes it
 	assert_bool(main.debug_staff_panel().is_open()).is_false()
 	dock.dock_button(&"research").pressed.emit()
 	assert_bool(main._research_panel.is_open()).is_true()
@@ -94,7 +98,7 @@ func test_legacy_tab_shim_maps_old_ids_to_categories() -> void:
 	assert_str(String(hud.dock().flyout_id())).is_equal("defence")
 	hud.show_tab(&"crew")
 	assert_str(String(hud.current_tab())).is_equal("crew")
-	assert_bool(hud.dock().is_flyout_open()).is_false()
+	assert_str(String(hud.dock().flyout_id())).is_equal("crew") # Crew opens its flyout
 
 
 func test_esc_closes_flyout_then_deselects_then_closes_window_then_opens_menu() -> void:
@@ -110,16 +114,18 @@ func test_esc_closes_flyout_then_deselects_then_closes_window_then_opens_menu() 
 	# 2. then the flyout
 	main._handle_cancel()
 	assert_bool(hud.dock().is_flyout_open()).is_false()
-	# 3. then the selection
+	# 3. then a centre window (it sits on top of the map, so it closes before the selection does)
 	tools.click(Vector2i(31, 8))
 	assert_bool(tools.selected_cell != GridMath.INVALID_CELL).is_true()
-	main._handle_cancel()
-	assert_bool(tools.selected_cell == GridMath.INVALID_CELL).is_true()
-	# 4. then a centre window
 	hud.dock().dock_button(&"crew").pressed.emit()
+	(hud.find_child("Crew_HireJobs", true, false) as Button).pressed.emit()
 	assert_bool(main.debug_staff_panel().is_open()).is_true()
 	main._handle_cancel()
 	assert_bool(main.debug_staff_panel().is_open()).is_false()
+	assert_bool(tools.selected_cell != GridMath.INVALID_CELL).is_true() # the selection is still there
+	# 4. then the selection
+	main._handle_cancel()
+	assert_bool(tools.selected_cell == GridMath.INVALID_CELL).is_true()
 	assert_bool(main._game_menu.is_open()).is_false()
 	# 5. last the game menu
 	main._handle_cancel()
@@ -131,3 +137,20 @@ func test_motion_durations_are_zero_when_reduced_or_headless() -> void:
 	assert_bool(UiMotion.instant_for(false, true)).is_true()
 	assert_bool(UiMotion.instant_for(false, false)).is_false()
 	assert_float(UiMotion.seconds("flyout_open_ms")).is_equal(0.0) # tests run headless
+
+
+func test_holding_cells_selection_shows_prisoners_button_and_does_not_auto_open() -> void:
+	var main: Node = await _main()
+	var hud: Hud = main.debug_hud()
+	hud._sel_zone = &"holding_cells"
+	hud._sync_palette()
+	for i: int in 3:
+		await get_tree().process_frame
+	var button: Button = hud.find_child("PrisonersButton", true, false)
+	assert_bool(button.is_visible_in_tree()).is_true()
+	assert_bool(hud.prisoner_screen().is_open()).is_false() # selecting no longer pops the screen
+	button.pressed.emit()
+	assert_bool(hud.prisoner_screen().is_open()).is_true()
+	hud._sel_zone = &""
+	hud._sync_palette()
+	assert_bool(button.visible).is_false()

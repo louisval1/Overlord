@@ -20,6 +20,12 @@
     "flyout_dig": "Dig and floors",
     "flyout_zones": "Zones",
     "flyout_defence": "Defences",
+    "flyout_crew": "Crew",
+    "crew_hire": "Hire & Jobs",
+    "crew_row": "%s  %d",
+    "crew_row_idle": "%s  %d   idle %d",
+    "crew_none": "No crew yet. Hire a Runner.",
+    "crew_idle_line": "Idle: %s",
     "floors_header": "Floor",
     "floor_price": "%dc/tile",
     "floor_price_supplies": "%dc + %s Supp/tile",
@@ -53,7 +59,7 @@
        {"tool": "DOOR", "label": "Door", "key_action": "tool_door", "icon": "tool_door"},
        {"tool": "TRAP", "label": "Trap", "key_action": "tool_trap", "icon": "tool_trap"}
      ]},
-    {"id": "crew", "label": "Crew", "icon": "dock_crew", "fallback_icon": "", "key_action": "dock_crew", "kind": "window", "window": "crew"},
+    {"id": "crew", "label": "Crew", "icon": "dock_crew", "fallback_icon": "", "key_action": "dock_crew", "kind": "flyout", "title": "flyout_crew", "close_on_pick": false, "crew": true, "window": "crew", "items": []},
     {"id": "research", "label": "Research", "icon": "dock_research", "fallback_icon": "", "key_action": "dock_research", "kind": "window", "window": "research"}
   ],
   "remove": {"tool": "REMOVE", "label": "Remove", "key_action": "zone_delete", "icon": "tool_remove"},

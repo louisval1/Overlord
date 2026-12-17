@@ -51,7 +51,10 @@ static func playthrough(bot: QaBot) -> void:
 
 	bot.begin("open the Crew window and hire")
 	var crew_before: int = main._roster_service.roster.count()
-	var opened: bool = await bot.press("Dock_crew", "open the Crew window from the dock")
+	var opened: bool = await bot.press("Dock_crew", "open the Crew flyout from the dock")
+	await look(bot, "05-crew-flyout")
+	if opened:
+		opened = await bot.press("Crew_HireJobs", "open Hire & Jobs from the Crew flyout")
 	await look(bot, "05-crew-tab")
 	if opened:
 		await look(bot, "06-staff-window")
@@ -83,9 +86,24 @@ static func playthrough(bot: QaBot) -> void:
 		await look(bot, "09-furniture-menu")
 		var furniture_before: int = main._furniture_registry.all().size()
 		var piece: Button = bot.find_button("Piece_")
+		var list_rect: Rect2 = main._hud.palette_panel().scroll().get_global_rect()
+		for candidate: Button in bot.buttons_matching("Piece_"): # a row fully inside the scrolling list (not half cut off)
+			if list_rect.encloses(candidate.get_global_rect()):
+				piece = candidate
+				break
 		if bot.expect(piece != null, "a furniture piece can be picked"):
 			await bot.click(piece.get_global_rect().get_center())
-			await bot.click(bot.cell_screen(TABLE_RECT.position))
+			var spot: Vector2 = bot.cell_screen(TABLE_RECT.position)
+			var best: float = INF
+			var centre: Vector2i = TABLE_RECT.position + TABLE_RECT.size / 2
+			for dy: int in TABLE_RECT.size.y: # the zone cell nearest its centre that no panel covers (small windows)
+				for dx: int in TABLE_RECT.size.x:
+					var cell: Vector2i = TABLE_RECT.position + Vector2i(dx, dy)
+					var candidate: Vector2 = bot.cell_screen(cell)
+					if bot.clear_screen_point(candidate) and Vector2(cell - centre).length() < best:
+						best = Vector2(cell - centre).length()
+						spot = candidate
+			await bot.click(spot)
 			bot.expect(main._furniture_registry.all().size() > furniture_before, "clicking in the zone places the piece", "no new furniture")
 			await look(bot, "10-furniture-placed")
 
@@ -121,9 +139,10 @@ static func playthrough(bot: QaBot) -> void:
 		bot.expect(not main._command.selection.is_empty(), "key 1 recalls the control group")
 
 	bot.begin("game menu: Esc, Save, Load")
-	await bot.key(KEY_ESCAPE)
-	await bot.key(KEY_ESCAPE)
-	await bot.key(KEY_ESCAPE)
+	for i: int in 5: # Esc backs out of whatever is open or selected; once nothing is left it opens the menu
+		if main._game_menu.is_open():
+			break
+		await bot.key(KEY_ESCAPE)
 	var menu_open: bool = main._game_menu.is_open()
 	if bot.expect(menu_open, "Esc with nothing selected opens the game menu"):
 		await look(bot, "14-game-menu")
@@ -185,7 +204,9 @@ static func panels(bot: QaBot) -> void:
 
 	bot.begin("Crew window: both tabs")
 	if not main.debug_staff_panel().is_open():
-		await bot.press("Dock_crew", "open the Crew window from the dock")
+		if main._hud.dock().flyout_id() != &"crew": # the toolbar-click check above may have opened it already
+			await bot.press("Dock_crew", "open the Crew flyout from the dock")
+		await bot.press("Crew_HireJobs", "open Hire & Jobs from the Crew flyout")
 	if main.debug_staff_panel().is_open():
 		for tab: String in ["Jobs", "Recruit"]:
 			var tb: Button = bot.find_button(tab)
@@ -195,7 +216,8 @@ static func panels(bot: QaBot) -> void:
 		await bot.key(KEY_ESCAPE)
 		bot.expect(not main.debug_staff_panel().is_open(), "Esc closes the Crew window from any tab")
 		# Switching toolbar tab must not leave the window hanging open over the map.
-		await bot.press("Dock_crew", "reopen the Crew window")
+		await bot.press("Dock_crew", "reopen the Crew flyout")
+		await bot.press("Crew_HireJobs", "reopen Hire & Jobs")
 		await bot.press("Dock_dig", "open the Dig flyout with the Crew window open")
 		await bot.frames(3)
 		bot.expect(not main.debug_staff_panel().is_open() or main._hud.current_tab() == &"crew", "Crew window does not float over other tabs",

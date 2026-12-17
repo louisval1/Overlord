@@ -428,6 +428,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif event.is_action_pressed(&"tool_select"):
 		_tools.set_tool(ToolController.Tool.SELECT)
+		_hud.dock().close_flyout() # Z goes back to plain selecting: the map is clear again
 	elif event.is_action_pressed(&"tool_dig"):
 		_tools.set_tool(ToolController.Tool.DIG)
 	elif event.is_action_pressed(&"tool_place"):
@@ -465,6 +466,12 @@ func _handle_cancel() -> void:
 		return
 	if _command_mode != null and _command_mode.cancel():
 		return # a command waiting for its click
+	if _research_panel != null and _research_panel.is_open():
+		_research_panel.close()
+		return
+	if _staff_panel.is_open():
+		_staff_panel.close()
+		return
 	if _tools.current_tool() != ToolController.Tool.SELECT:
 		_tools.cancel() # drops the ghost / piece, or leaves the tool
 		return
@@ -474,12 +481,6 @@ func _handle_cancel() -> void:
 	if not _command.selection.is_empty() or _tools.selected_cell != GridMath.INVALID_CELL or _hud.palette_panel().is_open():
 		_command_mode.release_selected() # clears the selected crew's orders (back to autopilot)
 		_tools.cancel()
-		return
-	if _research_panel != null and _research_panel.is_open():
-		_research_panel.close()
-		return
-	if _staff_panel.is_open():
-		_staff_panel.close()
 		return
 	_game_menu.open() # nothing left to cancel: Esc opens the menu
 

@@ -31,7 +31,9 @@ func _click(viewport: Viewport, control: Control) -> void:
 func _open(runner: GdUnitSceneRunner) -> StaffPanel:
 	var main: Node = runner.scene()
 	var panel: StaffPanel = main.debug_staff_panel()
-	_click(main.get_viewport(), main.debug_hud().dock().dock_button(&"crew")) # the dock Crew button opens Hire & Jobs
+	_click(main.get_viewport(), main.debug_hud().dock().dock_button(&"crew")) # the dock Crew button opens its flyout
+	await runner.simulate_frames(3)
+	_click(main.get_viewport(), main.debug_hud().find_child("Crew_HireJobs", true, false)) # whose Hire & Jobs opens the window
 	await runner.simulate_frames(3)
 	return panel
 
