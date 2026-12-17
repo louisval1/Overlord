@@ -1,6 +1,7 @@
 # AR-120: S2 texture library
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** Revised both variants of hammered gold, cream wax, slate and plank timber, including slate normals. All 24 maps passed script checks. See design/art-s2/s2-texture-library-preview.png for 3×3 repeats and s2-texture-zoom.png for the mixed 6×6 floor and narrow halls. Keep wax to small patches. Godot lighting and gloss untested.
 - **Intended use:** Shared painted seamless texture sets that every S2 model reuses.
 - **Dimensions:** 1024 px square, tiling at 3x3, 2 variants each
 - **Grid footprint:** unchanged
