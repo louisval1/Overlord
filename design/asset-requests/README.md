@@ -160,7 +160,7 @@ Known: brick in all room and wall pieces reads slightly more orange than `#8A3B2
 | AR-050 floors | `assets/models/floors/<dug_flagstone\|packed_earth\|barge_plank\|herringbone_brick\|wet_slate\|chequer_tile\|bone_cobble>/floor_tile_a.glb`, `_b`, `_c` (1 x 1 m, 0.1 m thick, seamless on all four sides, centred, under 200 triangles) and `assets/models/floors/floor_ghost.glb` (flat white slab for the unbuilt ghost, tinted in Godot) |
 | AR-050 hallway | `assets/models/hallway/`: `hanging_lantern` (overhead, top at 1.4 m), `brazier`, `bench` (2 x 0.45), `banner_plain`, `banner_guild` (wall, 0.9 m, bottom at 0.45 m), `statue_niche`, `rug_runner_mid`, `rug_runner_end` (1 x 1, 0.02 m), `trap_mount`, `guard_post`, `signal_bell_idle`, `signal_bell_ringing`, `crate_stack`. Wall pieces use the wall-edge origin (on the wall plane, facing -Z) |
 | AR-051 rock | `assets/models/tiles/`: `soft_rock_c`, `soft_rock_d`, `soft_rock_dripping`, `hard_rock_b` (1 x 1 m, 1.5 m tall), next to the AR-026 blocks. Use them with `soft_rock_a/b` and `hard_rock` for variety. Preview: `assets/models/tiles/rock_variants/model-preview.png` |
-| AR-100 | Style D texture library (restyle wave 1) | restyle | requested |
+| AR-100 | Style D texture library (restyle wave 1) | restyle | approved (delivered) |
 | AR-101 | Floors, hallway, zone foundations in Style D | restyle | requested |
 | AR-102 | Rock, ore, bedrock in Style D | restyle | requested |
 | AR-103 | Walls, posts, rubble in Style D | restyle | requested |
