@@ -1,5 +1,5 @@
 """AR-121. blender -b -t 8 --factory-startup -P s2_floors.py
-Pass -- --preview to render sheets only, -- --preview --patch for the temp-dir zoom proof.
+Pass -- --revision to rebuild walkable surfaces only. Use -- --preview to render sheets only, -- --preview --patch for the temp-dir zoom proof.
 Use the original geometry from the pre-delivery git tree on every rebuild.
 """
 import json
@@ -33,7 +33,7 @@ REFERENCE = "49b1abf55f75433e14994e677843f8f5af2f98b2"
 
 
 @lru_cache(None)
-def swatch(key):
+def swatch(key, polished=False):
     # Lift luminance before multiplying by room colours. glTF vertex colours
     # are normalised integers, so brightening them after tinting clips hues.
     im=bpy.data.images.load(str(MAPS/(key+"_albedo.png")))
@@ -42,6 +42,13 @@ def swatch(key):
     bpy.data.images.remove(im)
     grey=pixels.reshape(1024,1024,4)[:,:,:3] @ np.array([.4,.5,.1])
     value=np.clip(.55*(grey/grey.mean())**.85,.04,1)
+    if polished:
+        # Broken, grazing strokes carried across the stone, never a point bloom.
+        y,x=np.mgrid[0:1024,0:1024]/1024
+        phase=2*np.pi*(2*y-x+.035*np.sin(2*np.pi*(3*x+y)))
+        sweep=np.maximum(0,np.cos(phase))**8
+        wear=np.clip((grey/grey.mean()-.8)*2,0,1)
+        value=np.clip(.50*(grey/grey.mean())**1.45 + .16*sweep*wear,.025,1)
     return grey_png(value)
 
 
@@ -105,7 +112,7 @@ def finish(path, original, texture, roughness, destination):
 
     mat, = doc["materials"]
     pbr = mat["pbrMetallicRoughness"]
-    pbr.update(baseColorTexture=link(swatch(texture) if texture else atlas[0]),
+    pbr.update(baseColorTexture=link(swatch(texture, is_floor(destination)) if texture else atlas[0]),
                metallicFactor=0, roughnessFactor=roughness)
     if destination.stem != "floor_ghost":
         pbr.pop("baseColorFactor", None)
@@ -161,9 +168,35 @@ PALETTE = {
     "Gold leaf":"ffbe40","Char":"543445","Verdigris":"69d7bb","Timber dust":"e8a766",
     "Nail":"614653","Lime inclusions":"f9ce8c","Barge timber":"c17742",
 }
-ZONES = dict(bunks="aa7776",cistern="598699",dug="766b87",flooded_trench="486394",
-             hoard="b58854",holding_cells="777887",kennel="997457",kitchen="b46150",
-             ossuary_niche="b39f92",table="936591",crown_and_rat="c17742")
+ZONES = dict(bunks="432835",cistern="193943",dug="302945",flooded_trench="1d3051",
+             hoard="45331f",holding_cells="2d3241",kennel="3d3029",kitchen="492625",
+             ossuary_niche="383341",table="402447",crown_and_rat="492d20")
+
+
+def is_floor(path):
+    return path.stem.startswith(("floor_tile","rug_runner"))
+
+
+def floor_color(group,key,normal):
+    if group=="hallway":
+        return {"Madder wool":"64253a","Madder folds":"241833","Brick":"392042",
+                "Sepia":"91512c","Fired brick":"592535","Vellum":"ad7034"}[key]
+    if key=="Mortar":
+        return "171323"
+    if key=="Soot":
+        return "141122" if normal.z<.85 else "433b59"
+    if key.startswith("Flagstone"):
+        return ZONES.get(group,"302945")
+    if key=="Shale":
+        return {"bone_cobble":"383049","wet_slate":"21294b"}.get(group,"252038")
+    return {"Barge oak":"462c26","Wet slate":"251c2c","Barge timber":"452a21",
+            "Nail":"261b29","Seep":"293d58","Clay":"512f2a","Loam":"3a2928",
+            "Glaze":"514359","Fired clay":"4b272b","Lime inclusions":"82654f",
+            "Chaff":"795337","Gold fleck":"af722f","Gold leaf":"aa6a28",
+            "Verdigris":"38716c","Sepia":"654330","Char":"231627",
+            "Vellum":"866d5d","Timber dust":"865437"}[key]
+
+
 MEAN = dict(flagstone_a="63587b",flagstone_b="63587b",rock_a="493e54",rock_b="493e54",
             timber_a="a56736",timber_b="a56736",brick_mortar_a="90696c",brick_mortar_b="90696c")
 
@@ -192,6 +225,8 @@ def build(path,tmp):
     source.write_bytes(data)
     bpy.ops.import_scene.gltf(filepath=str(source))
     texture,rough=surface(path)
+    if is_floor(path) and texture in ("flagstone_a","flagstone_b") and path.parent.name!="packed_earth":
+        rough=min(rough,.245)
     group=path.parent.name
     wall=path.stem.startswith("wall")
     variant={"b":1,"c":2}.get(path.stem[-1],0)
@@ -206,24 +241,14 @@ def build(path,tmp):
             key=name.split(".")[0]
             axis=max(range(3),key=lambda i:abs(face.normal[i]))
             color=PALETTE.get(key)
-            if key.startswith("Flagstone"):
-                color=ZONES.get(group,"766b87")
+            if is_floor(path):
+                color=floor_color(group,key,face.normal)
             elif key.startswith("Cellar"):
                 color="ad8987"
-            elif key.startswith("Salvage") or key=="Barge oak":
+            elif key.startswith("Salvage"):
                 color="bd7540"
-            elif key=="Shale":
-                color={"bone_cobble":"88758b","wet_slate":"63688c"}.get(group,"54465e")
-            elif key=="Glaze":
-                color="cba880"
-            elif key=="Fired clay":
-                color="ae5745"
-            elif key in ("Clay","Loam"):
-                color="ad6949" if key=="Clay" else "89523e"
             elif key=="Foundation":
                 color=MEAN[texture]
-            elif key=="Soot" and face.normal.z>.85 and group in ("dug_flagstone",*ZONES):
-                color="665771"
             assert color, name
             tint=linear(color)/(.55 if texture else .74)
             if name[-1].isdigit():
@@ -255,6 +280,9 @@ def build(path,tmp):
                             coords=(coords[0]-.5,coords[1]+.5*(variant-1))
                 uv.data[i].uv=coords
                 shade=.53+.47*min(1,max(0,z*2)) if wall or not texture else 1
+                if is_floor(path) and key=="Soot" and face.normal.z>.85:
+                    # Narrow lit lip opposite a shaded bevel.
+                    shade=.72+.48*np.tanh(9*(face.normal.x-face.normal.y))
                 paint.data[i].color=(*tint*shade,1)
         if path.stem!="floor_ghost":
             mesh.materials.clear()
@@ -284,6 +312,8 @@ if "--preview" not in sys.argv:
     with tempfile.TemporaryDirectory() as directory:
         atlas = make_atlas(Path(directory))
         for path in paths:
+            if "--revision" in sys.argv and not is_floor(path):
+                continue
             if "--hallway" not in sys.argv or path.parent.name=="hallway":
                 build(path, Path(directory))
 
@@ -311,8 +341,6 @@ ink.node_tree.links.new(em.outputs[0], nodes["Material Output"].inputs[0])
 
 
 def sheet(folder, groups, cols):
-    if "--uprights" in sys.argv and not any("wall" in title or folder.name=="hallway" for title,_ in groups):
-        return
     rows = (len(groups)+cols-1)//cols
     width = cols*5
     height = rows*3.6
@@ -395,7 +423,7 @@ if "--patch" in sys.argv:
     bpy.ops.object.light_add(type="SUN",rotation=(.4,-.3,-.5))
     bpy.context.object.data.energy=2.45
     scene.world.node_tree.nodes["Background"].inputs[0].default_value=(.17,.17,.17,1)
-    for x,y in [(-2,2),(2,1),(4,1.5)]:
+    for x,y in ([] if "--unlit" in sys.argv else [(-2,2),(2,1),(4,1.5)]):
         bpy.ops.object.light_add(type="POINT",location=(x,y,.85))
         lamp=bpy.context.object.data
         lamp.energy,lamp.color,lamp.shadow_soft_size=46,(1,.27,.035),.09
