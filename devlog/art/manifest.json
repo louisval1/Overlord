@@ -140,8 +140,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T09:00:46-05:00",
-  "w": 960,
-  "h": 1620
+  "w": 1188,
+  "h": 1674
  },
  {
   "id": "assets-models-doors-damage-ramming",
@@ -164,8 +164,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
-  "w": 1440,
-  "h": 1680
+  "w": 1584,
+  "h": 2790
  },
  {
   "id": "assets-models-floors-barge-plank-model-preview",
@@ -177,7 +177,7 @@
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
   "w": 900,
-  "h": 560
+  "h": 648
  },
  {
   "id": "assets-models-floors-bone-cobble-model-preview",
@@ -189,7 +189,7 @@
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
   "w": 900,
-  "h": 560
+  "h": 648
  },
  {
   "id": "assets-models-floors-chequer-tile-model-preview",
@@ -201,7 +201,7 @@
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
   "w": 900,
-  "h": 560
+  "h": 648
  },
  {
   "id": "assets-models-floors-dug-flagstone-model-preview",
@@ -213,7 +213,7 @@
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
   "w": 900,
-  "h": 560
+  "h": 648
  },
  {
   "id": "assets-models-floors-herringbone-brick-model-preview",
@@ -225,7 +225,7 @@
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
   "w": 900,
-  "h": 560
+  "h": 648
  },
  {
   "id": "assets-models-floors-model-preview",
@@ -236,8 +236,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
-  "w": 2400,
-  "h": 800
+  "w": 2080,
+  "h": 749
  },
  {
   "id": "assets-models-floors-packed-earth-model-preview",
@@ -249,7 +249,7 @@
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
   "w": 900,
-  "h": 560
+  "h": 648
  },
  {
   "id": "assets-models-floors-wet-slate-model-preview",
@@ -261,7 +261,7 @@
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
   "w": 900,
-  "h": 560
+  "h": 648
  },
  {
   "id": "assets-models-hallway-model-preview",
@@ -272,8 +272,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
-  "w": 1920,
-  "h": 1440
+  "w": 2080,
+  "h": 1498
  },
  {
   "id": "assets-models-intruders-model-preview",
@@ -540,6 +540,30 @@
   "h": 1024
  },
  {
+  "id": "assets-models-tiles-bands-delver-galleries-model-preview",
+  "title": "Delver galleries",
+  "category": "Floors, walls and doors",
+  "sub": "Rock and tiles",
+  "src": "assets/models/tiles/bands/delver_galleries/model-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T19:40:56-05:00",
+  "w": 1350,
+  "h": 320
+ },
+ {
+  "id": "assets-models-tiles-bands-drains-model-preview",
+  "title": "Drains",
+  "category": "Floors, walls and doors",
+  "sub": "Rock and tiles",
+  "src": "assets/models/tiles/bands/drains/model-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T19:40:56-05:00",
+  "w": 1350,
+  "h": 320
+ },
+ {
   "id": "assets-models-tiles-bands-hazard-preview",
   "title": "Hazard",
   "category": "Floors, walls and doors",
@@ -552,6 +576,18 @@
   "h": 80
  },
  {
+  "id": "assets-models-tiles-bands-merchants-vaults-model-preview",
+  "title": "Merchants vaults",
+  "category": "Floors, walls and doors",
+  "sub": "Rock and tiles",
+  "src": "assets/models/tiles/bands/merchants_vaults/model-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T19:40:56-05:00",
+  "w": 1350,
+  "h": 320
+ },
+ {
   "id": "assets-models-tiles-bands-model-preview",
   "title": "Bands",
   "category": "Floors, walls and doors",
@@ -560,8 +596,32 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:30:09-05:00",
-  "w": 1548,
-  "h": 1680
+  "w": 1350,
+  "h": 1280
+ },
+ {
+  "id": "assets-models-tiles-bands-ossuary-model-preview",
+  "title": "Ossuary",
+  "category": "Floors, walls and doors",
+  "sub": "Rock and tiles",
+  "src": "assets/models/tiles/bands/ossuary/model-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T19:40:56-05:00",
+  "w": 1350,
+  "h": 320
+ },
+ {
+  "id": "assets-models-tiles-finds-model-preview",
+  "title": "Finds",
+  "category": "Floors, walls and doors",
+  "sub": "Rock and tiles",
+  "src": "assets/models/tiles/finds/model-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T19:40:56-05:00",
+  "w": 810,
+  "h": 640
  },
  {
   "id": "assets-models-tiles-model-preview",
@@ -572,8 +632,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
-  "w": 1024,
-  "h": 1024
+  "w": 1620,
+  "h": 1920
  },
  {
   "id": "assets-models-tiles-rock-variants-model-preview",
@@ -584,8 +644,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
-  "w": 1200,
-  "h": 1200
+  "w": 1350,
+  "h": 640
  },
  {
   "id": "assets-models-traps-ar065-1",
@@ -948,6 +1008,102 @@
   "h": 384
  },
  {
+  "id": "assets-models-units-s2-burglar-0",
+  "title": "Burglar 0",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/s2/burglar_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T21:55:08-05:00",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-units-s2-preview",
+  "title": "S2",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/s2/preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T21:55:08-05:00",
+  "w": 1152,
+  "h": 1104
+ },
+ {
+  "id": "assets-models-units-s2-preview-batch2",
+  "title": "Batch2 (preview)",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/s2/preview_batch2.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T21:55:08-05:00",
+  "w": 1152,
+  "h": 2208
+ },
+ {
+  "id": "assets-models-units-s2-runner-0",
+  "title": "Runner 0",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/s2/runner_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T21:55:08-05:00",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-units-s2-spy-0",
+  "title": "Spy 0",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/s2/spy_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T21:55:08-05:00",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-units-s2-thug-0",
+  "title": "Thug 0",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/s2/thug_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T21:55:08-05:00",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-units-s2-tinker-0",
+  "title": "Tinker 0",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/s2/tinker_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T21:55:08-05:00",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "assets-models-units-s2-watch-0",
+  "title": "Watch 0",
+  "category": "Characters",
+  "sub": "Units",
+  "src": "assets/models/units/s2/watch_0.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T21:55:08-05:00",
+  "w": 1024,
+  "h": 1024
+ },
+ {
   "id": "assets-models-units-story-story-first",
   "title": "Story first",
   "category": "Characters",
@@ -997,7 +1153,7 @@
  },
  {
   "id": "assets-models-units-style-d-preview-batch2",
-  "title": "Batch2",
+  "title": "Batch2 (preview)",
   "category": "Characters",
   "sub": "Units",
   "src": "assets/models/units/style_d/preview_batch2.png",
@@ -1148,8 +1304,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T09:00:46-05:00",
-  "w": 960,
-  "h": 2160
+  "w": 1600,
+  "h": 1920
  },
  {
   "id": "assets-models-walls-damage-preview-sheet",
@@ -1172,8 +1328,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
-  "w": 1920,
-  "h": 960
+  "w": 1600,
+  "h": 1920
  },
  {
   "id": "assets-models-zones-bunks-model-preview",
@@ -1184,8 +1340,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
-  "w": 896,
-  "h": 896
+  "w": 1800,
+  "h": 1296
  },
  {
   "id": "assets-models-zones-cistern-model-preview",
@@ -1196,8 +1352,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
-  "w": 896,
-  "h": 896
+  "w": 1800,
+  "h": 1296
  },
  {
   "id": "assets-models-zones-crown-and-rat-model-preview",
@@ -1208,8 +1364,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
-  "w": 960,
-  "h": 960
+  "w": 1800,
+  "h": 1296
  },
  {
   "id": "assets-models-zones-dug-model-preview",
@@ -1220,8 +1376,20 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
-  "w": 896,
-  "h": 896
+  "w": 1800,
+  "h": 1296
+ },
+ {
+  "id": "assets-models-zones-flooded-trench-model-preview",
+  "title": "Flooded trench",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/flooded_trench/model-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T19:40:56-05:00",
+  "w": 900,
+  "h": 648
  },
  {
   "id": "assets-models-zones-hoard-model-preview",
@@ -1232,8 +1400,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
-  "w": 896,
-  "h": 896
+  "w": 1800,
+  "h": 1296
  },
  {
   "id": "assets-models-zones-holding-cells-floor-tile",
@@ -1246,6 +1414,18 @@
   "added": "2026-12-16T09:01:30-05:00",
   "w": 256,
   "h": 256
+ },
+ {
+  "id": "assets-models-zones-holding-cells-model-preview",
+  "title": "Holding cells",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/holding_cells/model-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T19:40:56-05:00",
+  "w": 1800,
+  "h": 1296
  },
  {
   "id": "assets-models-zones-holding-cells-wall-corner-inner",
@@ -1284,6 +1464,18 @@
   "h": 256
  },
  {
+  "id": "assets-models-zones-kennel-model-preview",
+  "title": "Kennel",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/kennel/model-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T19:40:56-05:00",
+  "w": 900,
+  "h": 648
+ },
+ {
   "id": "assets-models-zones-kitchen-model-preview",
   "title": "Kitchen",
   "category": "Rooms and zones",
@@ -1292,8 +1484,32 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
-  "w": 896,
-  "h": 896
+  "w": 1800,
+  "h": 1296
+ },
+ {
+  "id": "assets-models-zones-model-preview",
+  "title": "Zones",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/model-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T19:40:56-05:00",
+  "w": 2080,
+  "h": 1123
+ },
+ {
+  "id": "assets-models-zones-ossuary-niche-model-preview",
+  "title": "Ossuary niche",
+  "category": "Rooms and zones",
+  "sub": "Zone floors",
+  "src": "assets/models/zones/ossuary_niche/model-preview.png",
+  "ext": "webp",
+  "small": false,
+  "added": "2026-12-16T19:40:56-05:00",
+  "w": 900,
+  "h": 648
  },
  {
   "id": "assets-models-zones-table-model-preview",
@@ -1304,8 +1520,8 @@
   "ext": "webp",
   "small": false,
   "added": "2026-12-16T06:29:57-05:00",
-  "w": 1792,
-  "h": 896
+  "w": 1800,
+  "h": 1296
  },
  {
   "id": "assets-ui-command-box-select-frame",
