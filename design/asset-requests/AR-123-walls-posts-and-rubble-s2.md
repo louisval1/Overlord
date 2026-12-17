@@ -1,6 +1,7 @@
 # AR-123: Walls, posts and rubble in S2
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** Rebuilt all 24 GLBs with one shared painted 1024 atlas. Verified names and bounds against Git. Blender previews include a 6×6 layout on proxy tiles. At 35°, the 1.4 m foreground wall obscures most of the one-tile passage floor. Godot review pending.
 - **Intended use:** Redo the four wall tiers (timber, brick, reinforced, vault), posts, rubble in assets/models/walls: chunky bevelled stone blocks with golden mortar for the stone tiers, warm painted timber, a clear tier ladder at a glance.
 - **Dimensions:** as existing
 - **Grid footprint:** unchanged
