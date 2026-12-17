@@ -1,6 +1,7 @@
 # AR-110: Holding Cells room set in S2 stylised painted style
 
-- **Status:** requested
+- **Status:** delivered
+- **Delivery note:** Nine existing GLBs rebuilt with `s2_holding_cells.py`. Verified bounds, names, static states and single 1024 atlas per model. Reviewed CPU previews only. No stool exists in this set, so none was added.
 - **Intended use:** S2 wave 2. Redo cell bars, chains, stools, doors (open and closed states), interrogation chair.
 - **Dimensions:** unchanged from the existing files of the same name (1 tile = 1 m)
 - **Grid footprint:** unchanged
