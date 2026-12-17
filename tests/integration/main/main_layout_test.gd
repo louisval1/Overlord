@@ -65,6 +65,9 @@ func _visible_panel_rects(main: Node) -> Dictionary:
 	var toolbar: Control = hud.find_child("Toolbar", true, false)
 	if toolbar.is_visible_in_tree():
 		out["Toolbar"] = toolbar.get_global_rect()
+	var help: Control = hud.find_child("HelpButton", true, false)
+	if help != null and help.is_visible_in_tree():
+		out["HelpButton"] = help.get_global_rect() # the ? button must not sit under the dock
 	var dock: ToolDock = hud.dock()
 	out["DockPanel"] = dock.dock_panel().get_global_rect()
 	if dock.is_flyout_open():

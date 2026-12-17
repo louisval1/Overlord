@@ -2,7 +2,7 @@
   "_doc": "Tile kinds. symbol = character in map files. height in metres (1 tile = 1 m). color = placeholder colour (design-bible §14). Digging fields are used from Milestone 2.",
   "cell_defaults": { "level": 0, "wet": 0, "support": 0, "hidden": false, "fittings": [] },
   "kinds": {
-    "floor":     { "art": ["res://assets/models/floors/dug_flagstone/floor_tile_a.glb", "res://assets/models/floors/dug_flagstone/floor_tile_b.glb", "res://assets/models/floors/dug_flagstone/floor_tile_c.glb"], "symbol": ".", "display_name": "Floor",     "height": 0.1, "color": "#16213A", "diggable": false, "solid": false },
+    "floor":     { "art": ["res://assets/models/floors/dug_flagstone/floor_tile_a.glb", "res://assets/models/floors/dug_flagstone/floor_tile_b.glb", "res://assets/models/floors/dug_flagstone/floor_tile_c.glb"], "symbol": ".", "display_name": "Floor",     "height": 0.1, "color": "#16213A", "diggable": false, "solid": false, "glow": 0.14 },
     "soft_rock": { "art": ["res://assets/models/tiles/soft_rock_a.glb", "res://assets/models/tiles/soft_rock_b.glb", "res://assets/models/tiles/soft_rock_c.glb", "res://assets/models/tiles/soft_rock_d.glb"], "symbol": "s", "display_name": "Soft rock", "height": 1.5, "color": "#3A3D44", "diggable": true,  "solid": true, "shade": 0.12 },
     "hard_rock": { "art": ["res://assets/models/tiles/hard_rock.glb", "res://assets/models/tiles/hard_rock_b.glb"], "symbol": "h", "display_name": "Hard rock", "height": 1.5, "color": "#262B3A", "diggable": true,  "solid": true, "shade": 0.12 },
     "bedrock":   { "art": ["res://assets/models/tiles/bedrock.glb"], "symbol": "b", "display_name": "Bedrock",   "height": 1.5, "color": "#0E0F12", "diggable": false, "solid": true },

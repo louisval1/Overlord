@@ -363,7 +363,14 @@ func _clear_dock() -> void:
 	if _dock == null or _toolbar_area == null:
 		return
 	var clear_x: float = _dock.dock_panel().get_global_rect().end.x
-	_toolbar_area.offset_left = clear_x + 24.0
+	var help_x: float = clear_x
+	if _dock.is_flyout_open():
+		help_x = maxf(help_x, _dock.flyout_panel().get_global_rect().end.x)
+	var help: Control = find_child("HelpButton", true, false) # sits just right of the dock (and its flyout), not under them
+	if help != null:
+		help.offset_left = help_x + 8.0
+		help.offset_right = help_x + 40.0
+	_toolbar_area.offset_left = clear_x + 48.0
 	var left_bottom: float = 0.0
 	for child: Node in _left_dock.get_children():
 		if child is Control and (child as Control).is_visible_in_tree():
@@ -371,7 +378,7 @@ func _clear_dock() -> void:
 	_dock.top_limit_y = left_bottom + 8.0 if left_bottom > 0.0 else 0.0
 	_toolbar_area.offset_right = -12.0
 	# Narrow windows: the panel fills the width left of the dock (its rows wrap) instead of centring at full width.
-	var wrap_bar: bool = _command_bar != null and _command_bar.visible and get_viewport().get_visible_rect().size.x < 1200.0
+	var wrap_bar: bool = _command_bar != null and _command_bar.visible and get_viewport().get_visible_rect().size.x < 1300.0
 	if _command_bar != null:
 		_command_bar.set_wrap(wrap_bar)
 	_toolbar_panel.size_flags_horizontal = Control.SIZE_FILL if wrap_bar else Control.SIZE_SHRINK_CENTER
