@@ -18,48 +18,78 @@ straw, cover = 'rushes', 'cover'
 keys = [oak,dark,paper,rope,teal,fold,fire,edge,slate,black,red,rust,gold,ink,straw,cover]
 
 
+def brush_layer(rng,k):
+    """Build a broken gouache wash with tapered strokes and split bristles."""
+    wash = np.zeros((256,256),np.float32)
+    for count,radius,depth,opacity in [(52,.28,.082,.67),(160,.16,.033,.57),(290,.085,.009,.42)]:
+        for _ in range(count):
+            a,b = rng.uniform(-.05,1.05,2)
+            w,d = rng.uniform(.43,1.23,2)*[radius,depth]
+            tilt = rng.uniform(-.24,.24)
+            if k in (7,8,9,10,11,14):
+                tilt = rng.uniform(-.82,.55)
+            reach = d*1.6+abs(tilt*w)
+            i,j = np.clip(np.array([b-reach,b+reach])*237+9,0,256).astype(int)
+            l,r = np.clip(np.array([a-w,a+w])*237+9,0,256).astype(int)
+            if i>=j or l>=r:
+                continue
+            u = ((np.arange(l,r)-9)/237-a)/w
+            v = (((np.arange(i,j)[:,None]-9)/237-b)-tilt*w*u)/d
+            v += .23*np.sin(3*u+8*b)+.18*u*u
+            bristle = .86+.11*np.sin(23*v)+.06*np.sin(51*v+u)
+            alpha = np.clip((1-u*u-v*v+.085*np.sin(18*v))*4,0,1)*opacity*bristle
+            patch = wash[i:j,l:r]
+            patch += alpha*(rng.uniform(-1,1)-patch)
+    return wash
+
+
 def paint(emission=False):
-    # Brush swatches with padded borders. The cover spans the entire drape.
     rng = np.random.default_rng(106)
-    palette = 'a35630 753629 ffdba0 eca24d c42e36 852039 ffff91 a38780 594b62 392d43 885249 704252 ffb738 bd7846 ecb05a ad2230'
+    palette = 'b96529 853b20 f2c381 f2a332 c81426 99102a ffa212 af8971 65516a 413046 92514a 754150 ffa010 ca7435 e5a349 be1023'
     pixels = np.zeros((1024,1024,4),np.float32)
     y,x = np.clip((np.mgrid[:256,:256]-9)/237,0,1)
     for k,h in enumerate(palette.split()):
         if emission and k != 6:
             continue
         base = np.array(list(bytes.fromhex(h)),float)
-        grain = y+.019*np.sin(x*7+k+y*9)+.006*np.sin(x*15-y*13)
-        value = .83+.22*y+.07*x+.035*np.sin(grain*45)
+        wash = brush_layer(rng,k)
+        grain = y+.029*np.sin(x*7+k+y*9)+.012*np.sin(x*15-y*13)
+        stone = k in (7,8,9,10,11)
+        light = .41*y+.18*x-.31+(.52 if stone else .75)*wash
         if k in (0,1,14):
-            value += .09*np.sin(grain*91)+.045*np.sin(grain*164)
-        if k in (4,5,15):
-            value += .09*np.sin(grain*26)+.055*np.sin(grain*51)
-        for _ in range(265):
-            a,b = rng.random(2)
-            w = rng.uniform(.025,.21)
-            d = rng.uniform(.002,.018)
-            if k in (7,8,10,11):
-                d *= 2
-            slope = rng.uniform(-.45,.45) if k==14 else rng.uniform(-.17,.17)
-            value += rng.uniform(-.14,.15)*np.maximum(0,1-((x-a)/w)**2-((y-b-(x-a)*slope)/d)**2)
+            light += .16*np.sin(grain*29)+.095*np.sin(grain*79)+.055*np.sin(grain*151)
+        elif k in (4,5,15):
+            light += .19*np.sin(grain*23)+.085*np.sin(grain*45)
+        else:
+            light += .095*np.sin(11*x+grain*15+k)
+        # Cool reflected shade, warm scumbled midtones and chipped edge lights.
         dist = np.minimum.reduce([x,1-x,y,1-y])
-        value -= .24*np.exp(-dist*45)
-        value += .27*np.exp(-((dist-.038)*64)**2)*(.25+.75*y)
-        rgb = base*value[:,:,None]
+        light -= .39*np.exp(-dist*26)
+        rim = np.exp(-((dist-.052-.024*wash)*31)**2)*(.34+.49*y+.26*x)
+        rim += .23*np.exp(-dist*6)
+        warm = np.array([109,68,21]) if k in (4,5,15) else np.array([112.,87,40])
+        if stone:
+            warm *= .66 if k in (8,9) else .76
+        rgb = base*.91+np.maximum(light,0)[:,:,None]*warm
+        rgb += np.minimum(light,0)[:,:,None]*(base*.74-[8,7,39])
+        rgb += rim[:,:,None]*warm*(.68+.45*wash[:,:,None])
         if k==15:
-            seam = np.minimum(x,1-x)+.005*np.sin(28*y)
-            rgb[seam<.095] *= [.7,.64,.91]
-            stripe = (abs(seam-.089)<.018)|(abs(seam-.14)<.006)|((abs(seam-.051)<.006)&(np.sin(y*155)>0))
-            rgb[stripe] = value[stripe,None]*[255,173,76]
+            seam = np.minimum(x,1-x)+.008*np.sin(28*y)+.006*wash
+            rgb[seam<.095] *= [.63,.58,1.1]
+            stripe = (abs(seam-.089)<.019)|(abs(seam-.14)<.007)|((abs(seam-.045)<.008)&(np.sin(y*155)>0))
+            rgb[stripe] = (1+.47*light[stripe,None])*[255,168,55]
+        if k in (3,12):
+            for a,b in [(.23,.69),(.74,.36)]:
+                u,v = abs(x-a),abs(y-b)
+                glint = np.exp(-90*u-7*v)+np.exp(-8*u-85*v)+np.exp(-110*(u*u+v*v))
+                rgb += glint[:,:,None]*[155,165,139]
         if k==6:
-            rgb = np.stack([255+x*0,245-113*y,138-117*y],axis=2)
+            rgb = np.stack([255+x*0,39+168*(1-y)**2+24*wash,2+24*(1-y)**3],axis=2)
         i,j = k//4*256,k%4*256
-        pixels[i:i+256,j:j+256,:3] = np.clip(rgb/255,0,1)
+        pixels[i:i+256,j:j+256,:3] = np.pad(np.clip(rgb[9:247,9:247]/255,0,1),
+                                             ((9,9),(9,9),(0,0)),mode='edge')
     pixels[:,:,3] = 1
-    name = 'Wick' if emission else 'Catacomb gouache'
-    if not emission:
-        return pixels
-    return texture(name,pixels)
+    return texture('Wick',pixels) if emission else pixels
 
 
 def texture(name,pixels):
@@ -88,7 +118,7 @@ def material(label,lit,used):
         tex = tree.nodes.new('ShaderNodeTexImage')
         tex.image = image
         tree.links.new(tex.outputs[0],bs.inputs[socket])
-    bs.inputs['Emission Strength'].default_value = 9 if lit else 0
+    bs.inputs['Emission Strength'].default_value = 6 if lit else 0
     return m
 
 
@@ -96,6 +126,29 @@ atlas,mask = paint(),paint(True)
 
 drape = {}
 objects = {}
+
+
+def tongues(name):
+    # Keep the original wick positions and flame heights, including the five-arm stand.
+    centers = [(0,0,.249)]
+    if name=='wall_sconce':
+        centers = [(0,.165,1.7)]
+    elif name=='candle_stand':
+        centers = [(0,0,1.125)]+[(x,y,.985) for x,y in circle(.112,4)]
+    vs,fs = [],[]
+    for n,(x,y,z) in enumerate(centers):
+        start = len(vs)
+        for h,r,lean in [(0,.008,0),(.014,.020,-.002),(.029,.021,0),
+                         (.048,.012,.007),(.064,.006,.009),(.075,.001,.006)]:
+            for a,b in circle(r,7):
+                vs.append(Vector((x+a+lean*cos(n),y+b+lean*sin(n),z+h)))
+        fs.append(list(reversed(range(start,start+7))))
+        for i in range(start,start+35,7):
+            for j in range(7):
+                a,b = i+j,i+(j+1)%7
+                fs.append([a,b,b+7,a+7])
+        fs.append(list(range(start+35,start+42)))
+    return vs,fs,[fire]*len(fs)
 
 
 def export(name,location=(0,0,0),angle=0):
@@ -121,12 +174,23 @@ def export(name,location=(0,0,0),angle=0):
         used.update([dark,gold])
     mat = material(name,len(parts)>1,used)
     for label,vs,fs,ms in reversed(parts):
+        if label in ('Flames','flame'):
+            vs,fs,ms = tongues(name)
         pivot = Vector((0,.165,1.7)) if label=='flame' else Vector()
         mesh = bpy.data.meshes.new(label)
         mesh.from_pydata([v-origin-pivot for v in vs],[],fs)
         mesh.update()
         mesh.materials.append(mat)
+        # Blend corner normals on broad planes, more strongly on cut edges.
+        mesh.polygons.foreach_set('use_smooth',np.ones(len(ms),dtype=bool))
+        normals = []
+        for poly,m in zip(mesh.polygons,ms):
+            blend = .76 if m in (cover,fire,paper,teal,fold) else .32
+            for index in poly.vertices:
+                normals.append(poly.normal.lerp(mesh.vertices[index].normal,blend).normalized())
+        mesh.normals_split_custom_set(normals)
         uv = mesh.uv_layers.new()
+        flame_base = min(v.z for v in vs)
         for p,m in zip(mesh.polygons,ms):
             if name=='bunk_b':
                 m = {oak:dark,dark:oak,cover:fold}.get(m,m)
@@ -142,6 +206,14 @@ def export(name,location=(0,0,0),angle=0):
                 axes = axes[::-1]
             xy = pts[:,axes]
             coords = (xy-xy.min(0))/np.maximum(np.ptp(xy,axis=0),1e-7)
+            # Break repeated tile and plank patterns without reversing vertical light.
+            if p.index%3==1 and axes[0]!=2:
+                coords[:,0] = 1-coords[:,0]
+            if m==fire:
+                coords[:,1] = (pts[:,2]-flame_base)/.075
+                if name=='candle_stand' and pts[:,2].mean()>1.1:
+                    coords[:,1] = (pts[:,2]-1.125)/.075
+                coords[:,1] = np.clip(coords[:,1],0,1)
             for loop,index,(u,v) in zip(p.loop_indices,p.vertices,coords):
                 u,v = drape.get(index,(u,v))
                 uv.data[loop].uv = ((k%4*256+9+237*u)/1024,(k//4*256+9+237*v)/1024)
@@ -258,7 +330,7 @@ def bunk(state, pos, angle):
     for s in signs:
         for t in signs:
             x,y = s*.925,t*.3345-.035
-            box(x,y,.82,.117,.115,1.64,oak,.012)
+            box(x,y,.82,.117,.115,1.64,oak,.022)
             box(x,y,1.625,.15,.14,.11,dark,.018)
             box(x,y,1.684,.128,.119,.032,rope)
             disc(x,y+t*.071,1.615,.027,.012,gold,6)
@@ -267,7 +339,7 @@ def bunk(state, pos, angle):
             for u in signs:
                 rod((x-.06,y+t*.062,1.16+u*.08),
                     (x+.06,y+t*.062,1.16-u*.08),.017,rope)
-        box(.22+s*.16,.416,.65,.058,.068,1.3,oak)
+        box(.22+s*.16,.416,.65,.058,.068,1.3,oak,.012)
     for i in range(5):
         box(.22,.414,.17+i*.243,.284,.055,.043,oak)
     for z in (.33,1.22):
@@ -300,7 +372,7 @@ if __name__ == "__main__":
     relief([(.41*cos(i*pi/12),1.5+.41*sin(i*pi/12)) for i in range(13)],-.125,.05,black)
     for s in signs:
         for i in range(6):
-            box(s*.44,0,.125+i*.25,.12,.30,.246,slate if i%2 else edge)
+            box(s*.44,0,.125+i*.25,.12,.30,.246,slate if i%2 else edge,.023)
     box(0,0,.117,.77,.28,.234,slate)
     for i in range(3):
         z = .27+i*.465
@@ -334,7 +406,7 @@ if __name__ == "__main__":
     for i in range(3):
         box(0,0,.076+.086*i,.68,.36,.082,oak if i%2 else dark,.013)
     for s in signs:
-        box(0,0,.167+s*.12,.7,.39,.048,slate)
+        box(0,0,.167+s*.12,.7,.39,.048,slate,.022)
         x = s*.234
         for t in signs:
             box(x,t*.181,.165,.059,.038,.33,edge)
@@ -450,7 +522,7 @@ def upgrades():
     global trim
     for s in pair:
         for t in pair:
-            box(s*.94,t*.43,.88,.11,.11,1.76,dark,.019)
+            box(s*.94,t*.43,.88,.11,.11,1.76,dark,.024)
             top(s*.94,t*.43,1.75,.059,.08,trim,8)
     for z in (.33,1.32):
         bed(z)
@@ -463,14 +535,14 @@ def upgrades():
     for i in range(3):
         box(0,0,.6+i*.154,.78,.65,.15,[teal,ink,teal][i],.07)
     for x in (-.24,.24):
-        box(x,0,.75,.062,.67,.48,rope)
+        box(x,0,.75,.062,.67,.48,rope,.012)
     skull(0,.32,.755)
     export("tier2_recovery_linens")
     trim = gold
     bed(.32)
     for s in pair:
         for t in pair:
-            box(s*.94,t*.43,.86,.1,.1,1.72,dark)
+            box(s*.94,t*.43,.86,.1,.1,1.72,dark,.019)
             top(s*.94,t*.43,1.71,.059,.08,gold)
         box(0,s*.43,1.6,1.97,.094,.12,oak)
         for i in range(4):
@@ -481,7 +553,7 @@ def upgrades():
     board(2,1.86)
     for i in range(13):
         x=(i-6)*.14
-        box(x,-.07,.91,.144,.19 if i%2 else .13,1.73,teal if i%2 else dark)
+        box(x,-.07,.91,.144,.19 if i%2 else .13,1.73,teal if i%2 else dark,.024)
         box(x,-.07,.13,.144,.21,.065,gold)
     skull(0,.051,1.58)
     export("tier3_privacy_screen")
