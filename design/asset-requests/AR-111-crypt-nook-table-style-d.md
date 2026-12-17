@@ -1,7 +1,7 @@
 # AR-111: Cartographer's Crypt, Watchers' Nook and Long Table sets in S2 stylised painted style
 
 - **Status:** delivered
-- **Delivery:** 36 S2 GLBs and three CPU previews. s2_crypt_nook_table.py --check verified original bounds and mesh names, single 1024 atlas material and lighting (five wick points, three floor spots). Godot import and light balance untested.
+- **Delivery:** Second pass on all 36 albedos with broad warm brushwork, quieter slate, gold glints, softened bevels and shaped emissive flames. Refreshed three CPU previews. Verified unchanged bounds and node trees, one 1024 atlas material per model and 1,772 triangles maximum. Godot lighting untested.
 - **Intended use:** S2 wave 2. Redo the three mid-game rooms with their furniture.
 - **Dimensions:** unchanged from the existing files of the same name (1 tile = 1 m)
 - **Grid footprint:** unchanged

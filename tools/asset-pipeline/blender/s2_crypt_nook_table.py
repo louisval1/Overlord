@@ -57,14 +57,33 @@ def png(path, rgb):
 
 # S2 washes, overpainted with directional edges, inset borders and heraldry.
 swatches = [
-    ('timber','a25635'), ('timber','cd7940'), ('metal','f6ac42'), ('metal','bd6930'),
-    ('rock','847086'), ('rock','bc9788'), ('rock','493549'), ('cloth','d33032'),
-    ('cloth','39aa94'), ('wax','ffda91'), ('wax','ffdf93'), ('cloth','a51e34'),
-    ('flagstone','51435d'), ('rock','926967'), ('leather','e4a35b'), ('wax','fff690'),
+    ('timber','ac5121'), ('timber','db7926'), ('metal','ffb620'), ('metal','d5771e'),
+    ('rock','847086'), ('rock','bc9788'), ('rock','493549'), ('cloth','ea1d24'),
+    ('cloth','39aa94'), ('wax','ffda91'), ('wax','ffdf93'), ('cloth','c41126'),
+    ('flagstone','51435d'), ('rock','946462'), ('leather','e4a35b'), ('wax','fff690'),
 ]
 y,x = np.indices((256,256),dtype='f')/255
 u,v = (x-.5)*2,(y-.5)*2
 edge = np.minimum(1-abs(u),1-abs(v))
+
+
+def daubs(seed):
+    """Layer rounded, blunt patches of pigment, keeping large shapes at small mips."""
+    rng = np.random.default_rng(11100+seed)
+    out = np.zeros_like(x)
+    for radius,count,strength in [(57,46,1),(27,155,.72),(13,415,.38),(6,830,.16)]:
+        for _ in range(count):
+            cx,cy = rng.integers(0,256,2)
+            r = int(radius*rng.uniform(.7,1.25))
+            box = np.s_[max(0,cy-r):cy+r,max(0,cx-r):cx+r]
+            dx,dy = (255*x[box]-cx)/r,(255*y[box]-cy)/r
+            angle = rng.uniform(0,2*math.pi)
+            c,s = math.cos(angle),math.sin(angle)
+            a,b = dx*c+dy*s,(dy*c-dx*s)*rng.uniform(1.15,2.1)
+            d = np.abs(a)**2.6+np.abs(b+.12*np.sin(4*a))**2.6
+            alpha = np.clip((.95-d)*1.65,0,1)
+            out[box] += alpha*(strength*rng.uniform(-1,1)-out[box]*.48)
+    return np.clip((out-out.mean())/out.std(),-2.3,2.3)
 
 
 def paint():
@@ -77,17 +96,38 @@ def paint():
             im.pixels.foreach_get(a)
             a = a.reshape(256,4,256,4,4)[:,:,:,:,:3].mean((1,3,4))
             fields[source] = np.clip((a-a.mean())/a.std(),-2.3,2.3)
-        brush = np.roll(fields[source],i*43,axis=0)
-        d = edge+.013*brush
-        wash = .93+.119*brush+.16*v-.045*u-.43*np.exp(-10*np.maximum(d,0))
+        stroke = daubs(i)
+        brush = .85*stroke+.15*np.roll(fields[source],i*43,axis=0)
+        quiet = i in (6,12)
+        if i in (4,5,13):
+            brush *= .56
+        elif not quiet:
+            brush *= .79
+        d = edge+.019*brush
+        key = .56*v+.32*u+.25*brush
+        wash = .93+.13*brush+.23*key-.43*np.exp(-9*np.maximum(d,0))
+        if quiet:
+            wash = .98+.072*brush+.042*v-.32*np.exp(-11*np.maximum(d,0))
+        if i in (9,10,15):
+            wash = .58+.45*wash
         if i in (2,3,14):
-            wash += .24*np.sin(11*u+v+.24*brush)+.13*np.cos(19*u-2*v)
-        if i in (0,1):
-            wash += .065*np.sin(47*v+2*np.sin(5*u+4*v)+brush*.4)
+            wash += .19*np.cos(7*u+1.2*v+.37*brush)
         if i in (7,8,11):
-            wash += .13*np.cos(12*u+2*v)+.07*np.sin(21*u-v)
+            wash += .14*np.cos(9*u+1.3*v+.42*brush)
         rgb = np.array(list(bytes.fromhex(hue)))*wash[:,:,None]
-        rgb += (np.exp(-((d-.092)/.031)**2)*(.58+.32*v-.22*u))[:,:,None]*[152,102,55]
+        # Burnt orange into violet shadow, with broken light along the lip.
+        warmth = np.clip(key+.18,-1,1)[:,:,None]
+        rgb += warmth*([6,2,-3] if quiet else [30,14,-12])
+        rgb += np.maximum(0,-warmth)*[13,4,21]
+        rim = np.exp(-((d-.103)/.053)**2)*np.clip(.64+.38*v+.24*u+.15*brush,.18,1.2)
+        rgb += rim[:,:,None]*([24,16,13] if quiet else [136,87,34])
+        if i in (2,3,14):
+            for px,py in [(.41,.5),(-.64,-.18)]:
+                a,b = abs(u-px),abs(v-py)
+                gleam = np.exp(-20*(a*a+b*b))+np.exp(-8*(a+b)-115*a*b)
+                rgb += gleam[:,:,None]*[145,155,138]
+        if i==15:
+            rgb *= [.98,.37,.11]
         if i in (10,11):
             border = (abs(edge-.137)<.015)|(abs(edge-.18)<.006)
             if i == 10:
@@ -142,9 +182,12 @@ def material(name, used, tmp):
     connect('Base Color',atlas)
     if 15 in used:
         glow = np.zeros_like(atlas)
-        glow[768:,768:] = [255,146,32]
+        heat = np.exp(-1.65*u*u-2.2*(v+.34)**2)
+        glow[768:,768:,0] = 255
+        glow[768:,768:,1] = 31+175*heat
+        glow[768:,768:,2] = 3+32*heat
         connect('Emission Color',glow)
-        shader.inputs['Emission Strength'].default_value = 32
+        shader.inputs['Emission Strength'].default_value = 8
     return mat
 
 
@@ -201,13 +244,42 @@ def dress(bm,name,labels):
             block((0,.32,z),(.186,.185,.022),2)
 
 
+def flames(bm,labels,name):
+    # Retain the wick positions, flame heights and the separate Flames mesh.
+    if 'Candle gold' not in labels:
+        return
+    slot_id = labels.index('Candle gold')
+    old = [f for f in bm.faces if f.material_index==slot_id]
+    points = [v.co.copy() for f in old for v in f.verts]
+    bmesh.ops.delete(bm,geom=old,context='FACES')
+    for cx,cy,_ in LIGHTS[name]:
+        levels = [p.z for p in points if math.hypot(p.x-cx,p.y-cy)<.06]
+        low,high = min(levels),max(levels)
+        width = (high-low)*.36
+        rings = []
+        for height,radius,lean in [(0,.48,0),(.26,1,0),(.54,.72,.12),(.82,.31,.44),(1,.045,.34)]:
+            ring = []
+            for j in range(7):
+                a = j*math.tau/7
+                ring.append(bm.verts.new((cx+width*(lean+radius*math.cos(a)),
+                                          cy+width*radius*math.sin(a),low+(high-low)*height)))
+            if rings:
+                prev = rings[-1]
+                for j in range(7):
+                    bm.faces.new((prev[j-1],prev[j],ring[j],ring[j-1])).material_index = slot_id
+            rings.append(ring)
+        bm.faces.new(rings[0][::-1]).material_index = slot_id
+        bm.faces.new(rings[-1]).material_index = slot_id
+
+
 def prepare(obj,name):
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     labels = [m.name for m in obj.data.materials]
     bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.00001)
-    bmesh.ops.dissolve_limit(bm,angle_limit=.0002,verts=list(bm.verts),
+    bmesh.ops.dissolve_limit(bm,angle_limit=.0015,verts=list(bm.verts),
                              edges=list(bm.edges),delimit={'MATERIAL'})
+    flames(bm,labels,name)
     if obj.name==name:
         dress(bm,name,labels)
     if name.startswith("tier") and any(t in name for t in ("desk","station","table","lens","seat","rack","globe")):
@@ -220,13 +292,22 @@ def prepare(obj,name):
     bm.normal_update()
     # Prioritise long exposed arrises, reserving the triangle budget for silhouettes.
     edges = [e for e in bm.edges if e.is_manifold and e.calc_length()>.14
-             and e.calc_face_angle()>.85 and all(len(v.link_edges)==3 for v in e.verts)]
+             and min(other.calc_length() for vert in e.verts for other in vert.link_edges)>.034
+             and e.calc_face_angle()>1.24 and all(len(v.link_edges)==3 for v in e.verts)]
     edges.sort(key=lambda e:e.calc_length()*(1+max(v.co.z for v in e.verts)*.4), reverse=True)
     count = sum(len(f.verts)-2 for f in bm.faces)
-    limit = max(0,(1800-count)//6)
-    if edges and limit:
-        bmesh.ops.bevel(bm,geom=edges[:limit]+list(dict.fromkeys(v for e in edges[:limit] for v in e.verts)),offset=.009,segments=1,
+    limit = max(0,(1840-count)//12)
+    # Preserve extrema on inclined pieces where rounding trims a corner.
+    envelope = [(min(values),max(values)) for values in zip(*(v.co for v in bm.verts))]
+    if edges and limit and name!='floor_tile':
+        bmesh.ops.bevel(bm,geom=edges[:limit]+list(dict.fromkeys(v for e in edges[:limit] for v in e.verts)),offset=.014,segments=2,
                         clamp_overlap=True,affect='EDGES')
+    for axis,(lo,hi) in enumerate(envelope):
+        values = [v.co[axis] for v in bm.verts]
+        a,b = min(values),max(values)
+        if b>a and (a!=lo or b!=hi):
+            for vert in bm.verts:
+                vert.co[axis] = lo+(vert.co[axis]-a)*(hi-lo)/(b-a)
     bm.normal_update()
     uv = bm.loops.layers.uv.new('Paint')
     used = set()
@@ -261,6 +342,15 @@ def prepare(obj,name):
         used.add(k)
         for loop,(s,t) in zip(f.loops,points):
             U,V = (s-a)/max(.00001,w),(t-b)/max(.00001,h)
+            # Crop instead of stretching the daubs on long rails and planks.
+            if k in (0,1,3,4,5,13) and w>3*h:
+                V = .5+(V-.5)*max(.19,3*h/w)
+            if k==15:
+                p = loop.vert.co
+                cx,cy,cz = min(LIGHTS[name],key=lambda q: math.hypot(p.x-q[0],p.y-q[1]))
+                height = {'long_table':.09,'drafting_desk':.075,'lantern_stand':.115}[name]
+                U = .5+(p.x-cx)/height
+                V = max(0,min(1,.47+(p.z-cz)/height))
             if globe:
                 p = loop.vert.co
                 lon = math.atan2(p.x,p.y)
