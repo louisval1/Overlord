@@ -359,13 +359,16 @@ func _build_model(role: StringName, data: Dictionary) -> Node3D:
 		var players: Array[Node] = rig.find_children("*", "AnimationPlayer", true, false)
 		if not players.is_empty():
 			var player: AnimationPlayer = players[0]
+			# Clips loop unless the role lists them in `once` (default: downed). Style D
+			# one-shots (strike, downed, bind, steal) hold their last frame.
+			var once: Array = def.get("once", ["downed"])
 			for clip: StringName in player.get_animation_list():
 				var anim: Animation = player.get_animation(clip)
-				if clip != &"downed":
-					anim.loop_mode = Animation.LOOP_LINEAR
+				anim.loop_mode = Animation.LOOP_NONE if once.has(String(clip)) else Animation.LOOP_LINEAR
 			model.add_child(rig)
 			data["player"] = player
 			data["clips"] = def.get("clips", {})
+			data["blend"] = float(def.get("blend_seconds", 0.0))
 			_fit(model, key, def, rig)
 			return model
 		rig.free()
@@ -392,7 +395,7 @@ func _build_model(role: StringName, data: Dictionary) -> Node3D:
 func _fit(model: Node3D, role_key: String, def: Dictionary, reference: Node3D) -> void:
 	if not _role_scale.has(role_key):
 		var h: float = _height_of(reference)
-		_role_scale[role_key] = _unit_height / h if h > 0.001 else 1.0
+		_role_scale[role_key] = float(def.get("target_height", _unit_height)) / h if h > 0.001 else 1.0
 	var s: float = _role_scale[role_key]
 	model.scale = Vector3.ONE * s
 	model.position = Vector3(0.0, float(def.get("y_offset", 0.0)), 0.0)
@@ -482,7 +485,7 @@ func _apply_pose(data: Dictionary, model: Node3D, pose: StringName) -> void:
 		var clips: Dictionary = data.get("clips", {})
 		var clip: StringName = StringName(clips.get(String(pose), clips.get("idle", "")))
 		if clip != &"" and player.has_animation(clip) and player.current_animation != String(clip):
-			player.play(clip)
+			player.play(clip, float(data.get("blend", 0.0)))
 		return
 	var poses: Dictionary = data["poses"]
 	var wanted: StringName = UnitPose.pose_file_key(pose, _clock, float(_models.get("walk_swap_seconds", 0.25)))
